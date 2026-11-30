@@ -41,13 +41,13 @@ his judged clips measures: `~/research/content-sound/his-ear.md` (private).
 
 - **Background music, never a song with singing**, and one track per reel, picked for the reel's main mood: calm (his
   own story), dark (the trap, the craving), hopeful (the way out), a slow soft beat (text reels, timelines, lists).
-- **From our own set only**: `lib/music/` (24 tracks; source and licence of each in `lib/MANIFEST.tsv`, numbers for
-  picking without ears in `lib/musicscan.json`). The 7 first picks are on the page for his 👍; write the liked ones
-  here. All are free for business posts with no credit line.
+- **From our own set only**: `lib/music/` (32 tracks; source and licence of each in `lib/MANIFEST.tsv`, numbers for
+  picking without ears in `lib/musicscan.json`). 12 first picks, 3 per mood, are on the page for his 👍; write the
+  liked ones here. All are free for business posts with no credit line.
 - **When**: on from frame 0 (0.3 s fade in), no rise and no dip, a 0.3 s fade at the end (a near-cut, as 43 of 53
   viral reels with music end; reels loop). About half the viral beds rise toward the end; ours does not yet.
 - **A phone must be able to play it**: the tool fails a track of ours with less than a third of its energy above
-  300 Hz. Five of the six dark tracks fail; only "Xanthos" passes, so more dark tracks are needed.
+  300 Hz. Many dark tracks are bass only: of the 14 in the set, "Xanthos" and the 8 public-domain ones added last pass.
 - **Celebrity reels** keep the man's own band under his part ("i would prefer having some of their real music
   playing", R12-3), at the real-song level. Those songs are copyrighted: whether they stay in the file or music is
   added in the Instagram app ("Sounds good", R13-3) is his open call on the page.
@@ -84,7 +84,7 @@ under the voice.
 
 ## Open
 
-- His marks on the page: music level, effect level, the 7 tracks, the 9 effects, music in the file, Reel B's songs,
+- His marks on the page: music level, effect level, the 12 tracks, the 9 effects, music in the file, Reel B's songs,
   loudness of clips on his pages, and his yes to the whole way.
 - Nobody has listened: Claude cannot hear. Every clip is checked by numbers only until he plays them.
 - Not built: a rise toward the end, ending on a beat, more than one track in a reel.
