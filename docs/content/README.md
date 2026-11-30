@@ -1,71 +1,73 @@
-# Content creation: start here
+# Content: start here
 
-This folder holds everything about content. This file holds only what is true for all tracks.
-Track details live in `tracks/`, one file per track. How we make a piece: `process.md`.
+Everything about making content. This file is the map: what to read for which job, and his decisions that hold for
+all content. Read it first, every content session.
 
-## When he says "let's continue with content creation"
+## Every content session
 
-1. Read this file.
-2. Read `process.md`, then every file in `tracks/`.
-3. Do the first step below (his new notes).
-4. Tell him, per track, in a few plain lines: where it stands, what waits for him, what Claude does next.
-   Then ask which track to work on, or say which one Claude recommends and why.
+1. **His new marks first.** Read new notes and 👍 on the pages in `~/.cache/daygame-research/content/pages.md`
+   (private). Act on them, copy his notes word for word into `~/research/content/notes-history.md` with a code, and
+   mark them read in `pages.md`. He should never have to say "I left notes" (2026-11-18).
+2. **Always read** `asks.md` (what he wants in every reel and on every page), `process.md` (the steps) and
+   `board.md` (where every piece stands).
+3. **Then read what the job needs**, before starting it:
 
-## First step, every content session
+| Job | Read first |
+|---|---|
+| Write a brief or a script | the track file in `tracks/`, the reel's `BRIEF.md`, the track's part of `~/.cache/daygame-research/content/examples.md`, and `~/research/content-experts/playbook.md` (expert rules, cite them by number) |
+| Build or edit a reel | the track file (its look), the reel's `BRIEF.md`, the track's part of `examples.md` (watch them), `checks.md` |
+| Build a page for him | `asks.md` "His review pages", and memory note `artifact-pages` |
+| Sort his notes after a round | `process.md` step 9 |
+| A celebrity reel | also `~/research/content-strategy/` (names behind the codes, copying approach; private) |
+| A selling reel | also `~/research/content-strategy/track-4.md` (private) |
 
-Read the new notes and 👍 on the live pages listed in
-`~/.cache/daygame-research/content/video-01/notes-seen.md`. Act on them, mark them read there, and copy
-his notes word for word into `~/research/content/notes-history.md` (private). He should never have to
-say "I left notes" (2026-11-18). When a page is replaced, delete its line.
+4. **When he says "let's continue with content creation"**: after steps 1-3, tell him per track in a few plain lines
+   where it stands, what waits for him and what Claude does next. Then say which track Claude recommends and why.
 
-## Focus
+## His decisions that hold for all content
 
-His (2026-11-28): "We want to improve the content creation process, so that I can get to 20 pieces of
-content a week. We should aim to need only a few rounds pr. piece." On the night round of 27-28 Nov:
-"i would say it is about 40-50% done, and i would like to get to 80% done in the first round. The goal
-for next week, should be to optimize the production process" (M28-3).
-- Page "Content Process Fix" https://claude.ai/artifact/5mistqkSNSUSizUotRz8Le (2026-11-28 morning, all tracks:
-  what went wrong in the night round and how round 1 gets to ~80%; source
-  `~/.cache/daygame-research/content/process-fix-2026-11-28/`). Waits for his marks.
-- Also part of this: "evaluate a bunch of different tools, select some, and then routinely look at upgrade our
-  stack. Add this as a point that we're going to evaluate" (SG1-5).
-
-## Tracks
-
-His (2026-11-22): what each track is for, and the shares of Tracks 1 and 4. Track 5 is his (2026-11-26, confirmed 2026-11-28).
-Claude's: the track names and "the rest" for Track 2.
+| Decision | His words |
+|---|---|
+| Goal: 20 pieces a week, few rounds each, round 1 about 80% done | "so that I can get to 20 pieces of content a week. We should aim to need only a few rounds pr. piece" (his line in the old content doc, 2026-11-28); 80% (his, 28 Nov) |
+| Five tracks; shares below | 2026-11-22; Track 5 proposed by him 26 Nov, confirmed 28 Nov |
+| Quality first: build a bank of reels, post when the quit tools are ready | "i am thinking we create a bank of reels to post, then run them all" (PF1-12) |
+| Post a mix of addictions from the start, not one addiction for the first 8 weeks | "multiple addictions" (CC1-1, 2026-11-30, asked "most reels on one addiction, or a mix of all?") |
+| Strangers pick between openings through Instagram trial reels | "we can let them pick" (CC1-3, 2026-11-30) |
+| Post on more apps than Instagram (TikTok, YouTube Shorts) | "yes lets post to multiple places" (CC1-4, 2026-11-30) |
+| Post at least as many reels a week as the competitors, in better quality | 2026-11-26. Competitors by name: page "Reels Dashboard" https://claude.ai/artifact/NAWTjR6Ueyim4YTzyHjhfq and `~/research/competitors/` (private) |
+| Everything published says 10K Days Club | `docs/product/look.md` |
 
 | Track | What | Share of posts | File |
 |---|---|---|---|
-| 1. Celebrity reels | Real celebrity quit clips, re-cut and made ours: entertainment that draws people in | 10-20% | `tracks/1-celebrity-reels.md` |
-| 2. Our own films | Animated reels with his story and core ideas | the rest | `tracks/2-own-films.md` |
-| 3. Text reels | Short, mostly text; also pictures and carousels | not set | `tracks/3-text-reels.md` |
+| 1. Celebrity reels | Real celebrity quit clips, re-cut and made ours | 10-20% | `tracks/1-celebrity-reels.md` |
+| 2. Our own films | Animated reels with his story and core ideas | the rest (Claude's reading) | `tracks/2-own-films.md` |
+| 3. Text reels | Short, mostly text; pictures and carousels | not set | `tracks/3-text-reels.md` |
 | 4. Selling | Reels that sell his coaching | 2-10% at most | `tracks/4-selling.md` |
-| 5. Timeline reels | What happens day by day after quitting, one per addiction | not set | `tracks/5-timeline-reels.md` |
+| 5. Timeline reels | What happens day by day after quitting, per addiction | not set | `tracks/5-timeline-reels.md` |
 
 Ideas he liked that wait for a reel: `ideas.md`.
 
-Reels often point at the quit tools. He makes the tools ready before the reels go out: "all reels should
-point at tools, and i will make them ready before i release the reels" (2026-11-27).
+## How these docs are kept (for Claude)
 
-## Competitors to beat
+Built 2026-11-30 from research on what makes an agent follow its docs (`~/research/content-docs-research/`, private).
 
-His picks (2026-11-26): #1 a quit-porn app, #2 a porn-quit creator, #3 a men's identity coach whose website tools
-he tried ("there's something real in the way this guy approaches it"), #4 added 2026-11-27 (CN1-3). His rule: post
-at least as many videos a week as they do, in better quality. Files and the weekly post count:
-`~/research/competitors/` (private).
+- **One fact, one home.** Status only in `board.md`. What he wants in every reel only in `asks.md`; per track only in
+  the track file; per reel only in the reel's `BRIEF.md`. A line never lives in two places.
+- **Each line is an instruction a newcomer can act on**: what to do, why, and his words with what he was looking
+  at. A code like (R16-4) only finds the full note; never write a line whose meaning sits behind a code.
+- **A note reaches only as far as he says**: this spot, this reel, or every reel (`process.md` step 9). Never widen
+  it. A new line replaces the old line on the same thing; two versions never stand side by side.
+- **Claude's own ideas are marked (Claude)** and are never written as his.
+- **No history in these files.** What happened in old rounds lives in `notes-history.md` and git.
+- **Size caps**: this file and `asks.md` about 100 lines each; `process.md`, `checks.md` about 100; `board.md` 40;
+  a track file 60; a brief 80. Over the cap: cut or merge before adding.
+- **Prune once a month**, and after a big change test the docs: give a fresh agent 3 typical jobs and check which
+  files it reads and which asks it follows.
 
-## Where things are
+## Where private things are
 
-- His notes, word for word: `~/research/content/notes-history.md` (private).
-- Strategy that must stay out of this public repo (selling offer, copying approach, names behind the
-  codes used here): `~/research/content-strategy/` (private).
-- Content research: `~/research/content-experts/playbook.md` (private; index in `00-master.md` there). (Claude)
-  Read it before designing a piece. It holds checked rules from expert interviews, each with how many experts
-  really said it. Its "We do" lines are Claude's ideas; his words and standing asks win. The real choices
-  between experts are his, on the page "Your Content Choices" https://claude.ai/artifact/RT2b5BbxVw6zwvzLKf5v7m
-  (2026-11-30, waits for his picks).
-- Approved scripts: `~/.cache/daygame-research/content/approved/`.
-- Name and look: `docs/product/look.md`. Anything published says 10K Days Club.
-</content>
-</invoke>
+- His notes, word for word: `~/research/content/notes-history.md`. Pages to read: `~/.cache/daygame-research/content/pages.md`.
+- One `BRIEF.md` per piece, in its folder (paths on `board.md`). Good and bad examples he judged:
+  `~/.cache/daygame-research/content/examples.md`.
+- Research: `~/research/content-experts/` (expert rules), `~/research/content-process-research/` (how others work),
+  `~/research/content-docs-research/` (how these docs are built), `~/research/competitors/`.

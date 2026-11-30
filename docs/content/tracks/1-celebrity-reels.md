@@ -1,39 +1,42 @@
 # Track 1: celebrity reels
 
-Real celebrity quit clips, re-cut and made ours: entertainment that draws people in. 10-20% of posts.
-Folder: `~/.cache/daygame-research/celeb-reels/`. Real names behind the codes here: `~/research/content-strategy/codes.md` (private).
-Copying approach and risk notes: `~/research/content-strategy/track-1.md` (private).
+Real celebrity quit clips, re-cut and made ours: entertainment that draws people in. 10-20% of posts (his, 2026-11-22).
+Status: `../board.md`. Folder: `~/.cache/daygame-research/celeb-reels/`, one subfolder per reel (Reel B:
+`reel-b/BRIEF.md`). Clips already scouted for new reels (athletes, actors; checked against captions):
+`celeb-reels/next-candidates-2026-11-27/`. Names behind the codes here, and the copying approach:
+`~/research/content-strategy/` (private).
 
-## Now
+## The look (start every celebrity reel from this)
 
-**Reel B** (five stars who quit drinking or drugs; 1:17). Round 16 page "Reel B Round 16"
-https://claude.ai/artifact/TKEVt7nvDk9KU7GwhutSTv, marked by him 2026-11-28 (R17-1..8). Next: round 17 acts on them.
-- Career clips: "a little longer, and then a little fewer ... we dont want to stress the viewer, but just keep it entertaining" (some clips were already long enough).
-- Length and payoff: "it seems a little long? seems like we may need more of a payoff?" He in a circle while the five are shown, "like we had afgreed".
-- Captions: "either A or B" (2-3 words at a time, or one word). In close-ups: under the chin, "better to not have it jump a crazy amount".
-- Music: very quiet under each man is "probably the best", not a rule for every celebrity reel.
-- His picture: the little circle; the photo quality is bad and he will fix it; the call to action must take him little or no time.
-- Ending: the "why" they quit is missing; he wants it more emotional, e.g. "no one deserves to live in constant battle with themselves. Comment QUIT and I will work with you for free".
-- Cuts: "I cannot tell anything from these clips": don't ask him to judge cuts from clips.
-- For posting: Instagram's own music ("Sounds good", R13-3). Music M2-M5 are Kevin MacLeod, CC BY 4.0: the post needs a credit line.
-- Files: `r16/` (NOTES.md, CHECKS.md, LIKES.md), `out16/`, page code `code/build_page17.py`.
+His 👍 on p-look (28 Nov): one look for the track, decided once; "The next celebrity reel starts there, and round 1
+never re-decides them". Numbers from the caption study of 467 clip reels (`celeb-reels/r16/capstudy/`).
 
-**Next reels (nothing built):**
-- A celebrity talks, we show something else over it (his, 2026-11-26), after Reel B. Which reel it came from: `~/research/competitors/README.md`.
-- Celebrities who died of addiction (R16-3): "seems like it could be a style. We would probably need to find our own song" (CJ1-6). Research: `~/.cache/daygame-research/content/night-2026-11-28/contentjobs/3-celebs-died.md`.
-- Actor interview P (CJ1-7): "look at how he is defining himself as the addict. Thoughts create reality", with his face popping up to comment. "[P] is deinmitely good enough to use" (CJ1-15).
-- His view on risk: "everything can be used, and i am not against posting something edgy at all" (CN1-5). "we have to test out if we get copyrighted, we should ofc never say a wrong death" (CJ1-18).
-- Candidate clips: `next-candidates-2026-11-27/`. Show him links or clips, never only names (CJ1-15, CJ1-17).
+| Part | Setting | Source |
+|---|---|---|
+| Frame | Full 9:16, no box, no black bars | "it is just a little box. This is not what i meant" (R16-1, Reel B) |
+| Top line | One line naming who and what, on from the first frame to the end | "the note on top, those we need to have as very important" (B, Reel B) |
+| Captions | **Open: his pick of A or B** (p-look). A: 2-3 words, white caps, Montserrat ExtraBold 76 px, black outline, soft shadow. B: one word at a time, 84 px, pops in (`r16/capstyles/m_A.json`, `m_B.json`) | On Reel B: "either A or B seems best to me, at least for these clips here" (R17-3) |
+| Caption place | Near the middle, off eyes, nose and mouth; under the chin is fine in close-ups; may move a little per clip | R10-1, R11-1; "I am not against the caption moving around a bit, depending on the clip" (R16-4); "better to not have it jump a crazy amount, and it is fine that it is covering his chin like this" (R17-4) |
+| Names | Each person named, long enough to read; anywhere on screen | "keep their name on screen for a little longer" (E1_full); "The superstar name can go whereever" (R10-1) |
+| Sources | None on screen | "dont show" (R16-7) |
+| Music | For now, not forever: very quiet under talking. Posted with Instagram's own music | p-look card: "best for now, not forever"; R17-5; "Sounds good" (R13-3) |
+| Ending | His face in a small circle with the comment line | "i think i like the little circle most" (R17-6) |
+| Length | 45-85 s for most | "no fixed number, but somewhere in 45-85 sec for MOST videos seem right" (RS-Q2) |
 
-## His standing asks for this track
+## Asks for this track
 
-- Length "somewhere in 45-85 sec for MOST videos", no fixed number (RS-Q2).
-- Start from the clip's own viral posts: "i should view the top performing reels of these clips (particularly when we choose celebrities, because in these, we will always use a viral clip as the foundation of what we're doing)" (R16-2). Put them on his first page for a new reel.
-- Framing: full screen 9:16; the square in a black frame was wrong (R16-1). Caption look: one method he picks from the caption study (R16-4), "I am not against the caption moving around a bit, depending on the clip".
-- Sources: none on screen ("dont show", R16-7). Captions near the middle, never on a face (R10-1, R11-1). Names anywhere; name each person, long enough to read (B, E1_full). Put the top line over the competitor's logo spot (R5-V1).
-- Cuts: no cut may start or end inside a word, not even a word that runs on ("You need to get clearer on the cuts", R12-1). Check every cut on the sound itself, not only on word timings. Pace: "a little more snappy" (R12-2). (Claude, he judges) trim pauses over ~0.3 s inside one speaker.
-- Inserts long enough to make sense (R3-4). Hunt wide for footage: "tangentially relevant, like some1 saying the same thing" (RS-U2). Tools he liked: a quick compilation of people saying the same thing (R5-S11), another camera angle, pictures framing the interview, kept short, animations (RS-U6). A toolbox, then several versions (R4-1).
-- No same people in reels released close together (R6-page).
-- Tell him the risk of each project (RS-Q4).
-</content>
-</invoke>
+- **Start from a clip that already went viral**, and put its top-performing posts on his first page: "in the future
+  when we make reels that are drawing inspiration from somewhere, i should view the top performing reels of these clips
+  (particularly when we choose celebrities, because in these, we will always use a viral clip as the foundation of what
+  we're doing)" (R16-2).
+- **Hunt wide for footage and use a toolbox**, then make several versions: "i want you to have atool box, and then make
+  several versions from using that toolbox" (R4-1); "find things that are tangentially relevant, like some1 saying the
+  same thing" (RS-U2); "A quick compilation of celebrities saying the same thing is i feel like a 'tool' that we can
+  often use" (R5-S11).
+- **Text sits over moving pictures**, not on dark word cards; he found the plain black cards boring (round 2 verdict,
+  2026-11-21, summary).
+- **Steal like an artist, not just steal**: "i also need to have some way to determine how much these are like other
+  viral clips ... We want to steal like an artist, not just steal" (R6-page). Measure with `copyscore.py`.
+- **No same people in reels released close together** (R6-page).
+- **Tell him the risk of each project**: "you should notice me about the risk of various projects or parts of a
+  project, so i know what were saying yes to" (RS-Q4).

@@ -1,0 +1,39 @@
+# Board: where every piece stands
+
+The one place for status. One row per piece; update the row when its round changes, delete it when the piece is
+posted or dropped. Each piece's brief: `~/.cache/daygame-research/<folder>/BRIEF.md` (private), folder as in the last
+column. A new reel gets its own folder and brief first. "Done %" = his "How done is this?" score on the round page.
+
+## In progress
+
+| Track | Piece | Last round, his verdict | Done % | Next step | Waits on | Folder |
+|---|---|---|---|---|---|---|
+| 1 | Reel B (five stars who quit drinking or drugs, 1:17) | Round 16, marked 28 Nov (R17-*): some career clips longer and fewer; "it seems a little long? seems like we may need more of a payoff?"; the "why" they quit is missing | not scored yet | Round 17 | Claude | `celeb-reels/reel-b/` |
+| 2 | Outvoted (his voice and face, the blocks film) | Round 5: "horrible iteration" (M28-1); no holder for the blocks chosen | not scored yet | New script pass, then stills | Claude | `content/reel-outvoted/` |
+| 2 | Same Night (beliefs decide how quitting feels, 0:45) | Round 7 (SN7-*): bad cut at 0:40; his "s" too sharp; closing pair's reframes shorter or different, with variants | not scored yet | His re-record, then round 8 | Him (record) | `content/reel-beliefs/` |
+| 2 | Snow Globe (weed: grooves in the brain) | Round 1: "about 40-50% done" (M28-3); physics wrong; story gave no way out | not scored yet | A word script for him to read (SG1-1) | Claude | `content/reel-snowglobe/` |
+| 2 | Seven Traps (his hand, 7 thinking traps) | Round 1 (ST1-*): seven traps OK as a start; hook rewrite; his hand still to be filmed | not scored yet | His hand film, then new scripts | Him (film) | `content/reel-traps/` |
+| 3 | Tier list ("ranking excuses") | Round 2 (CJ1-*): cells picked, more funny cells wanted | not scored yet | New cells beside the old, pinned comment shown in place | Claude | `content/track3-tierlist/` |
+| 5 | Weed timeline | Round 2, marked 30 Nov (WT2-1): reel A without its end card; 👍 caption A | not scored yet | Drop reel A's end card; ask about B and C; post when the weed tools are live | Claude, then weed tools | `content/reel-weed-timeline/` |
+
+## Not started, his ideas
+
+- An actor interview with his comment on "defining himself as the addict" (CJ1-7: "look at how he is defining himself as the addict. Thoughts create reality"; "[P] is deinmitely good
+  enough to use", CJ1-15; the name is in `~/research/content-strategy/codes.md`). Track 1. Other celebrity ideas: `ideas.md`.
+- Timeline reels for the other addictions (his: "lets copy this for all addictions"). Track 5.
+- Selling reels: wait for his offer and price. Track 4.
+- Video 01, "The one thing": back burner until the Life Mastery page is done (his, 2026-11-27). Script v4 "decently
+  approved" (2026-11-19), his take recorded 2026-11-27 (7:11-9:51). Files: `~/.cache/daygame-research/content/approved/`, `video-01/`.
+- Celebrity clip candidates found so far: `~/.cache/daygame-research/celeb-reels/next-candidates-2026-11-27/`.
+- More in `ideas.md`.
+
+## Process work (from his 👍)
+
+- Tool test: Blender, three.js and 3-4 others make the same short shot; he picks; then a monthly check (p-tools).
+- One look per track: the celebrity look is mostly set (see `tracks/1-celebrity-reels.md`); his caption pick (A or B)
+  is open. Own films: no look picked yet.
+
+## His live pages
+
+Pages that may still get his marks, with their keys: `~/.cache/daygame-research/content/pages.md` (private). Read
+new marks there at the start of every content session.

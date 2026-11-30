@@ -1,20 +1,20 @@
 # Track 5: timeline reels
 
 A short still or list reel: what happens day by day after quitting, one per addiction. Share of posts not set.
-His words (2026-11-26, on a 7 s "alcohol leaves your body on this timeline" list reel, page "Viral Quit Reels"):
-"Yes, lets copy this for all addictions. Should be easy enough. Feels like a different track of content, like a
-number 5 or so". On a cartoon timeline reel about porn: "also a decent format".
-Confirmed 2026-11-28: "it is its own track yes".
-Folders under `~/.cache/daygame-research/content/`.
+His (2026-11-26, on a 7 s "alcohol leaves your body on this timeline" reel): "Yes, lets copy this for all addictions.
+Should be easy enough. Feels like a different track of content, like a number 5 or so". Confirmed 2026-11-28: "it is
+its own track yes". Status: `../board.md`. Folders: `~/.cache/daygame-research/content/reel-*-timeline/`.
 
-## Now
+## The look
 
-**Weed timeline** (what happens day by day after quitting weed, still reels). Round 2 page https://claude.ai/artifact/NAG8KTYes4CESEwYjFua9f: no marks yet.
-- Round 1: A and B "pretty much good to just be posted as is ... on brand"; B "can be an a b c test"; he likes the 2-second end card. Careful with study-specific facts: "the 73 days ... is not really a real fact" (WT1-4).
-- Files: `reel-weed-timeline/round2/` (NOTES.md, `build/rows.py` holds every row with its sources).
+From the weed timeline (round 1): the list look (A) and the day rail (B) are both "pretty much good to just be posted
+as is ... on brand" (WT1-1); B "Can be an a b c test" (WT1-2). Reel A drops its end card (his round-2 note on reel A,
+in the weed brief). (Claude: his reason, that people keep seeing the day by day, may fit every timeline reel; ask.)
 
-Next: the same reel for the other addictions once the weed one is settled.
+## Asks for this track
 
-## His standing asks for this track
-
-- Only facts that hold for most people, with who was counted; careful with numbers from one study (WT1-4).
+- **Only facts that hold for most people, with who was counted.** On the weed timeline: "the 73 days, is not really a
+  real fact ... many people will be like 'but i cannot quit for just 2 days'" (WT1-4). Each row's sources live in the
+  reel's `rows.py`.
+- **More research than one pass**: "What i would want now, is that we have like 2 agents or so, research more, think
+  more. Maybe use reddit or whatever for other facts" (WT1-4).
