@@ -33,8 +33,8 @@ column. A new reel gets its own folder and brief first. "Done %" = his "How done
 - Tool test: Blender, three.js and 3-4 others make the same short shot; he picks; then a monthly check (p-tools).
 - One look per track: the celebrity look is mostly set (see `tracks/1-celebrity-reels.md`); his caption pick (A or B)
   is open. Own films: a shared base of colours and animation style, not written yet (`tracks/2-own-films.md`).
-- Not started: `sound.md`, one fixed way for music and sound effects, heard by him on a page first (CD1-2); a
-  private GitHub repo with a backup for the text files only, no videos (his 👍 on q-private, 30 Nov).
+- Sound method: `sound.md`, on his page "The Sound Method" (30 Nov), waits on his marks (CD1-2). Not started: a
+  private GitHub repo backing up the text files only, no videos (his 👍 on q-private, 30 Nov).
 
 ## His live pages
 

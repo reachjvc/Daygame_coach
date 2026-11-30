@@ -16,6 +16,7 @@ all content. Read it first, every content session.
 |---|---|
 | Write a brief or a script | the track file in `tracks/`, the reel's `BRIEF.md`, the track's part of `~/.cache/daygame-research/content/examples.md`, and `~/research/content-experts/playbook.md` (expert rules, cite them by number) |
 | Build or edit a reel | the track file (its look), the reel's `BRIEF.md`, the track's part of `examples.md` (watch them), `checks.md` |
+| Add music or sound effects to a reel | `sound.md` (one fixed way; its tool mixes every reel) |
 | Build a page for him | `asks.md` "His review pages", and memory note `artifact-pages` |
 | Sort his notes after a round | `process.md` step 9 |
 | A night round (his prompt names one piece) | `process.md` "A night round" |

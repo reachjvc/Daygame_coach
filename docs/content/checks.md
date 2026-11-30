@@ -35,6 +35,8 @@ They carry old paths: copy a tool into the reel's folder, point it at the new fi
 
 - Whole reel about -14 LUFS, true peak at most -1 dB. Same Night's whole mix is -17 LUFS, his 👍 (r7-lv-17) after
   "still too loud" (SN6-2).
+- Music and effects are mixed by the tool in `sound.md`; its report says PASS and `words.py` hears the same words in
+  the mix as in the voice alone (Claude's proposal, 2026-11-30; he has not heard it yet).
 - Music under talking: print the gap to his voice per 0.25 s and the smallest gap. Start low (Reel B: 13-18 dB under on
   the clips' own viral posts, and he 👍'd the "Very quiet" card: "this is probably the best", R17-5). No jump over 3 dB while someone talks (**report**).
 - No sound playing twice (the "echo" of R15-1): `echo.py`.
