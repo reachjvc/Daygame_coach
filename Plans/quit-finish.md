@@ -1,7 +1,9 @@
 # Quit tools: finish them one by one
 
-**Status 2026-11-28:** 13 nicotine tools are live. None is "done" yet. Being built now: a fix round on all 13
-(from the bug hunt of 2026-11-27) and your yeses of 2026-11-28 (B4, B2, question 5, question 8). Our own belief
+**Status 2026-11-30:** 13 nicotine tools are live. None is "done" yet. The fix round on all 13 (from the bug hunt
+of 2026-11-27, plus your yeses B2 and question 5) stopped on 2026-11-28: only the slip fix went live (a6102076); the
+rest sits unshipped and unchecked in the worktree `~/.cache/daygame-research/quit-fixes-1128` (66 changed files).
+B4 is live. Your look check of every screen, phone and computer: the "Quit Tools Look" page (see "Now"). Our own belief
 tool has a clickable draft that waits for your picks. Your next moves: see "Now".
 
 ## What this is
@@ -87,9 +89,14 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
+- 2026-11-30, his ask: "make a page where i can look at it, as if it was both on browser and phone, swapping around.
+  then ill give my comments". Page "Quit Tools Look" https://claude.ai/artifact/NLN93X9Ym5xvfyp2TSdtsV: 95 screens of
+  the live site (signed out) plus the belief tool draft, each in a phone and a browser frame, 👍 + notes per screen
+  and per tool (db `notes/<tool>-<key>`, `thumbs/<...>`, whole tool `tool-<id>`). Read his marks before any quit
+  fix. It replaces the quit notes board below (that board never got a note). Rebuild after changes: see "Where things are".
 - Next step for Claude: put the untried tools on a coming day of the daily page, a few per day, with the link
   and "say done or tell Claude what's wrong" (Claude's proposal).
-- When you leave a note: read the notes board first, fix only that tool, re-check it, ask you again.
+- When you leave a note: read the Quit Tools Look page first, fix only that tool, re-check it, ask you again.
 - When you say "done": add the tool id to `src/quit/data/finished.json` and write the date and your words in the
   table above.
 
@@ -163,7 +170,10 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
   `src/vice/blackbox/`, tests in `tests/unit/quit/` and `tests/e2e/quit/`.
 - Content rules: `docs/research/addiction-one-pagers/RULEBOOK.md`; private appendix
   `~/.cache/daygame-research/one-pagers-v2/rulebook-private.md`. Source data: `docs/research/addiction-one-pagers/08-v3/`.
-- Your pages: daily page https://claude.ai/artifact/FJPtUMkjkJnEtwvn5J6M1t; quit notes board
+- Quit Tools Look page (his look notes): source `~/.cache/daygame-research/quit-look/` (BRIEF.md, `capture.mjs`,
+  one flow per tool in `flows/`, `build.py`, `test.cjs`). Re-shoot a tool: `flock browser.lock node capture.mjs <id>`,
+  then `python3 build.py`, `node test.cjs`, copy `page/` to the scratchpad and publish to the same URL.
+- Your pages: daily page https://claude.ai/artifact/FJPtUMkjkJnEtwvn5J6M1t; old quit notes board (unused, replaced)
   https://claude.ai/artifact/E2ThcB2qrCmcbCyJVhVdDJ (source `~/.cache/daygame-research/quit-finish/board/`);
   belief tools look page https://claude.ai/artifact/AdANNvEXV3dMFoZsC3WrtF; our belief tool, clickable draft
   https://claude.ai/artifact/6D37ACGmteUj5e3A8eTJki (`~/.cache/daygame-research/quit-copy/beliefs/tool/v1/`, `v2/`);
