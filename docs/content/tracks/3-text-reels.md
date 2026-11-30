@@ -5,7 +5,13 @@ Share of posts not set. Status: `../board.md`. Folders: `~/.cache/daygame-resear
 
 ## The look
 
-Not set yet. The tier list is the first one (`content/track3-tierlist/BRIEF.md`).
+Not set yet. The tier list is the first one: its numbers, and the colour choice he still has open, are in
+`content/track3-tierlist/BRIEF.md`.
+
+(Claude) Every text reel stays clear of Instagram's own screen parts. On a 1080x1920 picture: nothing of ours above
+y 215 (top bar), below y 1715 (name and caption), or right of x 915 below y 1030 (the buttons). Measured from
+Instagram's own picture of the Reels screen on 2026-11-30, so an estimate; the profile grid shows y 240-1680. The end
+card sits at the top for that reason. Source: `content/track3-tierlist/r3/research/C-instagram.md` (private).
 
 ## Asks for this track
 
