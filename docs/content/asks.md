@@ -18,12 +18,17 @@ the ones he was asked about. Good and bad examples: `~/.cache/daygame-research/c
   makes sense" (RS-U6, on how we work, 2026-11-21).
 - **Deliver what the opening promises.** He said it on two reels: "remember that we have to deliver on the promise"
   (SG1-6, Snow Globe hooks) and "I am not sure we actually deliver on the promise" (B, Reel B).
+- **Answer the question the reel raises and give the way out.** On Snow Globe: "you only half explained it, but did
+  not give a solution" (SG1-1); asked if this holds for every reel: "also always true" (CD1-4).
 - **Be specific.** "'celebrities' or 'how [a rock star] and 4 other superstars quit drugs' is better than the
   nondescript 'people'" (chat 2026-11-23, Reel B top line, where he asked for "some good rules for how you approach
   this"). On an article: "the specificity of the example makes it good" (art1).
 - **Every line adds something.** On an article: no "short sentences that do not really add value or depth or
   practicality"; get to "the nitty gritty of what to actaully do" (art9). (Claude: the same test fits scripts.)
 - **Only true claims**: "is this actually true, or something you made up?" (art9). Say which claims were checked.
+  Only facts that hold for most people; never bend a source into an oddly exact claim. On the weed timeline: "the 73
+  days, is not really a real fact" (WT1-4); for every reel: "yes thats just an example of you trying to warp something
+  to something really specific that does not really make sense" (CD1-5).
 - **Only beliefs he holds go in his mouth**: "did i agree to brain is fate? does not seem like a belief i have ever
   thumbsed up" (SN7-13). No "effortless" promise: "you need to be able to take some hardship, which then means that the
   hardship will be very little" (SN7-14). He himself suggested "i know it can be easy" (SN7-8).
@@ -40,7 +45,9 @@ the ones he was asked about. Good and bad examples: `~/.cache/daygame-research/c
 - **He appears in many reels, in ways that are quick to film**: "we want to generally design a process where it is easy
   for me to appear" (RS-Q6).
 - **Reuse the face-circle ending**: "It works well with the pop up of me in a circle, so we should note this as a method
-  that we can use always" (SN5-endC, Same Night).
+  that we can use always" (SN5-endC, Same Night). It never pops in and out for no reason: "we need to not have it pop
+  in and out for no reason here" (SN7-16); for every reel: "it should never do what it did in that one instnace,
+  because it was nonsensical" (CD1-6).
 - **His real voice.** A computer voice only to show what could be said before he records, labelled: "i dont like that
   youve used a computer voice" (OR4-1); "fine for showcasing what COULD be said" (chg-0).
 - **Cut the breathing out of his voice where possible** (2026-11-19 and 11-20, summary of his words).
@@ -51,6 +58,12 @@ the ones he was asked about. Good and bad examples: `~/.cache/daygame-research/c
   Same Night 0:40). After the celebrity reels' round 2 he called chopped words the biggest mistake (2026-11-21,
   summary). Measured before he looks: `checks.md`.
 - **Captions short and sharp**: "could be shorter and sharper, and this goes for all of your captions" (R5-O11).
+- **Music and sound effects: one fixed way, used in every reel.** "music and sound effects are 100% general. We just
+  need to find the right level / use of these ... perhaps its own document, as a "tool" we will use repeatedly, i.e. we
+  should find a way of doing it, and always stick to that way of doing it" (CD1-2). Until `sound.md` exists: low under
+  his voice (Reel B "the music is too loud"; Same Night "everything needs to be volume adjusted downwards a bit").
+- **Zoom or bounce only when it means something**: "i dont mean to never zoom in and out, but it has to make sense"
+  (Outvoted Morning); for every reel: "yes, again, the zoom and bounce was just very weird" (CD1-7).
 - **Physical things move like real things**: "these animations should check for the physics of things to be correct"
   (SG1-1, the sled jump).
 - **No AI still paintings with a slow zoom or pan, and no paid AI tools** (his rule after the first night run,
@@ -81,13 +94,3 @@ the ones he was asked about. Good and bad examples: `~/.cache/daygame-research/c
   card at a time with a moving bar.)
 - **Publish a new version only while he is away from the page**; a republish "reset what i was doing" (loop 3).
 - **Ask each vote once**: "why am i voting this here too?" (R13-2). New options for a still-open choice are fine.
-
-## Said on one reel: does it reach further? (asked 2026-11-30, page "Your Content Docs")
-
-Until he answers, each holds for its reel only (in its brief). Use them as hints elsewhere, never as rules.
-- Music and sound effects low under talking: Reel B (R14-1, R16-5, R17-5) and Same Night (SN6-4, SN6-5).
-- Endings with more punch, not AI-sounding: Reel B ("I hate the AI soundingness of this", chat 2026-11-22; E1_full).
-- Answer the question the reel raises and give the way out: Snow Globe (SG1-1).
-- Only facts that hold for most people; careful with one study's number: weed timeline (WT1-4).
-- The face circle never pops in and out for no reason: Same Night (SN7-16).
-- Zoom only when it means something; no bouncing blocks: Outvoted (Outvoted Morning, q1-v2b).

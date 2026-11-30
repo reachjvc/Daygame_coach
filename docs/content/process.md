@@ -66,6 +66,22 @@ The steps every reel goes through, in order. What he wants in the reel itself: `
 - Keep a list of unused animations we might want later, and clean it up now and then (PF1-9). Ideas he liked that
   wait for a reel: `ideas.md`.
 
+## A night round (one chat per piece)
+
+He starts one chat per piece before bed and wants to wake up to something he can see. His prompt names the piece and
+points here. Model and effort: Fable 5.2 on high (Claude's pick, 2026-11-30).
+- **Start** with `README.md` steps 1-3, but read his marks only on your own piece's pages. Several chats run at once.
+- **Stay in your lane.** Change files only in your piece's folder. In shared files (`board.md`, `pages.md`,
+  `notes-history.md`, `ideas.md`) change only your own row or add your own section, and re-read right before each edit.
+- **He is asleep: never stop to ask.** Unsure what a note meant: build both readings and let him pick on the page.
+  His calls (money, his story, his words, filming) go on the page as questions; build everything else.
+- **Use the whole night.** Run the open steps above for this piece to the end, with the checks and the fresh reviewer.
+  Long renders run in the background through the GPU gate and wake you. Done early: more of the options he asked for,
+  on the same piece.
+- **Morning**: one page per piece (`asks.md`, "His review pages"), added at the top of `pages.md`, your board row
+  updated, one PushNotification when the page is up. Last message: what is on the page and what waits for him, link last.
+- **Repo docs** you changed go to main from your own worktree with `node scripts/ship.mjs` (`docs/tech.md`).
+
 ## Nights and the PC
 
 - Evening: Claude builds; night: the graphics card renders, with more queued than the night can finish. Only reels

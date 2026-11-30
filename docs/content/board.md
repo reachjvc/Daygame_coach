@@ -8,11 +8,11 @@ column. A new reel gets its own folder and brief first. "Done %" = his "How done
 
 | Track | Piece | Last round, his verdict | Done % | Next step | Waits on | Folder |
 |---|---|---|---|---|---|---|
-| 1 | Reel B (five stars who quit drinking or drugs, 1:17) | Round 16, marked 28 Nov (R17-*): some career clips longer and fewer; "it seems a little long? seems like we may need more of a payoff?"; the "why" they quit is missing | not scored yet | Round 17 | Claude | `celeb-reels/reel-b/` |
-| 2 | Outvoted (his voice and face, the blocks film) | Round 5: "horrible iteration" (M28-1); no holder for the blocks chosen | not scored yet | New script pass, then stills | Claude | `content/reel-outvoted/` |
-| 2 | Same Night (beliefs decide how quitting feels, 0:45) | Round 7 (SN7-*): bad cut at 0:40; his "s" too sharp; closing pair's reframes shorter or different, with variants | not scored yet | His re-record, then round 8 | Him (record) | `content/reel-beliefs/` |
-| 2 | Snow Globe (weed: grooves in the brain) | Round 1: "about 40-50% done" (M28-3); physics wrong; story gave no way out | not scored yet | A word script for him to read (SG1-1) | Claude | `content/reel-snowglobe/` |
-| 2 | Seven Traps (his hand, 7 thinking traps) | Round 1 (ST1-*): seven traps OK as a start; hook rewrite; his hand still to be filmed | not scored yet | His hand film, then new scripts | Him (film) | `content/reel-traps/` |
+| 1 | Reel B (five stars who quit drinking or drugs, 1:17) | Round 16, marked 28 Nov (R17-*): some career clips longer and fewer; "it seems a little long? seems like we may need more of a payoff?"; the "why" they quit is missing | not scored yet | Round 17: finish it (his 👍 on q-restart, 30 Nov) | Claude | `celeb-reels/reel-b/` |
+| 2 | Outvoted (his voice and face, the blocks film) | Round 5: "horrible iteration" (M28-1); no holder for the blocks chosen | not scored yet | Full script in the first script batch (q-restart 👍), keep the blocks; then his recording day | Claude | `content/reel-outvoted/` |
+| 2 | Same Night (beliefs decide how quitting feels, 0:45) | Round 7 (SN7-*): bad cut at 0:40; his "s" too sharp; closing pair's reframes shorter or different, with variants | not scored yet | Full script in the first script batch (q-restart 👍), keep the paper look; then he re-records ("i will re-record", CC2-1) | Claude | `content/reel-beliefs/` |
+| 2 | Snow Globe (weed: grooves in the brain) | Round 1: "about 40-50% done" (M28-3); physics wrong; story gave no way out | not scored yet | Full script in the first script batch (SG1-1, q-restart 👍); physics and story first (CD1-10) | Claude | `content/reel-snowglobe/` |
+| 2 | Seven Traps (his hand, 7 thinking traps) | Round 1 (ST1-*): seven traps OK as a start; hook rewrite; his hand still to be filmed | not scored yet | Full script in the first script batch (q-restart 👍), keep the quest scroll; his hand filmed on the recording day | Claude | `content/reel-traps/` |
 | 3 | Tier list ("ranking excuses") | Round 2 (CJ1-*): cells picked, more funny cells wanted | not scored yet | New cells beside the old, pinned comment shown in place | Claude | `content/track3-tierlist/` |
 | 5 | Weed timeline | Round 2, marked 30 Nov (WT2-1): reel A without its end card; 👍 caption A | not scored yet | Drop reel A's end card; ask about B and C; post when the weed tools are live | Claude, then weed tools | `content/reel-weed-timeline/` |
 
@@ -31,7 +31,9 @@ column. A new reel gets its own folder and brief first. "Done %" = his "How done
 
 - Tool test: Blender, three.js and 3-4 others make the same short shot; he picks; then a monthly check (p-tools).
 - One look per track: the celebrity look is mostly set (see `tracks/1-celebrity-reels.md`); his caption pick (A or B)
-  is open. Own films: no look picked yet.
+  is open. Own films: a shared base of colours and animation style, not written yet (`tracks/2-own-films.md`).
+- Not started: `sound.md`, one fixed way for music and sound effects, heard by him on a page first (CD1-2); a
+  private GitHub repo with a backup for the text files only, no videos (his 👍 on q-private, 30 Nov).
 
 ## His live pages
 

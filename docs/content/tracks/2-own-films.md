@@ -6,13 +6,11 @@ after the other tracks (Claude's reading; he set only Tracks 1 and 4). Status: `
 
 ## The look
 
-**Open, asked 2026-11-30: one look for all own films, or one per film?** His words point both ways:
-- His 👍 on p-look (28 Nov): "One look per track, decided once ... Our own films get the same once you pick."
-- 21 Nov, on the Outvoted blocks: "i dotn want us to now say that we always use wooden blocks or something like that in
-  our content creation. That is not really the strategy. But this thign of short clips, multiple variants, larger
-  creativity."
-- 20 Nov (summary): a fixed look fits a channel whose figures are the brand, "so that people understand what they get,
-  so we should have a look".
+**A shared base, not a fixed rule.** Asked whether all own films share one frame while each film's world changes:
+"yes, some shared base of what we do, but we have not yet found a rule, but definitely same colors, same way of
+animation style etc." (CD1-9, 2026-11-30). So: same colours and same animation style across own films; the blocks are
+not the rule ("i dotn want us to now say that we always use wooden blocks", 21 Nov). The base is not written down yet:
+build it from the looks below, show it to him, and write it here once he says yes.
 
 Looks he liked so far: the Outvoted blocks ("the blocks in the outvoted film, is the best 'style' ive seen yet",
 2026-11-21) and the Same Night paper with handwriting and his face in a circle ("i could definitely see this being a

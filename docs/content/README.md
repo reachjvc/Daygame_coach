@@ -18,6 +18,7 @@ all content. Read it first, every content session.
 | Build or edit a reel | the track file (its look), the reel's `BRIEF.md`, the track's part of `examples.md` (watch them), `checks.md` |
 | Build a page for him | `asks.md` "His review pages", and memory note `artifact-pages` |
 | Sort his notes after a round | `process.md` step 9 |
+| A night round (his prompt names one piece) | `process.md` "A night round" |
 | A celebrity reel | also `~/research/content-strategy/` (names behind the codes, copying approach; private) |
 | A selling reel | also `~/research/content-strategy/track-4.md` (private) |
 
@@ -34,6 +35,7 @@ all content. Read it first, every content session.
 | Post a mix of addictions from the start, not one addiction for the first 8 weeks | "multiple addictions" (CC1-1, 2026-11-30, asked "most reels on one addiction, or a mix of all?") |
 | Strangers pick between openings through Instagram trial reels | "we can let them pick" (CC1-3, 2026-11-30) |
 | Post on more apps than Instagram (TikTok, YouTube Shorts) | "yes lets post to multiple places" (CC1-4, 2026-11-30) |
+| Never write that AI helped make a reel. His older rule stays: no AI still paintings with a slow zoom or pan, no paid AI tools | "we wont be writing we used AI" (CC2-2, 2026-11-30) |
 | Post at least as many reels a week as the competitors, in better quality | 2026-11-26. Competitors by name: page "Reels Dashboard" https://claude.ai/artifact/NAWTjR6Ueyim4YTzyHjhfq and `~/research/competitors/` (private) |
 | Everything published says 10K Days Club | `docs/product/look.md` |
 

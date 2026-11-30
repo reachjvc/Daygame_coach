@@ -9,7 +9,8 @@ its own track yes". Status: `../board.md`. Folders: `~/.cache/daygame-research/c
 
 From the weed timeline (round 1): the list look (A) and the day rail (B) are both "pretty much good to just be posted
 as is ... on brand" (WT1-1); B "Can be an a b c test" (WT1-2). Reel A drops its end card (his round-2 note on reel A,
-in the weed brief). (Claude: his reason, that people keep seeing the day by day, may fit every timeline reel; ask.)
+in the weed brief). Not a rule for other timeline reels: "not saying it should never end on something, just in that
+instance i feel like it was better to not end on it" (CD1-8).
 
 ## Asks for this track
 
