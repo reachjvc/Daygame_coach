@@ -66,6 +66,7 @@ True now (checked on disk 2026-11-26):
 - One nightly job on his PC at 03:00 (`plan-backup.timer`, `scripts/backup/plan-backup.sh`) copies the life-plan tables only, encrypted, to the PC and OneDrive. It failed on 18 Nov and 24 Nov; a failure goes only to its log, so nobody is told. Nothing is ever deleted (his answer; auto-delete removed in a7ee20e7).
 - Time Log only, by hand: `npx tsx scripts/backup-timetrack.ts`. Put back: `scripts/restore-timetrack.ts` (dry run unless `--confirm`, never deletes, but overwrites every live row the file holds, so an old file undoes later edits). Try restores on the test database only.
 - Everything else has no copy yet, except old one-off dumps on his PC.
+- Content text files (his notes, reel briefs, content research; text only, no video, keys or passwords): copied each night at 03:30 by `content-backup.timer` on his PC into the private GitHub repo `content-notes-private` (his yes 2026-11-30). The script and what it copies: `~/content-backup/backup.sh`. Failures go only to `~/.content-backup.log`.
 
 Being built (his yes 2026-11-26, "lets go ahead with the entire plan"): each night GitHub copies the whole database with a read-only login, proves the copy row by row, locks it with a key only he holds; his PC keeps a copy and puts one on OneDrive. $0. A failure must reach his phone. Plan and status: `Plans/database-backups.md` (delete it when done, leave 2-3 lines here).
 
