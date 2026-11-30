@@ -51,7 +51,10 @@ decided". His verdict: "much higher quality, the things i needed to give
 feedback on was very clear too".
 
 1. **Story first.** Know what the reel is about and what it promises before any
-   animation (Same Night A1).
+   animation (Same Night A1). (Claude) Read the research playbook (`README.md`,
+   "Where things are") and name the rules the reel uses in its brief, by number.
+   When a reel is posted, keep those numbers next to its results, so our own
+   numbers show over time which rules work for us.
 2. **One whole reel, the trunk.** Variants are branches on its beats, also shown
    inside full-length reels: "What does not work is if we begin developing fruits
    or branches that are not connected to the tree" (chat, 2026-11-23). Asked to

@@ -60,8 +60,11 @@ at least as many videos a week as they do, in better quality. Files and the week
 - His notes, word for word: `~/research/content/notes-history.md` (private).
 - Strategy that must stay out of this public repo (selling offer, copying approach, names behind the
   codes used here): `~/research/content-strategy/` (private).
-- Content research: `~/research/content-experts/00-master.md` (private). (Claude) Read its top tips
-  before designing a piece. Its "Claude's suggestion" lines are Claude's ideas; where he has spoken, his words sit under them and win.
+- Content research: `~/research/content-experts/playbook.md` (private; index in `00-master.md` there). (Claude)
+  Read it before designing a piece. It holds checked rules from expert interviews, each with how many experts
+  really said it. Its "We do" lines are Claude's ideas; his words and standing asks win. The real choices
+  between experts are his, on the page "Your Content Choices" https://claude.ai/artifact/RT2b5BbxVw6zwvzLKf5v7m
+  (2026-11-30, waits for his picks).
 - Approved scripts: `~/.cache/daygame-research/content/approved/`.
 - Name and look: `docs/product/look.md`. Anything published says 10K Days Club.
 </content>
