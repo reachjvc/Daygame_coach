@@ -15,13 +15,15 @@ column. A new reel gets its own folder and brief first. "Done %" = his "How done
 | 2 | Seven Traps (his hand, 7 thinking traps) | Round 1 (ST1-*): seven traps OK as a start; hook rewrite; his hand still to be filmed | not scored yet | Two scripts written (first script batch): seven traps, and his sayings version (CJ1-9); his hand filmed on the recording day | his marks on the batch page | `content/reel-traps/` |
 | 2 | First script batch: the four scripts above plus five new ones (Don't Quit Yet, The 5% Thought, The 80% Rule, Three Sentences, Seven Sayings) | Round 1, page up 30 Nov night; not marked yet | not scored yet | Read his marks (picks, scores, notes); then one read-off page for the recording day; a new reel gets its folder and brief on his 👍 | him | `content/scripts-batch-1/` |
 | 3 | Tier list ("ranking excuses") | Round 3 is on his page since 30 Nov night, no marks yet: his round-2 cell moves are in, new cells to pick per row, 10 top pictures, an 8.4 s version and a 15.4 s one that shows the fix | not scored yet | Read his picks on the round 3 page, build the final reel from them | him, then the porn tools | `content/track3-tierlist/` |
-| 5 | Weed timeline | Round 2, marked 30 Nov (WT2-1): reel A without its end card; 👍 caption A | not scored yet | Drop reel A's end card; ask about B and C; post when the weed tools are live | Claude, then weed tools | `content/reel-weed-timeline/` |
+| 5 | Weed timeline | Round 3 is on his page since 30 Nov night, no marks yet: reel A without its end card (WT2-1 done); a second checker re-read every source (62 claims, 21 changed); four picks are his (the "2 days" line or a softer one, full or tighter wording, B's first line, an end card on B and C) | not scored yet | Read his picks, then render the final A, B and C once; post when the weed tools are live | him, then weed tools | `content/reel-weed-timeline/` |
+| 5 | Alcohol timeline | Round 1 is on his page since 30 Nov night, no marks yet: three reels in the weed look, 5 first lines, every row checked twice | not scored yet | Read his picks (first line; who the reel is for) and his notes on the rows | him, then alcohol tools | `content/reel-alcohol-timeline/` |
+| 5 | Nicotine timeline | Round 1 is on his page since 30 Nov night, no marks yet: three reels in the weed look, 5 first lines, 3 tool lines, every row checked twice | not scored yet | Read his picks (first line, tool line, one reel or one per product); the nicotine tools are live, so it can be posted first | him | `content/reel-nicotine-timeline/` |
 
 ## Not started, his ideas
 
 - An actor interview with his comment on "defining himself as the addict" (CJ1-7: "look at how he is defining himself as the addict. Thoughts create reality"; "[P] is deinmitely good
   enough to use", CJ1-15; the name is in `~/research/content-strategy/codes.md`). Track 1. Other celebrity ideas: `ideas.md`.
-- Timeline reels for the other addictions (his: "lets copy this for all addictions"). Track 5.
+- Timeline reels for porn and gaming (his: "lets copy this for all addictions"); weed, alcohol and nicotine are above. Track 5.
 - Selling reels: wait for his offer and price. Track 4.
 - Video 01, "The one thing": back burner until the Life Mastery page is done (his, 2026-11-27). Script v4 "decently
   approved" (2026-11-19), his take recorded 2026-11-27 (7:11-9:51). Files: `~/.cache/daygame-research/content/approved/`, `video-01/`.
