@@ -13,7 +13,8 @@ has said "Hard to make a rule for it, it depends on the animation" (NR2-3).
 
 Tools: `~/.cache/daygame-research/celeb-reels/code/` (`cutsafe.py`, `barscheck.py`, `copyscore.py`,
 `checklist_run.py`) and `celeb-reels/r15/code/` (`capcheck15.py`, `levels15.py`, `synccheck.py`, `echo.py`).
-They carry old paths: copy a tool into the reel's folder, point it at the new files, keep the method. Full history of each check:
+They carry old paths: copy a tool into the reel's folder, point it at the new files, keep the method. Newest full set, one script for every
+check here: `celeb-reels/reel-b/r17/code/checks17r.py` (+ `mkchecks.py`). Full history of each check:
 `~/.cache/daygame-research/content/archive-2026-11-30/REPEATS.md`.
 
 ## Joins and cuts (the final file, not the source)
@@ -53,6 +54,9 @@ They carry old paths: copy a tool into the reel's folder, point it at the new fi
 - Captions: one steady band; never on a face (eyes, nose, mouth); clear of the app's buttons on the right; same font
   and size on every caption. Per-track rules are in the track's look.
 - Words on screen spelled right and matching what is said; no stray labels left from older scenes (the DAY 4 leftover).
+- A caption or name label changes on the same frame as the picture. Subtitle times round to 1/100 s: round start and end down from
+  the frame's own time (Reel B round 17: five labels stayed one frame after the cut). Speech-to-text can skip seconds: stop the
+  build when a piece has under 60% of its words heard (seven captions piled up in 0.2 s).
 - His face circle stays for its whole planned span (no gap, no pop out and in at a join) and never covers words or key
   objects (`reel-outvoted/film/trunk-n24/b12/t/circle_check.py`).
 - Physics: from the scene data, attachments touch (under 1 mm), nothing passes through the floor, a jump follows a
