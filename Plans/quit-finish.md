@@ -1,10 +1,9 @@
 # Quit tools: finish them one by one
 
-**Status 2026-11-30:** 13 nicotine tools are live. None is "done" yet. The fix round on all 13 (from the bug hunt
-of 2026-11-27, plus your yeses B2 and question 5) stopped on 2026-11-28: only the slip fix went live (a6102076); the
-rest sits unshipped and unchecked in the worktree `~/.cache/daygame-research/quit-fixes-1128` (66 changed files).
-B4 is live. Your look check of every screen, phone and computer: the "Quit Tools Look" page (see "Now"). Our own belief
-tool has a clickable draft that waits for your picks. Your next moves: see "Now".
+**Status 2026-12-01:** 13 nicotine tools are live. None is "done" yet. Your notes of 30 Nov and 1 Dec (look page and
+the belief decision page) are applied in a clickable prototype of the whole flow, "Quit Flow, Start to Finish" (see
+"Now"); nothing on the live site changed. The 28 Nov fix round still sits unshipped in
+`~/.cache/daygame-research/quit-fixes-1128`. Your next move: click through the prototype and mark it.
 
 ## What this is
 
@@ -75,6 +74,10 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
     the situations, clickable per addiction.
   - tool r2's explainer page "is worth gold"; tool r4's guide and its guide to distortions: "take their words and things, then change things
     around strategically, then create a menu where everything seemlessly goes together".
+- Belief answers (2026-12-01, decision page): plain voice, long (about 150 words), extras "Try this", one line per
+  addiction, a fact, a last line; not your own voice for now. No source is named in the tool: "we steal like an
+  artist, while changing stuff around enough". One general answer for all addictions plus a line each. The 12 lies
+  test and "What it gives you" become one part called Beliefs; the other beliefs mostly follow Easy Way (30 Nov).
 - How to work (2026-11-19): "just work independently, or give me the very worst contenders here in text".
 - Studying real apps (2026-11-20): "I would prefer to not have to pay for any apps". You don't walk apps or fill
   forms yourself; throwaway inboxes are fine ("you can begin your work by using the throwaways").
@@ -88,6 +91,19 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
   2026-11-18 you said the one-pager is not the right frame for the tools. Are the pages still wanted? (check with him)
 
 ## Now
+
+**0. The whole flow as one prototype (2026-12-01).** Your ask: "make the changes, and let me see the tools as you've
+intended it from start to finish". Page "Quit Flow, Start to Finish" https://claude.ai/artifact/Ug6LyTzbZuAeSTPMjn9To8
+(phone/computer switch; per screen: what changed from your note, 👍, note; db `notes/<screen>`, `thumbs/<screen>`).
+- Order (Claude's proposal): pick the addiction, how you take it, how much (asked once), cost, Beliefs ("X helps me…"
+  then the other beliefs), your addiction timeline (story, 3 looks to pick from, tries), how people quit, quit date,
+  until day 1, if-then plan (built from Beliefs and the timeline), what you'll feel, then the daily home screen
+  (loops-rewired counter), craving, check-in, "Had a slip?", lesson.
+- Waiting for you there: which timeline look, the slip tool's name, the research's extra "helps me" cards (marked
+  "New?"), the 22 answers, and the nicotine-gum line in the craving tool (not in your 5 steps).
+- Ready for the live site once you agree: every "not checked for addiction" / "not tested" line rewritten (89 lines,
+  all addictions). It also needs `src/quit/validate.ts` and RULEBOOK rules 2–4 changed, which still demand the old
+  wording. Private file: `~/research/quit-flow-2026-12-01/how-stats.md`.
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
@@ -172,6 +188,10 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
   `src/vice/blackbox/`, tests in `tests/unit/quit/` and `tests/e2e/quit/`.
 - Content rules: `docs/research/addiction-one-pagers/RULEBOOK.md`; private appendix
   `~/.cache/daygame-research/one-pagers-v2/rulebook-private.md`. Source data: `docs/research/addiction-one-pagers/08-v3/`.
+- Quit Flow prototype: source `~/.cache/daygame-research/quit-flow/` (data/*.json, `app.js`, `build.py`, `test.cjs`).
+  Rebuild: `python3 build.py`, `node test.cjs`, copy `out/index.html` to the scratchpad and publish to the same URL.
+  Research behind it (private): `~/research/quit-flow-2026-12-01/` (craving and quit date in real apps, what quitters
+  say each addiction gives them plus 248 alternatives, the stats rewrite, the part-2 answers).
 - Quit Tools Look page (his look notes): source `~/.cache/daygame-research/quit-look/` (BRIEF.md, `capture.mjs`,
   one flow per tool in `flows/`, `build.py`, `test.cjs`). Re-shoot a tool: `flock browser.lock node capture.mjs <id>`,
   then `python3 build.py`, `node test.cjs`, copy `page/` to the scratchpad and publish to the same URL.
