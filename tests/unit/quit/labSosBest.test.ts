@@ -109,7 +109,7 @@ describe("bubble wrap", () => {
 })
 
 describe("help deck", () => {
-  const swap = (id: string, text: string) => ({ id, text, evidence: "none" as const, refs: [] })
+  const swap = (id: string, text: string) => ({ id, text, evidence: "advice" as const, refs: [] })
   it("puts responses first, adds swaps, never repeats a sentence", () => {
     const deck = buildDeck(
       [

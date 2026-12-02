@@ -23,7 +23,7 @@ function refOf(course: QuitSymptomCourse[], symptom: string, pmid: string): Quit
  * row, Bedi 2011 on the "cue-craving" row). Day 1 is the quit date.
  *  - hard: "peak within the first week" -> days 1 to 7.
  *  - fade: "within 10 days of quitting" -> days 8 to 10 (the days after the first week up to day 10).
- *  - cue: tested at days 7, 14 and 35 only; stronger at 35 than at 7 -> day 35 to the end of the calendar, marked as untested after 35.
+ *  - cue: tested at days 7, 14 and 35 only; stronger at 35 than at 7 -> day 35 to the end of the calendar; the study ran to day 35.
  */
 export function stretches(course: QuitSymptomCourse[], note: string): Stretch[] {
   return [
@@ -62,13 +62,13 @@ export function stretches(course: QuitSymptomCourse[], note: string): Stretch[] 
       from: 35,
       to: 42,
       title: "Around day 35: cravings set off by cues can still be strong",
-      line: "In a lab test, cue cravings were stronger at day 35 than at day 7. It says nothing about days 1 to 6.",
+      line: "In a lab test, cue cravings were stronger at day 35 than at day 7, while other withdrawal faded.",
       basis: {
         who: "Smokers of 10 or more a day, not trying to quit, paid to stay off cigarettes",
         n: "86",
-        design: "Lab study: four groups kept off 7, 14 or 35 days; three were tested once on their last day, one on days 7, 14 and 35. Nobody was tested at other days or after day 35.",
+        design: "Lab study: four groups kept off 7, 14 or 35 days; three had one cue test on their last day, one on days 7, 14 and 35.",
         when: "Published 2011",
-        caveat: "Only days 7, 14 and 35 were tested, so nothing is claimed about days 1 to 6 or after day 35. Paid volunteers in a lab, not people quitting in daily life.",
+        caveat: "Paid volunteers in a lab, shown smoking cues, not real places. The study ran to day 35.",
       },
       refs: refOf(course, "cue-craving", "20817135"),
     },

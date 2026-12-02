@@ -48,6 +48,8 @@ describe("rules, one at a time on a valid fixture", () => {
     ["basis", (d) => void (d.numbers[0].basis.who = "")],
     ["basis", (d) => void (d.needs[0].swaps[0].refs = [])],
     ["counted-words", (d) => void (d.beliefs[0].counted = "people in general")],
+    ["hedge", (d) => void (d.catch = "Smokers, not checked for addiction.")],
+    ["hedge", (d) => void (d.lessons[0].body = "Not tested yet.")],
     ["screening", (d) => void (d.catch = "Does this sound like you?")],
     ["cheer", (d) => void (d.catch = "You can do it")],
     ["cheer", (d) => void (d.catch = "Great work!")],

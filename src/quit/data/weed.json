@@ -26,7 +26,6 @@
     },
     "caveat": "Some of the other 186 may still get free later. The authors say people may over-report getting free, and people in prison or hospital weren't asked. Weed was weaker in 2001 than today. For people treated for weed, a slip after two weeks off led most back to 4+ days a week (see the 71 in 100 card's caveat).",
     "projection": false,
-    "checked": "hooked",
     "weak": null,
     "ref": {
       "cite": "Lopez-Quintero C, Hasin DS, de los Cobos JP, Pines A, Wang S, Grant BF, Blanco C (2011). Probability and predictors of remission from life-time nicotine, alcohol, cannabis or cocaine dependence: results from the National Epidemiologic Survey on Alcohol and Related Conditions. Addiction.",
@@ -60,7 +59,6 @@
       },
       "caveat": "Some of the other 186 may still get free later. The authors say people may over-report getting free, and people in prison or hospital weren't asked. Weed was weaker in 2001 than today. For people treated for weed, a slip after two weeks off led most back to 4+ days a week (see the 71 in 100 card's caveat).",
       "projection": false,
-      "checked": "hooked",
       "weak": null,
       "ref": {
         "cite": "Lopez-Quintero C, Hasin DS, de los Cobos JP, Pines A, Wang S, Grant BF, Blanco C (2011). Probability and predictors of remission from life-time nicotine, alcohol, cannabis or cocaine dependence: results from the National Epidemiologic Survey on Alcohol and Related Conditions. Addiction.",
@@ -93,7 +91,6 @@
       },
       "caveat": "A model, not a head count: about 65 in 100 were free when asked. People in prison or hospital weren't surveyed. Free means no signs of being hooked, not never using. Men got free more slowly than women. For people treated for weed, a slip after two weeks off led most back to 4+ days a week (see the 71 in 100 card's caveat).",
       "projection": true,
-      "checked": "hooked",
       "weak": null,
       "ref": {
         "cite": "Lopez-Quintero C, Hasin DS, de los Cobos JP, Pines A, Wang S, Grant BF, Blanco C (2011). Probability and predictors of remission from life-time nicotine, alcohol, cannabis or cocaine dependence: results from the National Epidemiologic Survey on Alcohol and Related Conditions. Addiction.",
@@ -126,7 +123,6 @@
       },
       "caveat": "A projection from recalled ages, not a head count. Those not free by year 6 kept getting free later: the same model projects 97 in 100 in a lifetime. People in prisons and hospitals weren't asked. Men got free more slowly than women. Weed was weaker in 2001 than today.",
       "projection": true,
-      "checked": "hooked",
       "timeIsResult": true,
       "weak": null,
       "ref": {
@@ -160,7 +156,6 @@
       },
       "caveat": "An average age, not a cut-off: the likely range for the average is about 26 to 31. It counts only people who said they got free. People judged their own problem: in the whole survey only about 17 in 100 had ever been diagnosed, so milder cases are mixed in.",
       "projection": false,
-      "checked": "not",
       "weak": "Self-judged problem",
       "ref": {
         "cite": "Kelly JF, Greene MC, Bergman BG (2018). Is recovery from cannabis use problems different from alcohol and other drugs? Results from a national probability-based sample of the United States adult population. International Journal of Drug Policy.",
@@ -193,7 +188,6 @@
       },
       "caveat": "Help could be one meeting or years of treatment. It doesn't show which route worked better; people with worse problems used help more. It rests on about 220 people, so the true share could be about 11 points either way (roughly 43 to 65 in 100). People judged their own problem: in the whole survey only about 17 in 100 had ever been diagnosed, so milder cases are mixed in.",
       "projection": false,
-      "checked": "not",
       "weak": "Self-judged problem",
       "ref": {
         "cite": "Kelly JF, Bergman B, Hoeppner BB, Vilsaint C, White WL (2017). Prevalence and pathways of recovery from drug and alcohol problems in the United States population: implications for practice, research, and policy. Drug and Alcohol Dependence.",
@@ -226,7 +220,6 @@
       },
       "caveat": "Counts only people who succeeded, from memory. The average was higher, about 5, because a few needed many. The question asked about tries before they overcame it, so some may not have counted the try that worked. People judged their own problem: in the whole survey only about 17 in 100 had ever been diagnosed, so milder cases are mixed in.",
       "projection": false,
-      "checked": "not",
       "weak": "Self-judged problem",
       "ref": {
         "cite": "Kelly JF, Greene MC, Bergman BG, White WL, Hoeppner BB (2019). How many recovery attempts does it take to successfully resolve an alcohol or drug problem? Estimates and correlates from a national study of recovering U.S. adults. Alcoholism: Clinical and Experimental Research.",
@@ -248,7 +241,7 @@
       "headline": "Of daily users trying to change on their own, 85 in 100 tried cutting down at some point.",
       "mirror": "You keep trying to cut down instead of stopping, and think it's just you.",
       "severity": "heavy",
-      "counted": "daily weed users, not checked for addiction by a doctor",
+      "counted": "193 people who used weed daily or almost daily",
       "basis": {
         "design": "daily phone check-ins for 3 months, then a survey at 6 months",
         "who": "daily or near-daily weed users (5+ days a week) planning to stop or cut down on their own, not in treatment; half men, average age 32. 75 in 100 met a self-report checklist for a weed problem, mild cases included.",
@@ -259,7 +252,6 @@
       },
       "caveat": "Volunteers paid for daily calls, not a random sample. Almost every try to stop or cut down lasted under a week. Only 10 people (about 6 in 100 of those who tried) sought treatment. More days of cutting down or stopping went with fewer signs of being hooked later. It does not show that cutting down works better or worse than stopping.",
       "projection": false,
-      "checked": "not",
       "weak": "Daily users, paid volunteers",
       "ref": {
         "cite": "Hughes JR, Naud S, Budney AJ, Fingar JR, Callas PW (2016). Attempts to stop or reduce daily cannabis use: an intensive natural history study. Psychology of Addictive Behaviors.",
@@ -292,7 +284,6 @@
       },
       "caveat": "26 in 100 is the typical rate on a dummy pill in these trials; 27 in 100 is that rate times the review's combined effect. No medicine is approved to treat weed addiction. This is not proof that none can help: most were tested in only a few small trials, and the review says all are still experimental. For THC medicines and NAC, it rates the no-better result as moderately certain.",
       "projection": true,
-      "checked": "hooked",
       "weak": null,
       "ref": {
         "cite": "Spiga F, Parkhouse T, Tang VM, Savović J, Le Foll B, Nielsen S (2025). Pharmacotherapies for cannabis use disorder. Cochrane Database of Systematic Reviews.",
@@ -326,7 +317,6 @@
       "caveat": "Averages across trials, not one head count, and the last check-up came at different times. In the 6 trials that could be combined (1,166 people), more were off weed at about 4 months with therapy than without, but the review calls that evidence weak. No kind of therapy clearly worked at 9 months or later. In the short term, more than 4 sessions over more than a month did better than shorter therapy; adding rewards for clean urine tests cut smoking days further in 5 of 6 trials.",
       "projection": false,
       "pooled": true,
-      "checked": "not",
       "weak": "No like-for-like comparison",
       "ref": {
         "cite": "Gates PJ, Sabioni P, Copeland J, Le Foll B, Gowing L (2016). Psychosocial interventions for cannabis use disorder. Cochrane Database of Systematic Reviews.",
@@ -348,7 +338,7 @@
       "headline": "In heavy users who stopped, withdrawal usually peaked on days 2–6, then eased.",
       "mirror": "You're on day 3, restless and sleepless, and fear it won't end.",
       "severity": "heavy",
-      "counted": "heavy weed users, not checked for addiction",
+      "counted": "18 heavy weed users who stopped",
       "basis": {
         "design": "a 50-day outpatient study: 5 days of usual use, then 45 days off",
         "who": "frequent, heavy weed users; how much they used is not reported; plus ex-users for comparison",
@@ -359,7 +349,6 @@
       },
       "caveat": "Small study of 18 people. These are typical times, and 'most' effects, not all: irritability and anger often peak later, past the first week. Your days can differ.",
       "projection": false,
-      "checked": "not",
       "timeIsResult": true,
       "weak": "18 people",
       "ref": {
@@ -391,7 +380,7 @@
       "headline": "About 47 in 100 regular or hooked weed users got withdrawal when they stopped, across 47 studies.",
       "mirror": "You got cranky and sleepless last time and think it's just you.",
       "severity": "heavy",
-      "counted": "regular weed users, many not checked for addiction",
+      "counted": "regular or hooked weed users, in 47 studies",
       "basis": {
         "design": "a review that pooled 47 studies",
         "who": "people who used weed regularly (each study set its own bar for 'regular') or were hooked on it; 69 in 100 men, typical age about 30",
@@ -403,7 +392,6 @@
       "caveat": "It depends who is asked: about 17 in 100 in general surveys, 54 in 100 in outpatient clinics, 87 in 100 in inpatient units. Daily users had it more often.",
       "projection": false,
       "pooled": true,
-      "checked": "not",
       "weak": null,
       "ref": {
         "cite": "Bahji A, Stephenson C, Tyo R, et al. (2020). Prevalence of cannabis withdrawal symptoms among people with regular or dependent use of cannabinoids: a systematic review and meta-analysis. JAMA Network Open.",
@@ -436,7 +424,6 @@
       },
       "caveat": "A slip often led further: most of those who slipped went back to using 4+ days in a week, and early slips led there more often. Only 82 people from one programme, studied over 20 years ago.",
       "projection": false,
-      "checked": "hooked",
       "weak": "82 people, one programme, old study",
       "ref": {
         "cite": "Moore BA, Budney AJ (2003). Relapse in outpatient treatment for marijuana dependence. Journal of Substance Abuse Treatment.",
@@ -458,7 +445,7 @@
       "headline": "Young frequent users off weed for more than 72 hours scored about the same on thinking tests as people who barely used.",
       "mirror": "You're afraid you've fried your brain for good.",
       "severity": "heavy",
-      "counted": "frequent young weed users, not checked for addiction",
+      "counted": "frequent young weed users, in 15 studies",
       "basis": {
         "design": "a review that pooled 69 studies",
         "who": "frequent or heavy weed users (how much they used is not reported) in studies whose average age was 26 or under (users' average age 20.6, about 68 in 100 male, across all 69 studies) vs people who had barely used",
@@ -470,7 +457,6 @@
       "caveat": "Compares groups at one moment; it does not follow the same people. Young users only, so it says nothing about decades of smoking.",
       "projection": false,
       "pooled": true,
-      "checked": "not",
       "timeIsResult": true,
       "weak": "Young users, not followed over time",
       "ref": {
@@ -493,7 +479,7 @@
       "headline": "Learning and remembering words got better in young regular users who stopped for a month, mostly in the first week.",
       "mirror": "You feel foggy and fear your memory won't come back.",
       "severity": "heavy",
-      "counted": "regular weed users aged 16 to 25; addiction not reported",
+      "counted": "62 regular weed users aged 16 to 25",
       "basis": {
         "design": "a fair test, split by chance: 4 weeks off weed vs carrying on",
         "who": "regular users aged 16–25 from the community and a high school, using on about 55 of the last 90 days",
@@ -502,9 +488,8 @@
         "when": "2015–2016",
         "measured": "memory and attention tests at the start and every week for 4 weeks"
       },
-      "caveat": "Memory improved more than in those who kept using; attention improved the same in both groups. Young users only. A weed-problem questionnaire was taken at the start, but the study reports no diagnosis and does not say how many were hooked. It could not say whether school or work results improved.",
+      "caveat": "Memory improved more than in those who kept using; attention improved the same in both groups. Young users only. It could not say whether school or work results improved.",
       "projection": false,
-      "checked": "not",
       "timeIsResult": true,
       "weak": "Small trial of young users",
       "ref": {
@@ -538,7 +523,6 @@
       },
       "caveat": "A link, not proof: people whose lives were going better may have found it easier to stop. The authors call the gap big enough to matter. Fewer smoking days also went with better life quality; smoking smaller amounts did not. One small trial.",
       "projection": false,
-      "checked": "hooked",
       "weak": "52 people, one trial",
       "ref": {
         "cite": "Brezing CA, Choi CJ, Pavlicova M, Brooks D, Mahony AL, Mariani JJ, Levin FR (2018). Abstinence and reduced frequency of use are associated with improvements in quality of life among treatment-seekers with cannabis use disorder. American Journal on Addictions 27(2):101-107.",
@@ -580,7 +564,6 @@
       },
       "caveat": "This is using less, not stopping: the study sorts people by whether their weed days went down or up, and does not count quitters on their own. The gains are measured against those whose use went up. Better sleep showed only in the fuller analysis of 219 people, which allowed for other substance use. Using less was not linked with better quality of life in 12 weeks. The changes were small, and it is a link, not proof. For people treated for weed, a slip after two weeks off led most of them back to 4+ days a week (see the 71 in 100 card's caveat).",
       "projection": false,
-      "checked": "hooked",
       "timeIsResult": true,
       "weak": "Using less, not quitting; small changes",
       "ref": {
@@ -612,7 +595,7 @@
       "test": "Pick one day this week and live it as a man already getting free: no weed from waking to bed, with the evening planned before it starts. Before you sleep, name one thing the day gave you.",
       "proof": "In men who had smoked weed daily for years, 12 on average, the brain receptors weed dulls were back to normal in most areas after about 4 weeks off. Years smoked made no difference to the rise.",
       "severity": "heavy",
-      "counted": "men who smoked daily, not checked for addiction",
+      "counted": "14 men who had smoked weed daily for years",
       "refs": [
         {
           "cite": "Hirvonen J, Goodwin RS, Li CT, Terry GE, Zoghbi SS, Morse C, Pike VW, Volkow ND, Huestis MA, Innis RB (2012). Reversible and regionally selective downregulation of brain cannabinoid CB1 receptors in chronic daily cannabis smokers. Molecular Psychiatry 17(6):642-649.",

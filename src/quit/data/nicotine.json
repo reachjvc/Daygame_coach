@@ -153,10 +153,10 @@
   "hope": {
     "kind": "hope-free-now",
     "big": "About 19 in 100",
-    "headline": "About 19 in 100 Americans ever hooked on nicotine were already free of it when asked.",
+    "headline": "About 19 in 100 Americans who were ever hooked on nicotine had already got free of it when asked.",
     "mirror": "You think nobody hooked like you ever really gets free.",
     "severity": "dependent",
-    "counted": "people ever hooked on nicotine",
+    "counted": "6,937 US adults who were ever hooked on nicotine",
     "basis": {
       "design": "a national US survey, face-to-face interviews, one snapshot",
       "who": "US adults who had ever met the criteria for nicotine dependence (3 or more of 7 signs within one year), before vaping was common; how much they used is not reported",
@@ -167,7 +167,6 @@
     },
     "caveat": "A snapshot at the interview, not a lifetime share. 'Free' means no signs of being hooked left, not always nicotine-free. The authors say people tend to over-report getting free, and men got free less often than women. People in prison or hospital were not asked.",
     "projection": false,
-    "checked": "hooked",
     "weak": null,
     "ref": {
       "cite": "Lopez-Quintero C, Hasin DS, de los Cobos JP, Pines A, Wang S, Grant BF, Blanco C (2011). Probability and predictors of remission from life-time nicotine, alcohol, cannabis or cocaine dependence: results from the National Epidemiologic Survey on Alcohol and Related Conditions. Addiction 106(3):657-69.",
@@ -187,10 +186,10 @@
     {
       "kind": "hope-free-now",
       "big": "About 19 in 100",
-      "headline": "About 19 in 100 Americans ever hooked on nicotine were already free of it when asked.",
+      "headline": "About 19 in 100 Americans who were ever hooked on nicotine had already got free of it when asked.",
       "mirror": "You think nobody hooked like you ever really gets free.",
       "severity": "dependent",
-      "counted": "people ever hooked on nicotine",
+      "counted": "6,937 US adults who were ever hooked on nicotine",
       "basis": {
         "design": "a national US survey, face-to-face interviews, one snapshot",
         "who": "US adults who had ever met the criteria for nicotine dependence (3 or more of 7 signs within one year), before vaping was common; how much they used is not reported",
@@ -201,7 +200,6 @@
       },
       "caveat": "A snapshot at the interview, not a lifetime share. 'Free' means no signs of being hooked left, not always nicotine-free. The authors say people tend to over-report getting free, and men got free less often than women. People in prison or hospital were not asked.",
       "projection": false,
-      "checked": "hooked",
       "weak": null,
       "ref": {
         "cite": "Lopez-Quintero C, Hasin DS, de los Cobos JP, Pines A, Wang S, Grant BF, Blanco C (2011). Probability and predictors of remission from life-time nicotine, alcohol, cannabis or cocaine dependence: results from the National Epidemiologic Survey on Alcohol and Related Conditions. Addiction 106(3):657-69.",
@@ -220,10 +218,10 @@
     {
       "kind": "hope-lifetime",
       "big": "About 84 in 100",
-      "headline": "About 84 in 100 Americans ever hooked on nicotine are projected to get free of it in their lifetime.",
+      "headline": "About 84 in 100 people hooked on nicotine get free of it at some point in life, a survey model projects.",
       "mirror": "You've smoked so long you think it's too late for you.",
       "severity": "dependent",
-      "counted": "people ever hooked on nicotine",
+      "counted": "6,937 US adults who were ever hooked on nicotine",
       "basis": {
         "design": "a national US survey, face-to-face interviews; ages recalled, then a statistical model projected the share over a whole life",
         "who": "US adults who had ever met the criteria for nicotine dependence (3 or more of 7 signs within one year), before vaping was common; how much they used is not reported",
@@ -234,7 +232,6 @@
       },
       "caveat": "'Free' means no signs of being hooked left, not that they never touched it again. Men got free less often than women. People in prison or hospital weren't surveyed, so the true share may be lower.",
       "projection": true,
-      "checked": "hooked",
       "weak": null,
       "ref": {
         "cite": "Lopez-Quintero C, Hasin DS, de los Cobos JP, Pines A, Wang S, Grant BF, Blanco C (2011). Probability and predictors of remission from life-time nicotine, alcohol, cannabis or cocaine dependence: results from the National Epidemiologic Survey on Alcohol and Related Conditions. Addiction 106(3):657-69.",
@@ -251,45 +248,12 @@
       }
     },
     {
-      "kind": "how-tries",
-      "big": "About 30",
-      "headline": "For daily smokers in Ontario, a model put the expected number of tries before one lasted a year at about 30.",
-      "mirror": "You've failed so many times you think you're the exception.",
-      "severity": "heavy",
-      "counted": "daily smokers who tried to quit, not checked for addiction",
-      "basis": {
-        "design": "the same smokers surveyed about every 6 months for up to 3 years; a model turned tries into tries per success, letting each later try have a lower chance",
-        "who": "adult daily smokers in Ontario who made a quit try during follow-up",
-        "n": "1,092 daily smokers (of 1,277 smokers who tried to quit)",
-        "where": "Ontario, Canada",
-        "when": "interviews 2005–2011",
-        "measured": "Quit tries, and quits that lasted a year or more, during follow-up. The authors' preferred model gave 29.5 for daily smokers (29.6 for everyone). Other ways of counting gave about 7, 20 and 142. Of the tries seen during the study, the first had the best chance of lasting (11 in 100), the second 5 in 100; counting earlier tries from people's lives, the best chances came after several tries."
-      },
-      "caveat": "An average from a model across many people, including those who did not quit during the study; it is not what every smoker needs. These were daily smokers never checked for addiction, and the answer swings from about 7 to 142 depending on how tries are counted. Self-report, cigarette smokers only.",
-      "projection": true,
-      "checked": "not",
-      "weak": "Loose: 7 to 142 by other counts",
-      "ref": {
-        "cite": "Chaiton M, Diemert L, Cohen JE, et al. (2016). Estimating the number of quit attempts it takes to quit smoking successfully in a longitudinal cohort of smokers. BMJ Open.",
-        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4908897/",
-        "pmid": "27288378",
-        "quote": "Overall (n=1277) | Daily (n=1092) | Occasional (n=185) … Life table, observed quit success rates … 29.6 | 29.5 | 11.4",
-        "fetched": true
-      },
-      "check": {
-        "by": "revision checker a (nicotine)",
-        "on": "2026-11-09",
-        "verdict": "ok",
-        "notes": "checked after revision"
-      }
-    },
-    {
       "kind": "how-slips",
-      "big": "3–5 in 100",
-      "headline": "Of quit tries made without help, 3–5 in 100 lasted six months to a year.",
+      "big": "3 to 5 in 100",
+      "headline": "3 to 5 in 100 quit tries made alone, with no medicine or support, were still smoke-free 6 to 12 months later.",
       "mirror": "You slipped within days and think you're weaker than other smokers.",
       "severity": "users",
-      "counted": "smokers trying to quit on their own, not checked for addiction",
+      "counted": "smokers quitting on their own, in 15 studies",
       "basis": {
         "design": "a review of studies (too few and too mixed to combine)",
         "who": "smokers trying to quit without treatment; how much they smoked is not reported in the review's summary",
@@ -298,10 +262,9 @@
         "when": "studies before 2004",
         "measured": "Share still not smoking 6 to 12 months after one quit attempt, and when relapse happens (8 relapse curves)."
       },
-      "caveat": "Most relapses came within the first eight days. This is per attempt, not per person: it does not show how many succeed on a later try. The smokers were never checked for addiction, and the studies are old and too mixed to combine.",
+      "caveat": "Most relapses came within the first eight days. This counts each try, not each person: over a lifetime, about 84 in 100 people hooked on nicotine get free (card above). The studies are old and too mixed to combine.",
       "projection": false,
-      "checked": "not",
-      "weak": "Ordinary smokers; no head count stated",
+      "weak": "15 studies; number of people not given",
       "ref": {
         "cite": "Hughes JR, Keely J, Naud S (2004). Shape of the relapse curve and long-term abstinence among untreated smokers. Addiction.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/14678060/",
@@ -319,10 +282,10 @@
     {
       "kind": "helps-medicine",
       "big": "23 vs 10 in 100",
-      "headline": "On varenicline, a prescription pill, about 23 in 100 smokers are expected to stay off six months; on a dummy, 10.",
+      "headline": "23 vs 10 in 100 were still off after 6 months: varenicline, a quit pill from a doctor, against a dummy pill.",
       "mirror": "You doubt a quit pill makes any real difference.",
       "severity": "treatment",
-      "counted": "smokers in quit trials who wanted to stop, not checked for addiction",
+      "counted": "smokers who wanted to quit, in 41 trials (17,395 people)",
       "basis": {
         "design": "a review of trials; this figure combines 41 trials that split people by chance",
         "who": "adult smokers who wanted to stop; how much they smoked is not reported for this figure",
@@ -333,7 +296,6 @@
       },
       "caveat": "The 10 in 100 is the typical rate in the trials' dummy-pill groups; the 23 in 100 is worked out from it with the review's combined effect, not counted in one group. Prescription only. Serious side effects were reported a little more often than with a dummy pill or no pill: 3.3 in 100 vs 2.7 in 100. Mostly tested in cigarette smokers, not vapers. It still leaves most people smoking at six months.",
       "projection": true,
-      "checked": "not",
       "ref": {
         "cite": "Livingstone-Banks J, Fanshawe TR, Thomas KH, et al. (2023). Nicotine receptor partial agonists for smoking cessation. Cochrane Database of Systematic Reviews.",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10169257/",
@@ -351,10 +313,10 @@
     {
       "kind": "helps-talk",
       "big": "11 vs 7 in 100",
-      "headline": "One-to-one counselling: about 11 in 100 smokers expected to stay off six months, against 7 in 100 with brief advice.",
+      "headline": "11 vs 7 in 100 were still off after 6 months: one-to-one counselling, against brief advice.",
       "mirror": "You think talking to someone about smoking won't change anything.",
       "severity": "treatment",
-      "counted": "smokers in counselling trials, not checked for addiction or wish to quit",
+      "counted": "smokers in 27 counselling trials (11,100 people)",
       "basis": {
         "design": "a review of trials; this figure combines 27 trials that split people by chance",
         "who": "smokers in trials where no one was offered quit medicine (pregnant women and teen-only trials left out); across the review, 19 of 49 trials recruited hospital patients, and the review did not require people to want to quit; how much they smoked is not reported for this figure",
@@ -365,7 +327,6 @@
       },
       "caveat": "The review worked these out from its combined trials, taking 7 in 100 as a typical brief-advice group; neither is one group's count. When everyone also had nicotine replacement, counselling added less.",
       "projection": true,
-      "checked": "not",
       "ref": {
         "cite": "Lancaster T, Stead LF (2017). Individual behavioural counselling for smoking cessation. Cochrane Database of Systematic Reviews.",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6464359/",
@@ -383,10 +344,10 @@
     {
       "kind": "after-body",
       "big": "At least 25 in 100",
-      "headline": "Of men with erection problems who quit smoking, at least 25 in 100 improved a year later; none who kept smoking did.",
+      "headline": "At least 25 in 100 men with erection problems who quit had better erections a year later. None who kept smoking did.",
       "mirror": "You think what smoking did to your sex life won't come back.",
       "severity": "treatment",
-      "counted": "men with erection problems seeking quit help, not checked for addiction",
+      "counted": "281 men with erection problems who asked for quit help",
       "basis": {
         "design": "the same men followed 1 year, not a trial",
         "who": "male smokers with erection problems and no other known cause, who asked for nicotine replacement; how much they smoked is not reported",
@@ -397,7 +358,6 @@
       },
       "caveat": "Small, not a trial: one study in Tehran. Older men and men with severe problems improved less.",
       "projection": false,
-      "checked": "not",
       "weak": "Small: 118 men, one study",
       "ref": {
         "cite": "Pourmand G, Alidaee MR, Rasuli S, Maleki A, Mehrsai A (2004). Do cigarette smokers with erectile dysfunction benefit from stopping?: a prospective study. BJU International.",
@@ -416,10 +376,10 @@
     {
       "kind": "after-first-month",
       "big": "Anxiety fell",
-      "headline": "Anxiety fell from the first week off, in people hooked on nicotine who stayed off.",
+      "headline": "Anxiety fell from the first week off. It did not rise.",
       "mirror": "You think quitting will leave you on edge for weeks.",
       "severity": "dependent",
-      "counted": "people hooked on nicotine who stayed off four weeks",
+      "counted": "70 people hooked on nicotine who stayed fully off 4 weeks",
       "basis": {
         "design": "smokers followed from 2 weeks before to 4 weeks after quit day; anxiety rated before and after",
         "who": "smokers who met the criteria for nicotine dependence and tried to stop; how much they smoked is not reported in the paper's summary",
@@ -430,7 +390,6 @@
       },
       "caveat": "It shows anxiety fell in those who stayed off, not how much. One small study from the 1990s. People who slipped are not in this count. The paper's summary calls them patients and does not say what help they had.",
       "projection": false,
-      "checked": "hooked",
       "weak": "Small: 70 people, one study",
       "ref": {
         "cite": "West R, Hajek P (1997). What happens to anxiety levels on giving up smoking? American Journal of Psychiatry 154(11):1589-92.",
@@ -449,10 +408,10 @@
     {
       "kind": "after-mood",
       "big": "Better mood",
-      "headline": "Compared with people who kept smoking, quitters' bad moods eased and their life rating fell less, one and three years on.",
+      "headline": "Better mood 1 and 3 years after quitting: quitters had less bad mood than people who kept smoking.",
       "mirror": "You worry life will feel empty without cigarettes.",
       "severity": "treatment",
-      "counted": "smokers in a quit trial; addiction scored, not required to join",
+      "counted": "1,504 smokers of 10+ a day in a Wisconsin quit trial",
       "basis": {
         "design": "the same people followed 3 years, inside a quit-smoking trial",
         "who": "adult smokers of 10 or more cigarettes a day who wanted to quit; all got six counselling sessions and quit medicine or a dummy pill (about 58 in 100 women); their average score on an addiction test (Fagerström) was about 5 out of 10, middling",
@@ -463,7 +422,6 @@
       },
       "caveat": "Quitters weren't chosen at random, so they may differ in other ways: they already rated their life a little higher, and had a little less bad mood, before quitting. Life satisfaction slipped for everyone, but less for quitters; the authors call the differences modest. Quitting made no difference to marriage satisfaction.",
       "projection": false,
-      "checked": "not",
       "weak": "Small differences, the authors say",
       "ref": {
         "cite": "Piper ME, Kenford S, Fiore MC, Baker TB (2012). Smoking cessation and quality of life: changes in life satisfaction over 3 years following a quit attempt. Annals of Behavioral Medicine.",
@@ -477,15 +435,25 @@
         "on": "2026-11-09",
         "verdict": "ok",
         "notes": "checked after revision"
-      }
+      },
+      "alsoRef": [
+        {
+          "cite": "Piper ME, Kenford S, Fiore MC, Baker TB (2012). Smoking cessation and quality of life: changes in life satisfaction over 3 years following a quit attempt. Annals of Behavioral Medicine.",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3298628/",
+          "pmid": "22160762",
+          "quote": "successful quitters reported decreased negative affect and increased positive affect",
+          "fetched": true,
+          "fetchedOn": "2026-12-02"
+        }
+      ]
     },
     {
       "kind": "who-years",
       "big": "26 years",
-      "headline": "Half of Americans ever hooked on nicotine are projected to be free about 26 years after it began.",
+      "headline": "26 years after it started, half of people hooked on nicotine were free of it, a survey model projects.",
       "mirror": "You've smoked since your teens and think you're a lifer.",
       "severity": "dependent",
-      "counted": "people ever hooked on nicotine",
+      "counted": "6,937 US adults who were ever hooked on nicotine",
       "basis": {
         "design": "a national US survey, face-to-face interviews; ages recalled, then a statistical model projected the pace over a lifetime",
         "who": "adults who had ever been dependent on nicotine; how much they used is not reported",
@@ -496,7 +464,6 @@
       },
       "caveat": "The study projects that about 84 in 100 get free at some point in life; that is a model, not a head count, built from ages people recalled over decades. People in prisons or hospitals weren't surveyed. Men got free more slowly than women. Surveyed before vaping; the paper doesn't say which tobacco products people used.",
       "projection": true,
-      "checked": "hooked",
       "timeIsResult": true,
       "weak": "Built on recalled ages",
       "ref": {
@@ -516,10 +483,10 @@
     {
       "kind": "helps-reward",
       "big": "10 vs 7 in 100",
-      "headline": "With rewards for staying off, about 10 in 100 smokers are expected to be off six months later; without, 7 in 100.",
+      "headline": "10 vs 7 in 100 were still off after 6 months or more: cash or vouchers for staying off, against no reward.",
       "mirror": "You'd quit faster if something real was on the line.",
       "severity": "treatment",
-      "counted": "smokers in quit trials, rewarded for staying off, not checked for addiction",
+      "counted": "smokers in 39 quit trials (18,303 people)",
       "basis": {
         "design": "a review of trials; this figure combines 39 trials that split people by chance",
         "who": "adults who smoke (not pregnant), in workplaces, clinics and communities; how much they smoked is not reported for this figure",
@@ -530,7 +497,6 @@
       },
       "caveat": "The 7 in 100 is the typical rate in the trials' no-reward groups; the 10 in 100 is the review's summary figure, worked out from it with the combined effect (its table gives 108 in 1,000), not counted in one group. In most trials a program ran the rewards and checked people's breath or urine. A private bet with a friend was not what was tested.",
       "projection": true,
-      "checked": "not",
       "ref": {
         "cite": "Notley C, Gentry S, Livingstone-Banks J, Bauld L, Perera R, Conde M, Hartmann-Boyce J (2025). Incentives for smoking cessation. Cochrane Database of Systematic Reviews.",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11725379/",
@@ -548,10 +514,10 @@
     {
       "kind": "helps-stop-vs-cut",
       "big": "12 vs 12 in 100",
-      "headline": "Expected off six months later: 12 in 100 who cut down first, the same 12 in 100 who stopped at once.",
+      "headline": "12 vs 12 in 100 were still off after 6 months: cutting down first, against stopping on the day.",
       "mirror": "You can't face stopping all at once, so you never start.",
       "severity": "treatment",
-      "counted": "smokers in quit trials who wanted to stop, not checked for addiction",
+      "counted": "smokers who wanted to quit, about 23 a day, in 22 trials",
       "basis": {
         "design": "a review of trials; this figure combines 22 trials that split people by chance",
         "who": "people who smoke cigarettes and were willing to join a quit trial, most of them adults, about 23 cigarettes a day on average",
@@ -562,7 +528,6 @@
       },
       "caveat": "Cutting down here is a step on the way to stopping, not smoking less for good. The 12 in 100 is the review's typical rate across its trials, not one group's count. One large English trial (697 smokers, all given nicotine replacement and nurse support) found stopping at once did better: 22 in 100 against about 16 in 100 still off at 6 months.",
       "projection": true,
-      "checked": "not",
       "ref": {
         "cite": "Lindson N, Klemperer E, Hong B, Ordóñez-Mena JM, Aveyard P (2019). Smoking reduction interventions for smoking cessation. Cochrane Database of Systematic Reviews.",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6953262/",
@@ -580,11 +545,11 @@
     },
     {
       "kind": "after-body",
-      "big": "4–5 kg",
-      "headline": "Quitters gained 4–5 kg (about 9–11 lb) on average in the first year.",
+      "big": "4 to 5 kg",
+      "headline": "4 to 5 kg (9 to 11 lb): the average gain in a quitter's first year, mostly in the first 3 months.",
       "mirror": "You fear the weight will keep piling on once you quit.",
       "severity": "treatment",
-      "counted": "people who stayed quit in quit trials, not checked for addiction",
+      "counted": "people who stayed off a year, in 62 quit trials",
       "basis": {
         "design": "a review combining 62 studies",
         "who": "people who stayed quit in quit-smoking trials, with or without medication; how much they smoked is not reported for this figure",
@@ -596,7 +561,6 @@
       "caveat": "An average; it varies a lot between people. Measured in cigarette smokers in trials, not in vapers.",
       "projection": false,
       "pooled": true,
-      "checked": "not",
       "weak": null,
       "ref": {
         "cite": "Aubin HJ, Farley A, Lycett D, Lahmek P, Aveyard P (2012). Weight gain in smokers after quitting cigarettes: meta-analysis. BMJ.",
@@ -613,45 +577,12 @@
       }
     },
     {
-      "kind": "quit-status",
-      "big": "About 81 in 100",
-      "headline": "Of Americans who ever had a nicotine problem, mild cases included, about 81 in 100 had never used any help for it.",
-      "mirror": "You don't want pills, patches or a group, and think that's unusual.",
-      "severity": "disorder",
-      "counted": "people who ever had a nicotine problem, mild cases included",
-      "basis": {
-        "design": "a national US survey, interviews, one snapshot",
-        "who": "US adults who had ever met the criteria for a nicotine problem, mild, moderate or severe; people still hooked and people free alike; how much they used is not reported",
-        "n": "Head count not stated; about 28 in 100 of the 36,309 adults surveyed had ever had the problem",
-        "where": "US",
-        "when": "2012–2013",
-        "measured": "Whether they had ever used any help for tobacco or nicotine: prescribed medicine, nicotine patches, gum or lozenges, counselling, a support group or chat room, e-cigarettes, acupuncture or meditation, or anything else. The survey gives 18.8 in 100 who had; about 81 in 100 is the rest. Shares adjusted to match the US population. Past-year problem: 20 in 100 US adults; ever: about 28 in 100. Severe cases: about 28 in 100 had used help."
-      },
-      "caveat": "It counts everyone who ever had the problem, including people still hooked, so it does not show how many got free without help. Most of them still had it in the year before the survey. People with worse problems used help more often.",
-      "projection": false,
-      "checked": "hooked",
-      "weak": "No head count stated",
-      "ref": {
-        "cite": "Chou SP, Goldstein RB, Smith SM, Huang B, Ruan WJ, Zhang H, Jung J, Saha TD, Pickering RP, Grant BF (2016). The epidemiology of DSM-5 nicotine use disorder: results from the National Epidemiologic Survey on Alcohol and Related Conditions-III. Journal of Clinical Psychiatry 77(10):1404-12.",
-        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8154113/",
-        "pmid": "27135834",
-        "quote": "Treatment was utilized by 20.3% of respondents with 12-month and 18.8% with lifetime NUD.",
-        "fetched": true
-      },
-      "check": {
-        "by": "revision checker a (nicotine)",
-        "on": "2026-11-09",
-        "verdict": "ok",
-        "notes": "checked after revision"
-      }
-    },
-    {
       "kind": "after-lasting",
       "big": "About 90 in 100",
-      "headline": "Of quitters still off a year after quit day, about 90 in 100 stayed off one more year, on average.",
+      "headline": "About 90 in 100 people who stayed off a full year were still off a year later.",
       "mirror": "You think even a year off won't stick.",
       "severity": "treatment",
-      "counted": "people still off a year into quit-medicine trials, not checked for addiction",
+      "counted": "smokers off a year in 8 nicotine patch, gum or spray trials",
       "basis": {
         "design": "a review combining 8 trials of nicotine medicines that split people by chance, followed 2 to 6 years after quit day",
         "who": "adult smokers who quit in nicotine gum, patch or nasal spray trials and were still off at one year; no trial treatment after the first year; how much they smoked is not reported for this figure",
@@ -663,7 +594,6 @@
       "caveat": "A share per year, not for good: the yearly losses add up over time. Small groups, so the share going back each year could be anywhere from 5 to 17 in 100. All were cigarette smokers in trials of nicotine medicines.",
       "projection": false,
       "pooled": true,
-      "checked": "not",
       "weak": "Small trials",
       "ref": {
         "cite": "Hughes JR, Peters EN, Naud S (2008). Relapse to smoking after 1 year of abstinence: a meta-analysis. Addictive Behaviors 33(12):1516-20.",
@@ -680,6 +610,38 @@
       }
     }
   ],
+  "pastTries": {
+    "kind": "how-tries",
+    "big": "About 30",
+    "headline": "About 30 tries, on average, before a quit lasted a year: one study's best estimate. Other counts gave 6 to 142.",
+    "mirror": "You've failed so many times you think you're the exception.",
+    "severity": "heavy",
+    "counted": "1,092 daily smokers in Ontario, Canada, who tried to quit",
+    "basis": {
+      "design": "the same smokers surveyed about every 6 months for up to 3 years; a model turned tries into tries per success, letting each later try have a lower chance",
+      "who": "adult daily smokers in Ontario who made a quit try during follow-up",
+      "n": "1,092 daily smokers (of 1,277 smokers who tried to quit)",
+      "where": "Ontario, Canada",
+      "when": "interviews 2005–2011",
+      "measured": "Quit tries, and quits that lasted a year or more, during follow-up. The authors' preferred model gave 29.5 for daily smokers (29.6 for everyone). Other ways of counting gave about 7, 20 and 142. Of the tries seen during the study, the first had the best chance of lasting (11 in 100), the second 5 in 100; counting earlier tries from people's lives, the best chances came after several tries."
+    },
+    "caveat": "An average from a model across many people, including those who did not quit during the study; it is not what every smoker needs. The answer swings from about 6 to 142 depending on how tries are counted. Self-report, cigarette smokers only.",
+    "projection": true,
+    "weak": "Loose: 6 to 142 by other counts",
+    "ref": {
+      "cite": "Chaiton M, Diemert L, Cohen JE, et al. (2016). Estimating the number of quit attempts it takes to quit smoking successfully in a longitudinal cohort of smokers. BMJ Open.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4908897/",
+      "pmid": "27288378",
+      "quote": "Overall (n=1277) | Daily (n=1092) | Occasional (n=185) … Life table, observed quit success rates … 29.6 | 29.5 | 11.4",
+      "fetched": true
+    },
+    "check": {
+      "by": "revision checker a (nicotine)",
+      "on": "2026-11-09",
+      "verdict": "ok",
+      "notes": "checked after revision"
+    }
+  },
   "keyFacts": [
     "Withdrawal peaks in the first week and is gone within 10 days to 4 weeks, depending on the study.",
     "In 12 lab studies, smokers who exercised briefly had weaker cravings than smokers who sat still.",
@@ -699,7 +661,7 @@
       "test": "Write down the longest you have gone without it since you started, and what was going on in that stretch.",
       "proof": "Male British doctors who stopped smoking as late as 60 still gained about 3 years of life, on average.",
       "severity": "users",
-      "counted": "male British doctors, smokers and non-smokers, not checked for addiction",
+      "counted": "34,439 male British doctors, followed 50 years",
       "refs": [
         {
           "cite": "Doll R, Peto R, Boreham J, Sutherland I (2004). Mortality in relation to smoking: 50 years' observations on male British doctors. BMJ 328(7455):1519.",
@@ -748,7 +710,7 @@
       "test": "Time your next strong urge on your phone, from the moment it starts until it fades. Write down the minutes.",
       "proof": "In smokers who stopped, anger, anxiety, low mood, restlessness and poor sleep peaked in the first week and were gone by week 2–4.",
       "severity": "users",
-      "counted": "smokers who stopped, not checked for addiction",
+      "counted": "smokers who stopped, in 120 studies read by one author",
       "weak": "One author chose the 120 papers and judged them on his own. The times are typical, not a promise for one person. The review left out craving and hunger, so urges are not covered by these times.",
       "refs": [
         {
@@ -861,7 +823,7 @@
       "test": "Each time the “just one” thought shows up this week, write down the time and what set it off.",
       "proof": "Of daily smokers on a patch who smoked at all in week 2, 83 in 100 were smoking at 6 months. Of those who stayed clear in week 2, 46 in 100 were still off.",
       "severity": "heavy",
-      "counted": "one patch trial, 88 smokers; addiction scored, not checked to pick them",
+      "counted": "88 daily smokers in a nicotine patch trial",
       "refs": [
         {
           "cite": "Kenford SL, Fiore MC, Jorenby DE, Smith SS, Wetter D, Baker TB (1994). Predicting smoking cessation: who will quit with and without the nicotine patch. JAMA 271(8):589-94.",
@@ -925,7 +887,7 @@
       "test": "On one ordinary afternoon this week, count every time you reach for the vape or pouches. Write the number down.",
       "proof": "In 3,609 ex-smokers who had switched to vaping, dependence on the vape was lower than on cigarettes before (8.1 against 14.5 out of 20). It was higher with stronger liquid and longer vaping.",
       "severity": "users",
-      "counted": "ex-smokers who now vape, not checked for addiction",
+      "counted": "3,609 ex-smokers who now vape",
       "weak": "An online survey of people who had already switched; they rated their old cigarette dependence from memory (14.5 against 8.1 out of 20 for the vape). It measures dependence, not harm.",
       "refs": [
         {
@@ -1005,7 +967,7 @@
       "test": "For three work blocks this week, write down how long you stayed on task and whether you used nicotine just before. Compare the three.",
       "proof": "Across 41 lab studies, nicotine gave real but small gains in attention and memory. Trouble concentrating after stopping lasts 2–4 weeks.",
       "severity": "users",
-      "counted": "lab volunteers and smokers who stopped, not checked for addiction",
+      "counted": "people in 41 nicotine lab studies; smokers who stopped",
       "refs": [
         {
           "cite": "Heishman SJ, Kleykamp BA, Singleton EG (2010). Meta-analysis of the acute effects of nicotine and smoking on human performance. Psychopharmacology 210(4):453-69.",
@@ -1069,7 +1031,7 @@
       "test": "Write down three things you can start in under a minute. Next time you are bored this week, do the first one and note whether the pull got smaller.",
       "proof": "Students who played a falling-blocks game for three minutes rated their cravings, nicotine among them, 13.9 points lower out of 100.",
       "severity": "users",
-      "counted": "31 students (15 played), all kinds of cravings, not checked for addiction",
+      "counted": "31 students with cravings of all kinds, nicotine among them",
       "refs": [
         {
           "cite": "Skorka-Brown J, Andrade J, Whalley B, May J (2015). Playing Tetris decreases drug and other cravings in real world settings. Addictive Behaviors 51:165-70.",
@@ -1125,7 +1087,7 @@
       "test": "Text one person from your break group this week and suggest a coffee somewhere else. Notice whether the talking needs nicotine.",
       "proof": "In a long US study of 12,067 people, a person’s own chances of smoking fell by 36% when a friend quit.",
       "severity": "users",
-      "counted": "adults in one US town, smokers or not, not checked for addiction",
+      "counted": "12,067 adults in one US town, followed 32 years",
       "refs": [
         {
           "cite": "Christakis NA, Fowler JH (2008). The collective dynamics of smoking in a large social network. New England Journal of Medicine 358(21):2249-58.",
@@ -1165,7 +1127,7 @@
       "test": "For the next three nights, write down the time of your last nicotine, the time you fell asleep and how rested you feel. Compare the three.",
       "proof": "In a sleep lab, 44 smokers took longer to fall asleep and slept for a shorter period than 44 never-smokers of the same age and sex.",
       "severity": "heavy",
-      "counted": "heavy smokers, about 21 a day, not checked for addiction",
+      "counted": "44 smokers of about 21 a day, against 44 non-smokers",
       "refs": [
         {
           "cite": "Jaehne A et al (2012). How smoking affects sleep: a polysomnographical analysis. Sleep Medicine 13(10):1286-92.",
@@ -1222,7 +1184,7 @@
       "test": "Before your next night out this week, write down your plan for the first offer: the exact words and who you will say them to.",
       "proof": "In the first 7 days of quitting, 300 women who smoked had more urges and more slips on occasions when they had been drinking.",
       "severity": "treatment",
-      "counted": "women in a quit-treatment study, not checked for addiction",
+      "counted": "300 women in a quit-treatment study, first 7 days",
       "refs": [
         {
           "cite": "Lam CY, Businelle MS, Aigner CJ et al (2014). Individual and combined effects of multiple high-risk triggers on postcessation smoking urge and lapse. Nicotine & Tobacco Research 16(5):569-75.",
@@ -1270,7 +1232,7 @@
       "test": "For the next week, write down what you eat each day without changing any of it.",
       "proof": "A year after quitting, 16 in 100 unaided quitters had lost weight and 37 in 100 had gained less than 5 kg.",
       "severity": "treatment",
-      "counted": "quitters in quit trials, not checked for addiction",
+      "counted": "quitters who stayed off a year, in 62 quit trials",
       "refs": [
         {
           "cite": "Aubin HJ, Farley A, Lycett D, Lahmek P, Aveyard P (2012). Weight gain in smokers after quitting cigarettes: meta-analysis. BMJ 345:e4439.",
@@ -1355,7 +1317,7 @@
       "answer": false,
       "explain": "Combining a patch with a fast-acting form (nicotine gum, lozenge, spray) gave higher long-term quit rates than one form alone, in 16 trials.",
       "severity": "treatment",
-      "counted": "smokers in quit trials, not checked for addiction",
+      "counted": "smokers in 16 quit trials (12,169 people)",
       "refs": [
         {
           "cite": "Theodoulou A et al (2023). Different doses, durations and modes of delivery of nicotine replacement therapy for smoking cessation. Cochrane Database of Systematic Reviews.",
@@ -1387,7 +1349,7 @@
       "answer": false,
       "explain": "In 15 studies of anxiety and 34 of depression, symptoms improved more in people who quit than in people who kept smoking. The review rates that evidence low for anxiety and very low for depression. Its firmest finding: mental health did not get worse after quitting.",
       "severity": "users",
-      "counted": "adults who smoked, in studies, not checked for addiction",
+      "counted": "smokers followed in 15 anxiety and 34 low-mood studies",
       "refs": [
         {
           "cite": "Taylor GM et al (2021). Smoking cessation for improving mental health. Cochrane Database of Systematic Reviews 3:CD013522.",
@@ -1431,11 +1393,11 @@
     },
     {
       "id": "f3",
-      "statement": "Of quit tries made without help, most that fail end in the first 8 days.",
+      "statement": "When a quit try with no help fails, it usually fails in the first 8 days.",
       "answer": true,
       "explain": "In studies of smokers quitting without help, most relapse came in the first 8 days. The first week is the one to guard.",
       "severity": "users",
-      "counted": "smokers quitting on their own, not checked for addiction",
+      "counted": "smokers quitting on their own, in 7 studies or groups",
       "refs": [
         {
           "cite": "Hughes JR, Keely J, Naud S (2004). Shape of the relapse curve and long-term abstinence among untreated smokers. Addiction 99(1):29-38.",
@@ -1529,9 +1491,9 @@
               "fetchedOn": "2026-11-21"
             }
           ],
-          "counted": "smokers who had not smoked for 12 hours, tested in a lab; not checked on staying off",
+          "counted": "96 smokers, 12 hours without a cigarette, in a lab",
           "n": "96 smokers",
-          "weak": "Lab only, and 10 minutes of yogic breathing, not ten breaths. Cravings were lower right afterwards than after watching a breathing video. 24 hours later there was no difference, and few kept doing it. Not tested on staying off.",
+          "weak": "Lab only, and 10 minutes of yogic breathing, not ten breaths. Cravings were lower right afterwards than after watching a breathing video. 24 hours later there was no difference, and few kept doing it.",
           "check": {
             "by": "gives review round 3 (sonnet, abstract fetched)",
             "on": "2026-11-21",
@@ -1541,8 +1503,16 @@
         {
           "id": "relief-3",
           "text": "Text one person about what is stressing you",
-          "evidence": "none",
-          "refs": []
+          "evidence": "advice",
+          "refs": [
+            {
+              "cite": "American Cancer Society. Help for Cravings and Tough Situations While You're Quitting Tobacco.",
+              "url": "https://www.cancer.org/cancer/risk-prevention/tobacco/guide-quitting-smoking/quitting-smoking-help-for-cravings-and-tough-situations.html",
+              "quote": "Call a friend or family member, use a mobile app that connects you with others, or a telephone Quitline when you need extra help or support.",
+              "fetched": true,
+              "fetchedOn": "2026-12-02"
+            }
+          ]
         }
       ]
     },
@@ -1696,8 +1666,16 @@
         {
           "id": "reward-3",
           "text": "Sugar-free gum or a mint right after meals",
-          "evidence": "none",
-          "refs": []
+          "evidence": "advice",
+          "refs": [
+            {
+              "cite": "American Cancer Society. Help for Cravings and Tough Situations While You're Quitting Tobacco.",
+              "url": "https://www.cancer.org/cancer/risk-prevention/tobacco/guide-quitting-smoking/quitting-smoking-help-for-cravings-and-tough-situations.html",
+              "quote": "Keep substitutes handy that you can suck or chew on, such as carrots, pickles, apples, celery, raisins, or sugar-free gum or hard candy.",
+              "fetched": true,
+              "fetchedOn": "2026-12-02"
+            }
+          ]
         }
       ]
     },
@@ -1797,9 +1775,9 @@
           "id": "boredom-2",
           "text": "Play three minutes of a falling-blocks game",
           "evidence": "weak",
-          "counted": "students with cravings for drugs, food or activities, not checked for addiction",
+          "counted": "31 students with cravings of all kinds, nicotine among them",
           "n": "31 students: 15 played the game, 16 did not",
-          "weak": "One week; cravings of all kinds, not only nicotine. Right after 3 minutes of play, craving strength fell about 14 points out of 100. Not tested on staying off nicotine.",
+          "weak": "One week; cravings of all kinds, not only nicotine. Right after 3 minutes of play, craving strength fell about 14 points out of 100.",
           "refs": [
             {
               "cite": "Skorka-Brown J, Andrade J, Whalley B, May J (2015). Playing Tetris decreases drug and other cravings in real world settings. Addictive Behaviors 51:165-70.",
@@ -1835,8 +1813,23 @@
         {
           "id": "boredom-3",
           "text": "Keep toothpicks, seeds or sugar-free gum for mouth and hands",
-          "evidence": "none",
-          "refs": []
+          "evidence": "advice",
+          "refs": [
+            {
+              "cite": "American Cancer Society. Help for Cravings and Tough Situations While You're Quitting Tobacco.",
+              "url": "https://www.cancer.org/cancer/risk-prevention/tobacco/guide-quitting-smoking/quitting-smoking-help-for-cravings-and-tough-situations.html",
+              "quote": "If you miss the feeling of having something in your mouth, try toothpicks, cinnamon sticks, sugarless gum, sugar-free lollipops, or celery.",
+              "fetched": true,
+              "fetchedOn": "2026-12-02"
+            },
+            {
+              "cite": "American Cancer Society. Help for Cravings and Tough Situations While You're Quitting Tobacco.",
+              "url": "https://www.cancer.org/cancer/risk-prevention/tobacco/guide-quitting-smoking/quitting-smoking-help-for-cravings-and-tough-situations.html",
+              "quote": "If you miss the feeling of having a cigarette in your hand, hold something else like a pencil, paper clip, coin, or marble.",
+              "fetched": true,
+              "fetchedOn": "2026-12-02"
+            }
+          ]
         }
       ]
     },
@@ -1851,7 +1844,7 @@
           "evidence": "weak",
           "counted": "adults in one US town (Framingham), followed 1971 to 2003",
           "n": "12,067 people",
-          "weak": "Watched, not tested: when a spouse stopped, a person's chance of smoking fell 67%; when a friend stopped, 36%. Nobody was asked to stop together, and people who stop together may differ in other ways. Cigarettes only; vapes and pouches did not exist yet.",
+          "weak": "A link seen over 32 years, not a trial: when a spouse stopped, a person's chance of smoking fell 67%; when a friend stopped, 36%. Nobody was asked to stop together, and people who stop together may differ in other ways. Cigarettes only; vapes and pouches did not exist yet.",
           "refs": [
             {
               "cite": "Christakis NA, Fowler JH (2008). The collective dynamics of smoking in a large social network. New England Journal of Medicine 358(21):2249-58.",
@@ -1885,16 +1878,25 @@
           }
         },
         {
-          "id": "connection-2",
-          "text": "Keep the break and the people; drop the nicotine",
-          "evidence": "none",
-          "refs": []
-        },
-        {
           "id": "connection-3",
           "text": "Bring water or sugar-free gum to the break",
-          "evidence": "none",
-          "refs": []
+          "evidence": "advice",
+          "refs": [
+            {
+              "cite": "American Cancer Society. Help for Cravings and Tough Situations While You're Quitting Tobacco.",
+              "url": "https://www.cancer.org/cancer/risk-prevention/tobacco/guide-quitting-smoking/quitting-smoking-help-for-cravings-and-tough-situations.html",
+              "quote": "Drink water, eat well, and get enough sleep.",
+              "fetched": true,
+              "fetchedOn": "2026-12-02"
+            },
+            {
+              "cite": "American Cancer Society. Help for Cravings and Tough Situations While You're Quitting Tobacco.",
+              "url": "https://www.cancer.org/cancer/risk-prevention/tobacco/guide-quitting-smoking/quitting-smoking-help-for-cravings-and-tough-situations.html",
+              "quote": "Keep substitutes handy that you can suck or chew on, such as carrots, pickles, apples, celery, raisins, or sugar-free gum or hard candy.",
+              "fetched": true,
+              "fetchedOn": "2026-12-02"
+            }
+          ]
         }
       ]
     },
@@ -1906,8 +1908,20 @@
         {
           "id": "sleep-1",
           "text": "Same wake-up time every day, weekends too",
-          "evidence": "none",
-          "refs": []
+          "evidence": "moderate",
+          "refs": [
+            {
+              "cite": "Edinger JD, Arnedt JT, Bertisch SM et al (2021). Behavioral and psychological treatments for chronic insomnia disorder in adults: an American Academy of Sleep Medicine clinical practice guideline. Journal of Clinical Sleep Medicine 17(2):255-62.",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/33164742/",
+              "pmid": "33164742",
+              "quote": "We suggest that clinicians use stimulus control as a single-component therapy for the treatment of chronic insomnia disorder in adults. (CONDITIONAL).",
+              "fetched": true,
+              "fetchedOn": "2026-11-19"
+            }
+          ],
+          "counted": "adults with long-lasting insomnia",
+          "n": "A guideline built on a systematic review of trials",
+          "weak": "A guideline for insomnia that lasts. A fixed wake-up time is one step of the method it suggests (stimulus control)."
         },
         {
           "id": "sleep-2",
@@ -1939,12 +1953,6 @@
             "on": "2026-11-19",
             "verdict": "ok"
           }
-        },
-        {
-          "id": "sleep-3",
-          "text": "Ten minutes of a paper book, lights low",
-          "evidence": "none",
-          "refs": []
         }
       ]
     },
@@ -1983,18 +1991,6 @@
             "on": "2026-11-19",
             "verdict": "ok"
           }
-        },
-        {
-          "id": "focus-2",
-          "text": "Work in short blocks, with breaks away from the screen",
-          "evidence": "none",
-          "refs": []
-        },
-        {
-          "id": "focus-3",
-          "text": "Write the one task down before you start",
-          "evidence": "none",
-          "refs": []
         }
       ]
     },
@@ -2048,7 +2044,7 @@
           "evidence": "weak",
           "counted": "trials of goals of all kinds (health, study, work), not only quitting",
           "n": "138 studies, 19,951 people",
-          "weak": "Not tested on stopping nicotine. Checking progress helped more when it was written down or shared.",
+          "weak": "The trials were about goals of all kinds: health, study, work. Checking progress helped more when it was written down or shared.",
           "refs": [
             {
               "cite": "Harkin B et al (2016). Does monitoring goal progress promote goal attainment? A meta-analysis of the experimental evidence. Psychological Bulletin 142(2):198-229.",
@@ -2072,12 +2068,6 @@
             "on": "2026-11-19",
             "verdict": "ok"
           }
-        },
-        {
-          "id": "confidence-3",
-          "text": "Write a letter from your day-90 self",
-          "evidence": "none",
-          "refs": []
         }
       ]
     },
@@ -2092,7 +2082,7 @@
           "evidence": "strong",
           "counted": "smokers who wanted to stop, in trials of patch plus a fast form against one form alone; off cigarettes 6 months or more",
           "n": "16 trials, 12,169 people",
-          "weak": "For every 100 who stayed off with one form, about 127 stayed off with both. For example, if 20 in 100 stay off with one form, about 25 in 100 stay off with both (20 is only an example). Tested in smokers, not in people who vape or use pouches.",
+          "weak": "For every 100 who stayed off with one form, about 127 stayed off with both. For example, if 20 in 100 stay off with one form, about 25 in 100 stay off with both (20 is only an example). Studied in smokers.",
           "refs": [
             {
               "cite": "Theodoulou A et al (2023). Different doses, durations and modes of delivery of nicotine replacement therapy for smoking cessation. Cochrane Database of Systematic Reviews.",
@@ -2123,7 +2113,7 @@
           "evidence": "strong",
           "counted": "smokers who wanted to stop, in trials of varenicline against a dummy pill; off cigarettes 6 months or more",
           "n": "41 trials, 17,395 people for staying off; 26 trials, 14,356 people for side effects",
-          "weak": "About 2.3 times as many stayed off as on the dummy pill. Serious side effects were reported a little more often (about 1.2 times as many; 26 trials, 14,356 people). Prescription only. Tested mostly in smokers; one 2025 trial of 261 people aged 16 to 25 who vape, in one US state, also found it helped: continuously off vapes from week 9 to week 24, 28 in 100 on varenicline against 7 in 100 on a dummy pill.",
+          "weak": "About 2.3 times as many stayed off as on the dummy pill. Serious side effects were reported a little more often (about 1.2 times as many; 26 trials, 14,356 people). Prescription only. Studied mostly in smokers; one 2025 trial of 261 people aged 16 to 25 who vape, in one US state, also found it helped: continuously off vapes from week 9 to week 24, 28 in 100 on varenicline against 7 in 100 on a dummy pill.",
           "refs": [
             {
               "cite": "Livingstone-Banks J et al (2023). Nicotine receptor partial agonists for smoking cessation. Cochrane Database of Systematic Reviews 5:CD006103.",
@@ -2167,8 +2157,23 @@
         {
           "id": "substance-3",
           "text": "Keep sugar-free gum or mints for the mouth habit",
-          "evidence": "none",
-          "refs": []
+          "evidence": "advice",
+          "refs": [
+            {
+              "cite": "American Cancer Society. Help for Cravings and Tough Situations While You're Quitting Tobacco.",
+              "url": "https://www.cancer.org/cancer/risk-prevention/tobacco/guide-quitting-smoking/quitting-smoking-help-for-cravings-and-tough-situations.html",
+              "quote": "If you miss the feeling of having something in your mouth, try toothpicks, cinnamon sticks, sugarless gum, sugar-free lollipops, or celery.",
+              "fetched": true,
+              "fetchedOn": "2026-12-02"
+            },
+            {
+              "cite": "American Cancer Society. Help for Cravings and Tough Situations While You're Quitting Tobacco.",
+              "url": "https://www.cancer.org/cancer/risk-prevention/tobacco/guide-quitting-smoking/quitting-smoking-help-for-cravings-and-tough-situations.html",
+              "quote": "Keep substitutes handy that you can suck or chew on, such as carrots, pickles, apples, celery, raisins, or sugar-free gum or hard candy.",
+              "fetched": true,
+              "fetchedOn": "2026-12-02"
+            }
+          ]
         }
       ]
     }
@@ -3833,7 +3838,7 @@
           }
         ],
         "severity": "users",
-        "counted": "smokers quitting on their own, not checked for addiction"
+        "counted": "smokers quitting on their own, in 7 studies or groups"
       }
     },
     {
@@ -3858,7 +3863,7 @@
           }
         ],
         "severity": "users",
-        "counted": "ex-smokers in Australia and the UK, not checked for addiction",
+        "counted": "ex-smokers in Australia and the UK, surveyed a year apart",
         "weak": "Only 14 people still called themselves a smoker trying to quit"
       }
     },
@@ -3885,7 +3890,7 @@
           }
         ],
         "severity": "treatment",
-        "counted": "smokers in quit trials who wanted to stop, not checked for addiction"
+        "counted": "smokers who wanted to quit, in 41 trials"
       }
     }
   ],
@@ -4073,7 +4078,7 @@
     {
       "symptom": "cue-craving",
       "peak": null,
-      "lasts": "stronger at day 35 than at day 7 or 14 on some measures; not tested after day 35",
+      "lasts": "stronger at day 35 than at day 7 or 14 on some measures; the study ran to day 35",
       "text": "In a lab test, cravings set off by triggers were stronger at day 35 than at day 7 in smokers paid to abstain. The study stopped there.",
       "evidence": "weak",
       "refs": [

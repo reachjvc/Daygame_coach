@@ -26,13 +26,14 @@ export interface LibItem {
   number?: QuitNumber
 }
 
-const RANK: Record<Evidence, number> = { strong: 0, moderate: 1, weak: 2, none: 3 }
+const RANK: Record<Evidence, number> = { strong: 0, moderate: 1, weak: 2, advice: 3 }
+const rank = (e: Evidence | undefined) => (e === undefined ? 4 : RANK[e])
 
-/** Stable sort: strong, moderate, weak, none; data order inside a rank. */
+/** Stable sort: strong, moderate, weak, quit-service tip, then no grade; data order inside a rank. */
 export function sortByEvidence<T extends { evidence?: Evidence }>(items: T[]): T[] {
   return items
     .map((x, i) => ({ x, i }))
-    .sort((a, b) => RANK[a.x.evidence ?? "none"] - RANK[b.x.evidence ?? "none"] || a.i - b.i)
+    .sort((a, b) => rank(a.x.evidence) - rank(b.x.evidence) || a.i - b.i)
     .map((p) => p.x)
 }
 

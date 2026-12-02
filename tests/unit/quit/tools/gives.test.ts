@@ -27,7 +27,7 @@ import { validateAddiction } from "@/src/quit/validate"
 import { topBeliefs } from "@/src/quit/tools/beliefs/logic"
 import { makeValid } from "../fixtures/valid"
 
-const swap = (id: string) => ({ id, text: id, evidence: "none" as const, refs: [] })
+const swap = (id: string) => ({ id, text: id, evidence: "advice" as const, refs: [] })
 const swaps = [swap("a"), swap("b"), swap("c")]
 const order = (rated: Record<string, number>) => orderSwaps(swaps, rated).map((s) => s.id)
 
@@ -296,8 +296,11 @@ describe("data and validator", () => {
     })
     expect(ok).toEqual([])
   })
-  it("does not ask a not-tested swap for counted or n", () => {
-    expect(mutate((d) => void (d.needs[0].swaps[0] = { id: "x", text: "Breathe slowly", evidence: "none", refs: [] }))).toEqual([])
+  it("does not ask a quit-service tip for counted or n", () => {
+    expect(mutate((d) => void (d.needs[0].swaps[0] = { id: "x", text: "Breathe slowly", evidence: "advice", refs: d.needs[0].swaps[0].refs }))).toEqual([])
+  })
+  it("fails a quit-service tip with no source", () => {
+    expect(mutate((d) => void (d.needs[0].swaps[0] = { id: "x", text: "Breathe slowly", evidence: "advice", refs: [] }))).toContain("needs[0].swaps[0].refs")
   })
   it("a draft file is not asked for a line", () => {
     const d = makeValid()

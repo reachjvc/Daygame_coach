@@ -31,11 +31,15 @@ const COUNTED_KEYS: Record<string, RegExp> = {
   treatment: /treat|trial|therap|help|clinic|hospital|programme|program|detox|rehab|counsell/i,
   resolved: /\bsays?\b|\bsaid\b/i,
   "self-hooked": /\bsays?\b|\bsaid\b|calling themselves|call themselves|\bfeel/i,
-  heavy: /\bnot\b/i,
-  users: /\bnot\b/i,
+  // RULEBOOK rule 2 (his 1 Dec 2026 rule): every page assumes addiction, so a heavy-use or users line
+  // names the group and how many (people or studies) instead of saying who was not checked.
+  heavy: /\d/,
+  users: /\d/,
   screened: /likely .*problem/i,
 }
-const MOD_OK = new Set(["dependent", "resolved", "disorder", "treatment"])
+/** Hedges dropped on 1 Dec 2026 (RULEBOOK rule 2): every page assumes addiction, so no line says what was not checked. */
+export const HEDGE = /not checked for addiction|not checked by a doctor|\bnot tested\b|no end (is )?known|our suggestion|\bnot addicts\b|\bnot hooked\b/i
+const MOD_OK = new Set(["dependent", "resolved", "disorder", "treatment", "heavy", "self-hooked"])
 const MOD_WORDS = /just one|one quick|handle it|in control|under control|moderate|a little|only on weekends/i
 export const SCREEN = /is this you|are you addicted|take the test|\bquiz\b|screener|do you have a problem|sound like you/i
 export const CHEER = /you'?ve got this|you got this|you can do it|proud of you|amazing|journey|\bstay strong\b|!/i
@@ -82,6 +86,7 @@ function ruleTodo(c: Ctx) {
 function numbersOf(d: Obj): { path: string; n: Obj }[] {
   const out = arr(d.numbers).map((n, i) => ({ path: `numbers[${i}]`, n: obj(n) }))
   if (isObj(d.hope)) out.push({ path: "hope", n: d.hope })
+  if (isObj(d.pastTries)) out.push({ path: "pastTries", n: d.pastTries })
   return out
 }
 
@@ -151,13 +156,13 @@ function ruleBasis(c: Ctx) {
   sevRef(d.facts, "facts")
   arr(d.symptomHelp).forEach((raw, i) => {
     const x = obj(raw)
-    if (!["strong", "moderate", "weak", "none"].includes(String(x.evidence)))
+    if (!["strong", "moderate", "weak", "advice"].includes(String(x.evidence)))
       c.add(`symptomHelp[${i}].evidence`, "basis", `symptomHelp[${i}] has no evidence grade`)
     if (!hasRef(x.refs)) c.add(`symptomHelp[${i}].refs`, "basis", `symptomHelp[${i}] has no source`)
   })
   arr(d.symptomCourse).forEach((raw, i) => {
     const x = obj(raw)
-    if (!["strong", "moderate", "weak", "none"].includes(String(x.evidence)))
+    if (!["strong", "moderate", "weak", "advice"].includes(String(x.evidence)))
       c.add(`symptomCourse[${i}].evidence`, "basis", `symptomCourse[${i}] has no evidence grade`)
     if (!hasRef(x.refs)) c.add(`symptomCourse[${i}].refs`, "basis", `symptomCourse[${i}] has no source`)
     if (x.symptom === "tired") c.add(`symptomCourse[${i}].symptom`, "basis", `symptomCourse[${i}] is "tired", which has no time-course source`)
@@ -166,9 +171,9 @@ function ruleBasis(c: Ctx) {
     arr(obj(n).swaps).forEach((raw, j) => {
       const s = obj(raw)
       const p = `needs[${i}].swaps[${j}]`
-      if (!["strong", "moderate", "weak", "none"].includes(String(s.evidence)))
+      if (!["strong", "moderate", "weak", "advice"].includes(String(s.evidence)))
         c.add(`${p}.evidence`, "basis", `${p} has no evidence grade`)
-      else if (s.evidence !== "none" && !hasRef(s.refs)) c.add(`${p}.refs`, "basis", `${p} has no source`)
+      else if (!hasRef(s.refs)) c.add(`${p}.refs`, "basis", `${p} has no source`)
     }),
   )
   arr(d.needs).forEach((n, i) => {
@@ -178,7 +183,8 @@ function ruleBasis(c: Ctx) {
     if (!c.live) return
     arr(obj(n).swaps).forEach((raw, j) => {
       const s = obj(raw)
-      if (s.evidence === "none") return
+      // A quit-service tip quotes the service's advice; it has no study, so no "counted" or "n".
+      if (s.evidence === "advice") return
       const p = `needs[${i}].swaps[${j}]`
       if (str(s.counted) === undefined) c.add(`${p}.counted`, "basis", `${p} has a source and no "counted" (who)`)
       const n = str(s.n)
@@ -250,8 +256,8 @@ function ruleModeration(c: Ctx) {
     const isMod = b.kind === "moderation"
     if (MOD_WORDS.test(text) && !isMod)
       c.add(`beliefs[${i}].kind`, "moderation", "a just-one belief must be kind moderation")
-    if (isMod && !MOD_OK.has(String(b.severity)) && !/not checked/i.test(str(b.counted) ?? ""))
-      c.add(`beliefs[${i}].severity`, "moderation", "a moderation proof must count hooked people or say it was not checked")
+    if (isMod && !MOD_OK.has(String(b.severity)))
+      c.add(`beliefs[${i}].severity`, "moderation", "a moderation proof must count hooked, treated or heavy users, or people who say they are hooked")
   })
 }
 
@@ -356,6 +362,7 @@ export function validateAddiction(data: unknown, opts: { live: boolean } = { liv
   ruleForecast(c)
   ruleDoNotAvoid(c)
   ruleRegex(c, "no-reset", NO_RESET, "no resets")
+  ruleRegex(c, "hedge", HEDGE, "every page assumes addiction; say who was counted, not what was not checked")
   ruleToll(c)
   return issues
 }

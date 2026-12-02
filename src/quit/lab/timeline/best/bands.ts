@@ -12,7 +12,7 @@ export interface Band {
   peak: readonly [number, number] | null
   /** Days between which the studies saw it gone: shorter study figure, longer study figure. */
   gone: readonly [number, number] | null
-  /** First day of an open-ended band (no end known), or null. */
+  /** First day of an open-ended band (no end drawn), or null. */
   openFrom: number | null
   /** Days a study measured the symptom as present, drawn before an open end; null when none. */
   tested?: readonly [number, number] | null
@@ -48,7 +48,7 @@ const NICOTINE: Record<string, Band> = {
   // diary study (sleep disturbance) showed no change over time, so no day is drawn for it and the card says so.
   sleep: { peak: FIRST_WEEK, gone: [14, 28], openFrom: null, diaryNoChange: true },
   // cue-craving: peak null -> no peak window; lasts "stronger at day 35 than at day 7 or 14 on some
-  // measures; not tested after day 35" (Bedi quote: craving "greater in Group 3 (35-day) compared with
+  // measures; the study ran to day 35" (Bedi quote: craving "greater in Group 3 (35-day) compared with
   // Group 1 (7-day)") -> tested/present segment days 7 to 35, open-ended after day 35.
   "cue-craving": { peak: null, gone: null, openFrom: 35, tested: [7, 35] },
 }

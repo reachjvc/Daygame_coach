@@ -94,7 +94,7 @@ test("set a quit date: header day and count, cards with band, marker and sources
   await expect(cue.getByTestId("band-open-cue-craving")).toBeVisible()
   await expect(cue.getByTestId("band-peak-cue-craving")).toHaveCount(0)
   await expect(cue).toContainText("Cravings set off by cues")
-  await expect(cue).toContainText("Tested up to day 35. Stronger then than at day 7 or 14 on some measures. Not tested later, so no end known.")
+  await expect(cue).toContainText("In a lab study, stronger at day 35 than at day 7 or 14 on some measures")
   await expect(cue.getByTestId("band-tested-cue-craving")).toBeVisible()
   await expect(page.getByTestId("course-note")).toContainText("almost all of cigarette smokers")
 
@@ -156,7 +156,7 @@ test("day 40: six of six past their range, cue craving past the last tested day,
   await expect(page.getByTestId("best-count")).toContainText("6 of 6 symptoms are past the end")
   for (const s of ["irritable", "sleep"]) await expect(page.getByTestId(`band-${s}`)).toHaveAttribute("data-phase", "past-end")
   await expect(page.getByTestId("band-cue-craving")).toHaveAttribute("data-phase", "open-past")
-  await expect(page.getByTestId("phase-cue-craving")).toContainText("That is past the last day tested.")
+  await expect(page.getByTestId("phase-cue-craving")).toContainText("That is past day 35, where the lab study ended.")
   await shot(page, "day-40-top")
   await page.getByTestId("strip").scrollIntoViewIfNeeded()
   await expect(page.getByTestId("strip-day-40")).toHaveAttribute("data-today", "true")

@@ -109,11 +109,11 @@ export function phaseWords(card: CardId, day: number): string {
   const p = phaseOf(band, day)
   switch (p) {
     case "open-before":
-      return "Not tested before day 7."
+      return "They come in sudden waves, set off by places and moments you used to smoke in. They cause many slips."
     case "open-within":
-      return "Between the tested days (7, 14 and 35)."
+      return "In a lab study, these got stronger from day 7 to day 35, while other withdrawal faded."
     case "open-past":
-      return "Past the last day tested: no end known."
+      return "Past day 35. Urges can still come: a year after quitting, about 1 in 3 people still off had some, none strong."
     case "peak":
       return "Inside the peak week."
     case "after-peak":

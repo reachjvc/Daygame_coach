@@ -29,10 +29,6 @@
     },
     "basisNone": "Not in the line we quote"
   },
-  "tags": {
-    "hooked": "Checked as hooked",
-    "not": "Not checked for addiction"
-  },
   "chips": {
     "projection": "Worked out, not counted",
     "pooled": "Average across studies"
@@ -41,7 +37,7 @@
     "strong": "Strong evidence",
     "moderate": "Some evidence",
     "weak": "Weak evidence",
-    "none": "Not tested"
+    "advice": "Quit-service tip"
   },
   "beliefs": {
     "rate": "How much do you believe this?",

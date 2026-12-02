@@ -66,14 +66,13 @@ export function PastTool({ addiction, data }: ToolProps) {
   const helped = usable<QuitOption[]>(data.helped)
   if (!endings || !helped) return <NotReady />
   const beliefs = usable<QuitBelief[]>(data.beliefs) ?? []
-  const numbers = usable<QuitNumber[]>(data.numbers) ?? []
   return (
     <Inner
       addiction={addiction}
       endings={endings.map((e): Option => ({ id: e.id, label: e.label }))}
       helped={helped.map((h): Option => ({ id: h.id, label: h.label }))}
       belief={beliefs.find((b) => b.id === "b4") ?? null}
-      number={numbers.find((n) => n.kind === "how-tries") ?? null}
+      number={usable<QuitNumber>(data.pastTries) ?? null}
     />
   )
 }

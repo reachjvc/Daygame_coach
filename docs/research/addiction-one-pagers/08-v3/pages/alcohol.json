@@ -1127,51 +1127,6 @@
    }
   },
   {
-   "kind": "after-first-month",
-   "big": "26% lower",
-   "headline": "Regular drinkers who stopped for one month had insulin resistance, an early step toward diabetes, about 26% lower.",
-   "mirror": "You wonder what your first month off does for your body.",
-   "severity": "heavy",
-   "counted": "regular drinkers, not checked for addiction; known addicts kept out",
-   "basis": {
-    "design": "the same people measured before and after one month; they chose whether to stop (not a trial)",
-    "who": "healthy men and women drinking more than 64 g of alcohol a week (men) or 48 g (women), about 258 g a week on average (about 18 US standard drinks); average age about 45; anyone known to be hooked on alcohol was kept out",
-    "n": "86 people who stopped had the insulin test before and after (94 stopped in all; 47 kept drinking, for comparison)",
-    "where": "London, UK",
-    "when": "Published 2018; the paper doesn't give the study dates",
-    "measured": "Blood tests, blood pressure and weight before and after one month. The group that kept drinking showed no clear change. Blood pressure was also about 6 to 7% lower, and weight 1.5% lower."
-   },
-   "caveat": "Small study, not a trial. People known to be hooked on alcohol were kept out, and nothing shows how long the gains last if drinking resumes.",
-   "projection": false,
-   "weak": "Small study, drinkers not hooked",
-   "ref": {
-    "cite": "Mehta G, Macdonald S, Cronberg A, et al. (2018). Short-term abstinence from alcohol and changes in cardiovascular risk factors, liver function tests and cancer-related growth factors: a prospective observational study. BMJ Open.",
-    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5942469/",
-    "pmid": "29730627",
-    "fetched": true,
-    "quote": "HOMA score (−25.9%, IQR −48.6% to +0.3%), systolic BP (−6.6%, IQR −11.8% to 0.0%) … weight (−1.5%, IQR −2.9% to −0.4%)",
-    "via": "re-read 2026-11-05 rev2 (NCBI full text): 94 stopped (mean age 45.5), 47 kept drinking; 'Exclusion criteria were known liver disease or alcohol dependence'"
-   },
-   "origin": "07-mirror-stats/alcohol.json after '1 month'",
-   "changeNote": "rev7 (2026-11-09): G3: checked 'not': its source did not check whether people were hooked. G3: propose reason about who was counted dropped (the card stays, labelled); no other reason, so propose is gone.",
-   "check": {
-    "by": "revision checker a (alcohol)",
-    "on": "2026-11-09",
-    "verdict": "ok",
-    "notes": "checked after revision"
-   },
-   "wasR4": {
-    "basis.measured": "Blood tests, blood pressure and weight before and after one month. The group that kept drinking showed no clear change. Blood pressure also fell about 6 to 7%, and weight 1.5%."
-   },
-   "liked": true,
-   "checked": "not",
-   "propose": null,
-   "wasR6": {
-    "checked": null,
-    "propose": "It counts drinkers who were not hooked (rule 2), so it could go; the liver card counts people in hospital to stop drinking."
-   }
-  },
-  {
    "kind": "after-body",
    "big": "45 in 100",
    "headline": "After a week off, 45 in 100 heavy drinkers in hospital to stop showed a real drop on a liver scan.",

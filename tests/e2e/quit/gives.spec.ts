@@ -325,26 +325,26 @@ for (const view of [
       expect(after.beliefs).toEqual(before.beliefs)
     })
 
-    test("9 every Based on fold shows Who, How many and Caveat; Not tested swaps have none", async ({ page }) => {
+    test("9 every swap opens a Based on fold with a quote and a link; study swaps also show Who, How many and Caveat", async ({ page }) => {
       await open(page)
       await pick(page, "relief", "reward", "connection")
       await tap(page, "gives-continue")
       for (const id of ["relief", "reward", "connection"]) {
         for (const s of need(id).swaps) {
           const card = page.locator(`[data-swap="${s.id}"]`)
-          if (s.evidence === "none") {
-            await expect(card.getByTestId("swap-basis")).toHaveCount(0)
-            await expect(card).toContainText("Not tested")
+          await expect(card.getByTestId("swap-basis-detail")).toHaveCount(0)
+          await card.getByTestId("swap-basis-toggle").click()
+          const d = card.getByTestId("swap-basis-detail")
+          await expect(d.locator("a")).not.toHaveCount(0)
+          await expect(d.locator("em, i, p.italic").first()).toBeVisible()
+          if (s.evidence === "advice") {
+            await expect(card.getByTestId("evidence-advice")).toBeVisible()
+            await expect(d).not.toContainText("Who:")
           } else {
-            await expect(card.getByTestId("swap-basis-detail")).toHaveCount(0)
-            await card.getByTestId("swap-basis-toggle").click()
-            const d = card.getByTestId("swap-basis-detail")
             await expect(d).toContainText("Who:")
             await expect(d).toContainText("How many:")
             await expect(d).toContainText("Caveat:")
             await expect(d).not.toContainText("Not stated")
-            await expect(d.locator("a")).not.toHaveCount(0)
-            await expect(d.locator("em, i, p.italic").first()).toBeVisible()
           }
         }
         if (id === "relief") await shot(page, "2-need-basis")

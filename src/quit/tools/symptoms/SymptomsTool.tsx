@@ -235,9 +235,6 @@ function Page({ addiction, course, help, note, b3, nums, bb }: InnerProps & { bb
             <HelpRow testId="help-caffeine-mood">
               <p>{t.coffeeSeeSleep}</p>
             </HelpRow>
-            <HelpRow testId="help-no-tip">
-              <p className="text-muted-foreground">{t.noMoodTip}</p>
-            </HelpRow>
           </HelpFold>
           <BasedOn testId="basis-mood" label={t.basedOnTiming} parts={moodParts} refs={moodAllRefs} evidence="moderate" />
         </Card>
@@ -288,7 +285,7 @@ function Page({ addiction, course, help, note, b3, nums, bb }: InnerProps & { bb
           {phase("hunger")}
           <p className="mt-2 text-base">{hunger.text}</p>
           <p className="mt-2 text-base">
-            <span className="font-medium">{t.weightHead}</span> {nums.weight.headline} {t.weightLine} {t.weightSmokers}
+            <span className="font-medium">{t.weightHead}</span> {nums.weight.headline} {t.weightSmokers}
           </p>
           <HelpFold testId="help-hunger" count={hungerHelp.length}>
             {hungerHelp.map((h) => (

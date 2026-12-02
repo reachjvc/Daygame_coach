@@ -2,28 +2,8 @@ import { describe, expect, it } from "vitest"
 import frame from "@/src/quit/data/frame.json"
 import menu from "@/src/quit/data/menu.json"
 import tooltext from "@/src/quit/data/tooltext.json"
-import { checkedTag, clampScreen } from "@/src/quit/tools/common"
-import { CHEER, FORECAST, FOUNDER, NO_RESET, SCREEN } from "@/src/quit/validate"
-import { SEVERITIES } from "@/src/quit/types"
-
-describe("checkedTag (RULEBOOK rules 2 and 3)", () => {
-  it("`checked` decides when present", () => {
-    expect(checkedTag({ checked: "hooked", severity: "users" })).toBe("hooked")
-    expect(checkedTag({ checked: "not", severity: "dependent" })).toBe("not")
-  })
-
-  it("else dependent, disorder, treatment, resolved are hooked", () => {
-    for (const severity of ["dependent", "disorder", "treatment", "resolved"] as const) expect(checkedTag({ severity })).toBe("hooked")
-  })
-
-  it("else self-hooked, heavy, users, screened are not checked", () => {
-    for (const severity of ["self-hooked", "heavy", "users", "screened"] as const) expect(checkedTag({ severity })).toBe("not")
-  })
-
-  it("covers every severity", () => {
-    for (const severity of SEVERITIES) expect(["hooked", "not"]).toContain(checkedTag({ severity }))
-  })
-})
+import { clampScreen } from "@/src/quit/tools/common"
+import { CHEER, FORECAST, FOUNDER, HEDGE, NO_RESET, SCREEN } from "@/src/quit/validate"
 
 describe("clampScreen", () => {
   it("lands on the first unanswered screen for a missing, bad or too-high s", () => {
@@ -49,7 +29,7 @@ function strings(x: unknown, out: string[] = []): string[] {
 
 describe("reader text rules over the UI text files", () => {
   const files = { "tooltext.json": tooltext, "menu.json": menu, "frame.json": frame }
-  const rules = { SCREEN, CHEER, FOUNDER, FORECAST, NO_RESET }
+  const rules = { SCREEN, CHEER, FOUNDER, FORECAST, NO_RESET, HEDGE }
   // The brief of Tool 5 fixes this wording for the rating question (it asks how much, it does not screen).
   const allowed: Record<string, string[]> = { SCREEN: ["How much is this you?"] }
 

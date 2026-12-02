@@ -118,7 +118,7 @@ test.describe("what you'll feel, and when @phone", () => {
     await expect(page.locator('[data-testid^="now-"]')).toHaveCount(0)
   })
 
-  test("3 living run from 4 days ago: Day 5, first-week line, markers, Now pills, cue not tested", async ({ page }) => {
+  test("3 living run from 4 days ago: Day 5, first-week line, markers, Now pills, cue line before day 7", async ({ page }) => {
     await open(page, { run: -4 })
     await expect(page.getByTestId("day-number")).toHaveText("Day 5")
     await expect(page.getByTestId("day-from")).toHaveText("Counted from Sun, Nov 15, your day 1.")
@@ -132,7 +132,7 @@ test.describe("what you'll feel, and when @phone", () => {
     await expect(page.getByTestId("jump-hunger")).not.toContainText("Now")
     await page.getByTestId("jump-sleep").click()
     await expect(page).toHaveURL(/#card-sleep$/)
-    await expect(page.getByTestId("phase-cue")).toHaveText("You are on day 5. Not tested before day 7.")
+    await expect(page.getByTestId("phase-cue")).toContainText("You are on day 5. They come in sudden waves")
     // help starts folded, with how many ideas it holds
     await expect(page.getByTestId("help-mood")).not.toHaveAttribute("open", "")
     await expect(page.getByTestId("help-mood").locator("summary").first()).toContainText("What helps · 3 ideas")
@@ -149,7 +149,7 @@ test.describe("what you'll feel, and when @phone", () => {
   test("5 day 36 and day 400", async ({ page }) => {
     await open(page, { run: -35 })
     await expect(page.getByTestId("day-number")).toHaveText("Day 36")
-    await expect(page.getByTestId("phase-cue")).toContainText("Past the last day tested")
+    await expect(page.getByTestId("phase-cue")).toContainText("Past day 35.")
     await expect(page.getByTestId("right-now")).toContainText("past the 4 weeks")
     await shot(page, "phone-day36")
     await open(page, { run: -399 })

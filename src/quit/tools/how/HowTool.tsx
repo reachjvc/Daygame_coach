@@ -8,7 +8,7 @@ import { CountedLine, SourceTap, SourcesFold } from "../../components/kit"
 import { findMenuTool, isLiveTool, toolName } from "../../menu"
 import { fill, tooltext as t } from "../../tooltext"
 import type { QuitBesides, QuitFact, QuitNumber, QuitRef, ToolProps } from "../../types"
-import { checkedTag, realRefs, uniqueRefs, usable } from "../common"
+import { realRefs, uniqueRefs, usable } from "../common"
 import { useCarry } from "../hooks"
 import { NotReady } from "../NotReady"
 import { buildSections, headlineAfterBig, outsideHelp, type HowSection } from "./logic"
@@ -29,11 +29,10 @@ function Figure({ n, hero }: { n: QuitNumber; hero?: boolean }) {
   )
 }
 
-/** One checked number, closed: figure, headline, who was counted, Details (tags, basis, caveat, source). */
+/** One checked number, closed: figure, headline, who was counted, Details (chips, basis, caveat, source). */
 function NumberRow({ n, hero = false }: { n: QuitNumber; hero?: boolean }) {
   const [open, setOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
-  const tag = checkedTag(n)
   /** "Hide details" at the foot: close, then bring the card's Details button back into view with focus on it. */
   const hide = () => {
     setOpen(false)
@@ -61,13 +60,12 @@ function NumberRow({ n, hero = false }: { n: QuitNumber; hero?: boolean }) {
       </button>
       {open && (
         <div id={id} data-testid="basis" className="flex flex-col gap-2 pb-3 text-sm">
-          <div className="flex flex-wrap gap-2">
-            <span data-testid="tag-checked" className="rounded-full border border-border px-2.5 py-0.5 text-xs font-medium">
-              {t.tags[tag]}
-            </span>
-            {n.projection && <span className="rounded-full border border-dashed border-border px-2.5 py-0.5 text-xs font-medium text-muted-foreground">{t.chips.projection}</span>}
-            {n.pooled && <span className="rounded-full border border-dashed border-border px-2.5 py-0.5 text-xs font-medium text-muted-foreground">{t.chips.pooled}</span>}
-          </div>
+          {(n.projection || n.pooled) && (
+            <div className="flex flex-wrap gap-2">
+              {n.projection && <span className="rounded-full border border-dashed border-border px-2.5 py-0.5 text-xs font-medium text-muted-foreground">{t.chips.projection}</span>}
+              {n.pooled && <span className="rounded-full border border-dashed border-border px-2.5 py-0.5 text-xs font-medium text-muted-foreground">{t.chips.pooled}</span>}
+            </div>
+          )}
           {n.weak && <p className="text-muted-foreground">{n.weak}</p>}
           <dl className="flex flex-col gap-2">
             {BASIS_KEYS.map((k) => (

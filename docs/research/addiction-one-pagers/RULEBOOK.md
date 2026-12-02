@@ -26,13 +26,24 @@ cut down or stop and couldn't*: someone who meets the criteria for addiction,
 not someone above the drinking guidelines. His words (5 Nov): "theres different
 between like 10 drinks every day, and someone who drinks more than the
 recommended guidelines. so it isnt clear enough to me what is what with these."
-But pages are not only for addicts (9 Nov): "I didn't say every page is for an
-addict. It is very important to distinguish. Some things are more necessary for
-people who are truly addicts, less so if you're not." So cards about people not
-checked for addiction stay, and every number card carries exactly one tag:
-"Checked as hooked" or "Not checked for addiction", set by who its source
-counted. A card that matters mainly to the truly hooked (medicine, withdrawal)
-says so on its tag. Check: Build, Render, Gate.
+Earlier (9 Nov): "I didn't say every page is for an addict. It is very important
+to distinguish. Some things are more necessary for people who are truly addicts,
+less so if you're not."
+
+His rule since 1 Dec, which replaces the 9 Nov tag rule: "stop writing not
+checked for addiction on all of them, everything here should be based on the
+assumption of addiction, and nicotine is also always an addiction (but same for
+all the other addictions!!" and "not tested??? lets never write that bs again,
+then it just means we need to do a better job". So every page assumes addiction,
+for every addiction. No card says "Not checked for addiction", "Checked as
+hooked", "not tested", "no end known" or "our suggestion". The "Checked as
+hooked" / "Not checked for addiction" tag (9 Nov) is replaced: no number carries
+it. Where a claim has no study, find one or cut the claim; a tip from a quit
+service quotes the service and is shown as a quit-service tip. A line may still
+say what a study measured or who it counted ("studied in cigarette smokers").
+A card about people who are clearly not his reader (mostly students not hooked,
+healthy drinkers with addicts kept out) is cut, not hedged. Check: Build
+(`HEDGE` in `src/quit/validate.ts`), Gate.
 
 **3. Every number says which group it counts and how much they used.** One tag
 per number, belief proof and plan proof, shown as a "Counted" line of 12 words
@@ -45,10 +56,12 @@ or fewer:
 | `treatment` | people in or seeking treatment | "Counted: people in treatment for …" |
 | `resolved` | say they had a problem and no longer do | "Counted: people who say they beat a … problem" |
 | `self-hooked` | say they feel hooked (behaviours, forums) | "Counted: people who say they feel hooked on …" |
-| `heavy` | heavy or daily users, not checked | "Counted: heavy users, not checked for addiction" |
-| `users` | ordinary users or everyone | "Counted: ordinary users, not addicts" |
+| `heavy` | heavy or daily users | "Counted: 44 smokers of about 21 a day" (the group plus how many) |
+| `users` | users of any amount, or everyone | "Counted: smokers quitting on their own, in 15 studies" (the group plus how many) |
 | `screened` | questionnaire showed a likely problem, no diagnosis | "Counted: people whose questionnaire answers showed a likely … problem" |
 
+The Counted line names the group in normal words (smokers, daily smokers, people
+who vape) plus how many people or studies, never what was not checked (1 Dec).
 The "who" line also says how much they used, or "how much they used is not
 reported". `heavy` and `users` numbers never sit in the hope, who-gets-free or
 what-helps groups. Check: Build.
@@ -57,8 +70,8 @@ what-helps groups. Check: Build.
 dangerous, because it isnt clear if were talking about real addicts who may not
 be able to moderate or not". Any "just one" thought ("one quick look", "I can
 handle it", "under control") is a moderation belief. It is answered by a source
-that counted hooked people, or else its proof argues against the "just one" and
-its Counted line says "not checked for addiction". A card whose face sells using
+that counted hooked, treated or heavy users, or people who say they are hooked;
+no wording on its Counted line is demanded beyond rule 3 (1 Dec). A card whose face sells using
 less ("87% less") says it counted using less, not stopping. Check: Build.
 
 ## B. Voice

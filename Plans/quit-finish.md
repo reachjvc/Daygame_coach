@@ -82,6 +82,8 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
 - Content rules for every tool (never screen the reader, edge for the 98%, every number shows who was counted)
   are your one-pager notes, kept as rules in `docs/research/addiction-one-pagers/RULEBOOK.md`. Your ideal for
   the "how it feels" graph: "surveying 1000 people every day" (rule 18).
+- 2026-12-01: every page assumes addiction, for every addiction. No "not checked for addiction" or "not tested"
+  anywhere: find a source or cut the line (RULEBOOK rule 2; done 2026-12-02, the validator refuses those words).
 - One public page per addiction, linked from your book and videos (Claude's summary, one-pager notes). On
   2026-11-18 you said the one-pager is not the right frame for the tools. Are the pages still wanted? (check with him)
 

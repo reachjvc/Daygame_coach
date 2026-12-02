@@ -2,8 +2,9 @@ import type { Evidence, QuitRef } from "../../types"
 
 /**
  * Sourced text of "What you'll feel, and when" (Tool 6) that the nicotine data file does not hold yet.
- * Written by Opus on 2026-11-19. Every quote is copied from the PubMed abstract fetched that day. Our own
- * arithmetic or wording is said so in the basis. Nicotine only.
+ * Written by Opus on 2026-11-19. Every quote is copied from the PubMed abstract fetched that day (refs added
+ * on 2026-12-02 carry that date; the Alberta one is from its public health page). Our own arithmetic or wording
+ * is said so in the basis. Nicotine only.
  */
 
 export interface Basis {
@@ -28,14 +29,17 @@ export interface SourcedLine {
 }
 
 const fetchedOn = "2026-11-19"
-const ref = (cite: string, pmid: string, quote: string): QuitRef => ({
+const ref = (cite: string, pmid: string, quote: string, on: string = fetchedOn): QuitRef => ({
   cite,
   url: `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`,
   pmid,
   quote,
   fetched: true,
-  fetchedOn,
+  fetchedOn: on,
 })
+const fetchedLater = "2026-12-02"
+const ALBERTA_CITE = "Alberta Health Services, MyHealth.Alberta.ca. How smoking affects medicines and caffeine in your body."
+const ALBERTA_URL = "https://myhealth.alberta.ca/Alberta/Pages/smoking-affects-medicines-and-caffeine.aspx"
 
 export const REFS = {
   ussher2013: ref(
@@ -72,6 +76,44 @@ export const REFS = {
     "Taylor AH, Ussher MH, Faulkner G (2007). The acute effects of exercise on cigarette cravings, withdrawal symptoms, affect and smoking behaviour: a systematic review. Addiction 102(4):534-43.",
     "17286639",
     "All 12 studies that compared a bout of exercise with a passive condition reported a positive effect on cigarette cravings, withdrawal symptoms and smoking behaviour.",
+  ),
+  taylor2007Affect: ref(
+    "Taylor AH, Ussher MH, Faulkner G (2007). The acute effects of exercise on cigarette cravings, withdrawal symptoms, affect and smoking behaviour: a systematic review. Addiction 102(4):534-43.",
+    "17286639",
+    "Single and multi-item measures of cigarette cravings, withdrawal symptoms and negative affect decreased rapidly during exercise and remained reduced for up to 50 minutes after exercise.",
+    fetchedLater,
+  ),
+  swanson1997Tired: ref(
+    "Swanson JA, Lee JW, Hopp JW, Berk LS (1997). The impact of caffeine use on tobacco cessation and withdrawal. Addictive Behaviors 22(1):55-68.",
+    "9022872",
+    "The caffeine abstainers, but not continued users of caffeine, reported increased fatigue during the first 3 days of cessation.",
+    fetchedLater,
+  ),
+  kroon2007Smoke: ref(
+    "Kroon LA (2007). Drug interactions with smoking. American Journal of Health-System Pharmacy 64(18):1917-21.",
+    "17823102",
+    "Polycyclic aromatic hydrocarbons (PAHs) are some of the major lung carcinogens found in tobacco smoke. PAHs are potent inducers of the hepatic cytochrome P-450 (CYP) isoenzymes 1A1, 1A2, and, possibly, 2E1.",
+    fetchedLater,
+  ),
+  albertaHalf: {
+    cite: ALBERTA_CITE,
+    url: ALBERTA_URL,
+    quote: "Before you change how much you smoke, start lowering your daily caffeine from foods and drinks by about half.",
+    fetched: true,
+    fetchedOn: fetchedLater,
+  },
+  albertaSymptoms: {
+    cite: ALBERTA_CITE,
+    url: ALBERTA_URL,
+    quote: "When you quit smoking or smoke less, your body breaks down caffeine more slowly. This makes the effects of caffeine stronger, causing you to feel unwell. For example, you may feel shaky, sick to your stomach, anxious, or irritable.",
+    fetched: true,
+    fetchedOn: fetchedLater,
+  },
+  fucito2014: ref(
+    "Fucito LM, Redeker NS, Ball SA, Toll BA, Ikomi JT, Carroll KM (2014). Integrating a Behavioural Sleep Intervention into Smoking Cessation Treatment for Smokers with Insomnia: A Randomised Pilot Study. Journal of Smoking Cessation 9(1):31-38.",
+    "24995044",
+    "Smokers with insomnia (N = 19) seeking smoking cessation treatment were randomly assigned [...] CBT-I+SC participants reported improvements in sleep efficiency, quality, duration and insomnia symptoms.",
+    fetchedLater,
   ),
   swanson1997: ref(
     "Swanson JA, Lee JW, Hopp JW, Berk LS (1997). The impact of caffeine use on tobacco cessation and withdrawal. Addictive Behaviors 22(1):55-68.",
@@ -201,7 +243,7 @@ export const reviewCaveat = "The review is one author's reading of 120 earlier s
 /** Card c: help for all five feelings. */
 export const moveForMood: SourcedLine = {
   id: "move",
-  text: "Move: a brisk walk or the stairs. In all 12 lab studies that compared a bout of exercise with sitting still, it eased cravings, withdrawal symptoms or smoking.",
+  text: "Move: a brisk walk or the stairs. In 12 lab studies, cravings, withdrawal and bad mood dropped during exercise and stayed lower for up to 50 minutes.",
   evidence: "moderate",
   basis: {
     who: "Smokers kept off cigarettes for a short time for the lab test",
@@ -211,13 +253,13 @@ export const moveForMood: SourcedLine = {
     when: "Published 2007",
     caveat: "Lab studies of a few hours off cigarettes, measuring withdrawal overall, not each feeling on its own.",
   },
-  refs: [REFS.taylor2007],
+  refs: [REFS.taylor2007, REFS.taylor2007Affect],
 }
 
 /** Cards c and d: caffeine, cigarette smokers only. */
 export const caffeine: SourcedLine = {
   id: "caffeine",
-  text: "Smoked cigarettes and have caffeine every day? Our suggestion, not tested: have about half your usual amount for the first weeks. After quitting, the same coffee leaves about twice the caffeine in your body, which may be enough to cause jitters or bad sleep.",
+  text: "Smoked cigarettes and have caffeine every day? Cut it to about half, starting before your quit day; Alberta's public health service advises this. After quitting, the same coffee leaves about twice the caffeine in your body, which can make you shaky, anxious or irritable. Not to zero: people who cut it out completely were more tired for the first 3 days.",
   evidence: "weak",
   cigarettesOnly: true,
   basis: {
@@ -227,9 +269,9 @@ export const caffeine: SourcedLine = {
     design: "Trial: clinics assigned to keep caffeine or stop it",
     where: "USA; the place is not reported",
     when: "Published 1997",
-    caveat: "A pharmacy review (Kroon 2007) names chemicals in tobacco smoke as what speeds up caffeine; it does not name nicotine. Our reading: this does not apply if you only vaped or used pouches. \"About half\" is our arithmetic from \"doubled\", not a dose the study tested.",
+    caveat: "The speed-up comes from chemicals in tobacco smoke, so this is about cigarettes, not vapes or pouches. \"About half\" is the amount Alberta Health Services advises.",
   },
-  refs: [REFS.swanson1997, REFS.kroon2007],
+  refs: [REFS.albertaHalf, REFS.albertaSymptoms, REFS.swanson1997, REFS.swanson1997Tired, REFS.kroon2007Smoke, REFS.kroon2007],
 }
 
 /** Card d: three steps for sleep (replaces the four unsourced rules, B18). */
@@ -247,9 +289,9 @@ export const sleepSteps = {
     design: "Clinical guideline of the American Academy of Sleep Medicine. These steps are the method it calls \"stimulus control\"; it suggests it on its own (a conditional recommendation).",
     where: "USA",
     when: "Published 2021",
-    caveat: "Not tested in people quitting nicotine. Their sleep trouble is often short, and the guideline is for insomnia that lasts.",
+    caveat: "In one small trial of 19 smokers with insomnia who were quitting, those given sleep therapy that includes these steps (CBT-I) said they slept better; too few people to be sure. The guideline is for insomnia that lasts.",
   } satisfies Basis,
-  refs: [REFS.edinger2021],
+  refs: [REFS.edinger2021, REFS.fucito2014],
 }
 
 /** Card e: hunger and weight. */
@@ -372,8 +414,8 @@ export const medicines: SourcedLine = {
 export const cueBasis: Basis = {
   who: "Smokers of 10 or more a day, not trying to quit, paid to stay off",
   n: "86",
-  design: "Lab study: four groups kept off 7, 14 or 35 days; three were tested once on their last day, one on days 7, 14 and 35. Nobody was tested on other days or after day 35.",
+  design: "Lab study: four groups kept off 7, 14 or 35 days; three had one cue test on their last day, one on days 7, 14 and 35.",
   where: "USA",
   when: "Published 2011",
-  caveat: "Only days 7, 14 and 35 were tested, so nothing is claimed about days 1 to 6 or after day 35. The lab showed smoking cues, not real places. Paid volunteers in a lab, not people quitting in daily life.",
+  caveat: "Paid volunteers in a lab, shown smoking cues, not real places. The study ran to day 35.",
 }

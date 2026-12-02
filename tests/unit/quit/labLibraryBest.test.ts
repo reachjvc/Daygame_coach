@@ -18,11 +18,11 @@ describe("registry", () => {
 })
 
 describe("evidence sorting", () => {
-  it("puts strong first, then moderate, weak, none; stable inside a rank", () => {
+  it("puts strong first, then moderate, weak, quit-service tip; stable inside a rank", () => {
     const out = sortByEvidence([
       { id: "a", evidence: "weak" as const },
       { id: "b", evidence: "strong" as const },
-      { id: "c", evidence: "none" as const },
+      { id: "c", evidence: "advice" as const },
       { id: "d", evidence: "moderate" as const },
       { id: "e", evidence: "strong" as const },
     ])
@@ -80,12 +80,12 @@ describe("built from the data files", () => {
     for (const s of ["helps", "true", "expect", "outside", "numbers"] as const) expect(built[s]).not.toBeNull()
     for (const i of allItems(built).filter((x) => !x.idea)) expect(i.refs.length).toBeGreaterThan(0)
   })
-  it("what helps: sourced swaps strong first, unsourced swaps last as ideas", () => {
+  it("what helps: strong first, quit-service tips last", () => {
     const h = built.helps!
-    const firstIdea = h.findIndex((x) => x.idea)
-    expect(firstIdea).toBeGreaterThan(0)
-    expect(h.slice(firstIdea).every((x) => x.idea)).toBe(true)
     expect(h[0].evidence).toBe("strong")
+    const firstTip = h.findIndex((x) => x.evidence === "advice")
+    expect(firstTip).toBeGreaterThan(0)
+    expect(h.slice(firstTip).every((x) => x.evidence === "advice")).toBe(true)
   })
   it("other addictions: only numbers so far, the rest content coming", () => {
     for (const id of ["alcohol", "weed", "porn"] as const) {

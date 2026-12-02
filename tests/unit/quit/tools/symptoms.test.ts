@@ -67,9 +67,9 @@ describe("words", () => {
     expect(at(400)).toMatch(/a third still had some/)
   })
   it("the cue card words are fixed: 1-6, 7-35, after 35", () => {
-    for (const d of [1, 6]) expect(phaseWords("cue", d)).toBe("Not tested before day 7.")
-    for (const d of [7, 20, 35]) expect(phaseWords("cue", d)).toBe("Between the tested days (7, 14 and 35).")
-    for (const d of [36, 400]) expect(phaseWords("cue", d)).toBe("Past the last day tested: no end known.")
+    for (const d of [1, 6]) expect(phaseWords("cue", d)).toMatch(/^They come in sudden waves/)
+    for (const d of [7, 20, 35]) expect(phaseWords("cue", d)).toMatch(/^In a lab study, these got stronger from day 7 to day 35/)
+    for (const d of [36, 400]) expect(phaseWords("cue", d)).toMatch(/^Past day 35\./)
   })
   it("mood and sleep phases", () => {
     expect(phaseWords("mood", 5)).toMatch(/peak week/)

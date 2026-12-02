@@ -52,7 +52,7 @@ const stripHtml = (s) => s.replace(/<[^>]*>/g, "")
 function buildNumber(n) {
   const out = pick(n, [
     "kind", "big", "headline", "mirror", "severity", "counted", "basis", "caveat",
-    "projection", "pooled", "checked", "timeIsResult", "weak",
+    "projection", "pooled", "timeIsResult", "weak",
   ])
   out.ref = cleanRef(n.ref)
   const also = n.alsoRef ?? n.refs2

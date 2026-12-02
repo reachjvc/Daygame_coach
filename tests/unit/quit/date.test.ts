@@ -161,7 +161,7 @@ describe("the hard days", () => {
     expect(list[1].refs[0].pmid).toBe("17156182")
     expect(list[2].refs[0].pmid).toBe("20817135")
     expect(list[0].basis.design).toMatch(/single-author review/i)
-    expect(list[2].basis.caveat).toMatch(/days 7, 14 and 35/)
+    expect(list[2].basis.caveat).toMatch(/ran to day 35/)
     expect(stretchAt(list, 5)?.id).toBe("hard")
     expect(stretchAt(list, 12)).toBeNull()
     expect(stretchAt(list, 35)?.id).toBe("cue")

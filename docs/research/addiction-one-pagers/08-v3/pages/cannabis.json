@@ -943,7 +943,7 @@
    "headline": "Of daily users trying to change on their own, 85 in 100 tried cutting down at some point.",
    "mirror": "You keep trying to cut down instead of stopping, and think it's just you.",
    "severity": "heavy",
-   "counted": "daily weed users, not checked for addiction by a doctor",
+   "counted": "193 people who used weed daily or almost daily",
    "basis": {
     "design": "daily phone check-ins for 3 months, then a survey at 6 months",
     "who": "daily or near-daily weed users (5+ days a week) planning to stop or cut down on their own, not in treatment; half men, average age 32. 75 in 100 met a self-report checklist for a weed problem, mild cases included.",
@@ -1073,7 +1073,7 @@
    "headline": "In heavy users who stopped, withdrawal usually peaked on days 2–6, then eased.",
    "mirror": "You're on day 3, restless and sleepless, and fear it won't end.",
    "severity": "heavy",
-   "counted": "heavy weed users, not checked for addiction",
+   "counted": "18 heavy weed users who stopped",
    "basis": {
     "design": "a 50-day outpatient study: 5 days of usual use, then 45 days off",
     "who": "frequent, heavy weed users; how much they used is not reported; plus ex-users for comparison",
@@ -1122,7 +1122,7 @@
    "headline": "About 47 in 100 regular or hooked weed users got withdrawal when they stopped, across 47 studies.",
    "mirror": "You got cranky and sleepless last time and think it's just you.",
    "severity": "heavy",
-   "counted": "regular weed users, many not checked for addiction",
+   "counted": "regular or hooked weed users, in 47 studies",
    "basis": {
     "design": "a review that pooled 47 studies",
     "who": "people who used weed regularly (each study set its own bar for 'regular') or were hooked on it; 69 in 100 men, typical age about 30",
@@ -1212,7 +1212,7 @@
    "headline": "Young frequent users off weed for more than 72 hours scored about the same on thinking tests as people who barely used.",
    "mirror": "You're afraid you've fried your brain for good.",
    "severity": "heavy",
-   "counted": "frequent young weed users, not checked for addiction",
+   "counted": "frequent young weed users, in 15 studies",
    "basis": {
     "design": "a review that pooled 69 studies",
     "who": "frequent or heavy weed users (how much they used is not reported) in studies whose average age was 26 or under (users' average age 20.6, about 68 in 100 male, across all 69 studies) vs people who had barely used",
@@ -1263,7 +1263,7 @@
    "headline": "Learning and remembering words got better in young regular users who stopped for a month, mostly in the first week.",
    "mirror": "You feel foggy and fear your memory won't come back.",
    "severity": "heavy",
-   "counted": "regular weed users aged 16 to 25; addiction not reported",
+   "counted": "62 regular weed users aged 16 to 25",
    "basis": {
     "design": "a fair test, split by chance: 4 weeks off weed vs carrying on",
     "who": "regular users aged 16–25 from the community and a high school, using on about 55 of the last 90 days",
@@ -1272,7 +1272,7 @@
     "when": "2015–2016",
     "measured": "memory and attention tests at the start and every week for 4 weeks"
    },
-   "caveat": "Memory improved more than in those who kept using; attention improved the same in both groups. Young users only. A weed-problem questionnaire was taken at the start, but the study reports no diagnosis and does not say how many were hooked. It could not say whether school or work results improved.",
+   "caveat": "Memory improved more than in those who kept using; attention improved the same in both groups. Young users only. It could not say whether school or work results improved.",
    "projection": false,
    "weak": "Small trial of young users",
    "ref": {
@@ -1431,7 +1431,7 @@
     "notes": "checked after revision: corrections applied to beliefs[0].proofNote"
    },
    "changeNote": "rev8 (2026-11-09): test rewritten as a 'When this thought comes' step (owner 9 Nov: the tests asked him to step into the hard thing on purpose): catch the thought, write the also-true line next to it, one small next thing; old text in testR7 and notUsed.beliefs-tests. Proof replaced: the rev7 proof was a share-free number, the same kind as the hero and its range (owner: 'don't just repeat the same stats'); now a different kind of fact that answers the thought. Counterpart unchanged. Old proof in wasR7 and notUsed.beliefs.",
-   "counted": "men who smoked daily, not checked for addiction",
+   "counted": "14 men who had smoked weed daily for years",
    "wasR6": {
     "proof": "Of Americans ever hooked on weed, about 65 in 100 were already free of every sign of it when asked. More may get free later.",
     "refs": [

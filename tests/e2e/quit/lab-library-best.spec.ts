@@ -39,13 +39,11 @@ test("improved Library: sections, sources, quiz cards, search, save, read, switc
   const helps = page.getByTestId("section-helps").getByTestId("item-helps")
   await expect(helps.first().getByTestId("evidence-strong")).toBeVisible()
   const chips = await page.getByTestId("section-helps").locator('[data-testid^="evidence-"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")))
-  const rank = { "evidence-strong": 0, "evidence-moderate": 1, "evidence-weak": 2, "evidence-none": 3 } as Record<string, number>
+  const rank = { "evidence-strong": 0, "evidence-moderate": 1, "evidence-weak": 2, "evidence-advice": 3 } as Record<string, number>
   expect(chips.map((c) => rank[c!])).toEqual([...chips.map((c) => rank[c!])].sort((a, b) => a - b))
   await helps.first().getByRole("button", { name: /source/i }).click()
   await expect(helps.first().getByRole("link").first()).toBeVisible()
   await shot("helps-sources")
-  await expect(page.getByTestId("ideas-helps")).toBeVisible()
-  await shot("ideas")
 
   // true or not: reveal
   const quiz = page.getByTestId("true-carousel")

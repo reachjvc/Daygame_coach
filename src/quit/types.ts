@@ -42,7 +42,8 @@ export const SEVERITIES = [
   "screened",
 ] as const
 export type Severity = (typeof SEVERITIES)[number]
-export type Evidence = "strong" | "moderate" | "weak" | "none"
+/** How well a swap or tip is backed. "advice": no study, the advice of a quit service (its words are quoted in refs). */
+export type Evidence = "strong" | "moderate" | "weak" | "advice"
 
 export const NEED_IDS = ["relief", "reward", "boredom", "connection", "sleep", "focus", "confidence", "substance"] as const
 export type QuitNeedId = (typeof NEED_IDS)[number]
@@ -81,7 +82,6 @@ export interface QuitNumber {
   caveat: string
   projection?: boolean
   pooled?: boolean
-  checked?: "hooked" | "not"
   timeIsResult?: boolean
   weak?: string | null
   ref: QuitRef
@@ -289,6 +289,8 @@ export interface QuitAddictionFull {
   footerNote: { text: string; refs: Draftable<QuitRef>[] } | null
   hope: QuitNumber | null
   numbers: QuitNumber[]
+  /** The tries-per-success study behind the Past tool's "Many tries are common" (not shown on How people quit). */
+  pastTries?: QuitNumber
   keyFacts: string[]
   beliefs: QuitBelief[]
   facts: QuitFact[]

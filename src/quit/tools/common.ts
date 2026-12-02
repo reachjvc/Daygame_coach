@@ -1,5 +1,5 @@
 import { ROUTES } from "@/src/shared/routes"
-import { isTodo, type Draftable, type QuitNumber, type QuitRef, type Severity } from "../types"
+import { isTodo, type Draftable, type QuitRef } from "../types"
 
 /** A draft field that is still "TODO" is not usable. */
 export function usable<T>(x: Draftable<T> | null | undefined): T | null {
@@ -22,15 +22,6 @@ export function uniqueRefs(refs: QuitRef[]): QuitRef[] {
     out.push(r)
   }
   return out
-}
-
-/** RULEBOOK rules 2 and 3: severities whose source counted people with a problem; the rest are not checked for addiction. */
-const HOOKED_SEVERITIES: readonly Severity[] = ["dependent", "disorder", "treatment", "resolved"]
-
-/** The one tag on a number card: `checked` decides, else the severity. */
-export function checkedTag(n: Pick<QuitNumber, "checked" | "severity">): "hooked" | "not" {
-  if (n.checked) return n.checked
-  return HOOKED_SEVERITIES.includes(n.severity) ? "hooked" : "not"
 }
 
 /** A count for the eye: at most 2 decimals, no trailing zeros ("0.14", "2.5", "10"). */

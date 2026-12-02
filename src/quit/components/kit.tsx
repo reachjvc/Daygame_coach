@@ -108,7 +108,7 @@ const EVIDENCE_STYLE: Record<Evidence, string> = {
   strong: "border-primary text-primary",
   moderate: "border-border text-foreground",
   weak: "border-border text-muted-foreground",
-  none: "border-dashed border-border text-muted-foreground",
+  advice: "border-dashed border-border text-muted-foreground",
 }
 
 /** How well a swap has been tested, in plain words. */
