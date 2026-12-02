@@ -98,8 +98,14 @@ intended it from start to finish". Page "Quit Flow, Start to Finish" https://cla
 - Order (2 Dec, his ask "like a real user will see"): the door (8 addictions), what you use (nicotine, alcohol, weed
   only), then the live site's menu of tools (same groups and names; 12 open in the prototype, 6 grey "Soon"). Each
   tool is its own short run and ends on "Back to the menu". Beliefs opens straight on "X helps me…" (own-words field
-  on top, "Why beliefs matter" folded under the grid), then the answers, the other beliefs, a close. How much you use
-  is asked first inside "What it costs you". The old one-long-line order was Claude's proposal and is gone.
+  on top, "Why beliefs matter" folded under the grid), then the answers, the other beliefs, a close. The old
+  one-long-line order was Claude's proposal and is gone.
+- Start steps (2 Dec, your order "right after ... what they want to quit (+ the sub category)"): door, what you use,
+  Why (reason tiles + own words, never blocks), how much, the big number, then the menu. Porn asks how often + minutes
+  per session in bands, like Brainbuddy, Unchaind and CURE. Your reasons come back on the cost result, "Craving now?"
+  and the slip result. No goal step (Claude's call: the door already says "quit"). Tiles are Claude's draft; all
+  11-20 options per addiction, with sources, are in the Why screen's review drawer (👍 key `why-<addiction>-<id>`).
+  Research: `~/research/quit-flow-2026-12-02-onboarding/` (22 apps), answer page https://claude.ai/artifact/Nd8B6zvM3AYb2DLhMbxdBb.
 - 2 Dec, later: nothing is pre-ticked anywhere (his question). Alcohol has no "what do you drink" step; joints and
   edibles have their own drawings. Each belief's answer screen is now an options deck (his "i only work on it here"):
   15 wordings, then every real answer, Easy Way first, one per card (👍, tappable sentences, note), then "what you
@@ -107,6 +113,9 @@ intended it from start to finish". Page "Quit Flow, Start to Finish" https://cla
   page's db (`thumbs/a-<belief>-<id>`, `marks/…`, `notes/…`, `c-<belief>`). Next: read his marks, combine the answers.
   Open: "how much" first? Real-product check (nicotine 14, weed/porn/phone ~20 products, alcohol still running):
   private `~/research/quit-flow-2026-12-02-onboarding/`. Nicotine: 4 ask first, 2 after the quit date, 5 after goals.
+- 2 Dec, evening (his note "never anything preselected"): every amount box starts empty and is typed (decimals, "0,8"
+  works); no "a day/a week", addiction, goal or day is pre-picked; made-up prices removed (only sourced US averages for
+  cigarettes, vapes, pouches). Taps and numbers are saved only on Next; typed words are kept. Storage key `qf3`.
 - Next round (his 2 Dec note): the answers go back to options. Per belief, the Easy Way answer first, then the other
   tools' versions, for him to pick or combine; names and wordings come with 10 to 25 alternatives.
   Built 2026-12-02: page "Belief Answers, All Options" https://claude.ai/artifact/6BavovgKBjErP4D1odvfsz. 23 beliefs
