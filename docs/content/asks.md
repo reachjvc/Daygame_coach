@@ -60,9 +60,9 @@ the ones he was asked about. Good and bad examples: `~/.cache/daygame-research/c
 - **Captions short and sharp**: "could be shorter and sharper, and this goes for all of your captions" (R5-O11).
 - **Music and sound effects: one fixed way, used in every reel.** "music and sound effects are 100% general. We just
   need to find the right level / use of these ... perhaps its own document, as a "tool" we will use repeatedly, i.e. we
-  should find a way of doing it, and always stick to that way of doing it" (CD1-2). Claude's proposal is `sound.md`
-  (he has not heard it yet): mix every reel with its tool. Until his yes, his earlier words also hold: low under his
-  voice (Reel B "the music is too loud"; Same Night "everything needs to be volume adjusted downwards a bit").
+  should find a way of doing it, and always stick to that way of doing it" (CD1-2). The way is `sound.md`; its levels
+  are still open. Music and effects sit far quieter than Claude's first numbers: "music and effects are far too loud
+  under my voice" (SM1-13, 2 Dec); "still too loud, compared to my voice" (SM1-6). No music in Reel B (SM1-11).
 - **Zoom or bounce only when it means something**: "i dont mean to never zoom in and out, but it has to make sense"
   (Outvoted Morning); for every reel: "yes, again, the zoom and bounce was just very weird" (CD1-7).
 - **Physical things move like real things**: "these animations should check for the physics of things to be correct"

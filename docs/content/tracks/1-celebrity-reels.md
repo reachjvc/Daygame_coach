@@ -19,7 +19,7 @@ never re-decides them". Numbers from the caption study of 467 clip reels (`celeb
 | Caption place | Near the middle, off eyes, nose and mouth; under the chin is fine in close-ups; may move a little per clip | R10-1, R11-1; "I am not against the caption moving around a bit, depending on the clip" (R16-4); "better to not have it jump a crazy amount, and it is fine that it is covering his chin like this" (R17-4) |
 | Names | Each person named, long enough to read; anywhere on screen | "keep their name on screen for a little longer" (E1_full); "The superstar name can go whereever" (R10-1) |
 | Sources | None on screen | "dont show" (R16-7) |
-| Music | For now, not forever: very quiet under talking. Posted with Instagram's own music | p-look card: "best for now, not forever"; R17-5; "Sounds good" (R13-3) |
+| Music | None. Instagram can mute a reel's music after posting and may not tell him; his rule: if there is a 10% chance, no music. 8 of the 12 viral posts of Reel B's clips have none either | SM1-11; his earlier "i would prefer having some of their real music" (R12-3) is overruled by this rule; `sound.md` |
 | Ending | His face in a small circle with the comment line | "i think i like the little circle most" (R17-6) |
 | Length | 45-85 s for most | "no fixed number, but somewhere in 45-85 sec for MOST videos seem right" (RS-Q2) |
 
