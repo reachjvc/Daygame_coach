@@ -95,10 +95,11 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
 **0. The whole flow as one prototype (2026-12-01).** Your ask: "make the changes, and let me see the tools as you've
 intended it from start to finish". Page "Quit Flow, Start to Finish" https://claude.ai/artifact/Ug6LyTzbZuAeSTPMjn9To8
 (phone/computer switch; per screen: what changed from your note, 👍, note; db `notes/<screen>`, `thumbs/<screen>`).
-- Order (Claude's proposal): pick the addiction, how you take it, how much (asked once), cost, Beliefs ("X helps me…"
-  then the other beliefs), your addiction timeline (story, 3 looks to pick from, tries), how people quit, quit date,
-  until day 1, if-then plan (built from Beliefs and the timeline), what you'll feel, then the daily home screen
-  (loops-rewired counter), craving, check-in, "Had a slip?", lesson.
+- Order (2 Dec, his ask "like a real user will see"): the door (8 addictions), what you use (nicotine, alcohol, weed
+  only), then the live site's menu of tools (same groups and names; 12 open in the prototype, 6 grey "Soon"). Each
+  tool is its own short run and ends on "Back to the menu". Beliefs opens straight on "X helps me…" (own-words field
+  on top, "Why beliefs matter" folded under the grid), then the answers, the other beliefs, a close. How much you use
+  is asked first inside "What it costs you". The old one-long-line order was Claude's proposal and is gone.
 - Next round (his 2 Dec note): the answers go back to options. Per belief, the Easy Way answer first, then the other
   tools' versions, for him to pick or combine; names and wordings come with 10 to 25 alternatives.
   Built 2026-12-02: page "Belief Answers, All Options" https://claude.ai/artifact/6BavovgKBjErP4D1odvfsz. 23 beliefs
