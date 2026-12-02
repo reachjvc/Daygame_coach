@@ -100,6 +100,13 @@ intended it from start to finish". Page "Quit Flow, Start to Finish" https://cla
   tool is its own short run and ends on "Back to the menu". Beliefs opens straight on "X helps me…" (own-words field
   on top, "Why beliefs matter" folded under the grid), then the answers, the other beliefs, a close. How much you use
   is asked first inside "What it costs you". The old one-long-line order was Claude's proposal and is gone.
+- 2 Dec, later: nothing is pre-ticked anywhere (his question). Alcohol has no "what do you drink" step; joints and
+  edibles have their own drawings. Each belief's answer screen is now an options deck (his "i only work on it here"):
+  15 wordings, then every real answer, Easy Way first, one per card (👍, tappable sentences, note), then "what you
+  kept" with our draft's extras and a combine note. Same data as the Belief Answers page; his marks go to the Quit Flow
+  page's db (`thumbs/a-<belief>-<id>`, `marks/…`, `notes/…`, `c-<belief>`). Next: read his marks, combine the answers.
+  Open: "how much" first? Real-product check (nicotine 14, weed/porn/phone ~20 products, alcohol still running):
+  private `~/research/quit-flow-2026-12-02-onboarding/`. Nicotine: 4 ask first, 2 after the quit date, 5 after goals.
 - Next round (his 2 Dec note): the answers go back to options. Per belief, the Easy Way answer first, then the other
   tools' versions, for him to pick or combine; names and wordings come with 10 to 25 alternatives.
   Built 2026-12-02: page "Belief Answers, All Options" https://claude.ai/artifact/6BavovgKBjErP4D1odvfsz. 23 beliefs
