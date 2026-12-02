@@ -119,6 +119,24 @@ intended it from start to finish". Page "Quit Flow, Start to Finish" https://cla
 - "not checked for addiction" / "not tested" are gone from every live quit page, all addictions (e1cc8967, 2026-12-02;
   his: "you're the one who invented these, so can you not uninvent them?").
 
+**0b. Warrior walk-in (2026-12-02).** Your idea: a level 1 warrior walks 1-2 seconds, then the menu of addictions
+opens, and choosing one gives XP. Prototype page "Warrior Walk-in" https://claude.ai/artifact/FmPff7kofKouzoMNeupXdw:
+round 1 showed four ways the menu opens; you 👍 A, the banners, and noted "keep it simple, yet make it more alive"
+and "a step 1.5, where they then choose the subgroup ... and something happens here". Round 2 (same link) shows only
+the banners, a livelier scene, and Claude's proposal for step 1.5: a second signpost, a flag per pick, then
+a campfire for the tools. Your rule (2 Dec): XP is the same for everyone, never more for taking it in several ways:
+50 for choosing, then 25 more: 5 per pick on "how you take it" and the rest at the campfire (your pick), so everyone
+has 75. You: "i like this look enough to just keep it as is" (2 Dec).
+The middle stop is a market stall (a second signpost looked like he walked nowhere). Stop 2.0 (your words): at the
+campfire he chooses what to work on next; a "Next stop: Beliefs" banner sits on top of the full menu and the first tool
+opened gets a walk through an arch. Open: your idea that he turns down into the page to choose; XP for this choice.
+New order (2 Dec, with the price-step session): door = signpost, how you take it = market stall, why + how much +
+what it costs = the campfire, then the menu. The Warrior Walk-in page now shows three looks for the menu of tools
+(A trail, B quest board, C banners; db `notes/menu-a|b|c`), Beliefs lit up in each. Waiting for your 👍. Since 2 Dec the walk-in is also inside the Quit
+Flow page (door, how you take it, menu; `warrior.js`, `warrior.css`, `test-warrior.cjs` in the quit-flow folder). db `notes/walk-a`, `walk-alive`, `walk-sub`, `walk-hero`, `walk-xp`, `walk-whole`. All XP
+numbers and "Quest started" are Claude's placeholders. Nothing on the live site changed. Source
+`~/.cache/daygame-research/quit-walk/` (`build.py`, `test.cjs`; round 1 in `v1/`). Waiting for your marks.
+
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
 - 2026-11-30, his ask: "make a page where i can look at it, as if it was both on browser and phone, swapping around.

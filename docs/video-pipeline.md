@@ -67,7 +67,7 @@ Later tracks (his asks, not started)
 
 - Set start and end times come from `capture/prod/sets_all.tsv` and were never checked against the video. Set B52 is cut wrong at both ends. A machine hint (unchecked): 10 of 70 sets don't start at the open, 17 end mid-talk. Whole videos avoid this.
 - Read check of 62 sets (2026-11-20, text only, no audio): about 3.5-4% of lines misleading. Most often talk to camera mid-set labelled as the coach talking to her; also a new woman or a friend labelled "her", and mishears that flip the meaning.
-- The 78 finished sets still use the old who labels (him, her, vo, other): no "student N", no "commentary". His approved fixes run only in the whole-video run. No voice catalog exists yet.
+- The 78 finished sets still use the old who labels (him, her, vo, other): no "student N", no "commentary". His approved fixes run only in the whole-video run. Of the 41 videos with a who file, 22 are on who v2 (2026-11-30); the other 19 are still v1 (speaker lost on commentary, reviews can sit in the set). No voice catalog exists yet.
 - Labels on video 1 (his notes, 2026-11-23): invest called too early, lines without a tag, "laughs" mixed up with "plays along", "assumption" used after she had already said it.
 - The Canary speech model crashes on pieces of about 130 s ("CUDA driver error: device not ready"); 4 whole-video pieces have 6 of 7 machines.
 - Age-limited videos need a signed-in YouTube cookie, which is not used, so they are skipped.
@@ -81,6 +81,7 @@ Status 2026-11-27 (his verdict on the Whole Video Check: words "95-99% correct .
 - Guide v14 (`labels/guide-v14.md`, `label_set14.py`) from his notes; videos 1 and 2 re-labelled. Video 1 taught the guide; video 2 is the fair test.
 - His test (his words 21:00: "You can do a few of them for me to test"): 3 coach A videos run through every step overnight (`whole10/gaps-test.tsv`, then `whole10/code/fresh_chain.sh`: who fix + v14 labels on those 3 only). No other pipeline job runs.
 - **Go Check** https://claude.ai/artifact/MFDd6fLPVS1zuTgb2gxDvZ (same link that held Tag Check v14, unmarked then; source `capture/page/2026-11-28/go/`, `build.py`, `test.cjs`). One card game: his 16 tag notes, video 2 tags, who said it on 22 lines from 17 unseen videos (`who_sample.json`), the fresh run, 8 yes/no questions (go or not, skip 3 talk-only videos, keep machines' answer when unsure, the 4 old tag questions, one-pagers). db `marks/<key>` {v: right|wrong|skip}, `flags/<line key>`, `notes/<id>` {item, text}. Read all of it before any run.
+- Who v2 + guide v15 (2026-11-30, his words: "a review is definitely commentary"; "even in commentary, i would prefer knowing if the coach or the student said something"). The whole-video reader (`whole10/prompts/who_ctx2.md`) now gives every line a speaker and a kind of talk (set, viewer, review, friend, other) separately, plus a replay list. `who_final.py`: review and talk to camera become commentary with the speaker kept; replays are marked and not labelled again; a man/woman change needs the reader and the voice pitch to agree. Rule tests: `whole10/code/test_who_final.py`. Guide v15 (`labels/guide-v15.md`, `label_set15.py`): reads those fields; "words unsure" alone is no longer a label doubt (Claude's proposal). Redone on the 22 videos the Go Check page shows (`whole10/code/who_redo.sh`, log `whole10/log/redo_1130.log`); old files in `whole10/out/old/`. Other videos get v2 when their who step next runs.
 
 Older status:
 
@@ -129,7 +130,7 @@ Private, under `~/.cache/daygame-research/`:
 - `capture/final/<id>.json`: 86 finished pieces (78 sets B*, 8 whole-video stretches W*).
 - `capture/gold/`: his answer keys (`bigtest.key.json`, `P1.owner11.json`, `P1.draft.json`) and drafts. `capture/readcheck/`: the 2026-11-20 read check. `capture/runs.csv`: every bake-off run.
 - `whole10/`: whole-video run (`gaps.tsv`, `code/`, `out/<video>.who.json`).
-- `labels/`: `guide-v13.md`, `schema-v13.json`, `code/label_set13.py`, `runs/v13/` (2 videos), `runs/v11u/` (unchecked, old scheme).
+- `labels/`: `guide-v15.md` (current), `code/label_set15.py`, `runs/v15/`; older `guide-v13.md`/`v14`, `runs/v13/`, `runs/v14/`, `runs/v11u/` (unchecked, old scheme).
 - `gold/inventory/summary.txt` and `gold/code/recount.py`: videos per coach. `gold/buckets/`: buckets A and B.
 - `tools/gpu_gate.py` and `tools/load.sh`: GPU gate and load check. `conversation-map/`: older beat-map work and his Beat Map notes.
 - His earlier pages, all read 2026-11-26: Finished Video (43 notes, 2026-11-11) https://claude.ai/artifact/QnnHBeHJdtSRqg5fAbP8rh, Tag Shortlist https://claude.ai/artifact/LwF418scLwYhN5RiJtTAzs, Random Sample Check https://claude.ai/artifact/MvWmVeSa1RoDZfxfJ7cNyR, Pipeline Check https://claude.ai/artifact/JDDHqYXPCjVNwNn9yX9MXJ.
