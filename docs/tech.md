@@ -79,6 +79,7 @@ Built 2026-11-27. Report page: https://claude.ai/artifact/7EqXmUoW66a2nLuW5kD3hN
 - What guards it, on every push, inside "E2E passed": `tests/e2e/timelog-guard/` (`stories.spec.ts` = his 10 everyday tasks, Claude's list until he checks it; `phone-pc-differences.spec.ts`; `reopen.spec.ts`; `audit-a1/a2/a3.spec.ts`), CI job `timelog-guard`; screen photos in `tests/e2e/timelog-guard/photos/` (job `timelog-photos`, run only with `bash scripts/timelog-photos.sh`); clock traps in `tests/unit/timetrack/clock-traps/`.
 - A photo that must change on purpose: show him old and new on a page, update (`--update-snapshots`) only after his yes. Never raise the 1% tolerance.
 - Open bugs are `test.fail` lines in those specs (12 as of 2026-11-27); delete the line when its bug is fixed. Older ones (2026-11-19): Back from "Stop at…" leaves the tracker; Pomodoro has no Stop; a past entry that overlaps the running timer counts twice; the home-screen app was never tested.
+- Fix plan from the 2 Dec phone test: `Plans/time-log-fixes.md` (checked against the code and his rules; read his answers on its page first).
 - Test lock (his yes 2026-11-28): changes to these tests need an `Owner-approved:` line quoting his yes. Being built 2026-11-28. Still waiting for his yes: Q3, a Vercel deployment check.
 
 ## 7. The live site
