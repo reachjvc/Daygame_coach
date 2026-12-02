@@ -8,12 +8,17 @@ import { whenHydrated } from "./hydration"
  * Log Out then asks or does is the test's to check.
  *
  * It waits until React owns the button first: a press before that does nothing,
- * and the test would then wait for a Log Out that was never asked for.
+ * and the test would then wait for a Log Out that was never asked for. React owning
+ * the button is not enough on a busy machine: a press while the page is still
+ * loading (`load` not yet fired) was lost about one run in ten, and Log Out then
+ * never named what waits (no dialog for 20 s). So the page's own load is awaited too.
  */
 export async function pressLogOut(page: Page): Promise<void> {
   const header = page.getByTestId("header-logout-button")
   if (await header.isVisible()) {
-    await (await whenHydrated(header, 60_000)).click()
+    await whenHydrated(header, 60_000)
+    await page.waitForLoadState("load")
+    await header.click()
     return
   }
   await page.getByTestId("tab-you").click()

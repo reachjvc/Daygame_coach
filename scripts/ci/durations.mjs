@@ -10,13 +10,19 @@
  * minutes; this keeps them there.
  *
  * It reads docs/testing/durations.json — a baseline in seconds for each suite,
- * measured from CI — and the newest SUCCESSFUL run of each suite on the branch
- * (default: GITHUB_REF_NAME, else main) from the GitHub Actions API. It fails
- * when a suite took longer than its baseline plus the file's tolerance, and
- * says so when one ran well under, so the baseline can be lowered. Baselines
- * may only fall. The tolerance is there because a shared CI runner varies by
- * 10–20% between identical runs; a ratchet that failed on noise would be
- * switched off within a week.
+ * measured from CI — and the FASTEST of the newest RUNS_TO_COMPARE SUCCESSFUL
+ * runs of each suite on the branch (default: GITHUB_REF_NAME, else main) from
+ * the GitHub Actions API. It fails when that took longer than its baseline plus
+ * the file's tolerance, and says so when it ran well under, so the baseline can
+ * be lowered. Baselines may only fall.
+ *
+ * Why the fastest of several, not the newest one: a shared CI runner is
+ * sometimes slow for a whole run. The database tests ran the same 32 files and
+ * 301 tests in 80 s one day and 112 s the next, every file about 50% slower
+ * alike, and a 30% tolerance on one run failed the night for nothing. Noise
+ * only ever adds time, and a suite that really got slower is slower in every
+ * run, so the best of a few runs is what the code itself costs.
+ * A ratchet that failed on noise would be switched off within a week.
  *
  * A suite with no successful run in the last 30 is a failure too, not a
  * pass: a check that cannot find what it checks has checked nothing. So is
@@ -36,6 +42,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const FILE = path.join(ROOT, "docs/testing/durations.json")
 const RUNS_TO_SEARCH = 30
 const RED_LIMIT = 5
+/** How many of the newest green runs are compared; the fastest of them is the suite's time */
+const RUNS_TO_COMPARE = 5
 
 function gh(args) {
   return execFileSync("gh", args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }).trim()
@@ -76,23 +84,29 @@ function runsOf(workflow) {
 }
 
 /**
- * The suite's duration in its newest successful run, and where it came from;
- * or why there is none. Runs where the job was skipped or cancelled do not
- * count either way; a red one counts against RED_LIMIT.
+ * The suite's duration: the fastest of its newest RUNS_TO_COMPARE successful
+ * runs, and where it came from; or why there is none. Runs where the job was
+ * skipped or cancelled do not count either way; a red one counts against
+ * RED_LIMIT, and only while no green run has been found yet.
  */
 function measure(suite) {
   let red = 0
+  const green = []
   for (const entry of runsOf(suite.workflow)) {
     entry.loaded ??= entry.jobs()
     const job = entry.loaded.find((j) => j.name === suite.job)
     if (!job || job.conclusion === "skipped" || job.conclusion === "cancelled") continue
     const step = suite.step ? job.steps.find((s) => s.name === suite.step) : job
     if (job.conclusion === "success" && step?.conclusion === "success") {
-      return { took: seconds(step.started_at, step.completed_at), url: job.html_url }
+      green.push({ took: seconds(step.started_at, step.completed_at), url: job.html_url })
+      if (green.length >= RUNS_TO_COMPARE) break
+      continue
     }
-    if (++red >= RED_LIMIT) return { why: `its last ${RED_LIMIT} runs were all red — too slow to finish, or broken` }
+    if (green.length === 0 && ++red >= RED_LIMIT) return { why: `its last ${RED_LIMIT} runs were all red — too slow to finish, or broken` }
   }
-  return { why: `no successful run in the last ${RUNS_TO_SEARCH} on ${branch} — renamed, or never green?` }
+  if (green.length === 0) return { why: `no successful run in the last ${RUNS_TO_SEARCH} on ${branch} — renamed, or never green?` }
+  const fastest = green.reduce((best, run) => (run.took < best.took ? run : best))
+  return { ...fastest, of: green.map((run) => run.took) }
 }
 
 const failures = []
@@ -105,7 +119,7 @@ for (const suite of suites) {
     continue
   }
   const ceiling = Math.round(suite.seconds * (1 + tolerance))
-  const line = `${label}: ${found.took}s (baseline ${suite.seconds}s, fails above ${ceiling}s)`
+  const line = `${label}: ${found.took}s, fastest of its last ${found.of.length} green runs (${found.of.join(", ")}) (baseline ${suite.seconds}s, fails above ${ceiling}s)`
   console.log(line)
   if (found.took > ceiling) failures.push(`${line}\n    ${found.url}`)
   // Not "lower it to this run": one fast run is noise (the unit step has taken

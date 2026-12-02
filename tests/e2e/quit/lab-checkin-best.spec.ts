@@ -139,7 +139,9 @@ test("morning, evening, month, yesterday, reminders on a phone", async ({ page }
   await expect(page.getByTestId("sum-1")).toHaveText("You smoked")
   await page.getByTestId("done-back").click()
   await expect(page.getByTestId("lookback-start")).toHaveCount(0)
-  await expect(page.getByTestId("count-checked")).toHaveAttribute("data-n", "2")
+  // "This month" counts only this month: on the 1st, yesterday belongs to last month and is not in it
+  const yesterdayThisMonth = dateKey(-1).slice(0, 7) === dateKey(0).slice(0, 7)
+  await expect(page.getByTestId("count-checked")).toHaveAttribute("data-n", yesterdayThisMonth ? "2" : "1")
   await expect(page.getByTestId("count-clear")).toHaveAttribute("data-n", "1")
 
   // month: four modes, grey slip cell, day summary
@@ -150,8 +152,9 @@ test("morning, evening, month, yesterday, reminders on a phone", async ({ page }
   await expect(page.getByTestId(`cell-${yesterday}`)).toHaveAttribute("data-state", "slip")
   await expect(page.getByTestId(`cell-${yesterday}`)).toHaveClass(/bg-muted-foreground/)
   await expect(page.getByTestId(`cell-${yesterday}`)).not.toHaveClass(/red/)
-  await expect(page.getByTestId("month-checked")).toHaveAttribute("data-n", "2")
-  await expect(page.getByTestId("month-clear")).toHaveAttribute("data-n", "1")
+  // on the 1st the page shows last month, which holds only yesterday's slip; otherwise it holds both days
+  await expect(page.getByTestId("month-checked")).toHaveAttribute("data-n", yesterday.slice(0, 7) === today.slice(0, 7) ? "2" : "1")
+  await expect(page.getByTestId("month-clear")).toHaveAttribute("data-n", yesterday.slice(0, 7) === today.slice(0, 7) ? "1" : "0")
   await expect(page.getByTestId("checked-note")).toContainText("A morning pledge counts as checked in")
   await expect(page.getByTestId("legend").locator("li")).toHaveCount(4)
   await expect(page.getByTestId("legend")).toContainText("Today")

@@ -34,7 +34,7 @@ import {
   timerButton,
   trackEntry,
 } from './helpers/timetrack'
-import { whenHydrated } from './helpers/hydration'
+import { pressLogOut } from './helpers/logOut'
 
 /** The live entry called Gym-something on the ACCOUNT: whether it runs, and what it is called */
 async function gymOnAccount(page: Page): Promise<{ running: boolean; description: string } | null> {
@@ -622,8 +622,7 @@ test.describe('two people on one browser', () => {
       await expect.poll(() => page.evaluate(() => window.sessionStorage.getItem('toggl-clone:timer-bar') ?? '')).toContain('call the clinic')
 
       await page.goto('/dashboard', { waitUntil: 'domcontentloaded' })
-      await whenHydrated(page.getByTestId('header-logout-button'), 60_000)
-      await page.getByTestId('header-logout-button').click()
+      await pressLogOut(page)
       await expect.poll(() => new URL(page.url()).pathname, { timeout: 30_000 }).toBe('/')
 
       await signIn(page, secondUser)
@@ -648,9 +647,7 @@ test.describe('two people on one browser', () => {
       await page.route(SYNC, (route) => route.abort('internetdisconnected'))
       await trackEntry(page, 'Basement set')
       await page.goto('/dashboard', { waitUntil: 'domcontentloaded' })
-      await whenHydrated(page.getByTestId('header-logout-button'), 60_000)
-
-      await page.getByTestId('header-logout-button').click()
+      await pressLogOut(page)
       const question = page.getByTestId('log-out-unsent')
       await expect(question, 'Log Out threw the unsent entry away without asking').toBeVisible({ timeout: 20_000 })
       await expect(question).toContainText(/n't reached your account yet/)

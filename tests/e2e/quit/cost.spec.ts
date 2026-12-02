@@ -570,6 +570,16 @@ test.describe("what it costs you, computer", () => {
 })
 
 const quitV1 = (page: Page) => page.evaluate(() => localStorage.getItem("quit-v1"))
+/**
+ * What the cost tool is answerable for: the saved record, without the date page's own half-filled form.
+ * The date page saves that draft when it opens, a moment after the page loads, so a read right after
+ * `goto` sees it on some runs and not on others (about one run in ten under load).
+ */
+const withoutDateDraft = (raw: string | null) => {
+  const saved = JSON.parse(raw ?? "{}") as { nicotine?: { date?: unknown } }
+  if (saved.nicotine) delete saved.nicotine.date
+  return saved
+}
 const CIG = (perDay: number, priceUsd: number, priceBasis = "default") => ({ id: "cigarettes", perDay, priceUsd, priceBasis })
 
 // review round 3: the same walk on a phone (touch) and a computer
@@ -591,7 +601,7 @@ for (const vp of [
         await page.getByTestId("cost-count").focus()
         await commit(page)
         await page.goto(quitUrl("/quit/nicotine/date"))
-        expect(await quitV1(page)).toEqual(before)
+        expect(withoutDateDraft(await quitV1(page))).toEqual(withoutDateDraft(before))
       })
     }
 

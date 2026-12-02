@@ -368,7 +368,11 @@ test("copy C: tour, full check-in on both branches, rewards, insights, calendar"
   await expect(tid(page, "inferred-tag")).toHaveCount(1)
   await expect(tid(page, "c-number-meaning")).toContainText("meaning not public")
   await expect(tid(page, `c-day-${TODAY()}`)).toHaveAttribute("data-outcome", "setback")
+  // the calendar opens on this month: on the 1st, yesterday is on last month's page
+  const yesterdayOnLastMonth = keyOf(-1).slice(0, 7) !== TODAY().slice(0, 7)
+  if (yesterdayOnLastMonth) await tid(page, "c-prev").click()
   await expect(tid(page, `c-day-${keyOf(-1)}`)).toHaveAttribute("data-outcome", /victory|setback/)
+  if (yesterdayOnLastMonth) await tid(page, "c-next-month").click()
   await tid(page, `c-day-${TODAY()}`).click()
   await expect(tid(page, "c-day-card").getByTestId("placeholder")).toHaveCount(2)
   await expect(tid(page, "c-day-card").getByTestId("inferred-tag")).toHaveCount(1)
@@ -409,7 +413,8 @@ test("copy D: calendar modes, log the day, wellbeing pickers, notes editor, remi
   await expect(tid(page, "d-pill").first()).toContainText("units")
   await shot(page, "d", "calendar-units")
   await tid(page, "d-mode-2").click()
-  await expect(tid(page, "d-pill").first()).toContainText("/5 Average")
+  // the seeded days end yesterday: on the 1st they are all in last month, so read that month's pill
+  await expect(page.getByTestId(`d-month-${keyOf(-1).slice(0, 7)}`).getByTestId("d-pill")).toContainText("/5 Average")
   await tid(page, "d-help").click()
   await expect(tid(page, "d-help-line")).toBeVisible()
   await shot(page, "d", "calendar-wellbeing")
