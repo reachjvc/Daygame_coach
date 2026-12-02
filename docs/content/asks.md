@@ -88,7 +88,8 @@ the ones he was asked about. Good and bad examples: `~/.cache/daygame-research/c
   the go ahead" (PF1-4).
 - **Notes pinned to the second, two versions for an unclear note, last round's notes ticked off** (his 👍 on r-page).
 - **A reach tag on each note**: this spot, this reel, or every reel; "this spot" unless he picks more (his 👍 on
-  r-scope). And once per round: "How done is this? 20 / 40 / 60 / 80 / 100" (his 👍 on p-score).
+  r-scope). And once per round: "How done is this?" on a 1-10 scale, on every page: ""How done" is now 1-10 on every page"
+  (R18-5); 20-100 was too coarse: "i need to see the percentages in more granularity" (R18-4).
 - **Steps he can count, plain names, seconds visible**: "i like that there are now steps, etc., which gamifies it ...
   i dont know how many steps there are here" (CJ1-4); "these names are insane to me" (q2-v1); "never call them 'her'
   or so again, keep it easy to understand" (CN1-4); "let me see the seconds clearly" (Outvoted Morning). (Claude: one

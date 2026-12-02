@@ -7,8 +7,8 @@ The steps every reel goes through, in order. What he wants in the reel itself: `
 
 - **The goal and the bank of reels**: `README.md`, "His decisions".
 - **Several reels at once.** The limit is the PC and the graphics card, not a set number of reels (PF1-11).
-- **Measure it.** Every round page asks "How done is this? 20 / 40 / 60 / 80 / 100" (his 👍 on p-score). The board
-  (`board.md`) keeps the scores, so we see whether round 1 climbs toward 80%.
+- **Measure it.** Every round page asks "How done is this?" on a 1-10 scale (R18-5; was 20-100). The board
+  (`board.md`) keeps the scores, so we see whether round 1 climbs toward 8 of 10.
 
 ## The steps
 

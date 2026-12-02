@@ -2,13 +2,13 @@
 
 The one place for status. One row per piece; update the row when its round changes, delete it when the piece is
 posted or dropped. Each piece's brief: `~/.cache/daygame-research/<folder>/BRIEF.md` (private), folder as in the last
-column. A new reel gets its own folder and brief first. "Done %" = his "How done is this?" score on the round page.
+column. A new reel gets its own folder and brief first. "Done" = his "How done is this?" score on the round page: 1-10 from 2 Dec (R18-5), older rows in %.
 
 ## In progress
 
 | Track | Piece | Last round, his verdict | Done % | Next step | Waits on | Folder |
 |---|---|---|---|---|---|---|
-| 1 | Reel B (five stars who quit drinking or drugs, 1:07) | Round 17 built in the night of 30 Nov from his round 16 marks: one longer career clip per man, the ending is the five faces with their reasons and his face in a small circle, 1:17 down to 1:07. Checks 19 pass, 0 fail; fresh reviewer: post-ready on its third pass | not scored yet | His marks on the round 17 page: the ending (five ways), the offer wording, one cut by ear, two left-out pieces, the score. Then post when the quit tools are live | him | `celeb-reels/reel-b/` |
+| 1 | Reel B (five stars who quit drinking or drugs, 1:03-1:07) | Round 18 built in the night of 2 Dec from his round 17 marks: endings C and D both liked, so both stay for an A/B test; Sixx ends on "I feel like I let go." (his ear-b); ending B out ("the music does not work"); each ending also with his 28 Nov comment wording ("Comment QUIT and I will work with you for free") | 90-95% (R18-4) | His marks on the round 18 page: which comment wording, the free-work offer, whether he records it, the score 1-10. Then the two post files (C and D) as an Instagram trial pair, when the quit tools are live | him | `celeb-reels/reel-b/` |
 | 2 | Outvoted (his voice and face, the blocks film) | Round 5: "horrible iteration" (M28-1); no holder for the blocks chosen | not scored yet | Script written (first script batch, 30 Nov night); then his recording day, stills per part | his marks on the batch page | `content/reel-outvoted/` |
 | 2 | Same Night (beliefs decide how quitting feels, 0:45) | Round 7 (SN7-*): bad cut at 0:40; his "s" too sharp; closing pair's reframes shorter or different, with variants | not scored yet | Script written (first script batch, 30 Nov night); then he re-records ("i will re-record", CC2-1) | his marks on the batch page | `content/reel-beliefs/` |
 | 2 | Snow Globe (weed: grooves in the brain) | Round 1: "about 40-50% done" (M28-3); physics wrong; story gave no way out | not scored yet | Script written (first script batch, 30 Nov night), with the way out; no new animation before his marks (SG1-1) | his marks on the batch page | `content/reel-snowglobe/` |
