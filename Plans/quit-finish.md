@@ -113,9 +113,11 @@ intended it from start to finish". Page "Quit Flow, Start to Finish" https://cla
   page's db (`thumbs/a-<belief>-<id>`, `marks/…`, `notes/…`, `c-<belief>`). Next: read his marks, combine the answers.
   Open: "how much" first? Real-product check (nicotine 14, weed/porn/phone ~20 products, alcohol still running):
   private `~/research/quit-flow-2026-12-02-onboarding/`. Nicotine: 4 ask first, 2 after the quit date, 5 after goals.
-- 2 Dec, evening (his note "never anything preselected"): every amount box starts empty and is typed (decimals, "0,8"
-  works); no "a day/a week", addiction, goal or day is pre-picked; made-up prices removed (only sourced US averages for
-  cigarettes, vapes, pouches). Taps and numbers are saved only on Next; typed words are kept. Storage key `qf3`.
+- 2 Dec, evening (his notes "never anything preselected", then "let there be a prefilled number too"): amount boxes
+  start with a typical number he can type over (decimals, "0,8" works; Claude's picks: 12 cigarettes a day, 1 vape a
+  week, 4 cans of pouches a week, 2 cigars a week); no addiction, goal, day or answer chip is pre-picked. Taps and
+  numbers are saved only on Next; typed words are kept. Storage keys `qf3` (answers), `qfw3` (XP): the new keys reset
+  his prototype XP to 0 (his ask); "Start over" in the review panel resets XP too.
 - Next round (his 2 Dec note): the answers go back to options. Per belief, the Easy Way answer first, then the other
   tools' versions, for him to pick or combine; names and wordings come with 10 to 25 alternatives.
   Built 2026-12-02: page "Belief Answers, All Options" https://claude.ai/artifact/6BavovgKBjErP4D1odvfsz. 23 beliefs
@@ -145,6 +147,19 @@ what it costs = the campfire, then the menu. The Warrior Walk-in page now shows 
 Flow page (door, how you take it, menu; `warrior.js`, `warrior.css`, `test-warrior.cjs` in the quit-flow folder). db `notes/walk-a`, `walk-alive`, `walk-sub`, `walk-hero`, `walk-xp`, `walk-whole`. All XP
 numbers and "Quest started" are Claude's placeholders. Nothing on the live site changed. Source
 `~/.cache/daygame-research/quit-walk/` (`build.py`, `test.cjs`; round 1 in `v1/`). Waiting for your marks.
+
+**0c. Warrior: loot, armor, map (2026-12-02).** Your asks: XP on the steps after "how you take it"; the price as a
+scene instead of numbers being multiplied ("a bunch of coins popping from the animated warrior"); gear that upgrades
+per level ("we will have a few levels"); the tools as "a treasure map that i choose from" instead of a list; and the
+Why screen as "part of the animation". Page https://claude.ai/artifact/PvQcP1FgM1dPpu3LTTnaMY, eleven cards, one at a
+time: XP on why / how much / price (level 2 lands on the price), Why A fire and B shield, Price A coin burst, B the
+pile grows, C the thief, five armor levels, Map A treasure map, B the road, C the armory, and three open questions.
+db `thumbs/<key>`, `notes/<key>`; keys `xp`, `why-a|b`, `price-a|b|c`, `armor`, `armor-l1..5`, `map-a|b|c`,
+`xp-amounts`, `xp-levels`, `time-kind`, `whole`. Every XP number, the level steps, the gear per level and the words in
+the scenes are Claude's placeholders. Nothing is in the Quit Flow page yet: next, read his marks and build his picks
+into it. It replaces the three menu looks of 0b (never marked). Source `~/.cache/daygame-research/quit-anim/`
+(`python3 build.py`, `node test.cjs`). Found on the way: `test-warrior.cjs` in the quit-flow folder now stops at
+"how much" (nothing is pre-filled since the no-pre-tick change); not fixed here.
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
@@ -201,6 +216,9 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
 
 1. **B1, save to your account.** Keep quit date, unit, price and the tools' answers on the server (one small new
    table in the live database)? Asked 2026-11-19, no answer yet. Recommendation: yes, it is your data rule.
+   XP rule for when the warrior XP reaches the real site (his 2 Dec): real users always keep their XP. It is saved
+   with the account in this same table, never only in the browser, and no new version or storage change resets it.
+   Only the prototype resets XP, for his testing.
 2. **B4, database fix: yes (2026-11-28), live since 2026-11-28.** The fix stops two phones overwriting each other's
    Black Box rows (`supabase/migrations/20261120090000_vice_rows_newer_wins.sql`, undo file in
    `supabase/migrations/rollback/`). Tests: `tests/integration/db/viceRowsNewerWins.integration.test.ts`.
