@@ -586,9 +586,18 @@ export function DescriptionField({
    * while no project has been chosen, only from two characters, and not again
    * after Escape until the text changes. `projectsForDescription` holds the
    * rest of the restraint.
+   *
+   * "Until the text changes" is literal: the note of what was closed is
+   * dropped the moment the text differs from it. It used to be kept for good, so
+   * after picking Business once, typing exactly "business" again never offered
+   * it (the first letters did, the whole word did not). It is state, not a
+   * ref, so Escape also redraws the panel shut at once.
    */
-  const dismissed = useRef<string | null>(null)
-  const looseQuery = token || projectId !== null || dismissed.current === value ? "" : value.trim()
+  const [dismissed, setDismissed] = useState<string | null>(null)
+  useEffect(() => {
+    if (dismissed !== null && dismissed !== value) setDismissed(null)
+  }, [dismissed, value])
+  const looseQuery = token || projectId !== null || dismissed === value ? "" : value.trim()
   const loose = looseQuery.length >= 2
 
   const suggestions = useMemo((): { id: Id; label: string; color: string | null; choice?: InlineChoice }[] => {
@@ -674,7 +683,7 @@ export function DescriptionField({
       // is removed; "writing" is not.)
       if (!loose) return
       onPickProject(id, null)
-      dismissed.current = value
+      setDismissed(value)
       setHighlight(-1)
       inputRef.current?.focus()
       return
@@ -702,7 +711,7 @@ export function DescriptionField({
       if (event.key === "Escape") {
         event.preventDefault()
         if (token) setToken(null)
-        else dismissed.current = value
+        else setDismissed(value)
         setHighlight(-1)
         return
       }
