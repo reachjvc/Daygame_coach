@@ -101,6 +101,11 @@ intended it from start to finish". Page "Quit Flow, Start to Finish" https://cla
   (loops-rewired counter), craving, check-in, "Had a slip?", lesson.
 - Next round (his 2 Dec note): the answers go back to options. Per belief, the Easy Way answer first, then the other
   tools' versions, for him to pick or combine; names and wordings come with 10 to 25 alternatives.
+  Built 2026-12-02: page "Belief Answers, All Options" https://claude.ai/artifact/6BavovgKBjErP4D1odvfsz. 23 beliefs
+  (Part 1's 10 cards, Part 2's 12, plus "not that harmful", which Claude had left out) and the slip tool's name: 15
+  wordings each (25 names), then all 323 real answers (274 of them Easy Way), then a "what you kept" card. Your
+  marks: 👍, tapped sentences, notes (db `thumbs`, `marks`, `notes`). Next: Claude combines the answers from your
+  marks. Source (private): `~/.cache/daygame-research/quit-copy/beliefs/tool/round2/` (build.py, wordings.json, test.cjs).
 - Waiting for you there: which timeline look, the slip tool's name, the research's extra "helps me" cards (marked
   "New?"), and the nicotine-gum line in the craving tool (not in your 5 steps).
 - "not checked for addiction" / "not tested" are gone from every live quit page, all addictions (e1cc8967, 2026-12-02;
