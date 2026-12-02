@@ -118,6 +118,10 @@ intended it from start to finish". Page "Quit Flow, Start to Finish" https://cla
   week, 4 cans of pouches a week, 2 cigars a week); no addiction, goal, day or answer chip is pre-picked. Taps and
   numbers are saved only on Next; typed words are kept. Storage keys `qf3` (answers), `qfw3` (XP): the new keys reset
   his prototype XP to 0 (his ask); "Start over" in the review panel resets XP too.
+- 2 Dec, night, his ask "how many beliefs do we NOT have in the first step": page "Belief Gaps and Answers"
+  https://claude.ai/artifact/9zCdSZroBvySKrXFEYsLgp. 35 kept beliefs are not in the flow (3 "helps me", 7 common,
+  7 thinking traps, 12 porn, 6 gambling) plus 9 "New?" cards; then 4 choices: when answers come, one answer shape,
+  where "why beliefs matter" goes, where traps go (db `thumbs`, `notes`). Read his marks before changing Beliefs.
 - Next round (his 2 Dec note): the answers go back to options. Per belief, the Easy Way answer first, then the other
   tools' versions, for him to pick or combine; names and wordings come with 10 to 25 alternatives.
   Built 2026-12-02: page "Belief Answers, All Options" https://claude.ai/artifact/6BavovgKBjErP4D1odvfsz. 23 beliefs
