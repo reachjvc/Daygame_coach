@@ -18,7 +18,9 @@ the animation" (NR2-3). A check that is not run counts as failed; "looks fine" i
 ## What he has complained about (each is a check target)
 
 - **Cuts**: "that cut near 0:40, before the quit tool, thats such a horrible cut. I feel like you should never make
-  cutting mistakes like that" (SN7-1); "horrible cutting too" (OR5-harp). Cutting is Claude's job: "I cannot tell
+  cutting mistakes like that" (SN7-1); "horrible cutting too" (OR5-harp); "You also did not cut them correctly" (RD1-1,
+  two new to-camera scripts, 2 Dec); "i should not have 500 marks against you within the first 1 second of video"
+  (RD1-4). Cutting is Claude's job: "I cannot tell
   anything from these clips" (R17-8, on clips he was asked to judge for cuts).
 - **Sound playing twice**: "i can hear the overdose thing from the first clip still playing slightly lower when that
   clip is done" (R15-1).

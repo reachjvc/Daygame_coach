@@ -26,3 +26,6 @@ Almost all were said on Outvoted, the first film. Each holds for that film until
   (Outvoted Morning).
 - "i wonder if we couldve reached this with less 'animation' costs ... that is not as important as finding the right
   thing" (S8b).
+- On the 2 Dec rough previews (voice over stills or text slides): "For the 2 new scripts i had spoken about, you made
+  no efforts to show me any animations or what you would do in the future" (RD1-1); Outvoted "went from being almost
+  finished ... Now we're back to 30% done or something, because you completely fucked the animations up" (RD1-2).

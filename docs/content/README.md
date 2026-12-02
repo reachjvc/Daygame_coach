@@ -14,7 +14,7 @@ something that is not generally applicable, from my words on somethign specific"
 | Job | Read |
 |---|---|
 | Write a brief or a script | the track file in `tracks/`, the reel's `BRIEF.md`, the track's part of `~/.cache/daygame-research/content/examples.md`, and `~/research/content-experts/playbook.md` |
-| Build or edit a reel | the track file, the reel's `BRIEF.md`, `examples.md`, `checks.md` |
+| Build or edit a reel | `process.md` steps 1 and 5-7, the track file, the reel's `BRIEF.md`, `examples.md`, `checks.md`; agents get the brief named in `process.md` ("Who builds") |
 | Music or sound effects | `sound.md` |
 | A page for him | `asks.md` "His review pages", memory note `artifact-pages` |
 | A celebrity reel | `~/research/content-strategy/` (private) |
@@ -26,7 +26,8 @@ something that is not generally applicable, from my words on somethign specific"
 
 | Decision | His words |
 |---|---|
-| Goal: 20 pieces a week, few rounds each | "so that I can get to 20 pieces of content a week. We should aim to need only a few rounds pr. piece" (his line in the old content doc, 2026-11-28) |
+| Goal: 20 pieces a week, few rounds each, round 1 about 80% done | "so that I can get to 20 pieces of content a week. We should aim to need only a few rounds pr. piece" (his line in the old content doc, 2026-11-28); "i would like to get to 80% done in the first round" (M28-3) |
+| His time is dear, the machine's is cheap | "you work a long time with my computer hardware throughout the night, using few tokens, but much computing power ... my time is valuable, but yours is not" (RD1-3, 2026-12-02) |
 | Five tracks | 2026-11-22; Track 5 proposed by him 26 Nov, confirmed 28 Nov ("it is its own track yes") |
 | Quality first: a bank of reels, post when the quit tools are ready | "i am thinking we create a bank of reels to post, then run them all" (PF1-12) |
 | A mix of addictions from the start | "multiple addictions" (CC1-1, 2026-11-30) |

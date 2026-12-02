@@ -53,7 +53,8 @@ through on good habits (`CLAUDE.md`). The reels bring him to the free quit tools
 ## His review pages
 
 - **One page per script, the whole thing on it**: "i want to see the entire script + the current version of the video
-  + the video we're copying (if any)" (SB1-12); "Why is the script page still not just on one page?" (SB1-17). Going
+  + the video we're copying (if any)" (SB1-12); again on 2 Dec: "Each page must present to me the current / old
+  version, and if we're copying a reel, the competitor reel. Outvoted one did not show me the lastest round" (RD1-6); "Why is the script page still not just on one page?" (SB1-17). Going
   line by line felt "kind of awful" (SB1-16).
 - **Hooks**: "i still need like 10-25 hook options" (SB1-17).
 - **Show, don't tell**: "I cannot really judge anything in just text here, with no clips" (CJ1-17). Names with a link
