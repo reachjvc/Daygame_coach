@@ -2,6 +2,8 @@ import { redirect } from "next/navigation"
 import { ROUTES } from "@/src/shared/routes"
 
 import { createServerSupabaseClient } from "@/src/db/server"
+import { readTimerState } from "@/src/db/timetrackRepo"
+import { proofFromAccount, type OpeningProof } from "@/src/timetrack/openingProof"
 import { TimetrackScreen } from "@/src/timetrack/components/TimetrackScreen"
 
 /**
@@ -35,6 +37,19 @@ export default async function TimetrackPage() {
   } = await supabase.auth.getUser()
   if (!user) redirect(`/auth/login?next=${ROUTES.time}`)
 
+  /**
+   * THE RUNNING TIMER AS THE ACCOUNT HAS IT, READ NOW so the tracker can open
+   * already on the right activity and clock, with no "Checking…"
+   * (`openingProof.ts`). A failed read is no proof, never an error page: the
+   * tracker then checks as it always did.
+   */
+  let openingProof: OpeningProof | null = null
+  try {
+    openingProof = proofFromAccount(await readTimerState(user.id), Date.now())
+  } catch {
+    openingProof = null
+  }
+
   // whose tracker this browser may show and send: see `claimBrowserCopy`
-  return <TimetrackScreen account={user.id} />
+  return <TimetrackScreen account={user.id} openingProof={openingProof} />
 }

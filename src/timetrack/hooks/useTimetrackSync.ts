@@ -22,7 +22,7 @@
  *  6. What is queued leaves the moment the page is hidden, closed or left (D3).
  */
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 
 import { createBrowserSupabaseClient } from "@/src/db/supabase-client"
@@ -39,6 +39,7 @@ import {
 
 import { isSigningOut, ownerChangedUnderneath, startAgain, whenSigningOut } from "../browserOwner"
 import { OFFLINE_BASE_KEY, OFFLINE_OWN_ROWS_KEY, PENDING_BASES_KEY, PENDING_KEY, STATE_VERSION, STORAGE_KEY } from "../config"
+import { copyMatchesProof, type OpeningProof } from "../openingProof"
 import { noteServerDate, serverNow, serverNowIso } from "../serverClock"
 import { stateToRows, rowsToState } from "../timetrackMapperService"
 import { reconcileRunningEntries } from "../timetrackService"
@@ -158,6 +159,13 @@ interface Options {
    * the account answers. Absent: every change counts as this device's own.
    */
   fromAnotherTab?: (state: TimetrackState) => boolean
+  /**
+   * What the account said about the running timer when the page was built
+   * (`/time`). If this browser's copy matches it exactly, the copy is known to
+   * be current from the first picture and the timer is not drawn as
+   * "Checking…". Used once, for the opening; a wake later asks again.
+   */
+  openingProof?: OpeningProof | null
 }
 
 const PULL_EVERY_MS = 60_000
@@ -600,6 +608,7 @@ export function useTimetrackSync({
   account: pageAccount,
   onAccountChanged,
   fromAnotherTab,
+  openingProof,
 }: Options) {
   const [status, setStatus] = useState<SyncStatus>("starting")
   const [pendingCount, setPendingCount] = useState(0)
@@ -722,6 +731,22 @@ export function useTimetrackSync({
    * answer may be one asked before the sleep, handed over on thaw.
    */
   const sleptWhileHidden = useRef(false)
+  /**
+   * THE OPENING PROOF IS JUDGED ONCE, ON THE COPY THE PAGE FIRST HOLDS.
+   *
+   * The page's server step read the running timer from the account. If the
+   * saved copy that loads is exactly that, it is known to be current, so the
+   * first picture shows it. A layout effect, so it is settled before that
+   * first frame is drawn. Later wakes ask the account as before.
+   */
+  const proofJudged = useRef(false)
+  useLayoutEffect(() => {
+    if (proofJudged.current || !state) return
+    proofJudged.current = true
+    if (!openingProof || sleptWhileHidden.current) return
+    if (!copyMatchesProof(state, openingProof, Date.now())) return
+    setCheck((current) => (current.unsure ? { ...current, unsure: false } : current))
+  }, [state, openingProof])
   /** The 3-second limit on the current "Checking…" (D2) */
   const checkWait = useRef<ReturnType<typeof setTimeout> | null>(null)
   /**

@@ -555,13 +555,16 @@ export interface TimerRow {
   deletedAt: string | null
   /** The version, exactly as stored, microseconds and all: it is the base of a versioned write. */
   updatedAt: string
+  /** Read for the Time Log's opening proof (`openingProof.ts`), which compares what the run bar shows */
+  billable?: boolean
 }
 
-const TIMER_COLUMNS = "id, description, started_at, stopped_at, deleted_at, updated_at, project:timetrack_projects(name)"
+const TIMER_COLUMNS = "id, description, billable, started_at, stopped_at, deleted_at, updated_at, project:timetrack_projects(name)"
 
 type TimerSelectRow = {
   id: string
   description: string
+  billable: boolean
   started_at: string
   stopped_at: string | null
   deleted_at: string | null
@@ -574,6 +577,7 @@ function toTimerRow(r: TimerSelectRow): TimerRow {
     id: r.id,
     description: r.description,
     projectName: r.project?.name ?? null,
+    billable: r.billable,
     startedAt: r.started_at,
     stoppedAt: r.stopped_at,
     deletedAt: r.deleted_at,

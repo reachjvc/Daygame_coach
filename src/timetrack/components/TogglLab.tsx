@@ -73,6 +73,7 @@ import { SettingsView, type SettingsTab } from "./SettingsView"
 import { FavoritesBar, RunningPill, TimerBar, type TimerMode } from "./TimerBar"
 import { Modal } from "./primitives"
 import { BACK_LINK_CLASS, TrackerLoading } from "./TrackerLoading"
+import type { OpeningProof } from "../openingProof"
 import { TimerUnsureContext } from "./timerUnsure"
 import { PhoneTracker } from "./phone/PhoneTracker"
 import { AlertsBell } from "./AlertsBell"
@@ -200,6 +201,7 @@ export function TogglLab({
   backHref = "/test",
   backLabel = "/test",
   underAppHeader = false,
+  openingProof,
 }: {
   /**
    * Who the server says is signed in, when the page knows (`/time`). This
@@ -218,6 +220,8 @@ export function TogglLab({
    * keeps its row everywhere.
    */
   underAppHeader?: boolean
+  /** What the account said about the running timer when the page was built (`openingProof.ts`) */
+  openingProof?: OpeningProof | null
 } = {}) {
   const controller = useTimetrack({ account })
   const { state, setState, nowSec, running, runningSeconds, toasts, pushToast, dismissToast, idlePrompt, resolveIdle, pomodoro, actions, requestNotificationPermission, fromAnotherTab } =
@@ -230,6 +234,7 @@ export function TogglLab({
     pushToast,
     account,
     fromAnotherTab,
+    openingProof,
   })
   /** the server runs a newer build: reloaded when safe, otherwise offered (Plans/time-log-phone.md 2.2) */
   const newBuild = useNewBuild(sync.pendingCount)

@@ -19,6 +19,7 @@
 
 import { useEffect, useRef, useState } from "react"
 
+import type { OpeningProof } from "../openingProof"
 import { TogglLab } from "./TogglLab"
 import { ROUTES } from "@/src/shared/routes"
 
@@ -62,7 +63,7 @@ import { ACCOUNT_KEY } from "../config"
  * none. Somebody else claiming the browser starts it again as before: the
  * reload asks who is signed in, and nothing of A's is left to show.
  */
-export function TimetrackScreen({ account }: { account: string }) {
+export function TimetrackScreen({ account, openingProof }: { account: string; openingProof?: OpeningProof | null }) {
   useState(() => claimBrowserCopy(account))
   const [loggedOut, setLoggedOut] = useState<"here" | "elsewhere" | null>(null)
   const loggedOutNow = useRef(loggedOut)
@@ -119,5 +120,5 @@ export function TimetrackScreen({ account }: { account: string }) {
     )
   }
   // Dashboard is where the back control goes when there is no page before this one to return to
-  return <TogglLab account={account} backHref={ROUTES.dashboard} backLabel="Home" underAppHeader />
+  return <TogglLab account={account} openingProof={openingProof} backHref={ROUTES.dashboard} backLabel="Home" underAppHeader />
 }
