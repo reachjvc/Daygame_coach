@@ -21,10 +21,14 @@
  * 301 tests in 80 s one day and 112 s the next, every file about 50% slower
  * alike, and a 30% tolerance on one run failed the night for nothing. Noise
  * only ever adds time, and a suite that really got slower is slower in every
- * run, so the best of a few runs is what the code itself costs.
+ * run, so the best of several runs is what the code itself costs. Five runs
+ * were not enough: main's runs bunch up within a working day, and on 2026-12-01
+ * all five newest database 2/2 runs fell on a slow stretch (101-122 s, against
+ * 76-80 s on a normal day), which failed four nights out of five for noise.
+ * Ten reach back past one slow stretch.
  * A ratchet that failed on noise would be switched off within a week.
  *
- * A suite with no successful run in the last 30 is a failure too, not a
+ * A suite with no successful run in the last 50 is a failure too, not a
  * pass: a check that cannot find what it checks has checked nothing. So is
  * one whose last RED_LIMIT runs were all red — a suite slow enough to hit its
  * timeouts fails every run, and measuring its last green one would call it
@@ -40,13 +44,26 @@ import { fileURLToPath } from "node:url"
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const FILE = path.join(ROOT, "docs/testing/durations.json")
-const RUNS_TO_SEARCH = 30
+const RUNS_TO_SEARCH = 50
 const RED_LIMIT = 5
 /** How many of the newest green runs are compared; the fastest of them is the suite's time */
-const RUNS_TO_COMPARE = 5
+const RUNS_TO_COMPARE = 10
 
+/**
+ * GitHub's API answers 502 now and then (nightly 2026-12-02 local run: "Server
+ * Error (HTTP 502)"), and one such answer must not turn the night red: a red
+ * night that says nothing about the tests teaches everyone to ignore red.
+ * Try three times, then fail with the real error.
+ */
 function gh(args) {
-  return execFileSync("gh", args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }).trim()
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return execFileSync("gh", args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }).trim()
+    } catch (error) {
+      if (attempt >= 3) throw error
+      execFileSync("sleep", [String(attempt * 5)])
+    }
+  }
 }
 const api = (route) => JSON.parse(gh(["api", route]))
 const seconds = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 1000)
@@ -93,7 +110,17 @@ function measure(suite) {
   let red = 0
   const green = []
   for (const entry of runsOf(suite.workflow)) {
-    entry.loaded ??= entry.jobs()
+    // A run whose job list GitHub will not serve (a steady 502 for run
+    // 46498236798 on 2026-12-02) is left out, like a skipped one. Too few
+    // readable runs still fail below: nothing found is not a pass.
+    if (entry.unreadable) continue
+    try {
+      entry.loaded ??= entry.jobs()
+    } catch {
+      entry.unreadable = true
+      console.warn(`run ${entry.run.id}: GitHub would not list its jobs; left out`)
+      continue
+    }
     const job = entry.loaded.find((j) => j.name === suite.job)
     if (!job || job.conclusion === "skipped" || job.conclusion === "cancelled") continue
     const step = suite.step ? job.steps.find((s) => s.name === suite.step) : job
