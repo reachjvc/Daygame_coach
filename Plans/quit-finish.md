@@ -99,11 +99,12 @@ intended it from start to finish". Page "Quit Flow, Start to Finish" https://cla
   then the other beliefs), your addiction timeline (story, 3 looks to pick from, tries), how people quit, quit date,
   until day 1, if-then plan (built from Beliefs and the timeline), what you'll feel, then the daily home screen
   (loops-rewired counter), craving, check-in, "Had a slip?", lesson.
+- Next round (his 2 Dec note): the answers go back to options. Per belief, the Easy Way answer first, then the other
+  tools' versions, for him to pick or combine; names and wordings come with 10 to 25 alternatives.
 - Waiting for you there: which timeline look, the slip tool's name, the research's extra "helps me" cards (marked
-  "New?"), the 22 answers, and the nicotine-gum line in the craving tool (not in your 5 steps).
-- Ready for the live site once you agree: every "not checked for addiction" / "not tested" line rewritten (89 lines,
-  all addictions). It also needs `src/quit/validate.ts` and RULEBOOK rules 2–4 changed, which still demand the old
-  wording. Private file: `~/research/quit-flow-2026-12-01/how-stats.md`.
+  "New?"), and the nicotine-gum line in the craving tool (not in your 5 steps).
+- "not checked for addiction" / "not tested" are gone from every live quit page, all addictions (e1cc8967, 2026-12-02;
+  his: "you're the one who invented these, so can you not uninvent them?").
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
