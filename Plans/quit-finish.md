@@ -165,6 +165,25 @@ into it. It replaces the three menu looks of 0b (never marked). Source `~/.cache
 (`python3 build.py`, `node test.cjs`). Found on the way: `test-warrior.cjs` in the quit-flow folder now stops at
 "how much" (nothing is pre-filled since the no-pre-tick change); not fixed here.
 
+**0d. His picks are in the flow (2026-12-02, night).** His marks on the 0c page: 👍 Why A (fire), Price A (coin
+burst), Map A (treasure map); armor "is fine ... a good start" and "the last level looking super awesome"; XP amounts
+and levels "you choose all of this". His ask: "combine them now, so i can look it through in the way a user would
+see it ... swap to alternative views ... or explicitly say 'this is a test page only'". Built into the Quit Flow page
+(same link, `anim.js`, `anim.css` in the quit-flow folder; `warrior.js`, `why.js` call into them):
+- Why: reasons are banners with a drawing, each one flies into the campfire and the fire grows.
+- Price: the number counts up in the scene while a year of coins bursts out of him; the sum sits under "How we
+  counted". Porn, gaming and phone drop hourglasses and count days a year.
+- XP (Claude's picks): 50 door, 25 by the campfire, 10 why, 10 how much, 5 the price, 40 per finished tool. Levels
+  at 100, 220, 380, 580, so the price is level 2 and the 12 open tools end on level 5. Gear changes per level.
+- Menu: the treasure map. Five places, tap one, he walks there, its tools appear; "Show as a list" under it. Beliefs
+  stays at the bottom with a "Start here" glow until the first tool is finished (his question top or bottom:
+  Claude kept bottom, any place can be tapped first).
+- Belief answers open on what the user sees (the 1 Dec draft) under an amber "Test page only" strip; his option
+  cards are one tap away on that strip.
+Open, his ideas, not built: reasons as badges on a shield on the main dashboard; another gear upgrade for a second
+addiction; whether porn's price should lead with something other than hours (our saved forum study: 15 of 32 checked
+accounts were about cost, 10 about shame, 7 mixed). The cost tool inside the menu still shows the old sums.
+
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
 - 2026-11-30, his ask: "make a page where i can look at it, as if it was both on browser and phone, swapping around.
