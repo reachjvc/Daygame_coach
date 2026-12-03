@@ -79,8 +79,8 @@ step that repeats in every reel, each with its check). Each step names his words
   where i can look at it ... (lesser models, less usage), while you keep a thread on it all" (RD1-4). The lead writes
   each agent's brief, reviews every reel before he sees it, and publishes the pages. Agents read `kits/README.md`, the
   kits, this file and the reel's `BRIEF.md` themselves; the lead's brief gives the job and the folders and never
-  restates a kit's bar (PL2-*, pr-w-retell). The 2 Dec redo brief (`content/redo-2026-12-02/COMMON.md`) is replaced by
-  the kits.
+  restates a kit's bar (PL2-*, pr-w-retell). The 2 Dec redo brief is replaced by the kits
+  (moved to `content/backup-2026-12-03-old-process/`).
 - Every GPU job goes through `~/.cache/daygame-research/tools/gpu_gate.py` (it pauses while he plays League). Machine
   facts: memory note `machine-limits`.
 - No money spent without his yes, with the price (`CLAUDE.md`).
