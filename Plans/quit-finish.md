@@ -203,6 +203,11 @@ accounts were about cost, 10 about shame, 7 mixed). The cost tool inside the men
   the agreed 27 Nov list showed it (the Grid's narrower lists were Claude's and had hidden sleep for porn).
 - Source (private): `~/.cache/daygame-research/quit-copy/beliefs/tool/round5/` (`build.py`, `ours.json` = the 13
   answers). Next: read your marks on the answers, then the cards and answers you still want to define.
+- 3 Dec, his ask: select any words on a screen, tap "✎ Note on this", write a rewrite or comment. Saved notes underline
+  the words and are listed in the review drawer (db `hl/<id>`: screen, quote, kind, text).
+- 3 Dec, his verdict: the page is not logical (four counters, four note types, answers one at a time, the panel covers
+  text, no visible reset). Fixed so far: Back is remembered after a reload; a "Start from the beginning" button on top.
+  Proposed, waiting for his yes: the flow alone, plus yellow "Your choice" boxes on screens with an open decision.
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
