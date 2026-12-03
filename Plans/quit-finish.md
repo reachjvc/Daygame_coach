@@ -236,9 +236,11 @@ under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no
 - Then Claude writes the 9 answers in our words in your style, then the other common beliefs (willpower, hard to
   quit, can stop anytime…), then the lines per addiction. It goes into the site once you say done.
 - The 12 lies test stays as it is until you decide (see question 7).
-- 2026-12-03, his ask "what are the real categories of beliefs? as MECE as possible": 6 questions (Need, Want, Able,
-  When, How, Why), 16 groups, plus labels (trap, root, medical, crisis, image, other habit). Nine attackers in four rounds
-  found no 5%+ belief outside them. Life areas add a 7th question (May) and 2 groups. Page "Belief Categories"
+- 2026-12-03, his ask "what are the real categories of beliefs? as MECE as possible": 6 groups, 16 smaller ones, plus labels (trap, root, medical, crisis, image, other habit). Nine attackers in four rounds
+  found no 5%+ belief outside them. Life areas add a 7th group ("I shouldn't") and 2 smaller ones.
+  His note: "would not call it need at all"; names redone and blind-tested (strangers sorted beliefs by name alone:
+  59% old, 89% new): Harmless, or under control / Gives more than it costs / Too hard, or not cut out for it / Later,
+  or just this one / Turning down help, or a flawed method / Reasons that won't last; each with his own words. Page "Belief Categories"
   https://claude.ai/artifact/LiTNB4zsV78LgVa7AukbYq (db `thumbs`, `notes`, keys `bc-*`). Private files: ~/research/belief-categories/ (v5.md).
 
 ## How a tool gets to "done"
