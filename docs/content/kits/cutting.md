@@ -34,18 +34,26 @@
 
 ## Examples
 
-`~/.cache/daygame-research/content/kits/cutting/examples/` (being gathered by the cutting pilot, 3 Dec).
+`~/.cache/daygame-research/content/kits/cutting/examples/` (10 clips, good and bad, with his words; `index.json`).
 
 ## The test
 
-- Check: `~/.cache/daygame-research/content/kits/cutting/cutcheck.py` (being built, 3 Dec), run by `run_checks.py`.
-- Test set: every spot above with a code, in `kits/cutting/testset/` (`index.json`: reel, second, code, fault kind),
-  plus cuts from reels he scored high, which must pass.
-- Score: not measured yet.
+- Check: `~/.cache/daygame-research/content/kits/cutting/cutcheck.py`, run by `run_checks.py` on every reel page.
+  Thresholds are Claude's (`kits/cutting/RESULTS.md`). Take check (item 7): `takecheck.py`, first version, not scored.
+- Test set: `kits/cutting/testset/index.json`: every flagged spot that could be found in a reel, plus 34 joins from reels
+  he scored high or praised, which must pass.
+- Score (3 Dec, measured on the same spots it was tuned on, so a best case):
+  - Caught 10 of 12 flagged spots: items 1-4 all; item 5 3 of 4 (missed F2: who is on screen); item 6 1 of 2 (missed
+    DQ2-7: a join that only sounds wrong).
+  - False alarms: 1 in 34 good joins (a real "I'm done. I'm done." read as a double).
+  - Not placed in a reel: F1, W1, OR5-harp and two Seven Traps lines.
+  - Real run on the four reels he marked 3 Dec: caught ST2-2, DQ2-4 and SN9-1, missed DQ2-7. It also found a second
+    0.3 s face flash in Don't Quit Yet at 0:26.7 (checked by eye) and a possibly chopped word in Seven Sayings at 0:03.9.
+- Cannot catch yet: who is on screen, how a join sounds to an ear, missing words when no script is given.
 
 ## Log: his notes on cuts and takes, per round
 
 | Round he marked | Reels | Notes on cuts | Notes on takes | Misses (check passed it) |
 |---|---|---|---|---|
 | 21 Nov - 2 Dec, all rounds | many | 15 | 0 | no check yet |
-| Redo night, marked 3 Dec | 4 (DQ, SS, SN, ST) | 4 (ST2-2, DQ2-4, DQ2-7, SN9-1) | 3 (DQ2-1, SS2-1, SS2-2) | no check yet |
+| Redo night, marked 3 Dec | 4 (DQ, SS, SN, ST) | 4 (ST2-2, DQ2-4, DQ2-7, SN9-1) | 3 (DQ2-1, SS2-1, SS2-2) | check built after: it would have caught 3 of 4 |
