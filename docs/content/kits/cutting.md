@@ -43,9 +43,11 @@
 - Test set: `kits/cutting/testset/index.json`: every flagged spot that could be found in a reel, plus 34 joins from reels
   he scored high or praised, which must pass.
 - Score (3 Dec, measured on the same spots it was tuned on, so a best case):
-  - Caught 10 of 12 flagged spots: items 1-4 all; item 5 3 of 4 (missed F2: who is on screen); item 6 1 of 2 (missed
-    DQ2-7: a join that only sounds wrong).
-  - False alarms: 1 in 34 good joins (a real "I'm done. I'm done." read as a double).
+  - Caught 9 of 12 flagged spots: items 1, 2 and 4 all; item 3 0 of 1 (chg-6: a second hearing found one "so", not
+    two; what he heard there is unknown); item 5 3 of 4 (missed F2: who is on screen); item 6 1 of 2 (missed DQ2-7: a
+    join that only sounds wrong).
+  - False alarms: 1 in 35 good joins (a real "I'm done. I'm done." read as a double). A disputed word is heard a second
+    time by a larger model before it fails a reel (after a false "nicotine" on Outvoted, 3 Dec, now a must-pass).
   - Not placed in a reel: F1, W1, OR5-harp and two Seven Traps lines.
   - Real run on the four reels he marked 3 Dec: caught ST2-2, DQ2-4 and SN9-1, missed DQ2-7. It also found a second
     0.3 s face flash in Don't Quit Yet at 0:26.7 (checked by eye) and a possibly chopped word in Seven Sayings at 0:03.9.
