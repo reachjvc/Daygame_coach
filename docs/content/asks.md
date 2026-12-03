@@ -57,6 +57,11 @@ through on good habits (`CLAUDE.md`). The reels bring him to the free quit tools
   that it is too much to look at 30 things that felt useful" (BW1-3). Not his notes read back in Claude's words
   (PF1-13).
 - **Many options to pick from**: `kits/variety.md` (10-25 for hooks, captions and wordings; about 10 ways per open part).
+- **A part he left unmarked is a signal, not a to-do**: "If i have looked partly at something, then it means that i either
+  thought it was so bad, that i just needed a new take on it, or that some part wasnt very important, or perhaps with a
+  smaller chance if the artifact isnt that big, that i did not have time" (RV1-1). To get his eye on something again:
+  "i dont need to see all of the other stuff from that round too, just give me the open things first, along with the
+  normal rules for an artifact" (RV1-1). Never send him back to an old page.
 - **Branches stay on the tree**: "What does not work is if we begin developing fruits or branches that are not
   connected to the tree" (chat 2026-11-23).
 - **A "left out this round" card** (his 👍 on q-left): each liked thing not in the reel, as a 3 s clip; his OK lets it
