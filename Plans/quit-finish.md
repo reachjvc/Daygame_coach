@@ -240,7 +240,10 @@ under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no
   found no 5%+ belief outside them. Life areas add a 7th group ("I shouldn't") and 2 smaller ones.
   His note: "would not call it need at all"; names redone and blind-tested (strangers sorted beliefs by name alone:
   59% old, 89% new): Harmless, or under control / Gives more than it costs / Too hard, or not cut out for it / Later,
-  or just this one / Turning down help, or a flawed method / Reasons that won't last; each with his own words. Page "Belief Categories"
+  or just this one / Turning down help, or a flawed method / Reasons that won't last; each with his own words.
+  Accepted 2026-12-03 (his words: "For now, we can just assume i have accepted these"), after a surface test on the
+  Belief Gaps page: of its 44 beliefs, 33 fit one group, 2 fit none ("perfect 10", "I don't know why I keep going
+  back"), 3 fit two, 7 are thinking traps (labels by design). Page "Belief Categories"
   https://claude.ai/artifact/LiTNB4zsV78LgVa7AukbYq (db `thumbs`, `notes`, keys `bc-*`). Private files: ~/research/belief-categories/ (v5.md).
 
 ## How a tool gets to "done"
