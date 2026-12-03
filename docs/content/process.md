@@ -1,7 +1,8 @@
 # How we make a piece
 
 The steps every reel goes through, in order, with the points where he signs off. What he wants in the reel itself:
-`asks.md`. What runs before he looks: `checks.md`. Each step names his words or 👍 it rests on (full notes, by code:
+`asks.md`. What runs before he looks: the kits (`kits/`, one per
+step that repeats in every reel, each with its check). Each step names his words or 👍 it rests on (full notes, by code:
 `~/research/content/notes-history.md`). A step is added or changed only on his word: he is afraid Claude invents
 "something that is not generally applicable, from my words on somethign specific" (PF1-3).
 
@@ -36,20 +37,27 @@ The steps every reel goes through, in order, with the points where he signs off.
    "find like 20 different things that my idea was pointing at" (RS-T3).
    **He signs off:** the script, on Script Desk.
 4. **He records**, many pieces in one sitting (his 👍 on r-batch), on his phone (BW1-1), plus "a bunch of different
-   outros with the CTA, with different clothing, different working" (SG1-7).
-5. **Build the round on the machine.** Real animation in the reel's look, his voice cut clean, the sound mixed
-   (`sound.md`). For each open part, several ways of showing it: "for each 'part' of a video, invent maybe 10 different
+   outros with the CTA, with different clothing, different working" (SG1-7). Before he records he knows which reel we
+   copy and has the words in a form he can glance at: "i did not even know we were copying this? ... I had trouble
+   remembering all the things to say, also because you hadnt written it in a way i could easily look at" (DQ2-2).
+5. **Build the round on the machine**, following every kit (`kits/`). First every try of every line is scored, and a
+   line with no usable try goes to him to re-record before the build: "some of my recordings may genuinely not be fully
+   usable, and there i need to be made aware of it, rather than you just pushing through" (DQ2-1). Real animation in
+   the reel's look, his voice cut clean, the sound mixed. For each open part, several ways of showing it: "for each 'part' of a video, invent maybe 10 different
    ways of showing it" (PF1-4); "i should probably have the full script, AND THEN, a few stills or ideas for how we
    animate for each part" (PF1-2). Render through the night. Only a direction nobody has seen yet starts small first:
    "no need for claude to research a crazy amount or do 100 animations, if we have not decided on a direction" (night
    plan, 27 Nov); then a rough preview, stills over his real voice, is the test (his 👍 on r-preview).
-6. **Check before he looks**: every check in `checks.md`, and a fresh reviewer who never saw the build watches it like a
+6. **Check before he looks**: `run_checks.py` passes (every kit's check, `kits/README.md`; a hook blocks the publish
+   otherwise), and a fresh reviewer who never saw the build watches it like a
    viewer (his 👍 on r-checks, r-critic). Fix and check again until a full pass finds nothing (RD1-4). "just do more in
    each check, or download tools or figure out how other people prompt AI to make them closer to oneshot" (PF1-8).
 7. **His page** (`asks.md`, "His review pages"): the new cut, the last version, the reel we copy, the script, the
    choices side by side, the score.
    **He signs off:** his 👍, notes, picks and score there.
-8. **Read his marks.** Copy every note word for word into `notes-history.md` with a code. Sort each note by reach (his
+8. **Read his marks.** Copy every note word for word into `notes-history.md` with a code. A note about a step that
+   repeats in every reel becomes a test case in that step's kit; count his notes per step in each kit's log, so we see
+   whether the faults fall (PL2-1). Sort each note by reach (his
    👍 on r-scope): this spot (the default) is fixed in this reel only; this reel goes in its brief; every reel goes in
    `asks.md`, in his words. Read each note as he wrote it: his questions are questions ("I more likely asked if this was
    how it is supposed to be", chg-4); "the paper was also just an idea, another tool" (R4-4). Unsure what he meant? Ask
@@ -69,8 +77,10 @@ The steps every reel goes through, in order, with the points where he signs off.
 
 - **Agents, led by one session.** "can you just spin up agents to work on each of the reels, until we're at a point
   where i can look at it ... (lesser models, less usage), while you keep a thread on it all" (RD1-4). The lead writes
-  each agent's brief, reviews every reel before he sees it, and publishes the pages. The brief the agents follow
-  (Claude's, from his words above): `~/.cache/daygame-research/content/redo-2026-12-02/COMMON.md`.
+  each agent's brief, reviews every reel before he sees it, and publishes the pages. Agents read `kits/README.md`, the
+  kits, this file and the reel's `BRIEF.md` themselves; the lead's brief gives the job and the folders and never
+  restates a kit's bar (PL2-*, pr-w-retell). The 2 Dec redo brief (`content/redo-2026-12-02/COMMON.md`) is replaced by
+  the kits.
 - Every GPU job goes through `~/.cache/daygame-research/tools/gpu_gate.py` (it pauses while he plays League). Machine
   facts: memory note `machine-limits`.
 - No money spent without his yes, with the price (`CLAUDE.md`).

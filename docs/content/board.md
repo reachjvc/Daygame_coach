@@ -6,22 +6,20 @@ column. A new reel gets its own folder and brief first. "Done" = his "How done i
 
 ## In progress
 
-**Redo night 2-3 Dec (his RD1-*: the 2 Dec evening rough previews failed).** Six agents rebuild Outvoted, Same Night, Snow
-Globe, Seven Traps + Seven Sayings, Don't Quit Yet and The 5% Thought from the newest version of each, with full
-animation and checks; one lead session reviews and publishes the pages. Brief: `content/redo-2026-12-02/COMMON.md`.
-No other chat works on these reels until their new pages are up. His 2 Dec recording (two files, 41 min):
-`content/recordings/2026-12-02/`; every try per line: `content/takes-2026-12-02/<piece>/`.
+**Redo night 2-3 Dec (his RD1-*).** Pages up and marked 3 Dec: Same Night, Don't Quit Yet, Seven Traps, Seven Sayings.
+Still building: Outvoted, Snow Globe, The 5% Thought; they now follow the kits (`kits/`), and their pages wait for the cut
+check. His 2 Dec recording: `content/recordings/2026-12-02/`; every try per line: `content/takes-2026-12-02/<piece>/`.
 
 | Track | Piece | Last round, his verdict | Done (1-10) | Next step | Waits on | Folder |
 |---|---|---|---|---|---|---|
 | 1 | Reel B (five stars who quit drinking or drugs, ~1:05) | Round 18: endings C and D both liked, so both stay for an A/B test; score 9 (2 Dec). Round 19: his recorded closing line as 3 endings (N1-N3) under the five faces, Claude's take picks (no marks on the sheet). He recorded "Comment QUIT to receive my free tools", not the free-work offer he answered | 9 | His marks on the round 19 and round 18 pages (closing line, comment wording, the offer). Open for Claude: R19-1 (1), check at the source that each star quit for the reason we say; say which are doubtful. Then C and D as an Instagram trial pair when the quit tools are live | him; Claude for R19-1 | `celeb-reels/reel-b/` |
 | 2 | Outvoted (his voice and face, the blocks film) | Round 5 (27 Nov voice): "much worse ... scrambled to get everything in" (OR5-full); the newest film is the base (RD1-6). 2 Dec: two stories recorded. The 2 Dec night stills preview failed (RD1-2) | not scored | Redo night: the round 5 film on his 2 Dec voice, both stories, options for the block holder and the bed | lead review, then his page | `content/reel-outvoted/` |
-| 2 | Same Night (beliefs decide how quitting feels) | Round 7 (SN7-*): bad cut at 0:40, sharp "s", pencil breath, closing pair needs variants. 2 Dec take: new hook, reframe, three C's; no pairs read, no ending | not scored | Round 9 is on his page "Same Night, Round 9" (pages.md): 59 s on his 2 Dec take, 20 pairs written while he talks, 4-page recap at the end, 5 closing pairs, 3 endings, "s"/pencil/music options. His 👍, notes, picks and score; keep, change or drop the 6 pairs he never 👍'd | him | `content/reel-beliefs/` |
+| 2 | Same Night (beliefs decide how quitting feels) | Round 9 marked 3 Dec (SN9-*): picked closing pair v2; "it is probably going too fast now", writing starts before his method is explained, wants more animation first and the finished pages shown another way, versions to test (SN9-2); 1-2 s of nothing at the start (SN9-1); sentence ends on a "psfsff"; music lifts it but quieter; pencil overused; pair b12 reads as AI language (SN9-4) | not scored | Round 10 once the cut check passes: more animation before the pairs, several versions of the structure, start on his first word, music quieter, pairs worded from his story | cut check, then build | `content/reel-beliefs/` |
 | 2 | Snow Globe (weed: grooves in the brain) | Round 1: "about 40-50% done" (M28-3); physics wrong, not the small world he pictured, no way out. 2 Dec: new story recorded (the way out is in it) | not scored | Redo night: the new story fully animated, 2-3 small-world looks, physics checked frame by frame | lead review, then his page | `content/reel-snowglobe/` |
 | 2 | The 5% Thought (his relapse story, to camera, weed) | 2 Dec take, his own words. 2 Dec night text-slide preview: "10-20% done" | not scored | Redo night: tight cut, animated inserts, 2-3 looks, reference reel | lead review, then his page | `content/reel-fivepercent/` |
-| 2 | Don't Quit Yet (his method, to camera) | 2 Dec take, shorter and different from the script, no ending. 2 Dec night plain talking-head preview (RD1-1) | not scored | Round 2 is on his page "Don't Quit Yet" (pages.md): 10 paper inserts, 3 looks, 10 top lines, 2 endings, music on/off. His 👍, notes, picks and score; the unsure word "what the addiction (was/is) giving me" | him | `content/reel-dontquit/` |
-| 2 | Seven Traps (his hand, 7 thinking traps) | Round 2 marked 3 Dec (ST2-*): bad cut in the first second (a broken-off try glued to the next one); 7 fingers only for a moment, he wants them the whole reel (his hand is up for that) or other animation, not just him talking; hook A or C (glitch) | 4 | Answer his ST2-3 questions; a cutting playbook (his ask); then round 3: 7 fingers throughout, more animation, every take re-checked | him (playbook yes) | `content/reel-traps/` |
-| 2 | Seven Sayings (his hand, 7 sayings) | 2 Dec: one take (file B 27:11-28:17). Not recorded: "Which one do you keep?", an ending | not scored | Round 2 is on his page "Seven Sayings: new cut" (pages.md). His 👍, notes, score; "awareness" or "aware"; then he records the missing lines | him | `content/reel-traps/` |
+| 2 | Don't Quit Yet (his method, to camera) | Round 2 marked 3 Dec (DQ2-*): starts with him looking away, head wrong size in the circle, first animation a split second ("sloppy work"); a split-second jump back to his face (DQ2-4); split look "works quite well"; blocks look repeats one idea, "kind of boring"; 👍 top lines 1, 5, 7; prefers music; "some of my recordings may genuinely not be fully usable, and there i need to be made aware of it" (DQ2-1) | 6 | Round 3 with the kits; first a list of lines with no usable take, for him to re-record | cut check, then build | `content/reel-dontquit/` |
+| 2 | Seven Traps (his hand, 7 thinking traps) | Round 2 marked 3 Dec (ST2-*): bad cut in the first second (a broken-off try glued to the next one); 7 fingers only for a moment, he wants them the whole reel (his hand is up for that) or other animation, not just him talking; hook A or C (glitch) | 4 | The cutting playbook he asked for is the cutting kit (`kits/cutting.md`) and its check (pilot running 3 Dec); then round 3: 7 fingers throughout, more animation, every take re-checked | him (playbook yes) | `content/reel-traps/` |
+| 2 | Seven Sayings (his hand, 7 sayings) | Round 2 marked 3 Dec (SS2-*): not looking at the camera, hand not straight enough for the glitch hook; "I dunno if i had takes where that is better" | 2 | Check every take for eye line (cutting kit item 7); if none is usable, the lines go to him to re-record, with the missing "Which one do you keep?" and an ending | take check | `content/reel-traps/` |
 | 2 | Script Desk: The 80% Rule, Three Sentences, outros (not recorded 2 Dec) | Step 1 of his script process (SD1-1), page up 2 Dec evening, no marks yet | not scored | His walk takes on the page, 👍, picks, score; then polish | him | `content/script-desk/` |
 | 3 | Tier list ("ranking excuses") | Round 3 marked 2 Dec (TL3-*). Round 4 on his page since 2 Dec night: the reel we copy, what we have, each change one at a time | not scored | His picks on the round 4 page; liked options go to an A/B test | him, then the porn tools | `content/track3-tierlist/` |
 | 5 | Weed timeline | Round 3 was wrong at the root (WT3-1, WT3-2). Round 4: eight directions as stills and words | not scored | His picks: which of the 8 to build (several 👍 = build all, A/B), quotes yes or no, score | him | `content/reel-weed-timeline/` |
@@ -41,12 +39,16 @@ No other chat works on these reels until their new pages are up. His 2 Dec recor
 
 ## Process work (from his 👍)
 
+- **Kits** (3 Dec, his 👍 on the "Why the rules didn't stick" page, PL2-*): one kit per step in `kits/`, a check per kit, a
+  publish gate. Cutting pilot running: the cut check, scored on every cut he flagged. Variety, sound, text and look checks
+  follow one at a time. His notes per step per round are counted in each kit.
+
 - Take sheets (a page per piece with every try of every line, for him to pick) are stopped: none of the 8 got a mark,
   and "i dunno what take sheets mean" (RD1-8). The builder picks the best try; only a close call goes on the round page.
 - Tool test: Blender, three.js and 3-4 others make the same short shot; he picks; then a monthly check (p-tools).
 - One look per track: the celebrity look is mostly set (see `tracks/1-celebrity-reels.md`); his caption pick (A or B)
   is open. Own films: a shared base of colours and animation style, not written yet (`tracks/2-own-films.md`).
-- Sound method: `sound.md`. Round 1 "about 30% done" (SM1-12). Round 2 (night of 2 Dec: research, loudness ladders,
+- Sound method: `kits/sound.md`. Round 1 "about 30% done" (SM1-12). Round 2 (night of 2 Dec: research, loudness ladders,
   mute risk, rules removed) is on his page "Sound Method Round 2", score 1-10, waits on his picks. Not started: a
   private GitHub repo backing up the text files only, no videos (his 👍 on q-private, 30 Nov).
 

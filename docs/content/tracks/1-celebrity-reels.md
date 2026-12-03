@@ -18,7 +18,7 @@ never re-decides them". Every line below is his, said on Reel B unless noted.
 | Caption place | "I am not against the caption moving around a bit, depending on the clip" (R16-4); "better to not have it jump a crazy amount, and it is fine that it is covering his chin like this" (R17-4); near the middle, not on eyes, nose and mouth (R10-1, R11-1) |
 | Names | "keep their name on screen for a little longer" (E1_full); "The superstar name can go whereever" (R10-1) |
 | Sources | "dont show" (R16-7) |
-| Music | Reel B has none: SM1-11 (`sound.md`). His earlier "i would prefer having some of their real music" (R12-3) was said before that |
+| Music | Reel B has none: SM1-11 (`kits/sound.md`). His earlier "i would prefer having some of their real music" (R12-3) was said before that |
 | Ending | "i think i like the little circle most" (R17-6): his face in a small circle |
 | Length | "no fixed number, but somewhere in 45-85 sec for MOST videos seem right" (RS-Q2) |
 

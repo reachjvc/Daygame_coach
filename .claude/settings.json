@@ -72,6 +72,19 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Artifact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/content/reel-gate.mjs\"",
+            "timeout": 60,
+            "statusMessage": "Reel gate: checking the page's checks.json"
+          }
+        ]
+      }
     ]
   }
 }

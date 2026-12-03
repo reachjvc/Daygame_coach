@@ -13,7 +13,7 @@ There is one way: `node scripts/ship.mjs`, run from your own branch.
 - Only a full run is named "E2E passed" (main, beta, ship-*, a dispatch without `grep`). A plain branch push is named "E2E quick passed", so it can never stand in for the full suite.
 - A red test is fixed, or its change is reverted. Never skipped.
 - Ship without asking. Commit everything you write in the same turn, plans too ("everything should be committed, always", 2026-11-20).
-- Before shipping: `node scripts/typecheck-ratchet.mjs` and `npm run lint:ratchet`. The pre-commit hook runs the related unit tests and lints the staged files. The pre-push hook scans for secrets (gitleaks) and refuses the push if gitleaks is missing. The repo is public.
+- Before shipping: `node scripts/typecheck-ratchet.mjs` and `npm run lint:ratchet`. The pre-commit hook runs the related unit tests and lints the staged files. The pre-push hook scans for secrets (gitleaks) and refuses the push if gitleaks is missing. The repo is public. Claude Code hooks (`.claude/settings.json`): on session start, a checkout sync and the main-status line; before an Artifact publish, the reel gate (`scripts/content/reel-gate.mjs`, see `docs/content/kits/README.md`).
 - Models: "make sure that you end up using lesser models for the execution, and big models for the planning phase itself" (his, 2026-11-18).
 
 Working in the shared folder:

@@ -13,10 +13,10 @@ something that is not generally applicable, from my words on somethign specific"
 
 | Job | Read |
 |---|---|
-| Write a brief or a script | the track file in `tracks/`, the reel's `BRIEF.md`, the track's part of `~/.cache/daygame-research/content/examples.md`, and `~/research/content-experts/playbook.md` |
-| Build or edit a reel | `process.md` steps 1 and 5-7, the track file, the reel's `BRIEF.md`, `examples.md`, `checks.md`; agents get the brief named in `process.md` ("Who builds") |
-| Music or sound effects | `sound.md` |
-| A page for him | `asks.md` "His review pages", memory note `artifact-pages` |
+| Write a brief or a script | the track file in `tracks/`, the reel's `BRIEF.md`, the track's part of `~/.cache/daygame-research/content/examples.md`, `kits/text.md` and `kits/variety.md`, and `~/research/content-experts/playbook.md` |
+| Build or edit a reel (lead or agent) | `kits/README.md` and every kit the job touches (a whole reel: all five), `process.md` steps 1 and 5-7, the track file, the reel's `BRIEF.md`. An agent's brief names these files and the job; it never restates a kit |
+| Music or sound effects | `kits/sound.md` |
+| A page for him | `asks.md` "His review pages", memory note `artifact-pages`. A page with sound or video needs a passing `run_checks.py` (`kits/README.md`, "The gate") |
 | A celebrity reel | `~/research/content-strategy/` (private) |
 | A selling reel | `~/research/content-strategy/track-4.md` (private) |
 
@@ -52,7 +52,9 @@ Ideas he liked that wait for a reel: `ideas.md`.
 His 👍 on d-set (each doc holds one kind of text) and d-text (how each line is written), and his ask to clean them so
 they are "fully usable" (AD1-5).
 
-- Status only in `board.md`. His words in `asks.md`; per track in the track file; per reel in the reel's `BRIEF.md`.
+- Status only in `board.md`. His words in `asks.md`; per step in its kit (`kits/`); per track in the track file; per reel
+  in the reel's `BRIEF.md`. A note about a step that repeats in every reel (cutting, options, sound, text, picture) goes
+  in that kit as a test case (`kits/README.md`, "How a kit learns").
 - A line is his words with their code and what he was looking at, or a plain fact. Claude's own ideas are marked
   (Claude) and are never written as his; a rule of Claude's is not written down at all.
 - A note reaches only as far as he says: this spot, this reel, or every reel. A new line replaces the old line on the
@@ -61,8 +63,9 @@ they are "fully usable" (AD1-5).
 
 ## Where private things are
 
-- His notes, word for word: `~/research/content/notes-history.md`. Pages to read: `~/.cache/daygame-research/content/pages.md`.
-- One `BRIEF.md` per piece, in its folder (paths on `board.md`). Good and bad examples he judged:
-  `~/.cache/daygame-research/content/examples.md`.
+- His notes, word for word: `~/research/content/notes-history.md` (archive: for codes and new test cases; nobody
+  building reads it, his 👍 on pr-q-history). Pages to read: `~/.cache/daygame-research/content/pages.md`.
+- One `BRIEF.md` per piece, in its folder (paths on `board.md`). Good and bad reels he judged, per track:
+  `~/.cache/daygame-research/content/examples.md`; per step: `~/.cache/daygame-research/content/kits/<step>/`.
 - Research: `~/research/content-experts/` (expert rules), `~/research/content-process-research/`,
   `~/research/content-docs-research/`, `~/research/competitors/`.
