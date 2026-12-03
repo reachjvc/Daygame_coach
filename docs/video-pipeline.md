@@ -42,6 +42,15 @@ Check pages
 - Every line the same full card (2026-11-18). The clip must line up "exactly with the right lines" (2026-11-21). Stage colour on the left (2026-11-21). Video link and context for each set (2026-11-20). Each card says what to judge (2026-11-19). Symbols and colour over text; show what the editor muted and what the coach says about it (2026-11-11).
 - "When i tell you that ive made notes, you need to next time tell me the sequence of steps" (2026-11-21).
 
+Go Check round 2 (his notes, 2026-12-03)
+- Verdict "no" to running the rest: "1 out of 5 is definitely not \"good\" at all." Words "very good"; who said it has "some systematicity ... that can be solved through logic"; "the tags and phases seem to need a lot of work". The 0-1-wrong bar was Claude's, not his.
+- A stage comes from the whole situation, never from one signal: "A stage is not defined by any one thing ... it is about the totality of the situation." "my intuition would be that youre too quick to progress the stages, because you \"think\" every stage has to be hit." Her telling about a boyfriend is not invest.
+- He cannot judge a stage from a few lines: "i cannot tell a stage from 3 fucking lines". Cards in one question need not share one answer. Listen to tone ("they want him to like it").
+- Clips that don't show the whole conversation: "we need another system. There, the phases are not as important."
+- Talk-only videos: never skip; transcript only, filed as non-infield.
+- He expected tags and stage in one pass; technique (layer 3) waits if tags come first.
+- One-pagers: just a list of the common things that will get filled in. A new category name: show him 10 examples that must fit.
+
 Machine
 - His pause: "just pause it until i say so. It is fine that we transcribe etc., everything that is only GPU" (2026-11-20). The file `~/.cache/daygame-research/capture/prod/PAUSE_CLAUDE` is that pause (in place 2026-11-20 21:00 to 2026-11-27 17:50; he lifted it in chat on 2026-11-27, the old file is kept as `PAUSE_CLAUDE.lifted-2026-11-27`). Never create or delete it yourself; only he sets or lifts it.
 - Every GPU job goes through `~/.cache/daygame-research/tools/gpu_gate.py` (his rule, 2026-11-21; details in memory note machine-limits).
