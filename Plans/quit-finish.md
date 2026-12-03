@@ -2,7 +2,7 @@
 
 **Status 2026-12-03:** 13 nicotine tools are live. None is "done" yet. Your notes up to 3 Dec are applied in a
 clickable prototype of the whole flow, "Quit Flow, Start to Finish" (see "Now"; newest: 0e, Beliefs on three screens
-with answers close to Easy Way); nothing on the live site changed. The 28 Nov fix round still sits unshipped in
+with answers close to r1); nothing on the live site changed. The 28 Nov fix round still sits unshipped in
 `~/.cache/daygame-research/quit-fixes-1128`. Your next move: click through the prototype and mark it.
 
 ## What this is
@@ -184,16 +184,16 @@ Open, his ideas, not built: reasons as badges on a shield on the main dashboard;
 addiction; whether porn's price should lead with something other than hours (our saved forum study: 15 of 32 checked
 accounts were about cost, 10 about shame, 7 mixed). The cost tool inside the menu still shows the old sums.
 
-**0e. Beliefs: three screens, answers close to Easy Way (2026-12-03).** Your notes on the Belief Grid page
+**0e. Beliefs: three screens, answers close to r1 (2026-12-03).** Your notes on the Belief Grid page
 (https://claude.ai/artifact/5v5NJpB4oURqBtyXcocSyQ) and in chat, built into the Quit Flow page (same link as 0):
 - "X helps me…" is three screens in a row: Feelings, Fun and company, Body and head (your "each of those becomes a
   screen"). The "only for some addictions" cards moved into them (your pick). Nicotine sees 4, 6 and 3 cards.
 - One card "cope with stress and anxiety" (your pick). "Feel better when I'm down" and "enjoy myself" are one card,
   "feel good" (you: "those 2 seem to be the same to me"). "Enjoy my morning coffee" is its own nicotine card, next to
   relax (you: "it is both relax, AND ... the morning coffee may seem more enjoyable").
-- Every nicotine card opens on our own answer, written close to Easy Way: same points, same order, our sentences, their
-  "Let Allen Carr's Easyway…" lines swapped (your note on the stress answer). Cards Easy Way never answered (feel good,
-  escape, buzz, feel less alone, morning coffee) mix Easy Way's general points with the best other answer (your pick).
+- Every nicotine card opens on our own answer, written close to r1: same points, same order, our sentences, its
+  sign-off lines naming itself swapped for ours (your note on the stress answer). Cards r1 never answered (feel good,
+  escape, buzz, feel less alone, morning coffee) mix r1's general points with the best other answer (your pick).
   Nicotine only for now (your pick); the other addictions keep the 1 Dec draft or say "no answer yet".
 - Behind the "Test page only" strip: the card's wordings (ones that finish "X helps me" first, then "said another way";
   "Use on the card" swaps the words everywhere), then every answer about this addiction, ours first with what it was
