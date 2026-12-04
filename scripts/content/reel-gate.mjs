@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Reel gate (docs/content). A Claude Code PreToolUse hook on the Artifact tool.
+// Reel gate (content kits: ~/research/private-docs/content/kits/checks.md, private). A Claude Code PreToolUse hook on the Artifact tool.
 // It refuses a publish that carries sound or video unless all of these hold:
 //  1. <page folder>/checks.json, written by ~/.cache/daygame-research/content/kits/run_checks.py, passes and lists
 //     every media file being published with the same content hash (a file changed after the checks is caught).
@@ -53,7 +53,7 @@ if (!media.length) process.exit(0);
 const block = (msg) => {
   process.stderr.write(`Reel gate: ${msg}\nRun python3 ~/.cache/daygame-research/content/kits/run_checks.py <page folder> ` +
     `--piece <piece file> [--exempt v/last.mp4:old] in the folder you publish, fix what fails, then publish with ` +
-    `root = that folder. Never edit checks.json by hand (docs/content).\n`);
+    `root = that folder. Never edit checks.json by hand (~/research/private-docs/content/kits/checks.md).\n`);
   process.exit(2);
 };
 const pageDir = t.root ? base : t.file_path ? path.dirname(path.resolve(cwd, t.file_path)) : base;

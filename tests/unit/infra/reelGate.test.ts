@@ -2,8 +2,9 @@
 /**
  * THE REEL GATE: NO SOUND OR VIDEO REACHES HIS PAGE WITHOUT PASSING CHECKS.
  *
- * scripts/content/reel-gate.mjs runs before every Artifact publish (a Claude Code hook,
- * docs/content). It must let pages without media through, and refuse a page with media unless
+ * scripts/content/reel-gate.mjs runs before every Artifact publish (a Claude Code hook; its
+ * rules are in the private content docs, ~/research/private-docs/content/kits/checks.md).
+ * It must let pages without media through, and refuse a page with media unless
  * the page folder's checks.json passes, still matches each file's content, is the file the
  * check runner wrote (its hash is in the run log), and the page shows him every excuse, every
  * fault left in, what changed (each change tied to one of his notes) and the notes ledger.

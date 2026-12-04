@@ -11,7 +11,8 @@ To read one: `git show <commit>:Plans/<file>` (or `docs/plans/<file>` for the ol
 ## Article-writing lab, removed 2026-11-26: read it at `d82eedfb`
 
 The February lab (`/test/articles`, its `/api/test/*` routes, `docs/articles/`, `src/articles/articlesService.ts`)
-was removed with his yes. His writing notes from it live in `docs/content/process.md`.
+was removed with his yes. His writing notes from it went to `docs/content/process.md` (in git history); the content docs are now private
+(`~/research/private-docs/content/README.md`).
 The hidden `/articles` page stays.
 
 ## Cleanup round 2 of 2026-11-26: read them at `18efdb10`
@@ -40,8 +41,8 @@ find-the-men.md.
 | beliefs-rethink.md | Rounds 1–2; round 3 continues in beliefs-rethink-r3.md |
 
 **Replaced:** quit-tool.md and quit-copy.md (by quit-finish.md); outvoted-animation-round.md, reel-outvoted.md,
-celeb-clip-reels.md, clip-reels-toolbox.md, night-process.md, quit-reels-study.md (their lessons are now in
-`docs/content/process.md`).
+celeb-clip-reels.md, clip-reels-toolbox.md, night-process.md, quit-reels-study.md (their lessons went to
+`docs/content/process.md`, in git history; the content docs are now private: `~/research/private-docs/content/`).
 
 **Finished:** alpha-test-week-audit-time.md, tests-green-and-fast.md, program-builder.md, site-structure.md,
 life-plan-review-reads-back.md, and all of `docs/plans/` (17 plans from August to October).

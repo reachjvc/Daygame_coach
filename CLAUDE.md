@@ -14,7 +14,7 @@
 - It is cheap for you to "boil the ocean". Search more, investigate more, do more, before you get back to me. Check the data, the real site, real articles etc., rather than rely on memory or assumptions.
 - Assumptions are the enemy. Go deeper.
 - No technical jargon. ELI5, concisely.
-- Content work (videos, scripts, articles): everything is in `docs/content/`. When I say "let's continue with content creation": read `docs/content/README.md` and do what its "Every content session" says, then tell me where each track stands.
+- Content work (videos, scripts, articles): everything is in `~/research/private-docs/content/` (private, not in this repo). When I say "let's continue with content creation": read `~/research/private-docs/content/README.md` and do what its "Every content session" says, then tell me where each track stands.
 - Clean up after yourself, but only where nothing can be lost. When a plan or other .md you wrote has done its job, delete it (git keeps every old version) and leave 1-3 lines in the matching doc below. Remove the worktrees, branches, servers and temporary files you made: only yours, only once their commits are on main, nothing is unsaved and no other session uses them. Files outside git that hold my words, my marks or results we may need are moved to a backup folder, never deleted.
 
 ## Docs
@@ -27,7 +27,7 @@ Rules live in these docs, never in Claude's memory (memory holds private facts o
 4. Business (private): `~/research/private-docs/business/README.md`. Brand and look: `docs/product/look.md`.
 5. Tech (building, tests, shipping, database, backups, the app plan): `docs/tech.md`.
 6. Quit tools: `Plans/quit-finish.md`.
-7. Content: `docs/content/README.md`, one piece file per piece in `~/research/content/pieces/`.
+7. Content: `~/research/private-docs/content/README.md` (private), one piece file per piece in `~/research/content/pieces/`.
 8. Coach-video pipeline (private, never in this public repo): `~/research/private-docs/pipeline/README.md`.
 - A plan for a big job lives in `Plans/` only while the job runs.
 
