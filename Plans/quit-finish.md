@@ -234,6 +234,16 @@ run ("Belief n of N · Your answer: k"), then one "You're right about these" scr
 Part 2: their real screen and email, where we differ, 4 ways to change the copy, their 6 fact questions (not built),
 and the v2 items still open. db as before plus `rate`/`orate` in the browser state.
 
+**0i. Beliefs: merge, order, shape (2026-12-04).** His ask on v3's "Belief 3 of 25": some beliefs are the same, order
+"starting with the biggest, most fearsome", answers in another shape ("no1 is going to read for 30 minutes"), and a
+less overwhelming way to decide; 10 Sonnet reviewers attacked Claude's draft. Own page, linked from Quit Flow v4:
+"Beliefs: Merge, Order, Shape" https://claude.ai/artifact/JEEpeCTXJAehDa6XfLWxrs (db `thumbs`, `notes`, `choice`, `hl`).
+Proposal: 25 become 14 (all 25 inside; coffee stays alone; new "switched to something lighter" and "my own way, no
+help"; "just one" moves to the craving and slip tools), ordered by how many hold it (surveys: calm 59%, too hard 52%,
+like it 51%); his top 3 as ~90-word cards with a question, "Read more" for the long one; the rest timed to the quit
+date. Six yellow choices wait for him. Source and the 10 reviews (private): `~/.cache/daygame-research/quit-copy/beliefs/tool/sort1/`.
+Next: read his marks, then write the 14 answers.
+
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
 - 2026-11-30, his ask: "make a page where i can look at it, as if it was both on browser and phone, swapping around.
