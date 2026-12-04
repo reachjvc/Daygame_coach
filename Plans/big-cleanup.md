@@ -1,9 +1,10 @@
 # Big clean-up: 8 main documents
 
-Status (2026-12-04, morning): steps 1-3 done (Outvoted file `~/research/content/pieces/outvoted.md`; pages read, Tier List r4
-marks found; ledger `~/research/steer-audit/2026-12-04-ledger.md`, 1,259 rule lines). Gate locks built (step 5,
-except the per-piece code check). Running: drafts of docs 3, 4, 5, 7, 8 in `~/research/cleanup-2026-12-04/drafts/`;
-piece files for the other 17 pieces. Doc 6 (quit) waits: another session is editing `Plans/quit-finish.md`.
+Status (2026-12-04 ~09:15): docs 3, 4, 5, 7, 8 placed and committed; memory slimmed to facts; 16 piece files in
+`~/research/content/pieces/` (all pass the gate's status check); gate locks shipped with tests. His page "Your Eight
+Documents" (https://claude.ai/artifact/1QAdF8vMYs2t1jC91nfAfe): 8 doc cards + 15 questions. Open: doc 6 (quit plan,
+another session in it), his answers, walk-take transcript (running), stale worktrees (39; list in
+`~/research/cleanup-2026-12-04/drafts/5-tech/ROWS.md` appendix A), pipeline's 8 questions on its next page.
 
 ## What he asked (2026-12-04, chat)
 
