@@ -224,6 +224,16 @@ Next: read his marks (notes, thumbs, choice, hl, bel, keep).
   wording work happens inside it and every new version keeps it. 4 Dec: 18 flow bugs he flagged or Claude found were
   fixed in the shared quit-flow files (checks: test-warrior 50, test.cjs 190).
 
+**0g. Quit Flow v3: Easy Way's rating (2026-12-04).** Same link; v3 on top of v2 and v1. His note: "just go use the
+tool, and youll see that you rate the belief all of the time". Claude had searched Easy Way's site and book texts, not
+our own 14 Nov walk of their online consultation, which has it: nine beliefs rated 1 (agree strongly) to 5, three per
+screen, all required; the result email gives each belief "Answer: n" and a "you believe, but" text (1-2) or a short
+"you don't believe, and you're absolutely right" text (3, and our guess 4-5). v3 copies that inside the harness: 25
+nicotine beliefs rated on 7 screens (the 3 "helps me" screens, then 4 belief-group screens), then the 1-2 answers in one
+run ("Belief n of N · Your answer: k"), then one "You're right about these" screen (25 short texts, Claude's drafts).
+Part 2: their real screen and email, where we differ, 4 ways to change the copy, their 6 fact questions (not built),
+and the v2 items still open. db as before plus `rate`/`orate` in the browser state.
+
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
 - 2026-11-30, his ask: "make a page where i can look at it, as if it was both on browser and phone, swapping around.
