@@ -2,7 +2,7 @@
  * THE /api/test/* ROUTES MUST NOT ANSWER IN PRODUCTION.
  *
  * WHAT THESE ROUTES ARE. Eleven endpoints that back the `/test/*` pages: the
- * article authoring bench, the calibration viewer, the script builder. Ten of
+ * article authoring bench, the script builder and others. Ten of
  * the eleven take no authentication at all, and six of them WRITE — `writeFile`
  * and `mkdir` under `process.cwd()`, driven by an unauthenticated POST body.
  * `/api/test/scripts/[name]` joins a URL segment straight into a file path, so

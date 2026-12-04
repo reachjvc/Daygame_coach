@@ -33,7 +33,7 @@ export const QA_CONFIG: QAConfig = {
 
   defaults: {
     provider: "ollama", // Only use local Ollama (no paid API calls)
-    // Retrieve more examples when available so answers can show multiple infield excerpts.
+    // Retrieve more examples when available so answers can show multiple real-conversation excerpts.
     topK: 8,
     minScore: 0.5,
     maxChunkChars: 8000,

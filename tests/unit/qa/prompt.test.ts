@@ -43,14 +43,14 @@ describe('buildSystemPrompt', () => {
   describe('source map generation', () => {
     test('should include source map with coach name for single chunk', () => {
       // Arrange
-      const chunks = [createChunk({ metadata: { coach: 'SocialStoic' } })]
+      const chunks = [createChunk({ metadata: { coach: 'ExampleCoach' } })]
       const question = 'How do I open?'
 
       // Act
       const result = buildSystemPrompt(chunks, question)
 
       // Assert
-      expect(result).toContain('source 1 = SocialStoic')
+      expect(result).toContain('source 1 = ExampleCoach')
     })
 
     test('should number sources sequentially for multiple chunks', () => {

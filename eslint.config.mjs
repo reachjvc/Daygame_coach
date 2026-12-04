@@ -15,7 +15,6 @@ export default [
       "out/**",
       "coverage/**",
       "data/**",
-      "training-data/**",
       // Gitignored scratch: throwaway Playwright captures, not repository code.
       // Linting it reported 31 errors in files that are not even committed.
       ".playwright-mcp/**",

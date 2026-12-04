@@ -30,13 +30,13 @@ describe('addCoachNamesToSourceCitations', () => {
     test('should add coach name to single citation', () => {
       // Arrange
       const answer = 'Use direct openers (source 1).'
-      const chunks = [createChunk({ metadata: { coach: 'SocialStoic' } })]
+      const chunks = [createChunk({ metadata: { coach: 'ExampleCoach' } })]
 
       // Act
       const result = addCoachNamesToSourceCitations(answer, chunks)
 
       // Assert
-      expect(result).toBe('Use direct openers (SocialStoic — source 1).')
+      expect(result).toBe('Use direct openers (ExampleCoach — source 1).')
     })
 
     test('should add coach names to multiple citations', () => {
@@ -168,15 +168,15 @@ describe('createMetaCognition', () => {
     test('should mention single coach perspective when only one coach', () => {
       // Arrange
       const chunks = [
-        createChunk({ chunkId: 'c1', metadata: { coach: 'SocialStoic' } }),
-        createChunk({ chunkId: 'c2', metadata: { coach: 'SocialStoic' } }),
+        createChunk({ chunkId: 'c1', metadata: { coach: 'ExampleCoach' } }),
+        createChunk({ chunkId: 'c2', metadata: { coach: 'ExampleCoach' } }),
       ]
 
       // Act
       const result = createMetaCognition('reasoning', chunks, [])
 
       // Assert
-      expect(result.limitations).toContain("SocialStoic's approach")
+      expect(result.limitations).toContain("ExampleCoach's approach")
       expect(result.limitations).toContain('Other coaches may have different')
     })
 

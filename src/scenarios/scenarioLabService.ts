@@ -1,11 +1,11 @@
 /**
  * Scenario Lab service — corpus-grounded cold-read + career-response practice.
  *
- * Every session is seeded by a REAL infield moment from the scenario-engine
- * dataset (data/scenario-mining/dataset.json). The sim-girl is grounded in the
+ * Every session is seeded by a REAL conversation moment from a local dataset
+ * (data/scenario-mining/dataset.json, built outside this repo). The sim-girl is grounded in the
  * real girl's lines; the judge is grounded in the engine-distilled principles
- * (data/scenario-mining/principles/<kind>.md, validated by the engine's
- * held-out tests). Debriefs show the real coach's response as the receipt.
+ * (data/scenario-mining/principles/<kind>.md, validated on held-out
+ * examples). Debriefs show the real response as the receipt.
  *
  * Test-lab only (served behind /api/scenarios/lab, page /test/scenario-lab).
  * Fail-closed: missing dataset/principles or empty LLM output throws — the
@@ -46,14 +46,14 @@ let cachedDataset: EngineDataset | null = null
 export function loadLabDataset(): EngineDataset {
   if (cachedDataset) return cachedDataset
   const p = path.join(MINING_DIR(), "dataset.json")
-  if (!fs.existsSync(p)) throw new Error("Scenario dataset missing — run scripts/scenario-engine/engine.ts extract")
+  if (!fs.existsSync(p)) throw new Error("Scenario dataset missing (data/scenario-mining/dataset.json)")
   cachedDataset = JSON.parse(fs.readFileSync(p, "utf-8"))
   return cachedDataset!
 }
 
 export function loadLabPrinciples(kind: LabKind): string {
   const p = path.join(MINING_DIR(), "principles", `${kind}.md`)
-  if (!fs.existsSync(p)) throw new Error(`Principles missing for ${kind} — run scripts/scenario-engine/engine.ts distill`)
+  if (!fs.existsSync(p)) throw new Error(`Principles missing for ${kind} (data/scenario-mining/principles/${kind}.md)`)
   return fs.readFileSync(p, "utf-8")
 }
 
@@ -128,10 +128,10 @@ export async function labRespond(
   const coldReadGuidance =
     kind === "coldread" && turn === 1
       ? `His first message is (or contains) a GUESS about you — your job, origin, or personality.\n` +
-        `The real coach in this footage guessed: "${moment.trigger}" and the real woman ` +
+        `The real man in this conversation guessed: "${moment.trigger}" and the real woman ` +
         `${moment.readConfirmed === true ? "CONFIRMED it" : moment.readConfirmed === false ? "DENIED it" : "reacted ambiguously"}: ` +
         `"${moment.girlReaction.join(" ") || "(reaction not captured)"}".\n` +
-        `If his guess is essentially the same as the real coach's, react the way the real woman did (in your own words). ` +
+        `If his guess is essentially the same as the real man's, react the way the real woman did (in your own words). ` +
         `If it's a different guess, decide in character — across this corpus women confirm reads about ${Math.round(confirmRate * 100)}% of the time. ` +
         `A specific, committed guess deserves a livelier reaction (either way) than a vague hedge.\n`
       : ""
@@ -182,7 +182,7 @@ export async function labDebrief(
     rewrite: string
   }>(
     labCall(userId, "lab_debrief"),
-    `You judge in-field dating conversations using these principles distilled from real coach transcripts:\n\n` +
+    `You judge in-field dating conversations using these principles distilled from real conversations:\n\n` +
       `${principles}\n\n---\n\n` +
       `A user practiced this scenario. Their conversation with the simulated woman:\n${historyBlock(history)}\n\n` +
       `Judge by the principles, not politeness norms — calibrated teasing and boldness score well here; ` +

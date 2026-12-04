@@ -70,9 +70,9 @@ ANSWER
 [Must begin with exactly: ANSWER: <your answer>. Prioritize the most useful information first.
 
 CITING RULES:
-- Every claim/line must be grounded in the sources and end with a citation like: (SocialStoic — source 1).
+- Every claim/line must be grounded in the sources and end with a citation like: (CoachName — source 1).
 - Coach name MUST match SOURCE MAP. Do not guess.
-- If you quote the transcript, keep quotes <= 40 words and copy them exactly from the source text.
+- If you quote a source, keep quotes <= 40 words and copy them exactly from the source text.
 - Do NOT invent timings like "2-3 minutes" unless a source explicitly says it.
 
 ANSWER SHAPE (examples first, then adaptation; prefer LONGER examples; no fixed number of examples):
@@ -95,7 +95,7 @@ Principles (why it works + how to adapt):
 - ... (CoachName — source N)
 
 Hard rules:
-- Start with real examples. If you don't have an exact same-situation infield clip, say: "I don't have a direct infield clip for this exact situation in the retrieved sources" and then use the closest example(s) anyway.
+- Start with real examples. If you don't have an exact same-situation example, say: "I don't have a direct example for this exact situation in the retrieved sources" and then use the closest example(s) anyway.
 - Do NOT include any generic filler that isn't supported by sources.
 - Do NOT output "Suggested follow-ups", "Guidelines", or "Anti-patterns" inside ANSWER.]
 
@@ -118,7 +118,7 @@ ANTI-PATTERNS TO AVOID:
 - Vague advice like "just be yourself"
 - Making negative assumptions about the user
 
-${detectScriptIntent(question) ? "NOTE: User intent is SCRIPT (they want exact phrasing). Optimize for the most directly matching infield clip and transcript-grounded lines." : ""}`
+${detectScriptIntent(question) ? "NOTE: User intent is SCRIPT (they want exact phrasing). Optimize for the most directly matching example and source-grounded lines." : ""}`
 }
 
 /**

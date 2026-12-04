@@ -5,7 +5,7 @@ import type { GroundednessRating, Source } from "./types"
  *
  * Measures whether the answer is actually backed by the retrieved sources —
  * by MEANING, not textual similarity (a synthesized answer can legitimately read
- * nothing like the raw transcript it's grounded in). Combines:
+ * nothing like the raw source text it's grounded in). Combines:
  *   1. AI support  — an LLM judge marks each claim supported/partial/unsupported.
  *   2. Material    — deterministic: how relevant the retrieved sources were.
  *   3. Specifics   — deterministic: numbers/quotes in the answer absent from all
@@ -62,7 +62,7 @@ export function buildSupportJudgePrompt(claims: string[], sources: Source[]): st
   const src = sources.map((s, i) => `[${i + 1}] ${s.text.slice(0, 1200)}`).join("\n\n")
   const cl = claims.map((c, i) => `${i + 1}. ${c}`).join("\n")
   return `You are a strict fact-checker for a coaching assistant.
-You get SOURCE EXCERPTS (real coaching transcripts) and CLAIMS taken from an answer. For EACH claim decide whether the sources support it.
+You get SOURCE EXCERPTS (real coaching material) and CLAIMS taken from an answer. For EACH claim decide whether the sources support it.
 
 Judge by MEANING, not wording. A claim is "supported" if the sources state OR clearly demonstrate it — even if phrased very differently, summarized, or synthesized from a conversation (e.g. advice distilled from what a coach did/said). Use "partial" if only loosely or partly backed; "unsupported" if it relies on outside knowledge or isn't in the sources at all.
 

@@ -226,7 +226,7 @@ function isMedicineIdiom(text: string): boolean {
 function deriveCoachFromSource(source?: string): string | undefined {
   const normalized = normalizeSourcePath(source)
   const parts = normalized.split("/").filter(Boolean)
-  // Expect sources like "CoachName/Some Video Title.txt"
+  // Expect sources like "CoachName/Some Title.txt"
   if (parts.length < 2) return undefined
   if (parts[0].toLowerCase() === "unknown") return undefined
   return parts[0]
@@ -403,7 +403,7 @@ export async function retrieveRelevantChunks(
 
     const qualityAdjustment = (() => {
       // Metadata-driven downranking (small on purpose). This should not "hide" rare but relevant clips.
-      // Stage 09 emits chunkConfidence in [0, 1] based on transcript/speaker/phase quality signals.
+      // chunkConfidence in [0, 1] is stored with each chunk as a source-quality signal.
       const raw = match.metadata?.chunkConfidence
       const cc = typeof raw === "number" && raw >= 0 && raw <= 1 ? raw : 1.0
       // Max penalty ~= -0.12 (only for cc=0). Keep similarity dominant.

@@ -1,7 +1,7 @@
 {
   "_comment": "Type errors that already existed, by file and message. May only shrink. Regenerate with: node scripts/typecheck-ratchet.mjs --update (add --accept-new to bless a new one, deliberately).",
   "_format": "signatures-v2",
-  "total": 88,
+  "total": 58,
   "files": {
     "app/test/goalsv11/page.tsx": {
       "TS2345: Argument of type '\"a\" | \"b\" | \"c\" | \"d\" | \"e\"' is not assignable to parameter of type 'SetStateAction<\"a\">'.": 1
@@ -32,32 +32,6 @@
     },
     "app/test/tour-variants/VariantD.tsx": {
       "TS2741: Property 'areaCatalogs' is missing in type '{ ref: RefObject<GoalsStepTourHandle | null>; daygameByCategory: { category: string; goals: GoalTemplate[]; }[]; daygameL3Goals: GoalTemplate[]; ... 23 more ...; onUpdateGoalDate: () => void; }' but required in type 'GoalsStepProps'.": 1
-    },
-    "scripts/run-diagnostic.ts": {
-      "TS2322: Type 'number' is not assignable to type '0'.": 2,
-      "TS2322: Type 'number' is not assignable to type '4'.": 2
-    },
-    "scripts/test-llm-grounding.ts": {
-      "TS2345: Argument of type '{ situation: { id: string; location: { en: string; da: string; }; setup: { en: string; da: string; }; yourOpener: { en: string; da: string; }; herFirstResponse: { en: string; da: string; }; }; language: \"en\"; interestLevel: number; ... 12 more ...; xpEarned: number; }' is not assignable to parameter of type 'KeepItGoingContext'.": 1
-    },
-    "scripts/training-data/09.EXT.chunk-embed.ts": {
-      "TS2322: Type '({ content: string; type: SegmentType; chunkIndex: number; totalChunks: number; techniques: string[]; topics: string[]; startSec: number | undefined; endSec: number | undefined; ... 6 more ...; contains_repaired_text: true | undefined; } | null)[]' is not assignable to type 'InternalChunk[]'.": 1,
-      "TS2339: Property 'repaired' does not exist on type '{ type?: string | undefined; segment_index?: number | undefined; artifact_type?: string | undefined; description?: string | undefined; damage_severity?: string | undefined; }'.": 1,
-      "TS2531: Object is possibly 'null'.": 2,
-      "TS2677: A type predicate's type must be assignable to its parameter's type.": 1
-    },
-    "scripts/training-data/10.EXT.ingest.ts": {
-      "TS18046: 'cid' is of type 'unknown'.": 2,
-      "TS18046: 'reqMeta.max_segments' is of type 'unknown'.": 1,
-      "TS2322: Type '{ video_id: string; source: string | null; ingest_eligible: boolean; readiness: { damage_profile?: ReadinessDamageProfile | undefined; status: string; reason: string; source: string | null; report: string | null; }; }[]' is not assignable to type 'ManifestReadinessReviewVideo[]'.": 1,
-      "TS2322: Type 'unknown' is not assignable to type 'number'.": 1,
-      "TS2339: Property 'description' does not exist on type 'ChunkMetadata'.": 3,
-      "TS2339: Property 'isSummary' does not exist on type 'ChunkMetadata'.": 1,
-      "TS2339: Property 'section_index' does not exist on type 'ChunkMetadata'.": 2,
-      "TS2345: Argument of type 'unknown' is not assignable to parameter of type 'number'.": 4,
-      "TS2365: Operator '<' cannot be applied to types '{}' and 'number'.": 2,
-      "TS2365: Operator '>' cannot be applied to types '{}' and 'number'.": 2,
-      "TS2677: A type predicate's type must be assignable to its parameter's type.": 1
     },
     "src/db/goalRepo.ts": {
       "TS2322: Type 'string | null' is not assignable to type 'string'.": 1,

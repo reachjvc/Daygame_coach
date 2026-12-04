@@ -43,25 +43,17 @@ next-env.d.ts
 # Vercel
 .vercel
 
-# Training data (large local assets)
+# Local data (large, never commit)
 /data/*
 # ...except the eval prompts, which the running app reads at request time.
 # 156K. Excluding them made every production build fail with a bare ENOENT.
 !/data/woman-responses/
 /data/woman-responses/*
 !/data/woman-responses/prompts/
-/batch-views
-training-data
-training-data/**
-!training-data/
-!training-data/sources.txt
 data/token/huggingface
 
-# Sensitive: YouTube cookies export (never commit)
-www.youtube.com_cookies.txt
-
-# Local backups (never commit)
-training-data.local-backup-*
+# Browser cookie exports (never commit)
+*cookies*.txt
 
 # Windows alternate data stream artifacts
 *:Zone.Identifier
@@ -83,7 +75,6 @@ __pycache__/
 .ruff_cache/
 
 # Local dependency clones
-/whisper.cpp/
 /LivePortrait/
 /SadTalker/
 

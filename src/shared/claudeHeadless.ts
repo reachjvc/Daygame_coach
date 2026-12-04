@@ -5,7 +5,7 @@
  * Fail-closed: empty output or a dead CLI throws — callers surface an explicit
  * error, never a fallback (CLAUDE.md rule 15).
  *
- * Users: scripts/scenario-engine/ (`queryClaudeHeadless`), and on the site
+ * Users: local scripts (`queryClaudeHeadless`), and on the site
  * only the AI guard (src/api_ai/aiGuard.ts, `queryClaudeHeadlessWithCost`),
  * which every feature that calls Claude goes through.
  */

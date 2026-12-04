@@ -124,7 +124,7 @@ export function ScenarioLab() {
       <div>
         <h1 className="text-2xl font-bold text-foreground">Scenario Lab</h1>
         <p className="text-sm text-muted-foreground">
-          Corpus-grounded practice — every round is seeded by a real infield moment, and the debrief shows you the tape.
+          Corpus-grounded practice — every round is seeded by a real conversation moment, and the debrief shows what really happened.
         </p>
       </div>
 

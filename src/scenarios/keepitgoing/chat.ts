@@ -122,7 +122,7 @@ function getEvalSystemPrompt(): string {
 
   const evalPromptPath = path.join(PROMPTS_DIR, latestPrompt, "EVAL_SYSTEM_PROMPT.md")
   if (!fs.existsSync(evalPromptPath)) {
-    throw new Error(`Eval prompt not found: ${evalPromptPath}. Run: npx tsx scripts/build-eval-prompt.ts`)
+    throw new Error(`Eval prompt not found: ${evalPromptPath}`)
   }
 
   cachedEvalPrompt = fs.readFileSync(evalPromptPath, "utf-8")

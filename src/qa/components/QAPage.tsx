@@ -37,7 +37,7 @@ export function QAPage({ endpoint = "/api/qa", variantLabel, requestTimeoutMs, s
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      text: "Ask anything about daygame and I will draw on our training transcripts to answer.",
+      text: "Ask anything about daygame and I will draw on our coaching library to answer.",
     },
   ])
   const [latestSources, setLatestSources] = useState<Source[]>([])
@@ -172,7 +172,7 @@ export function QAPage({ endpoint = "/api/qa", variantLabel, requestTimeoutMs, s
         <p className="text-xs font-semibold uppercase tracking-[0.3em] text-muted-foreground">Q&A Coach</p>
         <h1 className="text-4xl font-semibold text-foreground">Ask the Coach</h1>
         <p className="mx-auto max-w-3xl text-base text-muted-foreground">
-          Ask for advice grounded in real coaching transcripts. Each answer includes sources and confidence scoring.
+          Ask for advice grounded in real coaching conversations. Each answer includes sources and confidence scoring.
         </p>
         {variantLabel && (
           <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-amber-400/50 bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
@@ -237,7 +237,7 @@ export function QAPage({ endpoint = "/api/qa", variantLabel, requestTimeoutMs, s
                     <div className="space-y-2">
                       <h3 className="text-lg font-semibold text-foreground">AI Coach Powered by Real Training Data</h3>
                       <p className="text-sm text-muted-foreground max-w-md">
-                        Ask anything about conversations, approaches, and interactions. Your answers are grounded in real coaching transcripts.
+                        Ask anything about conversations, approaches, and interactions. Your answers are grounded in real coaching conversations.
                       </p>
                     </div>
                   </div>

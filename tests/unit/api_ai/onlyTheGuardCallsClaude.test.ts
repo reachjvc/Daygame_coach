@@ -10,8 +10,8 @@
  * A new route that calls Claude without the guard fails here the day it is
  * written.
  *
- * scripts/ is not the site and is not scanned (scripts/scenario-engine runs
- * the CLI on the owner's machine).
+ * scripts/ is not the site and is not scanned (local scripts run the CLI on
+ * the owner's machine).
  */
 import { describe, test, expect } from "vitest"
 import * as fs from "fs"

@@ -289,7 +289,7 @@ export interface ConversationScript {
 // Scenario Lab (corpus-grounded test lab — /test/scenario-lab)
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** Lab scenario kinds, mirroring the scenario-engine dataset keys */
+/** Lab scenario kinds, mirroring the local dataset keys */
 export type LabKind = "coldread" | "career"
 
 /** One corpus moment as served to the lab (subset of the engine's Moment) */

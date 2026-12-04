@@ -590,7 +590,7 @@ function CoachQASection() {
         <div className="rounded-lg border-2 border-border bg-card shadow-2xl overflow-hidden">
           <div className="px-4 py-3 border-b border-border">
             <h3 className="font-semibold text-foreground">Ask Your Coach</h3>
-            <p className="text-xs text-muted-foreground">Answers grounded in training transcripts</p>
+            <p className="text-xs text-muted-foreground">Answers grounded in real coaching</p>
           </div>
           <div className="p-4 space-y-3 min-h-[300px]">
             {/* User question */}
@@ -649,10 +649,10 @@ function CoachQASection() {
         <div className="space-y-4">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground">AI Coaching Grounded in Real Training Data</h2>
           <p className="text-lg text-muted-foreground leading-relaxed">
-            Ask anything about approaches, conversation flow, or social dynamics. Get answers backed by source transcripts with confidence scores — not generic advice.
+            Ask anything about approaches, conversation flow, or social dynamics. Get answers backed by real sources with confidence scores — not generic advice.
           </p>
           <div className="flex flex-wrap gap-2 pt-2">
-            {["Source Citations", "Confidence Scores", "Real Transcripts"].map((tag) => (
+            {["Source Citations", "Confidence Scores", "Real Examples"].map((tag) => (
               <span key={tag} className="px-2.5 py-1 rounded-full text-xs font-medium bg-muted/50 text-muted-foreground border border-border">
                 {tag}
               </span>
@@ -1008,7 +1008,7 @@ function OnboardingSection() {
 
 const FEATURES = [
   { title: "AI Conversations", desc: "Practice approaches with hyper-realistic AI women. Get scored on every line.", icon: Swords, hex: "#ff6b35" },
-  { title: "Ask Your Coach", desc: "AI answers grounded in 200+ hours of real coaching transcripts.", icon: BookOpen, hex: "#a855f7" },
+  { title: "Ask Your Coach", desc: "AI answers grounded in real coaching examples.", icon: BookOpen, hex: "#a855f7" },
   { title: "Goal Tracking", desc: "Hierarchical goals across 6 life areas with adaptive habit ramps.", icon: Target, hex: "#22c55e" },
   { title: "Session Logging", desc: "Live timer. Voice notes. Auto-transcription. Approach metadata.", icon: Calendar, hex: "#3b82f6" },
   { title: "Inner Game", desc: "6-step guided values discovery. Shadow self. Peak experiences.", icon: Compass, hex: "#eab308" },

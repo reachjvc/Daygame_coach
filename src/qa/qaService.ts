@@ -154,7 +154,7 @@ export async function handleQARequest(
 export function createNoContextResponse(provider: string, startTime: number): QAResponse {
   return {
     answer:
-      "I couldn't find any relevant training transcript chunks to answer this. My knowledge is grounded in the indexed daygame coaching transcripts, and I can only answer confidently when I can retrieve matching sources.",
+      "I couldn't find any relevant training material to answer this. My knowledge is grounded in the indexed daygame coaching material, and I can only answer confidently when I can retrieve matching sources.",
     confidence: {
       score: 0,
       factors: {
@@ -165,7 +165,7 @@ export function createNoContextResponse(provider: string, startTime: number): QA
     },
     sources: [],
     metaCognition: {
-      reasoning: "No sufficiently relevant chunks were retrieved from the training transcripts for this question.",
+      reasoning: "No sufficiently relevant chunks were retrieved from the training material for this question.",
       limitations:
         "This can happen if the topic is out of scope, the phrasing doesn't match the indexed wording, or the embeddings index hasn't been ingested/updated.",
       suggestedFollowUps: [
@@ -234,7 +234,7 @@ export function createMetaCognition(
       return `source ${idx + 1}: ${coach}${topic}${score}`
     })
     return top.length > 0
-      ? `Built this answer from the top retrieved transcript chunks: ${top.join("; ")}.`
+      ? `Built this answer from the top retrieved source chunks: ${top.join("; ")}.`
       : "Built this answer from the retrieved training data."
   })()
 

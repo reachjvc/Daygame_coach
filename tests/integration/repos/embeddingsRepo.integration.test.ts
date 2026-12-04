@@ -3,7 +3,7 @@
  * `match_embeddings` function, with real pgvector (768 dimensions).
  *
  * This is the retrieval Ask Coach answers from: the training pipeline stores
- * transcript chunks, a question is embedded, and `match_embeddings` returns the
+ * text chunks, a question is embedded, and `match_embeddings` returns the
  * nearest chunks above a similarity floor, nearest first.
  *
  * THE TABLE IS GLOBAL, not per user, and the repo writes it with the service
