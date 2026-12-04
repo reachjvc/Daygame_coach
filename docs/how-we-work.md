@@ -5,6 +5,7 @@ front door; this doc spells out his corrections it does not hold. Sub-docs:
 - `docs/how-we-work/review-pages.md`: how every page he looks at is built and checked before he gets the link.
 - `docs/how-we-work/reading-his-notes.md`: reading all his marks first, his words word for word, never dropping a liked thing.
 - `docs/how-we-work/naming-and-options.md`: names he reads, how many options, real names not codes.
+- `docs/how-we-work/page-notes.md`: his notes on pages themselves, read before building any page.
 
 **The rule above the rules.** "I am afraid of too many rules. My experience is that it becomes brittle and drifts
 anyway." (2026-11-11). A note of his fixes the thing he looked at; it becomes a rule only when he says it holds
@@ -119,33 +120,36 @@ said" (chg-0).
   no outside quotes, source or people names, video ids, health stories or his private story; codes (r1, r2) in
   public files, real names only in private folders. Commit messages say what the product does. (Claude, safety)
 
-## Questions for him
-Q1. Big review jobs with many items that are not one text (text is settled: script view, your 4 Dec rule). 27 Nov, you: "I can scroll forever ... I would like for it to be more gamified"
-→ one card at a time, big thumb buttons, a moving bar. 3 Dec you OK'd: "options side by side, not one at a time",
-never card stacks. Recommend: one scroll, items in groups with a count that moves and a "done" line per group; a card
-game only when you ask. Cost if wrong: a page you can't get through, or can't compare on.
-Q2. How deep to dig. CLAUDE.md: "Boil the ocean. Search more, investigate more". 27 Nov: "no need for claude to
-research a crazy amount or do 100 animations, if we have not decided on a direction". Recommend: always check facts
-fully (real data, real site); build wide only once the direction is set; undecided = the smallest test from your past
-notes. Cost if wrong: wasted nights, or thin work.
-Q3. How many options on a decision that is not a name or wording. 4 Nov: "too many choices ... i need to see the
-essence of a few things, and then double click on it"; 19 Nov: "give me the very worst contenders". 2 Dec (names,
-wordings, standing rules): "10 alternatives, or 25, not 3". Recommend: 10-25 for names and wordings; a few real
-choices, strongest case each side, for big decisions. Cost if wrong: walls of choices, or a narrowed view.
-Q4. Claude wrote these from your corrections, with no quote of yours. Keep, change or drop? (a) one clear yes is
-enough; after "do it", don't ask again; (b) do doable work yourself; hand back only money, his accounts, filming, his
-picks; (c) his examples are seeds: brainstorm wide, answer every part of a message; (d) a broad "go ahead" covers the
-subject at hand; name changes to other steering files in one line first; (e) a pastable prompt only when he asks, at
-the very end; (f) long background work ends with a push notification; (g) "fresh eyes" = assume only what he said
-in that chat; old answers are questions; (h) his own daygame or mindset asks: ask what he wants first; (i) plans:
-plain words first, open questions one line each with a recommendation and the cost if wrong. Recommend: keep all.
-Cost if wrong: Claude acts on rules you never set.
-Q5. Copying sources. You: "take their words and things, then change things around strategically" (2026-11-21); "we
-steal like an artist, while changing stuff around enough" (2026-12-01); "i dont want you to make the things smaller
-in order to avoid copyright, i more likely want you to make them bigger" (2026-11-19). Claude's lines: "copy the idea,
-never the words". Recommend: copy the real product's steps and points faithfully, write every sentence in our own
-words, no outside text in the public repo. Cost if wrong: weak copies, or copied text in public.
-Q6. Which version a new round builds on. You, 3 Dec: "I said you should build upon the last one, but i only said that
-because in round 5, you had chosen to rebuilt it" (c1385). Recommend: build on the version you rated best; ask when
-unclear. The page's version picker still opens on the newest (what's new for you to see). Cost if wrong: rounds
-built on a worse base.
+## Digging, examples and variety (his answers, 4 Dec, ED1-16, ED1-17)
+- Boil the ocean, always: "More like boil the ocean always then." The failure is going deep in a direction he did not
+  want: "sometimes you go deep in one direction, but i did not even want that direction. Thst is different from you
+  spending more time reading posts, research the broad or the specific facts." So: research broadly and check facts
+  fully every time; before building deep in one direction, make sure it is his direction.
+- His examples are clues to research, not the answer: "When i mention examples, it often means that there are probably
+  more and better ways of doing it, and thats your clue to research it ... I am already giving a direction or solution
+  type we want to result at, and you should then creatively try to answer with varisnce, whereas hou often end up just
+  taking my sinhle example as the fact and not thinking abiut other options at all."
+- Learn how other people instruct Claude: "Yoy can read some other creators notes on what they do" (ED1-17).
+
+## Answers he gave on the 4 Dec questions
+- Which version a round builds on: "It is not that simple. Generally the newest version will have the notes that will
+  enable the next version to move on, because i will comment on whst works or what doesnt." (ED1-14) So: build on the
+  newest version and do exactly what his notes on it say works and does not; read every older note too (the piece
+  file); never rebuild from scratch.
+- The 9 rules Claude wrote from his corrections: "Yes, those sound reasonable" (ED1-6). They hold: one clear yes is
+  enough; do doable work yourself, hand back only money, his accounts, filming, his picks; answer every part of a
+  message; a broad "go ahead" covers the subject at hand, name changes to other steering files in one line first; a
+  pastable prompt only when he asks, at the very end; long background work ends with a push notification; "fresh
+  eyes" = assume only what he said in that chat; his own daygame or mindset asks: ask what he wants first; plans:
+  plain words first, open questions one line each with a recommendation and the cost if wrong.
+- Copying a source: decided once, in its own doc (open: `docs/copying.md` is to be researched; ED1-16): "find what
+  we'll do once and for all ... we always start out by researching, then try various things".
+- Big review pages that are not one text: "One scroll" (ED1-7).
+- New docs must be linked into the main docs: "a new document that is not linked together with tje rest, will judt
+  free float and not be used." (ED1-15)
+
+## Open question for him
+- How many options on a big decision that is not a name or wording? 4 Nov: "too many choices ... i need to see the
+  essence of a few things, and then double click on it"; 2 Dec (names, wordings, standing rules): "10 alternatives, or
+  25, not 3". Claude's default until he answers: 10-25 for names and wordings; a few real choices, the strongest case
+  each side, for big decisions, with the rest one tap away.

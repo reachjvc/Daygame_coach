@@ -33,6 +33,19 @@ final message, never call Artifact `open` (main.md, "His screen"). He looks on h
 - Don't ask him to vote on the same thing twice: "why am i voting this here too?" (R13-2).
 - Never republish a page while he works on it: it "reset what i was doing" (loop 3).
 
+## He must be able to read everything from the page (his notes, 4 Dec, ED1-2..ED1-8)
+- "Why can i not read this?"; "I cannot read it from here."; "I need to be able to see everything, so i can comment
+  on it". Everything he is asked about is on the page itself, in full: never only a link, never a private file he
+  cannot open.
+- More context on demand: "i need more context, in this case i need to be able to double click here and see the 9
+  rules" (ED1-6, he asked for this to be a rule for future pages). Anything a card refers to (rules, lines, options)
+  can be opened right there.
+- Every page ends with a note box on the page itself: "A note on the end of every artifact could be thoughts on the
+  artifact itself, which then go into ... a separate artifact creation page. Then continuously we improve the workflow"
+  (ED1-7). His page notes are collected in `docs/how-we-work/page-notes.md` and read before building any page.
+- Sort his notes by type when reading them back: "Try to order the notes i made here, so that you can find the
+  difrerent types of comments i made" (ED1-8).
+
 ## Script view: any text he reviews (permanent rule)
 "Permanent rule, never remove it in a cleanup" (CLAUDE.md, 2026-12-04). An email, a script, a content piece:
 - One box, titles and all, exactly as the end user sees it. He scrolls down through it.
