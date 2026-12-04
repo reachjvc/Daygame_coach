@@ -252,6 +252,18 @@ like it 51%); his top 3 as ~90-word cards with a question, "Read more" for the l
 date. Six yellow choices wait for him. Source and the 10 reviews (private): `~/.cache/daygame-research/quit-copy/beliefs/tool/sort1/`.
 Next: read his marks, then write the 14 answers.
 
+**0j. The money step, redone (2026-12-04).** His note on "How much, and what does it cost?": too many taps, not
+everyone uses disposables, many count in packs; "figure out how the other resources (at least 10) make their
+estimations", then a recommendation for all addictions, then 10 Sonnet attackers. Part 2 of Quit Flow v4 (same link),
+on top: his screen now, 6 ways about 110 tools do it (23 real screens), Claude's pick as a small working phone for
+every addiction, all 26 sub groups (now vs new, price source, taps), the attackers' finds, 5 yellow choices (db
+`c4pick/<q>`, notes `c4-*`). The pick: one sentence per thing, the way he buys it ("One pack lasts me [1 day]. A pack
+costs $9.95."), only sourced prices filled in, nothing picked, "type what this costs you", "someone else pays", "not
+quitting this one"; new: pods, bottles, dip, snus, hookah, heated sticks, weed by the bag, dabs, nights out. Nothing in
+the flow changed. Source (private): `~/.cache/daygame-research/quit-cost/` (research, attacks, shots) and `cost4*.` in
+the quit-flow folder (`test-cost4.cjs`, 46 checks). Next: read his picks and notes, then build it into the flow and
+the live cost tool (one money-a-day number per card, so the savings counter keeps working).
+
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
 - 2026-11-30, his ask: "make a page where i can look at it, as if it was both on browser and phone, swapping around.
