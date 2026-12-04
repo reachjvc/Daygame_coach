@@ -1,6 +1,9 @@
 # Big clean-up: 8 main documents
 
-Status (2026-12-04): started. Step 1 (Outvoted piece file), step 2 (read waiting pages) and step 3 (rule-line ledger) running.
+Status (2026-12-04, morning): steps 1-3 done (Outvoted file `~/research/content/pieces/outvoted.md`; pages read, Tier List r4
+marks found; ledger `~/research/steer-audit/2026-12-04-ledger.md`, 1,259 rule lines). Gate locks built (step 5,
+except the per-piece code check). Running: drafts of docs 3, 4, 5, 7, 8 in `~/research/cleanup-2026-12-04/drafts/`;
+piece files for the other 17 pieces. Doc 6 (quit) waits: another session is editing `Plans/quit-finish.md`.
 
 ## What he asked (2026-12-04, chat)
 
