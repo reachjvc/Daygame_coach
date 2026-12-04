@@ -207,7 +207,19 @@ accounts were about cost, 10 about shame, 7 mixed). The cost tool inside the men
   the words and are listed in the review drawer (db `hl/<id>`: screen, quote, kind, text).
 - 3 Dec, his verdict: the page is not logical (four counters, four note types, answers one at a time, the panel covers
   text, no visible reset). Fixed so far: Back is remembered after a reload; a "Start from the beginning" button on top.
-  Proposed, waiting for his yes: the flow alone, plus yellow "Your choice" boxes on screens with an open decision.
+  Built after his yes (3 Dec): the phone shows only the user flow; 57 open choices sit in yellow "Your choice" boxes under
+  their screen (Why reasons, belief screen names, card words and answers for part 1 and 2, timeline look, slip name, gum
+  line), all options visible, picking changes the screen; db `choice/<id>`. Next: read his choices and highlights.
+
+**0f. Quit Flow v2, with versions (2026-12-04).** Same link as 0. His rule: every page on one job gets versions, with a
+picker on the very top (v1 = the page he marked on 3 Dec, frozen; v2 = newest), plus a "Keep in mind" list he can add to
+(db `keep`). v2 part 1 = the flow with his 3-4 Dec notes in: no "Who was counted" on facts, no "Try this today" or last
+line after each answer, the intro's last paragraph and steps gone, the escape and stress lines he flagged cut; a new
+screen before the answers (12 wordings), 12 versions of the stress answer's second sentence, three new relax answers
+that don't repeat the stress one (A is on the screen). v2 part 2 = variants: the 1-5 belief rating four ways, three
+screen layouts by the belief groups, every belief he kept (38) with In / Later / Out (db `bel/<id>`), five suggestions
+(Claude's). Claude found no 1-5 rating in Easy Way's saved texts or a web search; asked him where he saw it.
+Next: read his marks (notes, thumbs, choice, hl, bel, keep).
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
