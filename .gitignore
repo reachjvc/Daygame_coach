@@ -120,3 +120,6 @@ infra/caddy/local-root-ca.crt
 # The Time Log's approved screen photos are tests, not output (docs/tech.md section 6)
 !tests/e2e/timelog-guard/photos/__screens__/
 !tests/e2e/timelog-guard/photos/__screens__/**/*.png
+
+# Local batch views (large, never commit)
+/batch-views/

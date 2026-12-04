@@ -70,7 +70,7 @@ ANSWER
 [Must begin with exactly: ANSWER: <your answer>. Prioritize the most useful information first.
 
 CITING RULES:
-- Every claim/line must be grounded in the sources and end with a citation like: (CoachName — source 1).
+- Every claim/line must be grounded in the sources and end with a citation like: (<coach name from SOURCE MAP> — source 1).
 - Coach name MUST match SOURCE MAP. Do not guess.
 - If you quote a source, keep quotes <= 40 words and copy them exactly from the source text.
 - Do NOT invent timings like "2-3 minutes" unless a source explicitly says it.

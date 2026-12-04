@@ -128,10 +128,10 @@ export async function labRespond(
   const coldReadGuidance =
     kind === "coldread" && turn === 1
       ? `His first message is (or contains) a GUESS about you — your job, origin, or personality.\n` +
-        `The real man in this conversation guessed: "${moment.trigger}" and the real woman ` +
+        `The real coach in this conversation guessed: "${moment.trigger}" and the real woman ` +
         `${moment.readConfirmed === true ? "CONFIRMED it" : moment.readConfirmed === false ? "DENIED it" : "reacted ambiguously"}: ` +
         `"${moment.girlReaction.join(" ") || "(reaction not captured)"}".\n` +
-        `If his guess is essentially the same as the real man's, react the way the real woman did (in your own words). ` +
+        `If his guess is essentially the same as the real coach's, react the way the real woman did (in your own words). ` +
         `If it's a different guess, decide in character — across this corpus women confirm reads about ${Math.round(confirmRate * 100)}% of the time. ` +
         `A specific, committed guess deserves a livelier reaction (either way) than a vague hedge.\n`
       : ""
