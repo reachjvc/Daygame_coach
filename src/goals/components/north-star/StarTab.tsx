@@ -348,20 +348,20 @@ function GuidedLadder({ plan, onRung, draft, answered, onUse, confirmOverwrite, 
     document.getElementById(`rung-${VISION_RUNGS[at].id}`)?.focus()
   }, [at])
   return (
-    <div className="rounded-2xl border border-violet-400/25 bg-gradient-to-b from-violet-500/[0.07] to-transparent" data-testid="guided-ladder">
+    <div className="rounded-2xl border border-primary/25 bg-primary/[0.04]" data-testid="guided-ladder">
       <button
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         className="w-full flex items-center gap-3 px-5 py-4 text-left group"
       >
-        <span className="grid size-9 shrink-0 place-items-center rounded-full border border-violet-400/40 bg-violet-500/15 text-[13px] font-semibold text-violet-100 tabular-nums">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full border border-primary/40 bg-primary/15 text-[13px] font-semibold text-primary tabular-nums">
           {answered}/{VISION_RUNGS.length}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold text-zinc-100 group-hover:text-white transition-colors">{LADDER_INTRO.title}</span>
-          <span className="block text-[12px] text-zinc-400 mt-0.5">{`${VISION_RUNGS.length} short questions. Your answers become the paragraph.`}</span>
+          <span className="block text-sm font-semibold text-foreground transition-colors">{LADDER_INTRO.title}</span>
+          <span className="block text-[12px] text-muted-foreground mt-0.5">{`${VISION_RUNGS.length} short questions. Your answers become the paragraph.`}</span>
         </span>
-        <ChevronDown className={`size-4 shrink-0 text-zinc-400 transition-transform ${open ? "" : "-rotate-90"}`} />
+        <ChevronDown className={`size-4 shrink-0 text-muted-foreground transition-transform ${open ? "" : "-rotate-90"}`} />
       </button>
 
       {open && (
@@ -378,18 +378,18 @@ function GuidedLadder({ plan, onRung, draft, answered, onUse, confirmOverwrite, 
                   aria-current={i === at ? "step" : undefined}
                   className="grid min-h-11 flex-1 place-items-center"
                 >
-                  <span className={`block h-1.5 w-full rounded-full transition-colors ${i === at ? "bg-violet-300" : done ? "bg-violet-400/50" : "bg-white/10"}`} />
+                  <span className={`block h-1.5 w-full rounded-full transition-colors ${i === at ? "bg-primary" : done ? "bg-primary/50" : "bg-muted"}`} />
                 </button>
               )
             })}
           </div>
 
-          <p className="mt-2 text-[11px] uppercase tracking-[0.14em] text-zinc-500 tabular-nums">Question {at + 1} of {VISION_RUNGS.length}</p>
-          <label className="mt-1 block text-base font-semibold text-zinc-100" htmlFor={`rung-${rung.id}`}>{rung.question}</label>
-          <p className="mt-0.5 text-[12px] text-zinc-400">{rung.help}</p>
+          <p className="mt-2 text-[11px] uppercase tracking-[0.14em] text-muted-foreground tabular-nums">Question {at + 1} of {VISION_RUNGS.length}</p>
+          <label className="mt-1 block text-base font-semibold text-foreground" htmlFor={`rung-${rung.id}`}>{rung.question}</label>
+          <p className="mt-0.5 text-[12px] text-muted-foreground">{rung.help}</p>
 
-          <div className="mt-3 rounded-xl border border-white/15 bg-zinc-950/60 px-3.5 py-2.5 focus-within:border-violet-400/50 transition-colors">
-            <span className="block text-[12px] font-medium text-violet-200/90">{rung.lead}…</span>
+          <div className="mt-3 rounded-xl border border-border bg-background/60 px-3.5 py-2.5 focus-within:border-primary/50 transition-colors">
+            <span className="block text-[12px] font-medium text-primary">{rung.lead}…</span>
             <SentenceBox
               key={rung.id}
               id={`rung-${rung.id}`}
@@ -398,7 +398,7 @@ function GuidedLadder({ plan, onRung, draft, answered, onUse, confirmOverwrite, 
               onCommit={() => { if (!last) goTo(at + 1) }}
               placeholder={rung.placeholder}
               label={rung.question}
-              className="mt-0.5 w-full bg-transparent text-[14px] text-zinc-100 placeholder:text-zinc-600 focus:outline-none resize-y"
+              className="mt-0.5 w-full bg-transparent text-[14px] text-foreground placeholder:text-muted-foreground/60 focus:outline-none resize-y"
             />
           </div>
 
@@ -407,7 +407,7 @@ function GuidedLadder({ plan, onRung, draft, answered, onUse, confirmOverwrite, 
               type="button"
               onClick={() => goTo(Math.max(0, at - 1))}
               disabled={at === 0}
-              className="inline-flex min-h-11 items-center rounded-lg px-3 text-[13px] text-zinc-400 hover:text-zinc-100 disabled:opacity-30 transition-colors"
+              className="inline-flex min-h-11 items-center rounded-lg px-3 text-[13px] text-muted-foreground hover:text-foreground disabled:opacity-30 transition-colors"
             >
               ← Previous
             </button>
@@ -415,16 +415,16 @@ function GuidedLadder({ plan, onRung, draft, answered, onUse, confirmOverwrite, 
               <button
                 type="button"
                 onClick={() => goTo(Math.min(VISION_RUNGS.length - 1, at + 1))}
-                className="inline-flex min-h-11 items-center rounded-lg border border-violet-500/40 bg-violet-500/15 px-4 text-[13px] font-medium text-violet-100 hover:bg-violet-500/25 transition-colors"
+                className="inline-flex min-h-11 items-center rounded-lg border border-primary/40 bg-primary/15 px-4 text-[13px] font-medium text-primary hover:bg-primary/25 transition-colors"
               >
                 Next question →
               </button>
             )}
           </div>
 
-          <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-3.5" data-testid="guided-ladder-draft">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500">Your paragraph so far</p>
-            <p className={`mt-1.5 text-[13px] leading-relaxed ${draft.trim() ? "text-zinc-200" : "text-zinc-600"}`}>
+          <div className="mt-4 rounded-xl border border-border bg-card p-3.5" data-testid="guided-ladder-draft">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Your paragraph so far</p>
+            <p className={`mt-1.5 text-[13px] leading-relaxed ${draft.trim() ? "text-foreground" : "text-muted-foreground/60"}`}>
               {draft.trim() || "Your answers appear here as one paragraph."}
             </p>
             {draft.trim() && (
@@ -432,12 +432,12 @@ function GuidedLadder({ plan, onRung, draft, answered, onUse, confirmOverwrite, 
                 <button
                   type="button"
                   onClick={onUse}
-                  className="inline-flex min-h-11 items-center rounded-lg border border-violet-500/40 bg-violet-500/15 px-3 text-[13px] text-violet-100 hover:bg-violet-500/25 transition-colors"
+                  className="inline-flex min-h-11 items-center rounded-lg border border-primary/40 bg-primary/15 px-3 text-[13px] text-primary hover:bg-primary/25 transition-colors"
                 >
                   {confirmOverwrite ? "Replace what I wrote above?" : LADDER_INTRO.assemble}
                 </button>
                 {confirmOverwrite && (
-                  <button type="button" onClick={onKeep} className="inline-flex min-h-11 items-center px-2 text-[12px] text-zinc-500 hover:text-zinc-300 transition-colors">
+                  <button type="button" onClick={onKeep} className="inline-flex min-h-11 items-center px-2 text-[12px] text-muted-foreground hover:text-foreground transition-colors">
                     keep what I wrote
                   </button>
                 )}
