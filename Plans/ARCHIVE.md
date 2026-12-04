@@ -6,7 +6,7 @@ To read one: `git show <commit>:Plans/<file>` (or `docs/plans/<file>` for the ol
 ## Old pipeline attempts, removed 2026-11-26: read them at `77e121f4`
 
 `new_new_clean_attempt/` (the March pipeline redesign, 115 files) and `scripts/voice_to_voice/` (a February
-"future feature"), with his yes. The live video pipeline is in `docs/video-pipeline.md`.
+"future feature"), with his yes. 
 
 ## Article-writing lab, removed 2026-11-26: read it at `d82eedfb`
 
@@ -20,8 +20,6 @@ Folded into one short doc each (the doc names its old sources):
 - `Plans/quit-finish.md` (cut from 2,040 lines) took in beliefs-rethink-r3.md.
 - `docs/tech.md` took in time-log-safety-nets.md, platform.md, `docs/testing_behavior.md`, `docs/runbooks/`,
   `infra/RUNBOOK.md` and `infra/README.md`. database-backups.md stays while its build runs.
-- `docs/video-pipeline.md` took in video-capture-bakeoff.md, transcript-quality.md, gold-videos.md, labels-layer.md,
-  conversation-map-social-stoic.md and `docs/pipeline/*.md`.
 - `docs/product/look.md` took in `docs/product/brand.md`.
 
 Dropped by the owner ("thats you that have created it ... i didnt fully vibe with what you wrote"): first-1000.md,
