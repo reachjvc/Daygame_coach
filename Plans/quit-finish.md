@@ -234,6 +234,14 @@ run ("Belief n of N · Your answer: k"), then one "You're right about these" scr
 Part 2: their real screen and email, where we differ, 4 ways to change the copy, their 6 fact questions (not built),
 and the v2 items still open. db as before plus `rate`/`orate` in the browser state.
 
+**0h. Quit Flow v4 (2026-12-04, evening).** Same link; v4 on top of v3-v1. His yes to the 9 flow bugs the testers
+found: real today for quit dates (no past own date), "Next" instead of "Show me the tools", ↻ asks before it starts
+over, number boxes say what's wrong, zoomed map names on a backing with the warrior under the next tool, warrior in front
+of the coins, review "Next screen →" works mid-walk, level banner above the map, dimmed (not blank) screen while he
+walks, keyboard focus kept. The "← jumps to the map" report could not be reproduced (← and Back match on every tool
+screen). Same build has two other chats' changes (price bars, map order) and Part 2 map ideas. Checks: `test-fix9.cjs`
+25 plus the others. The content list went to the wordings chat; it waits for his go.
+
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
 - 2026-11-30, his ask: "make a page where i can look at it, as if it was both on browser and phone, swapping around.
