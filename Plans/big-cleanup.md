@@ -21,8 +21,9 @@ new chat. "i dont really want to work in a limited way". He cannot speak into pa
 7. Content: sub-docs cutting, sound, text, picture, one per track, one per piece (private), board.
 8. Coach-video pipeline (`docs/video-pipeline.md`).
 
-Everything else that steers Claude goes to an archive folder (never deleted). 8 open pieces: Outvoted, Snow Globe, The 5%
-Thought, Same Night, Don't Quit Yet, Seven Traps, Reel B, Tier list; parked: Seven Sayings, 3 timelines, Script Desk.
+Everything else that steers Claude goes to an archive folder (never deleted). No cap on open pieces: every piece open
+now stays open, each gets its own piece file. His correction (2026-12-04): "i did not say 'up to 8 content pieces'. I
+said 'like 8 or whatever, because thats what we currently have'".
 
 ## Steps
 
