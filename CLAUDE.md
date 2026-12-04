@@ -28,7 +28,7 @@ Rules live in these docs, never in Claude's memory (memory holds private facts o
 5. Tech (building, tests, shipping, database, backups, the app plan): `docs/tech.md`.
 6. Quit tools: `Plans/quit-finish.md`.
 7. Content: `~/research/private-docs/content/README.md` (private), one piece file per piece in `~/research/content/pieces/`.
-8. Coach-video pipeline (private, never in this public repo): `~/research/private-docs/pipeline/README.md`.
+8. Private research work (never in this public repo): `~/research/private-docs/pipeline/README.md`.
 - A plan for a big job lives in `Plans/` only while the job runs.
 
 ## Technical safety

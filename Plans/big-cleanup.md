@@ -23,7 +23,7 @@ new chat. "i dont really want to work in a limited way". He cannot speak into pa
 5. Tech (`docs/tech.md`): `.claude/rules/*` fold in as its sub-docs.
 6. Quit tools.
 7. Content: sub-docs cutting, sound, text, picture, one per track, one per piece (private), board.
-8. Coach-video pipeline (private: `~/research/private-docs/pipeline/README.md`; his 4 Dec rule: nothing about it in the public repo).
+8. Private research work (`~/research/private-docs/pipeline/README.md`; his 4 Dec rule: nothing about it in the public repo).
 
 Everything else that steers Claude goes to an archive folder (never deleted). No cap on open pieces: every piece open
 now stays open, each gets its own piece file. His correction (2026-12-04): "i did not say 'up to 8 content pieces'. I
