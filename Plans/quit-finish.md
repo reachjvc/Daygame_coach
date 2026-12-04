@@ -261,6 +261,16 @@ brave warrior named [x]..." (his idea); old answer words kept, the "You believe.
 coaching is not baked into the beliefs; it sits further down or is clickable from somewhere. No video here.
 Next: read his v2 marks (X wording, book voice), then write the whole book.
 
+**0h. Treasure map order (2026-12-04).** His note: a level started from the top, and "What it costs you" was already
+answered. Built in the prototype (not published yet, waits for the flow-bugs session): every place climbs from the
+bottom; "What it costs you" left the map (the campfire price scene is that screen; "Change the amounts" is on Your
+record); order per place: Understand it = Beliefs, Your past attempts, How people quit; Plan it = If-then plan, Your
+quit date, then Soon ones; Get through it = Craving now?, What you'll feel, Today's lesson, Daily check-in; a "Next"
+glow; Get help (all Soon) does not open; top XP level 540. Three attackers found, NOT built, his call: a "Day 1"
+start button (Levels 3-4 show fake day-12 data), a "What will help you" tool (quit aids), if-then has no "when do you
+use" step and can be empty, past attempts starts with three invented tries, the live site keeps its cost tool (ship
+decision), "Next" button at the end of each tool.
+
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
 - 2026-11-30, his ask: "make a page where i can look at it, as if it was both on browser and phone, swapping around.
