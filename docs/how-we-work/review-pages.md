@@ -19,6 +19,10 @@ final message, never call Artifact `open` (main.md, "His screen"). He looks on h
 - Show, don't tell: "I cannot really judge anything in just text here, with no clips" (CJ1-17). Names with a link; a
   sound as its own short clip; show only the part that differs between options. The exception is a full script,
   which he reads.
+- No time estimates on his pages unless he asks: "You dont need to say 'about 30 seconds' or give time estimates in
+  general. I will tell you when we need time estimates, but its definitely not on every page" (2026-12-04).
+- Every wording he judges shows where it came from (a named competitor, a real post, or Claude's own): "let me know if
+  the wording came from our competitor research, or not. It is not as valuable if we made it up ourselves" (2026-12-04).
 - Steps he can count, plain names, seconds visible: "i like that there are now steps, etc., which gamifies it"
   (CJ1-4); "these names are insane to me" (q2-v1); "never call them 'her' or so again, keep it easy to understand"
   (CN1-4); "let me see the seconds clearly".
