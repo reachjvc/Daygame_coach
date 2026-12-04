@@ -220,6 +220,9 @@ that don't repeat the stress one (A is on the screen). v2 part 2 = variants: the
 screen layouts by the belief groups, every belief he kept (38) with In / Later / Out (db `bel/<id>`), five suggestions
 (Claude's). Claude found no 1-5 rating in Easy Way's saved texts or a web search; asked him where he saw it.
 Next: read his marks (notes, thumbs, choice, hl, bel, keep).
+- His rule (4 Dec): the flow (warrior, XP, coins, map, Back/reload behaviour) is the standing harness of this page;
+  wording work happens inside it and every new version keeps it. 4 Dec: 18 flow bugs he flagged or Claude found were
+  fixed in the shared quit-flow files (checks: test-warrior 50, test.cjs 190).
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
