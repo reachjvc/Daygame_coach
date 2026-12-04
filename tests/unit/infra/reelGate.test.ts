@@ -42,7 +42,7 @@ const html = (s: string) => writeFileSync(join(page, "index.html"), s)
 beforeEach(() => {
   page = mkdtempSync(join(tmpdir(), "reel-gate-"))
   log = join(page, "runs.log")
-  writeFileSync(join(page, "piece.md"), "- **OR5-1** a note — **OPEN**\n- **OR5-2** another — **DONE** in v3\n")
+  writeFileSync(join(page, "piece.md"), "## 2. Ladder\n- **OR5-9** not a note line\n## 3. Every note\n- **OR5-1** a note — **OPEN**\n- **OR5-2 / c1385** another — **DONE** in v3\n## 4. Liked\n")
   mkdirSync(join(page, "v"))
   writeFileSync(join(page, "index.html"), "<p>x</p>")
   writeFileSync(join(page, "v", "new.mp4"), "new reel")
@@ -141,7 +141,7 @@ describe("reel gate", () => {
 
   it("refuses a new video when a note in the piece file has no status", () => {
     passing()
-    writeFileSync(join(page, "piece.md"), "- **OR5-1** a note with no status yet\n")
+    writeFileSync(join(page, "piece.md"), "## 3. Every note\n- **OR5-1** a note with no status yet\n")
     expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/have no status/)
   })
 

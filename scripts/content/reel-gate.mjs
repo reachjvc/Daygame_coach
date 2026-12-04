@@ -125,9 +125,11 @@ if (newVideo) {
   try { piece = c.piece ? fs.readFileSync(c.piece, "utf8") : ""; } catch { /* missing */ }
   if (!piece) bad.push("checks.json names no readable piece file (run_checks.py --piece <file>)");
   else {
-    const notes = piece.split("\n").filter((l) => /^\s*- \*\*[A-Za-z][\w-]*\*\*/.test(l));
+    // Section "## 3." of the piece file holds every note, one line each, starting "- **<code>".
+    const sec = piece.split(/^## /m).find((x) => x.startsWith("3.")) || "";
+    const notes = sec.split("\n").filter((l) => l.startsWith("- **"));
     const open = notes.filter((l) => !STATUS.test(l));
-    if (!notes.length) bad.push("the piece file lists no notes");
+    if (!notes.length) bad.push('the piece file lists no notes under "## 3."');
     if (open.length) bad.push(`${open.length} notes in the piece file have no status, e.g. ${open[0].trim().slice(0, 60)}`);
   }
 }
