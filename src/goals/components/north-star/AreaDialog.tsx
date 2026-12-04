@@ -43,6 +43,7 @@ import { SentenceBox } from "./SentenceBox"
 import { planLimit } from "@/src/goals/planLimits"
 import { SectionPart } from "./SectionPart"
 import { useDeeperPrompts } from "./deeperPrompts"
+import type { AreaQuestion } from "@/src/goals/planSteps/planAreaQuestions"
 import type { AreaSectionId } from "@/src/goals/planSteps/planSections"
 
 export function AreaDialog({
@@ -62,6 +63,7 @@ export function AreaDialog({
   onClose,
   section,
   onSection,
+  asks,
 }: {
   area: NsArea
   plan: NsPlan
@@ -92,7 +94,10 @@ export function AreaDialog({
   section?: AreaSectionId
   /** With `section`: a row of chips that switches section (`null` = see it all). Absent = no chips. */
   onSection?: (next: AreaSectionId | null) => void
+  /** Which of the four "why" questions the sheet asks (`/plan/new`'s area-question choice); absent = all four, as `/plan`. */
+  asks?: readonly AreaQuestion[]
 }) {
+  const asked = (q: AreaQuestion) => !asks || asks.includes(q)
   const review = areaReview(plan, area.id)
   const deeper = useDeeperPrompts()
   const reach = areaReach(plan, area.id)
@@ -351,7 +356,7 @@ export function AreaDialog({
               list is ordered from, which is the other reason they belong beside
               the rating. */}
           <section className="pt-1 border-t border-white/10">
-            <div className="mt-3">
+            {asked("values") && <div className="mt-3">
               <TagList
                 label={AREA_REVIEW_COPY.values.question}
                 hint={AREA_REVIEW_COPY.values.help}
@@ -372,7 +377,7 @@ export function AreaDialog({
                   onAreaReview(area.id, { values: [...review.values, value] })
                 }}
               />
-            </div>
+            </div>}
             {/* People from the role model library who lived this area at a 10. */}
             <AreaPeople areaId={area.id} label={area.label} />
             <div className="mt-4">
@@ -387,7 +392,7 @@ export function AreaDialog({
                 className="w-full mt-1.5 rounded-lg border border-white/10 bg-white/[0.02] px-3 py-1.5 text-[13px] text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-white/30 transition-colors"
               />
             </div>
-            <div className="mt-4">
+            {asked("stops") && <div className="mt-4">
               <p className="text-[12.5px] text-zinc-200">{AREA_REVIEW_COPY.blockers.question}</p>
               <p className="text-[11px] text-zinc-500 mt-0.5 leading-relaxed">{AREA_REVIEW_COPY.blockers.help}</p>
               <SentenceBox
@@ -397,7 +402,7 @@ export function AreaDialog({
                 label={`What might stop you in ${area.label}`}
                 className="w-full mt-1.5 rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2.5 text-[13px] text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-violet-400/40 resize-y transition-colors"
               />
-            </div>
+            </div>}
           </section>
 
           </SectionPart>

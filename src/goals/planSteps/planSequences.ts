@@ -38,6 +38,8 @@ export interface Sequence {
   label: string
   /** What the version is, in a line (the switcher shows it). */
   blurb: string
+  /** What is different from Old, in plain words, one line each (the switcher shows them; his note of 4 Dec, point 5). */
+  changes: string[]
   /** The walk-through path, in order. */
   screens: Screen[]
   /** Screens off the path, on the plan home's Deepen list (V2, V3). */
@@ -69,6 +71,7 @@ const OLD: Sequence = {
   id: "old",
   label: "Old",
   blurb: "Exactly today's plan: the same steps in the same order, every page whole",
+  changes: ["Nothing. This is today's plan: 12 steps, each one long page, in today's order. Use it to compare."],
   screens: TAB_ORDER.map((step): Screen => ({ id: step, step, section: "", kind: USE_STEPS.includes(step) ? "daily" : "build" })),
   whole: true,
 }
@@ -78,6 +81,10 @@ const V1: Sequence = {
   id: "v1",
   label: "V1",
   blurb: "Today's steps in today's order, but long pages are split into short screens (the rest of a page is on its next screen, or under \"See it all on one page\")",
+  changes: [
+    "Same 12 steps, same order.",
+    "The 5 long pages are cut into short screens: North star 2, Season 5, Values 3, Everything 5, Review 3.",
+  ],
   screens: TAB_ORDER.flatMap(screensOfStep),
 }
 
@@ -98,6 +105,10 @@ const V2: Sequence = {
   id: "v2",
   label: "V2",
   blurb: "North star first, a quick start, the rest on a Deepen list",
+  changes: [
+    "A short path of 12 screens: north star paragraph, your 10s, the season's areas, where to start, the one thing, systems, then the daily steps.",
+    "Every other screen waits on a Deepen list on the plan home. Nothing is removed.",
+  ],
   screens: V2_SCREENS,
   deepen: V2_DEEPEN,
   optionalSteps: ["now"],
@@ -107,6 +118,10 @@ const V3: Sequence = {
   id: "v3",
   label: "V3",
   blurb: "Like V2, with short go-deeper cards in place",
+  changes: [
+    "The same short path as V2.",
+    "Short cards offer the next layer in place, each with \"Not now\": \"What happens if you never get there?\" under your north star paragraph; \"Go deeper on <area>?\" as you pick a season area and in its sheet once its 10 is written; \"What could stop you?\" on a goal once it has a name.",
+  ],
   screens: V2_SCREENS,
   deepen: V2_DEEPEN,
   optionalSteps: ["now"],

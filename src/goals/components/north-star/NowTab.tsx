@@ -25,6 +25,7 @@ import {
   AREAS_INTRO,
   NOW_INTRO,
   SEASON_FOCUS_COPY,
+  withAreaCount,
 } from "@/src/goals/data/northStar"
 import { seasonFocus, wheelRatings } from "@/src/goals/northStarService"
 import { ratedAreaCount } from "@/src/goals/reviewService"
@@ -47,6 +48,9 @@ export function NowTab({
   onSeasonFocus,
   onNext,
   hideNext = false,
+  valuesLater = false,
+  sayAreaCount = false,
+  asksStops = false,
 }: {
   plan: NsPlan
   today: string
@@ -58,7 +62,14 @@ export function NowTab({
   onNext: () => void
   /** Hide the step-advance button when a surrounding frame supplies Next (default: shown, as in /plan). */
   hideNext?: boolean
+  /** `/plan/new` with fewer area questions: the area sheet does not ask for values, so the intro does not promise them. */
+  valuesLater?: boolean
+  /** `/plan/new`: lines that say "twelve" say the number of areas the plan has. Absent = word for word as `/plan`. */
+  sayAreaCount?: boolean
+  /** With `valuesLater`: the sheet still asks what might stop you (three questions), so the intro names it. */
+  asksStops?: boolean
 }) {
+  const count = (line: string) => (sayAreaCount ? withAreaCount(line, plan.areas.length) : line)
   const [editing, setEditing] = useState(false)
 
   const ratings = wheelRatings(plan, today)
@@ -81,8 +92,8 @@ export function NowTab({
           <h2 className="text-sm font-semibold text-zinc-200">{NOW_INTRO.title}</h2>
           <span className="text-[11px] text-zinc-500 tabular-nums shrink-0">{rated} of {plan.areas.length} rated</span>
         </div>
-        <p className="text-[12px] text-zinc-400 mt-1 leading-relaxed">{NOW_INTRO.help}</p>
-        <p className="text-[11.5px] text-zinc-500 mt-1.5 leading-relaxed">{NOW_INTRO.order}</p>
+        <p className="text-[12px] text-zinc-400 mt-1 leading-relaxed">{valuesLater ? (asksStops ? NOW_INTRO.helpValuesLaterStops : NOW_INTRO.helpValuesLater) : NOW_INTRO.help}</p>
+        <p className="text-[11.5px] text-zinc-500 mt-1.5 leading-relaxed">{count(NOW_INTRO.order)}</p>
       </div>
 
       {/* The one thing, when there is one. Above the wheel, because it is the
@@ -105,7 +116,7 @@ export function NowTab({
           <div className="min-w-0">
             <h2 className="text-sm font-semibold text-zinc-200">{AREAS_INTRO.title}</h2>
             <p className="text-[12px] text-zinc-500 mt-1 leading-relaxed">
-              {editing ? AREAS_INTRO.help : AREAS_INTRO.resting}
+              {editing ? AREAS_INTRO.help : count(AREAS_INTRO.resting)}
             </p>
           </div>
           <button

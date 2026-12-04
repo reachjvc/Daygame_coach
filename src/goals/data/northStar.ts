@@ -1144,6 +1144,8 @@ export const VALUES_INTRO = {
   daily: "Write the finished list out and keep it somewhere you see it. Redo it every year or two.",
   /** Shown at the bottom of the elicitation half, saying where the rest is. */
   laterHint: "You order this list on the review, after you have rated your areas and written the values each one asks for.",
+  /** `/plan/new` when the area sheets do not ask for values. */
+  laterHintNoAreaValues: "You order this list on the review, after you have rated your areas.",
 }
 
 /**
@@ -1965,8 +1967,19 @@ export const NS_QUALIFY_THRESHOLD = 7
 export const NOW_INTRO = {
   title: "Where you are, area by area",
   help: "Before you decide where you are going, be honest about where you are standing. Open an area and write what a 10 looks like, rate yourself against it, then say why it matters, who you are in it, and what it asks of you.",
+  /** `/plan/new` when values wait for the Values step. */
+  helpValuesLater: "Before you decide where you are going, be honest about where you are standing. Open an area and write what a 10 looks like, rate yourself against it, then say why it matters and who you are in it.",
+  helpValuesLaterStops: "Before you decide where you are going, be honest about where you are standing. Open an area and write what a 10 looks like, rate yourself against it, then say why it matters, who you are in it, and what might stop you.",
   order: "Write the 10 first. A rating with no picture behind it is a mood, and somebody else's 10 in your health is not yours. You do not have to do all twelve.",
   next: "Now say what you will do →",
+}
+
+const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen"]
+/** "twelve" in a line about the areas, said as the number the plan really has (the copy plan can hold eight). Twelve reads as before. */
+export function withAreaCount(line: string, n: number): string {
+  if (n === 12) return line
+  const word = NUMBER_WORDS[n] ?? String(n)
+  return line.replace("twelve", word).replace("Twelve", word.charAt(0).toUpperCase() + word.slice(1))
 }
 
 /** Tab 3. The goals, and nothing else. */

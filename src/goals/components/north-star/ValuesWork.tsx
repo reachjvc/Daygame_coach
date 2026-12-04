@@ -150,9 +150,11 @@ function SortableValue({ id, label, children, trailing, onUp, onDown, upEnds, do
   )
 }
 
-export function ValuesWork({ plan, handlers, mode }: {
+export function ValuesWork({ plan, handlers, mode, areaValuesAsked = true }: {
   plan: NsPlan
   handlers: ValuesHandlers
+  /** False on `/plan/new` when the area sheets do not ask for values: the hint does not send you back for them. */
+  areaValuesAsked?: boolean
   /** "elicit" is the north star tab's half; "order" is the review's. */
   mode: "elicit" | "order"
 }) {
@@ -321,7 +323,7 @@ export function ValuesWork({ plan, handlers, mode }: {
         <p className="text-[12px] text-zinc-500 mt-1 leading-relaxed">{VALUES_INTRO.help}</p>
         {lists}
         <p className="text-[10.5px] text-zinc-600 mt-4 pt-3 border-t border-white/10 leading-relaxed">
-          {VALUES_INTRO.laterHint}
+          {areaValuesAsked ? VALUES_INTRO.laterHint : VALUES_INTRO.laterHintNoAreaValues}
         </p>
       </div>
     )

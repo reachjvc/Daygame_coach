@@ -53,7 +53,7 @@ export function RealStepView(): ReactNode {
 
   switch (tab) {
     case "star":
-      return <StarTab plan={plan} {...r.starHandlers} onNext={() => setTab("now")} hideNext={r.framed} section={section as "star.vision" | "star.self" | undefined} />
+      return <StarTab plan={plan} {...r.starHandlers} onNext={() => setTab("now")} hideNext={r.framed} section={section as "star.vision" | "star.self" | undefined} guidedLadder={r.newVersion} />
 
     case "now":
       return (
@@ -66,6 +66,9 @@ export function RealStepView(): ReactNode {
           onSeasonFocus={r.setSeasonFocus}
           onNext={() => setTab("pick")}
           hideNext={r.framed}
+          valuesLater={!!r.areaAsks && !r.areaAsks.includes("values")}
+          asksStops={!!r.areaAsks && r.areaAsks.includes("stops")}
+          sayAreaCount={r.newVersion}
         />
       )
 
@@ -128,6 +131,7 @@ export function RealStepView(): ReactNode {
             // above, so the real echo shows it.
             oneThing={section === "season.areas" ? r.oneThingBody : null}
             section={section as "season.areas" | "season.order" | undefined}
+            sayAreaCount={r.newVersion}
           />}
         </div>
       )
@@ -141,7 +145,16 @@ export function RealStepView(): ReactNode {
           plan={plan}
           today={today}
           openId={r.planAreaId}
-          setOpenId={r.setPlanAreaId}
+          // On a round trip from Your 10s (one area's goals), picking another area goes back to Your 10s with that area's
+          // sheet open: its 10 comes before its goals (his note of 4 Dec, point 3).
+          setOpenId={(id) => {
+            const from = r.errand?.backArea
+            if (from && id && id !== from) {
+              r.goTo({ tab: "now", areaId: id })
+              return
+            }
+            r.setPlanAreaId(id)
+          }}
           onOpenGoal={(areaId, goalId) => { r.setPlanAreaId(areaId); r.setNowGoalId(goalId) }}
           guideHandlers={r.guideHandlers}
           routineHandlers={r.routineHandlers}
@@ -175,7 +188,7 @@ export function RealStepView(): ReactNode {
               }
             }}
           />}
-          {show("values.lists") && <ValuesWork plan={plan} handlers={r.valuesHandlers} mode="elicit" />}
+          {show("values.lists") && <ValuesWork plan={plan} handlers={r.valuesHandlers} mode="elicit" areaValuesAsked={!r.areaAsks || r.areaAsks.includes("values")} />}
           {show("values.order") && <ValuesWork plan={plan} handlers={r.valuesHandlers} mode="order" />}
         </div>
       )

@@ -163,7 +163,8 @@ test.describe("the V1 sequence on /plan/new/<screen>", () => {
       await expect(page.getByRole("button", { name: "start over" })).toBeVisible()
       await expect(page.getByTestId("back-link")).toHaveText("Home")
       await expect(page.locator("#plan-sections")).toBeVisible()
-      await expect(page.getByRole("heading", { name: TODO_COPY.title })).toBeVisible()
+      // "Still to fill in" is under every screen but the north star's on the new versions (his note of 4 Dec, point 1).
+      await expect(page.getByRole("heading", { name: TODO_COPY.title })).toHaveCount(id === "star" ? 0 : 1)
       await expect(page.getByRole("button", { name: /Your plan, read back/ })).toBeVisible()
       await expect(page.getByRole("button", { name: "copy as text" })).toBeVisible()
     }

@@ -20,6 +20,8 @@ export const AREAS_DESCRIBED_KEY = `${NEW_PREFIX}areas-described`
 export const SEQUENCE_KEY = `${NEW_PREFIX}sequence`
 /** How a line typed on the wrong half is sorted on the copy plan (Phase 7, Q8): s1 silently, s2 with Undo, s3 asks first. Absent means s1. */
 export const SORTER_KEY = `${NEW_PREFIX}sorter`
+/** Which questions an area sheet asks on the copy plan (his note of 4 Dec, point 6): q4 as today, q3 or q2. Absent means q4. */
+export const AREA_QUESTIONS_KEY = `${NEW_PREFIX}area-questions`
 /** "Not now" on a deeper prompt (V3), remembered per item: `kind` is area, goal or star; `id` the area or goal (star has none). */
 export const deeperKey = (kind: "area" | "goal" | "star", id = "") => `${NEW_PREFIX}deeper:${kind}${id ? `:${id}` : ""}`
 export const CHECKIN_DAY_KEY = `${NEW_PREFIX}checkin-day`

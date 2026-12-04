@@ -18,9 +18,9 @@ import { SORTER_KEY } from "@/src/goals/planSteps/planFacts"
 
 export type SorterId = "s1" | "s2" | "s3"
 export const SORTERS: readonly { id: SorterId; label: string; blurb: string }[] = [
-  { id: "s1", label: "S1", blurb: "Moves silently, as today" },
-  { id: "s2", label: "S2", blurb: "Moves and says so, with Undo" },
-  { id: "s3", label: "S3", blurb: "Asks first" },
+  { id: "s1", label: "S1", blurb: "S1: the line moves to the right page without a word, as today." },
+  { id: "s2", label: "S2", blurb: "S2: the line moves, and a note says where it went, with Undo." },
+  { id: "s3", label: "S3", blurb: "S3: the page asks you first: something you do every week, or something you want to happen?" },
 ]
 export const DEFAULT_SORTER: SorterId = "s1"
 

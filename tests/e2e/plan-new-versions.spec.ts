@@ -21,6 +21,9 @@ const NAV = 120_000
 
 test.describe.configure({ mode: "serial" })
 
+// The version panel is folded to one line by default; these tests work its buttons, so it starts open.
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => window.sessionStorage.setItem("plan-versions-open", "1")) })
+
 const newUser = (extra: Record<string, string> = {}) => ({ ...ns.emptyNsPlan(), answers: { ...extra } })
 
 /** What the copy plan holds as answers, as text, straight from the database. */
@@ -52,8 +55,17 @@ async function walkPath(page: Page, seq: Sequence) {
   }
 }
 
-/** Every Deepen screen opens, has its Back to the list, and its own Back and Next along the list. */
+/**
+ * Every Deepen screen opens, has its Back to the list, and its own Back and Next along the list, once the walk began on
+ * the Deepen list (a link there was clicked; a jump from elsewhere does not walk the list).
+ */
 async function openDeepen(page: Page, seq: Sequence) {
+  await page.goto(`${ROUTES.planNew}?home=1`, { timeout: NAV })
+  const first = page.getByTestId("deepen-list").getByRole("link").first()
+  await expect(first).toBeVisible({ timeout: NAV })
+  const from = page.url()
+  await first.click()
+  await expect.poll(() => page.url(), { timeout: NAV }).not.toBe(from)
   for (const screen of seq.deepen ?? []) {
     await page.goto(screenRoute(seq, screen), { timeout: NAV })
     await expect(page.getByTestId(`sequence-${screen.id}`)).toBeVisible({ timeout: NAV })
@@ -407,5 +419,35 @@ test.describe("the sorter on Systems and Experiences", () => {
     await expect.poll(async () => withDb(async (db) => (await db.query("select x::text as t from public.life_plan_goals x where user_id = $1", [sandboxId])).rows[0]?.t ?? ""), { timeout: 60_000 }).not.toContain("habit_ramp")
     await page.reload({ timeout: NAV })
     await expect(listed(page, "No weed").first()).toBeVisible({ timeout: NAV })
+  })
+})
+
+test.describe("a jump, not a walk (his note of 4 Dec, points 3 and 4)", () => {
+  test("a Deepen screen opened by a jump names no Deepen list and walks nowhere", async ({ page, account }) => {
+    test.setTimeout(600_000)
+    const seq = sequenceById("v3")
+    await seedAndCopy(page, account.id, newUser({ [SEQUENCE_KEY]: "v3" }), { everyDayStep: false })
+    const target = seq.deepen![0]
+    await page.goto(screenRoute(seq, target), { timeout: NAV })
+    await expect(page.getByTestId(`sequence-${target.id}`)).toBeVisible({ timeout: NAV })
+    // Opened from no path screen: Back goes to the plan home, once the page knows how it was reached.
+    await expect(page.getByTestId("back")).toContainText("Plan home")
+    await expect(page.getByTestId("back-to-deepen")).toHaveCount(0)
+    await expect(page.getByTestId("next")).toHaveCount(0)
+  })
+
+  test("goals written from an area sheet in Your 10s lead back to that sheet", async ({ page, account }) => {
+    test.setTimeout(600_000)
+    await seedAndCopy(page, account.id, newUser({ [SEQUENCE_KEY]: "v3" }), { everyDayStep: false })
+    await page.goto(`${ROUTES.planNew}/now`, { timeout: NAV })
+    const area = await page.locator("[aria-label$='Open it.']").first().getAttribute("aria-label")
+    const label = area!.split(".")[0]
+    await page.locator("[aria-label$='Open it.']").first().click()
+    await page.getByRole("button", { name: `Write the goals for ${label}` }).click()
+    await expect.poll(() => new URL(page.url()).pathname, { timeout: NAV }).toBe(`${ROUTES.planNew}/milestones`)
+    await expect(page.getByTestId("back-to-deepen")).toHaveCount(0)
+    await page.getByRole("button", { name: /Back to Your 10s, where you came from/ }).first().click()
+    await expect.poll(() => new URL(page.url()).pathname, { timeout: NAV }).toBe(`${ROUTES.planNew}/now`)
+    await expect(page.getByRole("dialog")).toContainText(label)
   })
 })

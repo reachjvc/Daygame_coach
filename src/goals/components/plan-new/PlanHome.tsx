@@ -8,6 +8,7 @@
  * one numbers rule (`planNumbers.ts`). No step is locked. The first rebuild's own home stays at `/plan/new/first`.
  */
 
+import { endDeepenWalk, startDeepenWalk } from "./deepenWalk"
 import Link from "next/link"
 import { useEffect } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -58,7 +59,9 @@ const chipTone = {
 const earlierTopics = { ...directionCopy.earlier_notes, ...seasonCopy.earlier_notes, ...goalsCopy.earlier_notes } as Record<string, string>
 
 export function PlanHome() {
-  const { plan, today } = usePlanNew()
+  const { plan, today, account } = usePlanNew()
+  // The plan home ends any walk along the Deepen list; a click on one of its links starts a new one.
+  useEffect(() => { endDeepenWalk(account) }, [account])
   const seq: Sequence = sequenceOfPlan(plan)
   const numbers = numbersFor(!!seq.whole, plan, accountOf(plan), today)
   const next = nextUp(seq, plan, numbers, today)
@@ -156,7 +159,7 @@ export function PlanHome() {
         <ul className="space-y-2">
           {deepen.map((item) => (
             <li key={item.id} className={card} data-testid={`deepen-${item.id}`}>
-              <Link href={item.href} className="block min-h-11" data-testid={`deepen-${item.id}-open`}>
+              <Link href={item.href} onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) startDeepenWalk(account) }} className="block min-h-11" data-testid={`deepen-${item.id}-open`}>
                 <p className="text-sm font-medium text-foreground">{item.title}</p>
                 <p className="text-xs text-muted-foreground">{item.blurb}</p>
               </Link>

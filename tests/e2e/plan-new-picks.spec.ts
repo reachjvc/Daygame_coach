@@ -240,7 +240,8 @@ test.describe("one rule for every number (Q6)", () => {
     test.setTimeout(600_000)
     const plan = { ...emptyNsPlan(), northStar: "A life I chose.", answers: {} }
     await seedAndCopy(page, account.id, plan, { everyDayStep: false })
-    await page.goto(`${ROUTES.planNew}/star.vision`, { timeout: NAV })
+    // "Still to fill in" is not under the north star screens on the new versions (his note of 4 Dec), so read it on Your 10s.
+    await page.goto(`${ROUTES.planNew}/now`, { timeout: NAV })
     const chip = page.getByRole("button", { name: /questions under the paragraph still blank/ })
     await expect(chip).toBeVisible({ timeout: NAV })
     await chip.click()

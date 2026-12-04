@@ -16,7 +16,7 @@ import { fetchDayRecord, saveDayCatchingUp } from "@/src/goals/lifePlanDayClient
 import { guardSandboxRequests, onAccountChanged, ACCOUNT_CHANGED_MESSAGE } from "@/src/goals/planAccount"
 import { emptyNsPlan } from "@/src/goals/northStarService"
 import { PLAN_AREAS, DEFAULT_RATING } from "@/src/goals/planSteps/copy/planAreas"
-import { ratingAreaKey, ratingLabelsKey, ratingScaleKey } from "@/src/goals/planSteps/planFacts"
+import { SEQUENCE_KEY, ratingAreaKey, ratingLabelsKey, ratingScaleKey } from "@/src/goals/planSteps/planFacts"
 import { createPlanStore, type PlanStoreDeps } from "./createPlanStore"
 import type { PlanStore, PlanStoreState } from "./types"
 
@@ -42,14 +42,41 @@ export function newAccountPlan(): NsPlan {
   }
 }
 
+/**
+ * "Start as new" while the Old version is tried starts where a new account on `/plan` starts: the twelve areas and
+ * today's ready-made routines, with Old still picked (his note of 4 Dec, point 2: "The 'old' should be the original,
+ * fully faithful"). The copy space sets the flag just before it empties the copy; it is read once.
+ */
+export const START_OLD_KEY = "plan-new-start-old"
+export function markStartOld(): void {
+  try { window.sessionStorage.setItem(START_OLD_KEY, "1") } catch { /* storage refused: it starts as V1 */ }
+}
+function startPlan(): NsPlan {
+  let old = false
+  try {
+    old = typeof window !== "undefined" && window.sessionStorage.getItem(START_OLD_KEY) === "1"
+  } catch { /* storage refused */ }
+  if (!old) return newAccountPlan()
+  const base = emptyNsPlan()
+  return { ...base, answers: { ...base.answers, [SEQUENCE_KEY]: "old" } }
+}
+/** The flag is spent once the server has the plan it started. */
+export function clearStartOld(): void {
+  try { window.sessionStorage.removeItem(START_OLD_KEY) } catch { /* storage refused */ }
+}
+
 export function realDeps(account: string): PlanStoreDeps {
   return {
-    fetchPlan: () => fetchLifePlan(account),
+    fetchPlan: async () => {
+      const read = await fetchLifePlan(account)
+      if (read?.plan) clearStartOld()
+      return read
+    },
     fetchDays: () => fetchDayRecord(account),
     startPlan: () => startLifePlan(account),
     savePlan: (before, after, planId, revision, ids) => saveLifePlanChanges(before, after, planId, revision, ids, newNodeId, account),
     saveDay: (patch, savePlanFirst) => saveDayCatchingUp(patch, savePlanFirst, account),
-    initialPlan: newAccountPlan,
+    initialPlan: startPlan,
     messages: {
       offline: "Your plan could not be reached, so nothing is saved. Reload to try again.",
       failed: "The last change is not saved yet. It is still on this phone.",

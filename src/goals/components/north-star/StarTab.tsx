@@ -25,7 +25,7 @@
 import { useDeeperPrompts } from "./deeperPrompts"
 import { planLimit } from "@/src/goals/planLimits"
 import { showSection } from "@/src/goals/planSteps/planSections"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 // Only utility icons here on purpose. Every semantic icon in this project
 // already carries a meaning somewhere else, and reusing one in a new context
 // needs sign-off, so the buttons on this page say what they do in words.
@@ -102,6 +102,7 @@ export function StarTab({
   onNext,
   hideNext = false,
   section,
+  guidedLadder = false,
 }: {
   plan: NsPlan
   onStar: (text: string) => void
@@ -115,6 +116,8 @@ export function StarTab({
   hideNext?: boolean
   /** Draw only one section of the step (`/plan/new`'s split screens); absent = the whole step, as `/plan` draws it. */
   section?: "star.vision" | "star.self"
+  /** `/plan/new`'s new versions: the ladder one question at a time (his note of 4 Dec, point 1). Absent = as `/plan`. */
+  guidedLadder?: boolean
 }) {
   const show = (id: string) => showSection(section, id)
   const deeper = useDeeperPrompts()
@@ -233,8 +236,12 @@ export function StarTab({
         </div>
       </div>}
 
+      {show("star.vision") && guidedLadder && (
+        <GuidedLadder plan={plan} onRung={onRung} draft={draft} answered={answered} onUse={useDraft} confirmOverwrite={confirmOverwrite} onKeep={() => setConfirmOverwrite(false)} />
+      )}
+
       {/* The ladder. Closed until asked for. */}
-      {show("star.vision") && <div className="rounded-2xl border border-white/10 bg-white/[0.02]">
+      {show("star.vision") && !guidedLadder && <div className="rounded-2xl border border-white/10 bg-white/[0.02]">
         <button
           onClick={() => setLadderOpen((v) => !v)}
           aria-expanded={ladderOpen}
@@ -309,6 +316,136 @@ export function StarTab({
           Now break it into areas →
         </button>
       </div>}
+    </div>
+  )
+}
+
+/**
+ * THE LADDER, ONE QUESTION AT A TIME (`/plan/new`'s new versions; his note of 4 Dec: "this box can look better").
+ *
+ * The same seven questions, the same answers and the same assembled paragraph as the ladder on `/plan`; only the look
+ * differs. Closed it is one line. Open, it shows one question, its sentence start written into the box, a dot per
+ * question (filled once answered, each one a way to jump), and the paragraph building underneath as you go.
+ */
+function GuidedLadder({ plan, onRung, draft, answered, onUse, confirmOverwrite, onKeep }: {
+  plan: NsPlan
+  onRung: (rungId: string, text: string) => void
+  draft: string
+  answered: number
+  onUse: () => void
+  confirmOverwrite: boolean
+  onKeep: () => void
+}) {
+  const [open, setOpen] = useState(false)
+  const [at, setAt] = useState(0)
+  const rung = VISION_RUNGS[at]
+  const last = at === VISION_RUNGS.length - 1
+  // Moving to another question puts the cursor in its box, so the keyboard stays up on a phone (not on the first open).
+  const moved = useRef(false)
+  const goTo = (i: number) => { moved.current = true; setAt(i) }
+  useEffect(() => {
+    if (!moved.current) return
+    document.getElementById(`rung-${VISION_RUNGS[at].id}`)?.focus()
+  }, [at])
+  return (
+    <div className="rounded-2xl border border-violet-400/25 bg-gradient-to-b from-violet-500/[0.07] to-transparent" data-testid="guided-ladder">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="w-full flex items-center gap-3 px-5 py-4 text-left group"
+      >
+        <span className="grid size-9 shrink-0 place-items-center rounded-full border border-violet-400/40 bg-violet-500/15 text-[13px] font-semibold text-violet-100 tabular-nums">
+          {answered}/{VISION_RUNGS.length}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold text-zinc-100 group-hover:text-white transition-colors">{LADDER_INTRO.title}</span>
+          <span className="block text-[12px] text-zinc-400 mt-0.5">{`${VISION_RUNGS.length} short questions. Your answers become the paragraph.`}</span>
+        </span>
+        <ChevronDown className={`size-4 shrink-0 text-zinc-400 transition-transform ${open ? "" : "-rotate-90"}`} />
+      </button>
+
+      {open && (
+        <div className="px-5 pb-5">
+          <div className="flex items-center gap-1.5" role="group" aria-label="The seven questions">
+            {VISION_RUNGS.map((r, i) => {
+              const done = rungAnswer(plan, r.id).trim().length > 0
+              return (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => goTo(i)}
+                  aria-label={`Question ${i + 1}: ${r.question}${done ? " (answered)" : ""}`}
+                  aria-current={i === at ? "step" : undefined}
+                  className="grid min-h-11 flex-1 place-items-center"
+                >
+                  <span className={`block h-1.5 w-full rounded-full transition-colors ${i === at ? "bg-violet-300" : done ? "bg-violet-400/50" : "bg-white/10"}`} />
+                </button>
+              )
+            })}
+          </div>
+
+          <p className="mt-2 text-[11px] uppercase tracking-[0.14em] text-zinc-500 tabular-nums">Question {at + 1} of {VISION_RUNGS.length}</p>
+          <label className="mt-1 block text-base font-semibold text-zinc-100" htmlFor={`rung-${rung.id}`}>{rung.question}</label>
+          <p className="mt-0.5 text-[12px] text-zinc-400">{rung.help}</p>
+
+          <div className="mt-3 rounded-xl border border-white/15 bg-zinc-950/60 px-3.5 py-2.5 focus-within:border-violet-400/50 transition-colors">
+            <span className="block text-[12px] font-medium text-violet-200/90">{rung.lead}…</span>
+            <SentenceBox
+              key={rung.id}
+              id={`rung-${rung.id}`}
+              value={rungAnswer(plan, rung.id)}
+              onChange={(text) => onRung(rung.id, text)}
+              onCommit={() => { if (!last) goTo(at + 1) }}
+              placeholder={rung.placeholder}
+              label={rung.question}
+              className="mt-0.5 w-full bg-transparent text-[14px] text-zinc-100 placeholder:text-zinc-600 focus:outline-none resize-y"
+            />
+          </div>
+
+          <div className="mt-3 flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => goTo(Math.max(0, at - 1))}
+              disabled={at === 0}
+              className="inline-flex min-h-11 items-center rounded-lg px-3 text-[13px] text-zinc-400 hover:text-zinc-100 disabled:opacity-30 transition-colors"
+            >
+              ← Previous
+            </button>
+            {!last && (
+              <button
+                type="button"
+                onClick={() => goTo(Math.min(VISION_RUNGS.length - 1, at + 1))}
+                className="inline-flex min-h-11 items-center rounded-lg border border-violet-500/40 bg-violet-500/15 px-4 text-[13px] font-medium text-violet-100 hover:bg-violet-500/25 transition-colors"
+              >
+                Next question →
+              </button>
+            )}
+          </div>
+
+          <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-3.5" data-testid="guided-ladder-draft">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500">Your paragraph so far</p>
+            <p className={`mt-1.5 text-[13px] leading-relaxed ${draft.trim() ? "text-zinc-200" : "text-zinc-600"}`}>
+              {draft.trim() || "Your answers appear here as one paragraph."}
+            </p>
+            {draft.trim() && (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={onUse}
+                  className="inline-flex min-h-11 items-center rounded-lg border border-violet-500/40 bg-violet-500/15 px-3 text-[13px] text-violet-100 hover:bg-violet-500/25 transition-colors"
+                >
+                  {confirmOverwrite ? "Replace what I wrote above?" : LADDER_INTRO.assemble}
+                </button>
+                {confirmOverwrite && (
+                  <button type="button" onClick={onKeep} className="inline-flex min-h-11 items-center px-2 text-[12px] text-zinc-500 hover:text-zinc-300 transition-colors">
+                    keep what I wrote
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

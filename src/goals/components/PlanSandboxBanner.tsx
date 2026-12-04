@@ -34,7 +34,13 @@ const ASK: Record<Action, { button: string; sure: string; yes: string; route: st
  * dropped, so the page opens again from what the database now holds and not from a
  * leftover (a leftover would be imported straight back into an emptied space).
  */
-export function PlanSandboxBanner({ sandboxId, basePath = ROUTES.planSandbox, wording = "sandbox" }: { sandboxId: string; basePath?: string; wording?: "sandbox" | "new" }) {
+export function PlanSandboxBanner({ sandboxId, basePath = ROUTES.planSandbox, wording = "sandbox", beforeReset }: {
+  sandboxId: string
+  basePath?: string
+  wording?: "sandbox" | "new"
+  /** Runs just before "Start as new" empties the copy (`/plan/new`: remember that Old was being tried). */
+  beforeReset?: () => void
+}) {
   const fresh = wording === "new"
   const words = {
     line: fresh ? copySpaceCopy.line : "Copy space — your real plan is not touched",
@@ -53,6 +59,7 @@ export function PlanSandboxBanner({ sandboxId, basePath = ROUTES.planSandbox, wo
     setBusy(true)
     setError("")
     try {
+      if (action === "reset") beforeReset?.()
       const res = await fetch(ASK[action].route, { method: "POST" })
       if (!res.ok) {
         const body = (await res.json().catch(() => null)) as { error?: string } | null

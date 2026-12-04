@@ -32,10 +32,15 @@ async function open(page: Page, url: string): Promise<string[]> {
   // until the plan has loaded (the copy-space banner, then no requests left).
   await expect(page.getByTestId("plan-sandbox-banner")).toBeVisible({ timeout: NAV })
   await page.waitForLoadState("networkidle")
-  return lines(page)
+  // The copy-space banner is worded differently on the two pages and is not the step's content.
+  const banner = new Set((await page.getByTestId("plan-sandbox-banner").innerText()).split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean))
+  return (await lines(page)).filter((l) => !banner.has(l))
 }
 
 test.describe.configure({ mode: "serial" })
+
+// The version panel is folded to one line by default; these tests work its buttons, so it starts open.
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => window.sessionStorage.setItem("plan-versions-open", "1")) })
 
 test("Old: every step is one whole page with every line today's flow shows for it", async ({ page, account }) => {
   test.setTimeout(1_200_000)
@@ -85,10 +90,10 @@ test("the switcher offers Old first and keeps it after a reload", async ({ page,
   await page.goto(`${ROUTES.planNew}?home=1`, { timeout: NAV })
   const sw = page.getByTestId("version-switcher")
   await expect(sw).toBeVisible({ timeout: NAV })
-  await expect(sw.getByRole("button").first()).toHaveText("Old")
+  await expect(sw.getByRole("button", { name: /^(Old|V\d)$/ }).first()).toHaveText("Old")
   await page.getByTestId("version-old").click()
   await expect(page.getByTestId("version-old")).toHaveAttribute("aria-pressed", "true")
-  await expect(page.getByTestId("version-blurb")).toContainText("Exactly today's plan")
+  await expect(page.getByTestId("version-blurb")).toContainText("today's plan")
   await expect.poll(async () => { await page.reload({ timeout: NAV }); return page.getByTestId("version-old").getAttribute("aria-pressed") }, { timeout: 90_000 }).toBe("true")
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   await page.goto(`${ROUTES.planNew}/star`, { timeout: NAV })
@@ -96,4 +101,17 @@ test("the switcher offers Old first and keeps it after a reload", async ({ page,
   await page.waitForLoadState("networkidle")
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   await page.screenshot({ path: test.info().outputPath("old-star-390.png"), fullPage: true })
+})
+
+test("Start as new on Old starts as today's plan does: the twelve areas, and Old still picked", async ({ page, account }) => {
+  test.setTimeout(600_000)
+  await seedAndCopy(page, account.id, { ...fullPlan(), answers: { ...fullPlan().answers, [SEQUENCE_KEY]: "old" } })
+  await page.goto(`${ROUTES.planNew}/now`, { timeout: NAV })
+  await expect(page.getByTestId("version-old")).toHaveAttribute("aria-pressed", "true", { timeout: NAV })
+  await page.getByTestId("plan-sandbox-new").click()
+  await page.getByTestId("plan-sandbox-confirm").click()
+  await page.waitForURL((u) => u.pathname === ROUTES.planNew, { timeout: NAV })
+  await page.goto(`${ROUTES.planNew}/now`, { timeout: NAV })
+  await expect(page.getByText(/0 of 12 rated/)).toBeVisible({ timeout: NAV })
+  await expect(page.getByTestId("version-old")).toHaveAttribute("aria-pressed", "true")
 })

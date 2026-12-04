@@ -20,7 +20,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useRouter, useSearchParams } from "next/navigation"
 import type { NorthStarTabId, NsAccount, NsPlace, NsPlan } from "@/src/goals/types"
 import type { SyncDecision } from "@/src/goals/lifePlanSync"
-import { PROGRESS_COPY, REVIEW_PROMPTS, STAR_PROMPTS, STAR_WHY_ID, stepFor } from "@/src/goals/data/northStar"
+import { PROGRESS_COPY, REVIEW_PROMPTS, STAR_PROMPTS, STAR_WHY_ID, TAB_LABELS, stepFor } from "@/src/goals/data/northStar"
+import { areaQuestionsOfPlan, asksOf, type AreaQuestion } from "@/src/goals/planSteps/planAreaQuestions"
 import * as ns from "@/src/goals/northStarService"
 import * as nsTrack from "@/src/goals/northStarTrackService"
 import { stepTick } from "@/src/goals/dayTicks"
@@ -53,6 +54,13 @@ export interface Errand {
   backAnchor?: string
   /** The screen (section) of a split step the person left, so the way back returns to it (`/plan/new`). */
   backSection?: string
+  /** The area sheet the person left (Your 10s), reopened on the way back (`/plan/new`, his note of 4 Dec, point 3). */
+  backArea?: string
+  /** Set once the round trip has reached the goals screen: leaving it by any other way then ends the trip. */
+  arrived?: boolean
+  /** What the ribbon says instead of "From today" / "Back to today". */
+  fromLabel?: string
+  backLabel?: string
 }
 
 interface Session {
@@ -141,6 +149,10 @@ export interface RealStep extends Writers, Reads {
   setOpenRoutineId: (id: string | null) => void
   openAreaGoals: (areaId: string) => void
   openAreaRating: (areaId: string) => void
+  /** A new version (V1-V3), not Old: the parts take the new look where they have one. */
+  newVersion: boolean
+  /** The questions an area sheet asks; undefined = all four (`/plan`, Old). */
+  areaAsks: readonly AreaQuestion[] | undefined
   openGoalFromToday: (goalId: string) => void
   errand: Errand | null
   ribbon: ReactNode
@@ -359,7 +371,7 @@ export function RealStepHost({
         queue((d) => {
           d.touched = true
           d.tab = stepFor(e.back)
-          d.q = NO_Q
+          d.q = e.backArea ? { ...NO_Q, area: e.backArea } : NO_Q
           // The screen that was left, else the one that holds the element the way back names.
           const named = sectionOfAnchor(e.backAnchor, STAR_PROMPTS.map((p) => p.id), STAR_WHY_ID, REVIEW_PROMPTS.map((p) => p.id))
           const wanted = e.backSection ?? named
@@ -370,6 +382,16 @@ export function RealStepHost({
       return null
     })
   }, [queue, setErrand, setAnchor])
+  // A round trip from Your 10s lives on the goals screen only. Once it has arrived there, leaving by the step picker, Back,
+  // Plan home or a link ends it, so its ribbon and its way back never follow the person to another step.
+  useEffect(() => {
+    if (!errand?.backArea) return
+    if (stepId === "milestones") {
+      if (!errand.arrived) setErrand({ ...errand, arrived: true })
+    } else if (errand.arrived) {
+      setErrand(null)
+    }
+  }, [errand, stepId, setErrand])
 
   const writers = usePlanWriters({ setPlan, today, setTab, setPlanAreaId, setNowGoalId, setOpenRoutineId })
 
@@ -381,7 +403,8 @@ export function RealStepHost({
   const typedHalf: Half | null = screen ? (stepId === "systems" ? "systems" : stepId === "milestones" ? "experiences" : null) : null
   const sortedAdd = useCallback(
     (base: (areaId: string, text: string) => void, half: Half | null) => {
-      if (!screen || !half || sorter === "s1") return base
+      // Old is today's plan: it sorts as today whatever is picked.
+      if (!screen || !half || sorter === "s1" || sequence?.whole) return base
       return (areaId: string, text: string) => {
         const { stay, away } = sortLines(text, half)
         if (away.length === 0) return base(areaId, text)
@@ -394,7 +417,7 @@ export function RealStepHost({
         setSorterAsks((q) => [...q, ...away.map((title): SorterAsk => ({ areaId, title, typedOn: half }))])
       }
     },
-    [screen, sorter, setSorterNotice, setSorterAsks],
+    [screen, sorter, sequence?.whole, setSorterNotice, setSorterAsks],
   )
   const guideHandlers = useMemo(
     () => (typedHalf ? { ...writers.guideHandlers, onAddDump: sortedAdd(writers.guideHandlers.onAddDump, typedHalf) } : writers.guideHandlers),
@@ -426,6 +449,11 @@ export function RealStepHost({
   const markDeeper = (key: string, how: "no" | "opened") => setPlan((p) => ns.setAnswer(p, key, how))
   const inSeasonArea = (areaId: string) => plan.seasonAreaIds.includes(areaId)
   const starSection = section
+  // What the area's second part asks, in the order the sheet asks it (the area-question choice can leave some out).
+  const deeperLine = (() => {
+    const asks = asksOf(areaQuestionsOfPlan(plan))
+    return (["why", "stops", "values"] as const).filter((q) => asks.includes(q)).map((q) => ({ why: "Why it matters", stops: "what stops you", values: "values" })[q]).join(" · ")
+  })()
   const deeperPrompts: DeeperPrompts | null = seq.prompts && screen
     ? {
         area: (areaId) => {
@@ -436,7 +464,7 @@ export function RealStepHost({
             <DeeperCard
               testId="deeper-area"
               title={`Go deeper on ${area.label}?`}
-              line="Why it matters · what stops you · values"
+              line={deeperLine}
               openLabel="Go deeper"
               onOpen={() => { markDeeper(key, "opened"); setAreaSection("area.why") }}
               onNotNow={() => markDeeper(key, "no")}
@@ -452,7 +480,7 @@ export function RealStepHost({
             <DeeperCard
               testId={`deeper-season-area-${areaId}`}
               title={`Go deeper on ${area.label}?`}
-              line="Why it matters · what stops you · values"
+              line={deeperLine}
               openLabel="Go deeper"
               onOpen={() => { markDeeper(key, "opened"); router.push(`${ROUTES.planNew}/now?area=${encodeURIComponent(areaId)}&part=area.why`) }}
               onNotNow={() => markDeeper(key, "no")}
@@ -497,9 +525,18 @@ export function RealStepHost({
   const reads = usePlanReads({ plan, setPlan, loaded, today, setToday, timezone, decision })
   const { ticks, oneThing } = reads
 
+  // On the new versions, "Write the goals for X" from an area sheet in Your 10s is a round trip for that one area: the
+  // goals open with a way back to the same sheet, and nothing else of the Experiences step comes with it (his note of
+  // 4 Dec, point 3). `/plan` and the Old version move to the Experiences step, as today.
+  const roundTrip = !!sequence && !sequence.whole
   const openAreaGoals = useCallback((areaId: string) => {
+    if (roundTrip && live.current.stepId === "now") {
+      const label = plan.areas.find((a) => a.id === areaId)?.label ?? "this area"
+      goTo({ tab: "milestones", areaId }, { label: `Goals for ${label}`, tickId: null, back: "now", backArea: areaId, fromLabel: `From ${TAB_LABELS.now}`, backLabel: `Back to ${TAB_LABELS.now}` })
+      return
+    }
     queue((d) => { d.touched = true; d.tab = "milestones"; d.q = { area: areaId, goal: null, routine: d.q.routine } })
-  }, [queue])
+  }, [queue, roundTrip, goTo, plan.areas])
   const openAreaRating = useCallback((areaId: string) => {
     queue((d) => { d.touched = true; d.tab = "now"; d.q = { area: areaId, goal: null, routine: d.q.routine } })
   }, [queue])
@@ -562,6 +599,8 @@ export function RealStepHost({
   const ribbon = errand ? (
     <ErrandRibbon
       label={errand.label}
+      from={errand.fromLabel}
+      back={errand.backLabel}
       done={errand.tickId ? stepTick(plan, day, errand.tickId, ticks).done : null}
       onTick={() => {
         const id = errand.tickId
@@ -597,6 +636,8 @@ export function RealStepHost({
     setOpenRoutineId,
     openAreaGoals,
     openAreaRating,
+    newVersion: !!sequence && !sequence.whole,
+    areaAsks: sequence && !sequence.whole ? asksOf(areaQuestionsOfPlan(plan)) : undefined,
     openGoalFromToday,
     errand,
     ribbon,
@@ -693,6 +734,7 @@ function RealStepDialogs() {
           onClose={() => (r.errand ? r.endErrand(true) : r.setNowAreaId(null))}
           section={r.areaSection}
           onSection={r.setAreaSection}
+          asks={r.areaAsks}
         />
       )}
       {goalArea && (
@@ -713,6 +755,8 @@ function RealStepDialogs() {
           onGoToRating={r.openAreaRating}
           banner={r.ribbon}
           onClose={() => {
+            // On a round trip from Your 10s the goal card is part of the trip: closing it shows that area's goals again.
+            if (r.errand?.backArea) return r.setNowGoalId(null)
             if (r.errand) return r.endErrand(true)
             r.setPlanAreaId(null)
             r.setNowGoalId(null)

@@ -28,7 +28,7 @@ import { Fragment, useState } from "react"
 import { useDeeperPrompts } from "./deeperPrompts"
 import { Plus, X } from "lucide-react"
 import type { NorthStarTabId, NsPlan } from "@/src/goals/types"
-import { FOCUS_COPY } from "@/src/goals/data/northStar"
+import { FOCUS_COPY, withAreaCount } from "@/src/goals/data/northStar"
 import { SEASON_AREA_LIMIT } from "@/src/goals/data/northStarGuide"
 import { areaReview, wheelRatings } from "@/src/goals/northStarService"
 import { AreaWheel } from "./AreaWheel"
@@ -59,6 +59,7 @@ export function FocusTab({
   hideNext = false,
   oneThing,
   section,
+  sayAreaCount = false,
 }: {
   plan: NsPlan
   today: string
@@ -71,7 +72,10 @@ export function FocusTab({
   oneThing: string | null
   /** Draw only one section of the step (`/plan/new`'s split screens); absent = the whole step, as `/plan` draws it. */
   section?: "season.areas" | "season.order"
+  /** `/plan/new`: lines that say "twelve" say the number of areas the plan has. Absent = word for word as `/plan`. */
+  sayAreaCount?: boolean
 }) {
+  const count = (line: string) => (sayAreaCount ? withAreaCount(line, plan.areas.length) : line)
   const show = (id: string) => showSection(section, id)
   const [adding, setAdding] = useState("")
   const ratings = wheelRatings(plan, today)
@@ -81,7 +85,7 @@ export function FocusTab({
 
   return (
     <div className="space-y-5">
-      {show("season.areas") && <p className="text-[12.5px] text-zinc-400 leading-relaxed">{FOCUS_COPY.intro}</p>}
+      {show("season.areas") && <p className="text-[12.5px] text-zinc-400 leading-relaxed">{count(FOCUS_COPY.intro)}</p>}
 
       {/* ------------------------------------------------------ the areas */}
       {show("season.areas") && <section className="rounded-2xl border border-white/10 bg-white/[0.02] px-5 py-4">
@@ -179,7 +183,7 @@ export function FocusTab({
           <p className="text-[11px] text-amber-200/80 mt-2.5 leading-relaxed">{FOCUS_COPY.areasTooMany}</p>
         )}
         <p className="text-[11px] text-zinc-500 mt-2.5">
-          {picked.length === 0 ? FOCUS_COPY.areasNone : FOCUS_COPY.areasPicked(picked.length)}
+          {picked.length === 0 ? count(FOCUS_COPY.areasNone) : FOCUS_COPY.areasPicked(picked.length)}
         </p>
       </section>}
 

@@ -18,7 +18,7 @@ import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { BUILD_STEPS, TAB_LABELS, USE_STEPS } from "@/src/goals/data/northStar"
 import { planHomeHref } from "@/src/goals/planSteps/planRoutes"
-import { isDeepen, navLabel, stepOrder, walkPartsOf, nextScreen, prevScreen, screenRoute, screensForStep, type Screen, type Sequence } from "@/src/goals/planSteps/planSequences"
+import { isDeepen, navLabel, screenById, stepOrder, walkPartsOf, nextScreen, prevScreen, screenRoute, screensForStep, type Screen, type Sequence } from "@/src/goals/planSteps/planSequences"
 import { SECTION_TITLES } from "@/src/goals/planSteps/sectionTitles"
 import type { SectionId } from "@/src/goals/planSteps/planSections"
 import * as ns from "@/src/goals/northStarService"
@@ -34,10 +34,12 @@ import { PlanReadBack } from "../north-star/PlanReadBack"
 import { PlanStepNav } from "../north-star/PlanStepNav"
 import { usePlanNew } from "./PlanNewContext"
 import { useRealStep } from "./RealStep"
+import { useDeepenWalk } from "./deepenWalk"
+import { markStartOld } from "@/src/goals/planStore/usePlanStore"
 
 export function RealShell({ children, seq }: { children: ReactNode; seq?: Sequence }) {
   const r = useRealStep()
-  const { store } = usePlanNew()
+  const { store, account } = usePlanNew()
   const { plan, stepId: tab, planPct, nsAccount, numbers } = r
   const inUse = planInUse(plan)
   const siteBar = USE_STEPS.includes(tab)
@@ -76,6 +78,7 @@ export function RealShell({ children, seq }: { children: ReactNode; seq?: Sequen
     clearDialogs()
     try {
       await store.flush()
+      if (seq?.whole) markStartOld()
       const res = await fetch("/api/plan-sandbox/reset", { method: "POST" })
       if (!res.ok) throw new Error("not reset")
       window.location.assign(`${ROUTES.planNew}/star`)
@@ -113,8 +116,29 @@ export function RealShell({ children, seq }: { children: ReactNode; seq?: Sequen
   // "See it all" draws the whole step, so Back and Next leave it: before its first part, after its last.
   const prev = screen && seq ? prevScreen(seq, r.seeAll && parts.length ? parts[0] : screen) : undefined
   const next = screen && seq ? nextScreen(seq, r.seeAll && parts.length ? parts[parts.length - 1] : screen) : undefined
-  const navPrev = screen && seq ? (prev ? { label: navLabel(seq, screen, prev), onGo: go(prev) } : null) : undefined
-  const navNext = screen && seq ? (next ? { label: navLabel(seq, screen, next), onGo: go(next) } : null) : undefined
+  let navPrev = screen && seq ? (prev ? { label: navLabel(seq, screen, prev), onGo: go(prev) } : null) : undefined
+  let navNext = screen && seq ? (next ? { label: navLabel(seq, screen, next), onGo: go(next) } : null) : undefined
+  // A Deepen screen reached by a jump, not from the Deepen list: Back returns to the path screen that was left, and Next
+  // walks nowhere, because the Deepen list was never part of this walk (his note of 4 Dec, point 4).
+  const onDeepen = !!screen && !!seq && isDeepen(seq, screen)
+  const walk = useDeepenWalk(account, screen?.id ?? null, !!screen && !!seq && !onDeepen)
+  const jumped = onDeepen && walk.known && !walk.viaDeepen
+  if (onDeepen && !walk.known) {
+    // Until it is known how the person got here, no way on is offered, so nothing appears and then moves.
+    navPrev = null
+    navNext = null
+  } else if (jumped && seq && screen) {
+    const back = walk.lastPath ? screenById(seq, walk.lastPath) : null
+    // With no path screen to return to (a saved link, a new tab), Back goes to the plan home.
+    navPrev = back ? { label: navLabel(seq, screen, back), onGo: go(back) } : { label: "Plan home", onGo: () => r.router.push(planHomeHref()) }
+    navNext = null
+  }
+  // On a round trip from Your 10s (one area's goals), both buttons lead back to the area sheet that was left.
+  if (r.errand?.backArea && tab === "milestones" && screen && seq) {
+    const home = { label: r.errand.backLabel ?? TAB_LABELS.now, onGo: () => r.endErrand(true) }
+    navPrev = home
+    navNext = null
+  }
   const partIndex = screen ? parts.findIndex((p) => p.id === screen.id) : -1
 
   const nav = (
@@ -169,7 +193,7 @@ export function RealShell({ children, seq }: { children: ReactNode; seq?: Sequen
           onPick={(id) => r.setTab(id)}
           order={seq ? stepOrder(seq) : undefined}
         />
-        {screen && seq && isDeepen(seq, screen) && (
+        {screen && seq && onDeepen && walk.known && walk.viaDeepen && (
           <Link href={`${planHomeHref()}#deepen`} className="mb-3 inline-flex min-h-11 items-center text-[12px] text-primary underline decoration-dotted underline-offset-2" data-testid="back-to-deepen">
             Back to the Deepen list
           </Link>
@@ -190,7 +214,8 @@ export function RealShell({ children, seq }: { children: ReactNode; seq?: Sequen
           </div>
         )}
         {children}
-        <PlanTodos plan={plan} tab={tab} loaded={store.loaded} today={r.today} todos={numbers.chips} onGo={(t, section, areaId) => (areaId ? r.goTo({ tab: t, areaId }) : r.setTab(t, section))} />
+        {/* Not under the north star on the new versions: "remove the 'still to fill in' part of this page" (his note of 4 Dec, point 1). */}
+        {!(seq && !seq.whole && tab === "star") && <PlanTodos plan={plan} tab={tab} loaded={store.loaded} today={r.today} todos={numbers.chips} onGo={(t, section, areaId) => (areaId ? r.goTo({ tab: t, areaId }) : r.setTab(t, section))} />}
         <PlanReadBack plan={plan} loaded={store.loaded} today={r.today} />
       </div>
       {!siteBar && nav}

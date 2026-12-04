@@ -74,11 +74,20 @@ it is written; the season counts as started once any answer is written; values n
 - **Phase 7b** ("Old"): live 2026-11-26 (ebc1a0de). First on the switcher: today's 12 steps in today's order, every
   page whole, today's own numbers and chips, each step's own Next button. A test compares all 12 steps with
   `/plan/sandbox` line by line. V1 stays the default.
+- **Round 2** (his notes of 2026-12-04, built the same day on branch `plan-remake`): Old's "Start as new" starts with
+  today's 12 areas (the copy itself had the 8 new areas, which is why Old showed 8; "Recopy my plan" brings his real 12);
+  north star screens on V1-V3 lose "Still to fill in" and get a one-question-at-a-time helper; "Write the goals for X"
+  from Your 10s is a round trip for that one area; "Back to the Deepen list" only after a walk that began on that list;
+  a foldable panel says what each choice changes, with a compare table; a new choice: 4, 3 or 2 questions per area
+  (values later). "Where to start" is real: step 3 of `/plan` since 2026-08-19. Copy before round 2:
+  `~/dg-backups/copy-space-2026-12-04/` (36 rows).
 - Nothing here is "done" until he says so.
 
 ## Open
 
-- **Waiting on him:** which order (Old, V1, V2, V3) and which sorter (S1, S2, S3) he prefers, after trying them.
+- **Waiting on him:** which order (Old, V1, V2, V3), which sorter (S1, S2, S3) and how many area questions (4, 3, 2)
+  he prefers, after trying them. Whether goals may be written for an area before its 10 (round 2 only steers the round
+  trip back to Your 10s; the Experiences step still lets any area be opened).
 - **Known gaps:** Black Box links on `/plan/new` still go to the real `/plan/quit-vice` (its record is shared browser
   storage, so mounting it would touch his real record). "Plan my week" has no frame yet. Old step numbers in real
   words ("change it at step 3") and the placeholder chip "Area and date" wait for Phase 8. The 0–10 buttons are 24 px
