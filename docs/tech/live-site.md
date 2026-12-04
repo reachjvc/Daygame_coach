@@ -1,0 +1,24 @@
+# The live site and the servers on his PC
+
+## The live site
+
+- Vercel, from main: https://10kdaysclub.com (also https://daygame-coach.vercel.app). Database and login: Supabase.
+- Vercel Pro ($20/month), because the site sells coaching: "As it looks now, i will buy vercel pro" (2026-11-28). He buys it himself.
+- What is live: `https://10kdaysclub.com/api/healthz` gives `buildId`. Compare with `git rev-parse origin/main`.
+- After each production deploy `.github/workflows/live-check.yml` opens the public pages, read-only.
+- Crashes: `npx tsx scripts/list-errors.ts --hours 24` (table `error_reports`, kept 30 days, no typed text or emails).
+- Notifications ring from one database clock, `notifications-clock`, every minute. Stop all: `select cron.unschedule('notifications-clock');`
+  (deletes nothing). Start: `select cron.schedule('notifications-clock', '* * * * *', 'select public.notifications_clock_tick()');`.
+- Every address the app is served on must be on Supabase's redirect allow-list, or sign-up and password reset break.
+- Never run the rollbacks `20261030120000_thought_frequencies.down.sql` or `20261030130000_thoughts_clock.down.sql`:
+  they drop tables the Time Log needs. (Claude)
+- Account names and the database id: private notes only.
+
+## Servers on his PC
+
+- His dev server on :3000 is the user service `daygame-dev` (`systemctl --user restart daygame-dev`), on the LIVE database.
+  `npm run dev` as well makes a second one on :3001, also live. For anything that saves, run your own server on the test stack.
+- Timer `daygame-deploy` (every minute) runs the newest main's Docker image at https://localhost, also on the LIVE database.
+  He keeps it: "i dont see the problem in something running on my localhost" (2026-11-28). CI builds the image on each push to
+  main (`image-staging`). The Supabase URL and anon key are baked into each image.
+- Not in use: the production-server half of `infra/` (Hetzner). Old runbook: `git show 18efdb10:infra/RUNBOOK.md`.

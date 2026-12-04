@@ -1,0 +1,83 @@
+# Review pages: how every page for him is built
+
+Anything for him to look at goes on an artifact page, never a local path. Publish, put the link at the end of the
+final message, never call Artifact `open` (main.md, "His screen"). He looks on his phone, often during cardio.
+
+## On every page
+- "Use well-designed artifacts to show your work. Keep them concise. Allow a thumbs up and a note for every piece of
+  the artifact that can be judged." (CLAUDE.md; "always use artifacts; notes save by themselves", 2026-11-18)
+- Both levels: "Make it a rule for artifacts that i need to be able to leave comments at both the larger pieces, and
+  the individual pieces" (2026-12-03). A group gets a note box, and so does each line in it.
+- Every line Claude wrote gets a 👍 and a note box too, framing lines included: "i am not allowed to make a note on the
+  'what the viewer gets', which is your wording and incorrect to me" (2026-12-02).
+- He writes, he does not speak: "i cannot do script desks where i speak it out, but i can write things" (2026-12-04).
+  Pages take typed notes, 👍 and picks; never ask for a spoken or recorded take. Filming for reels is separate.
+- Useless, not long, tires him: "it is just too much for me to read all that stuff, if it feels uselss. This does not
+  mean that it is too much to look at 30 things that felt useful" (BW1-3, 2026-11-30); "you tend to show me too much"
+  (2026-11-20). Only his calls go on his page (taste, his story, his life, money, filming); checking Claude's own
+  wording is Claude's job (he found it "weird", 2026-11-30). Never read his notes back in Claude's words (PF1-13).
+- Show, don't tell: "I cannot really judge anything in just text here, with no clips" (CJ1-17). Names with a link; a
+  sound as its own short clip; show only the part that differs between options. The exception is a full script,
+  which he reads.
+- Steps he can count, plain names, seconds visible: "i like that there are now steps, etc., which gamifies it"
+  (CJ1-4); "these names are insane to me" (q2-v1); "never call them 'her' or so again, keep it easy to understand"
+  (CN1-4); "let me see the seconds clearly".
+- When something changed, it is the first thing he chooses on; few steps, but always show the original we copy: "lets
+  keep a habit of not making too many steps, but still showing the original thing we're trying to make ours" (TL3-2).
+  A round page shows the current and the last version, and the thing we copy (RD1-6).
+- On a page where he checks Claude's work: the whole context, a small sample to grade, then Claude's own doubt marks:
+  "theres a difference between something being wrong, and something being wrong that you knew with high likelihood
+  would be wrong" (2026-11-21).
+- A "how done" score is 1-10: "Let all these 'how done' be from 1-10" (SM1-12); 20-100 was too coarse (R18-4).
+- Decision pages: he answers the most in one sweep; think steps ahead (his ask).
+- Don't ask him to vote on the same thing twice: "why am i voting this here too?" (R13-2).
+- Never republish a page while he works on it: it "reset what i was doing" (loop 3).
+
+## Script view: any text he reviews (permanent rule)
+"Permanent rule, never remove it in a cleanup" (CLAUDE.md, 2026-12-04). An email, a script, a content piece:
+- One box, titles and all, exactly as the end user sees it. He scrolls down through it.
+- Left of each part: a label saying what it is ("hook", "preview", "reply").
+- He can select any words and add a note or a rewrite; saved highlights stay visible.
+- Right of each part (under it on a phone): its variants (10 when he asks for options), Claude's information (e.g.
+  which original line it replaced, his DQ2-3 ask), a 👍 and a note box.
+- Never split the piece into separate cards or steps. (Also his: "i need to see it ALL in one long form" SN9-3; line by
+  line felt "kind of awful" SB1-16.)
+
+## Usable before he sees it (his OK, 2026-12-03, after "your artifact must also be bugged ... badly made")
+1. One page, one job: a user-flow prototype is not also a review desk; choices sit in yellow "Your choice" boxes under
+   their screen; never hidden modes, strips or card stacks.
+2. Everything he must judge is visible by scrolling; options side by side, not one at a time.
+3. Back goes where expected; a reload never moves him; a visible "Start from the beginning".
+4. Nothing looks chosen before he chooses: "never anything preselected" (2026-12-02). Claude's draft or pick may be
+   labelled as Claude's, never highlighted or ticked.
+5. Claude walks it at phone size and looks at every screenshot, then a fresh agent with no source code uses it like
+   him (phone and laptop, Back, reload, every choice). Fix every real finding, then send.
+- Let him see a tool as intended, start to finish: "make the changes, and let me see the tools as you've intended it
+  from start to finish" (2026-12-01). Combined picks are shown as a user would see them, with a way to swap to the
+  other views, or the page says plainly "this is a test page only" (2026-12-02).
+- Live screens: "make a page where i can look at it, as if it was both on browser and phone, swapping around"
+  (2026-11-30).
+
+## Versions on one link
+- "all artifacts on the same thing, now progress in versions, where on the very top, i can pick between version XYZ -
+  so that i can go back." (2026-12-04). One artifact URL per job; each round is a new version on it.
+- Each new round: his notes built into the version, then Claude's suggestions as variants (his 4 Dec ask: part 1 =
+  the current flow, part 2 = variants of his new ideas).
+- Fact: kit `~/.cache/daygame-research/celeb-reels/code/verkit.py`. Freeze the version he marked (Artifact read →
+  saved full HTML) before rebuilding. One db for all versions, so his notes stay. The picker opens on the newest
+  (see Q6 in main.md on which version a round builds on). `--keep` adds his "Keep in mind" list (db `keep/<id>`);
+  Claude seeds it with ArtifactData after publishing, never in the HTML.
+
+## Kit facts (how the 👍 and notes work)
+- Kit: `noteskit.js` + `noteskit.css` in the same folder; blocks marked `data-nk="<key>"`. Test with a fake
+  `window.claude.use` store, including a failed save, before publishing.
+- 👍: one tap, toggles, filled green "Liked", saved at once. Note box saves itself while he types (~1 s), no Save
+  button; notes append `[{text, at}]`, never overwrite; badge: "Not saved yet" / "Saving…" / "✓ Saved <time> · N
+  notes" / red error that keeps his text; earlier notes listed under the box, newest first. On a video, a note is
+  pinned to its second; an unclear note gets two versions; last round's notes are ticked off (his 👍 r-page).
+- Key = section prefix + item id or a hash of the text; never "/" in a key (it makes a collection; the save fails).
+  Keep old keys across rounds so earlier notes carry over.
+- Media: copy the page folder to the scratchpad and publish with `root` + the db capability; audio .mp3/.wav/.ogg
+  (.m4a is refused); a db page gets no thumbnail; images as base64 inside the page (relative paths did not show for
+  him); small side-by-side videos: no native controls, a 44 px Play button and a seconds counter.
+- A reel page with sound or video publishes only after `run_checks.py` passes (doc 7, content kits).

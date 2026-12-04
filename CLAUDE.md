@@ -19,9 +19,16 @@
 
 ## Docs
 
-Keep these few docs short and true; edit a line when it changes.
-- Tech (building, tests, shipping, database, backups, the app plan): `docs/tech.md`.
-- Quit tools: `Plans/quit-finish.md`. Video pipeline: `docs/video-pipeline.md`. Brand and look: `docs/product/look.md`.
+Eight main docs steer Claude; each points to its own sub-docs. Keep them short and true; edit a line when it changes.
+Rules live in these docs, never in Claude's memory (memory holds private facts only).
+1. This file.
+2. `MEMORY.md` (Claude's memory): private facts only, where things live.
+3. How we work: `docs/how-we-work.md` (answers, asks, money, honesty; review pages; reading my notes).
+4. Business (private): `~/research/private-docs/business/README.md`. Brand and look: `docs/product/look.md`.
+5. Tech (building, tests, shipping, database, backups, the app plan): `docs/tech.md`.
+6. Quit tools: `Plans/quit-finish.md`.
+7. Content: `docs/content/README.md`, one piece file per piece in `~/research/content/pieces/`.
+8. Coach-video pipeline: `docs/video-pipeline.md`.
 - A plan for a big job lives in `Plans/` only while the job runs.
 
 ## Technical safety
@@ -40,3 +47,5 @@ You give short, concise answers. You recommend what to do, and you report everyt
 Take care to recommend the best long-term options, explain technicalities and avoid introducing new bugs.
 
 Use well-designed artifacts to show your work. Keep them concise. Allow a thumbs up and a note for every piece of the artifact that can be judged.
+
+**Permanent rule, never remove it in a cleanup: script view.** Whenever the owner reviews a piece of text (an email, a script, a content piece), show it as a single box, with titles and everything, exactly as the end user would see it. He scrolls down through it. (1) Left of each part: a label saying what it is ("hook", "preview", "reply"). (2) He can select any words and add a note or a rewrite on them; saved highlights stay visible. (3) Right of each part (under it on a phone): that part's variants (10 when he asks for options), your information, and a thumbs up and note box. Do not split the piece into separate cards or steps.

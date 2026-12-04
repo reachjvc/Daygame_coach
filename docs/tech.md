@@ -1,112 +1,120 @@
 # Tech: build, test, ship, keep the data safe
 
-For Claude sessions. Keep all replies to him short and non-technical. His CLAUDE.md ("Technical safety") comes first.
-Rules for one folder live in `.claude/rules/` (they load by themselves when you touch that folder) and are not repeated here:
-tests in `testing.md`, database code in `database.md`, screens in `ui.md`, plans in `plans.md`, "done" in `finished-work.md`.
+For Claude sessions. His CLAUDE.md ("Technical safety") comes first. Read this before coding.
+Lines marked (Claude) are Claude's engineering safety rules; lines with a date in quotes are his.
 
-## 1. How a change reaches the live site
+Sub-docs. The ones with `paths:` load by themselves when you touch those folders (`.claude/rules/`):
+- `database.md`: database code (`src/db/**`, `supabase/**`).
+- `testing.md`: every test rule (`tests/**`).
+- `ui.md`: screens, look rules R1-R5 (`src/**/components/**`, `app/**`).
+- `finished-work.md`: before calling work done (`src/`, `app/`, `Plans/`, `supabase/`, `components/`).
+- `data.md`: bulk-generated data and the old pipeline (replaces `generated-data.md` + `pipeline.md`).
+- `plans.md`: writing plans (`Plans/**`).
+- `docs/tech/live-site.md` (no auto-load): the live site, deploy checks, the servers on his PC.
+- `timelog.md`: the Time Log's safety nets and his Time Log rules (`src/timetrack/**`, `tests/e2e/timelog-guard/**`).
+- Older code comments that say "docs/tech.md section 6" mean the Time Log (`timelog.md`); "section 2" in a test
+  comment means the test-database traps (`testing.md`). The Time Log guard files are locked, so their comments stay.
+- Private, outside the repo: `~/research/private-docs/tech/machine-and-accounts.md` (his PC, accounts, secrets paths)
+  and `~/research/private-docs/tech/weak-spots.md`.
+
+## 1. Safety goals (his CLAUDE.md)
+
+- "There are some safety items we still need to finalize, like database backups, user token limits, RLS and more."
+  Where each stands: backups, section 5; RLS, section 4; AI spend per user is capped by one guard (`src/api_ai/aiGuard.ts`).
+- "Tests never write to the live database (it holds my real data). Reading it is fine; writes go to the test database."
+- "Never loosen GitHub's protection on `main` or its required checks ("CI passed", "E2E passed")."
+- "Next.js here is newer than your training. Read the matching guide in `node_modules/next/dist/docs/` before writing Next.js code."
+- Raise engineering health without being asked: test and build time, cost, backups, errors. He cannot know to ask. (Claude)
+
+## 2. How a change reaches the live site
 
 There is one way: `node scripts/ship.mjs`, run from your own branch.
 - It puts your commits on top of the newest main, on a `ship-*` branch, and waits for "CI passed" and "E2E passed".
-- Both green: main moves to exactly that commit, and Vercel puts main live. Red: main stays as it was.
-- GitHub refuses every other push to main, his account included. Never loosen that.
-- Only a full run is named "E2E passed" (main, beta, ship-*, a dispatch without `grep`). A plain branch push is named "E2E quick passed", so it can never stand in for the full suite.
-- A red test is fixed, or its change is reverted. Never skipped.
-- Ship without asking. Commit everything you write in the same turn, plans too ("everything should be committed, always", 2026-11-20).
-- Before shipping: `node scripts/typecheck-ratchet.mjs` and `npm run lint:ratchet`. The pre-commit hook runs the related unit tests and lints the staged files. The pre-push hook scans for secrets (gitleaks) and refuses the push if gitleaks is missing. The repo is public. Claude Code hooks (`.claude/settings.json`): on session start, a checkout sync and the main-status line; before an Artifact publish, the reel gate (`scripts/content/reel-gate.mjs`, see `docs/content/kits/README.md`).
-- Models: "make sure that you end up using lesser models for the execution, and big models for the planning phase itself" (his, 2026-11-18).
+  Both green: main moves to that commit and Vercel puts it live. Red: main stays as it was.
+- GitHub refuses every other push to main, his account included.
+- Only a full run is named "E2E passed". A plain branch push is "E2E quick passed" and never stands in for it.
+- A red test is fixed, or its change is reverted. Never skipped. (Claude)
+- "everything should be committed, always" (2026-11-20): commit everything you write in the same turn, plans too, and ship without asking.
+- Never weaken a gate to get a commit through; ask instead. (Claude)
+- Before shipping: `node scripts/typecheck-ratchet.mjs` and `npm run lint:ratchet`. The pre-commit hook runs the related
+  unit tests and lints staged files. The pre-push hook runs gitleaks and refuses the push if gitleaks is missing.
+- The repo is public, and stays public: "we cannot make the repo private due to costs" (2026-11-28). Commit messages say what
+  was added, never what was open. No source quotes, links or private data in any file or commit. (Claude)
+- Commits keep the `Co-Authored-By` line. The old idea of dropping it (originality D11) only mattered for a private repo. (Claude)
 
-Working in the shared folder:
-- Several sessions use the same checkout at once, and its local main can be out of date. Build on your own branch in a git worktree from GitHub's main (`git fetch origin && git worktree add -b <b> <dir> origin/main`, then symlink `node_modules`). An old worktree holds the docs of its own commit: rebase it on `origin/main` before you read its rules.
+Working in the shared folder (Claude):
+- Several sessions share one checkout; its local main can be old. Build on your own branch in a worktree from GitHub's main:
+  `git fetch origin && git worktree add -b <b> <dir> origin/main`, then symlink `node_modules`.
+  Multi-hour worktrees go in `~/.cache/daygame-research/<topic>/`, never `/tmp` (a crash wiped `/tmp` on 2026-11-10).
+- An old worktree holds the docs of its own commit: rebase it on `origin/main` before you read its rules.
 - In the shared folder commit with `git commit --only <paths>`. Never `git add -A`, never `git stash`.
-- A doc other chats are also editing is never a reason to skip a change he asked for. Add your own lines; never remove or rewrite another chat's lines.
-- Never `git worktree remove --force` before checking that its last commit landed.
+- Clean up only your own branches and worktrees, once their commits are on main: `git branch -d` (never `-D`), then
+  `git worktree prune`. Never `git worktree remove --force` before checking that its last commit landed.
 
-## 2. Traps that cost real time before
+Claude Code setup (`.claude/settings.json`): on session start `scripts/ci/sync-checkout.sh` and `scripts/ci/main-status.mjs`
+(red workflows on main); before an Artifact publish `scripts/content/reel-gate.mjs`. Denied: `.env*`, `git reset --hard`,
+`git clean`, force push, `supabase db reset`.
 
-Shipping:
-- Vercel's deploy limit: about 60 pushes in a day gave "retry in 24 hours". Batch commits. If it comes back, `vercel ls daygame-coach`: rows of 20-second "Error" deploys mean a CLI loop is running somewhere.
-- Late deploy: a push without a Vercel status can go live late, over newer code (rollback on 2026-11-09). After "live", check healthz again later. If its buildId is older than main, redeploy main.
-- Known flaky test: `tests/e2e/audit-ping.spec.ts` F12 (Log Out inside the Undo time) seeds an answer 1 h back on the real clock, so it fails between 00:00 and 01:00 UTC and blocks every ship in that hour.
+## 3. Traps that cost real time before (Claude)
 
-Test database and dev servers:
-- One shared test database (Docker stack `supabase_db_daygame-tests`) for every checkout. `test-stack.mjs up`, or the integration config, run from a new worktree can rebuild it under other sessions' runs.
-- Its base is `tests/db/baseline.sql` (stamped 20261110130000) plus the newer migrations; the migration history cannot be replayed from nothing (`supabase db reset` fails). Refresh the base with `scripts/db/baseline.sh` once production has newer migrations (`--check` shows drift). Never hand-write a test schema: one once hid a feature that never saved.
-- A migration older than the baseline stamp is skipped by the test stack unless it is named in `OLDER_NOT_YET_LIVE` in `scripts/db/test-stack.mjs` (`test-stack.mjs plan` lists what is built on top). The two listed there went live on 2026-11-28: remove them when the baseline is next refreshed.
-- To test a new migration: `docker exec -i supabase_db_daygame-tests psql -U postgres -v ON_ERROR_STOP=1 < file`, then run a copy of the integration config without its `globalSetup` line, with `TEST_STACK_ENV` set.
-- A test acts as if your migration is missing: check the column with psql, delete `tests/db/supabase/.temp/assembled.sha256`, then `node scripts/db/test-stack.mjs up`.
-- The app from a worktree: `next dev --webpack -p <port>` with `NEXT_DIST_DIR=.next-<name>` (Turbopack panics on a symlinked `node_modules`). Give it the test stack's keys (`node scripts/db/test-stack.mjs env`), never `.env.local`: that is the live database.
-- Playwright beside a dev server: set `E2E_STACK_ENV` and `PW_BASE_URL`, use your own `--output` and `--workers=1`. Check the port is free first.
-- The service worker (offline Time Log) runs only in a production build: `npm run build && npx next start -p 3200`.
-- To look at the Time Log without his data: signed out, cookies cleared, `localhost:3000/test/toggl`. Sync answers 401; the data stays in that browser.
-
-Shell:
-- Never `pkill -f <pattern>`: it kills your own shell. Kill by PID.
+- Vercel's deploy limit: about 60 pushes a day gave "retry in 24 hours". Batch commits. If it returns, `vercel ls daygame-coach`:
+  rows of 20-second "Error" deploys mean a CLI loop runs somewhere.
+- Late deploy: a push without a Vercel status can go live late, over newer code. After "live", check healthz again later;
+  if its buildId is older than main, redeploy main.
+- Known flaky test: `tests/e2e/audit-ping.spec.ts` F12 fails between 00:00 and 01:00 UTC and blocks every ship in that hour.
+- Never `pkill -f <pattern>`: it kills your own shell. Kill by PID, wait on a PID.
 - `/security-review` fails here (no `origin/HEAD`). Run the review through a subagent on `<start>..HEAD`.
-
-## 3. Tests
-
-All test rules: `.claude/rules/testing.md` (it loads by itself when you touch `tests/`; read it before writing any test).
+- Test database and dev-server traps: `testing.md`.
 
 ## 4. The live database
 
-Supabase, Free plan. It holds his real data and every user's: sex life, addiction, health and mood, special-category data under EU law (GDPR Article 9). Rules for database code: `.claude/rules/database.md`.
-- Reading is fine: `npx supabase db query --remote --read-only "<select>"`, from a linked scratch folder (the checkout is not linked). SELECT only. Never add `--yes`: it runs the statement with full write rights.
-- Two CLIs: `npx supabase` fetches 3.x, where `--remote` replaced `--linked`; the installed `~/.local/bin/supabase` is 2.120.0 (uses `--linked`). The backup scripts and the GitHub backup job need 2.120.0: don't upgrade it until they are changed.
-- Never run `supabase projects api-keys` (it prints the service key) and never open `.env.local` (it holds service keys).
-- Never add `net` or `extensions` to the exposed schemas in the Supabase dashboard. The `net` queue briefly holds the notification clock's secret.
+Supabase, Free plan. It holds his real data and every user's: sex life, addiction, health and mood. That is special-category
+data under EU law (GDPR Article 9). Code rules: `database.md`.
+- Reading is fine: `npx supabase db query --remote --read-only "<select>"`, from a linked scratch folder (the checkout is
+  not linked). SELECT only. Never add `--yes`: it runs the statement with full write rights.
+- Two CLIs: `npx supabase` is 3.x (`--remote`); the installed `~/.local/bin/supabase` is 2.120.0 (`--linked`). The backup
+  scripts and the GitHub backup job need 2.120.0: do not upgrade it until they change.
+- Never run `supabase projects api-keys`, never open `.env.local`: both show service keys.
+- Never add `net` or `extensions` to the exposed schemas in the Supabase dashboard.
 - No password, passphrase or private key passes through a Claude session. Never take his passwords.
-- True now (checked 2026-11-26): RLS is on for all 98 public tables in the production schema copy (`tests/db/baseline.sql`, 10 Nov), and in every newer migration that makes a table.
-- Known weak spots and their status: Claude's private notes (`~/research/tech-private/`), never in this public repo.
+- RLS is on for all 98 public tables in the production schema copy and in every newer migration that makes a table (checked 2026-11-26).
+- Known weak spots: Claude's private notes only, never this repo. (Claude)
 
 ## 5. Backups
 
-True now (checked on disk 2026-11-26):
 - Supabase's Free plan makes no backups.
-- One nightly job on his PC at 03:00 (`plan-backup.timer`, `scripts/backup/plan-backup.sh`) copies the life-plan tables only, encrypted, to the PC and OneDrive. It failed on 18 Nov and 24 Nov; a failure goes only to its log, so nobody is told. Nothing is ever deleted (his answer; auto-delete removed in a7ee20e7).
-- Time Log only, by hand: `npx tsx scripts/backup-timetrack.ts`. Put back: `scripts/restore-timetrack.ts` (dry run unless `--confirm`, never deletes, but overwrites every live row the file holds, so an old file undoes later edits). Try restores on the test database only.
-- Everything else has no copy yet, except old one-off dumps on his PC.
-- Content text files (his notes, reel briefs, content research; text only, no video, keys or passwords): copied each night at 03:30 by `content-backup.timer` on his PC into the private GitHub repo `content-notes-private` (his yes 2026-11-30). The script and what it copies: `~/content-backup/backup.sh`. Failures go only to `~/.content-backup.log`.
+- Nightly 03:00 on his PC: `plan-backup.timer` (`scripts/backup/plan-backup.sh`) copies the life-plan tables, encrypted, to the
+  PC and OneDrive. A failure goes only to its log. Nothing is ever deleted (his answer; auto-delete removed in a7ee20e7).
+- Time Log by hand: `npx tsx scripts/backup-timetrack.ts`. Put back: `scripts/restore-timetrack.ts` (dry run unless `--confirm`;
+  overwrites every live row the file holds). Try restores on the test database only.
+- Content text files: nightly 03:30 `content-backup.timer` copies his notes, briefs and research (text only) to a private
+  GitHub repo (his yes 2026-11-30). Failures go only to its log.
+- Being built, "lets go ahead with the entire plan" (2026-11-26): each night GitHub copies the whole database with a read-only
+  login, proves it row by row and locks it with a key only he holds; his PC keeps a copy and puts one on OneDrive. $0.
+  A failure must reach his phone. Plan and build rules: `Plans/database-backups.md`. When done, delete it and leave 1-3 lines here,
+  including the restore steps (no separate runbook file).
+- Before making any repo private, re-check the GitHub Actions minute budget. (Claude)
 
-Being built (his yes 2026-11-26, "lets go ahead with the entire plan"): each night GitHub copies the whole database with a read-only login, proves the copy row by row, locks it with a key only he holds; his PC keeps a copy and puts one on OneDrive. $0. A failure must reach his phone. Plan and status: `Plans/database-backups.md` (delete it when done, leave 2-3 lines here).
+## 6. The live site and servers on his PC
 
-## 6. Time Log safety nets
+Vercel from main (https://10kdaysclub.com), Supabase for data and login. What is live, crashes, the notifications clock,
+rollbacks never to run, and the two servers on his PC that use the LIVE database: `live-site.md`.
 
-Built 2026-11-27. Report page: https://claude.ai/artifact/7EqXmUoW66a2nLuW5kD3hN. Questions page: https://claude.ai/artifact/2N94W1DoweJ3JYw9yS6Rcf.
-- His goal: the Time Log stops getting worse without him knowing.
-- His bug, in his words (2026-11-28): "it just looks buggy when i reopen it, because it continues for a split second the previous running thing, even if it was closed on another browser/device". Being fixed 2026-11-28.
-- Opening on the right timer (2026-12-02): `/time` reads the account's running timer on the server (`src/timetrack/openingProof.ts`). When this browser's saved copy is exactly it (same entry, start, name, project, billable, read under 10 s ago), the first picture has no "Checking…". Any difference, no proof, or a wake after sleep still says "Checking…" until the account answers (D2, unchanged; Stop is held either way).
-- His rules (2026-11-14): nothing changes on the PC unless it makes the PC better or more like the phone. Pulling an entry's edge away leaves a gap; the neighbour does not stretch (PC too). The phone hides Week view, the money and team reports, Billable, the empty bell, the row ⋮ menu, Team and the footer.
-- What guards it, on every push, inside "E2E passed": `tests/e2e/timelog-guard/` (`stories.spec.ts` = his 10 everyday tasks, Claude's list until he checks it; `phone-pc-differences.spec.ts`; `reopen.spec.ts`; `audit-a1/a2/a3.spec.ts`), CI job `timelog-guard`; screen photos in `tests/e2e/timelog-guard/photos/` (job `timelog-photos`, run only with `bash scripts/timelog-photos.sh`); clock traps in `tests/unit/timetrack/clock-traps/`.
-- A photo that must change on purpose: show him old and new on a page, update (`--update-snapshots`) only after his yes. Never raise the 1% tolerance.
-- Open bugs are `test.fail` lines in those specs (12 as of 2026-11-27); delete the line when its bug is fixed. Older ones (2026-11-19): Back from "Stop at…" leaves the tracker; Pomodoro has no Stop; a past entry that overlaps the running timer counts twice; the home-screen app was never tested.
-- Fix plan from the 2 Dec phone test: `Plans/time-log-fixes.md` (checked against the code and his rules; read his answers on its page first).
-- Test lock (his yes 2026-11-28): changes to these tests need an `Owner-approved:` line quoting his yes. Being built 2026-11-28. Still waiting for his yes: Q3, a Vercel deployment check.
+## 7. The app
 
-## 7. The live site
+The app is "one of the next big priorities" (his CLAUDE.md). Nothing built yet.
+- What it must do (his examples, 2026-09-26): a real installed app; notifications arrive when it is closed; a timer runs
+  "with the screen dark or the phone in a pocket while it keeps counting". Build for the app from the start, so login is not built twice.
+- "I carry an android, app must work for both" (2026-11-28). His Android is the test device.
+- Next step (Claude): a small proposal, for example an Expo app on today's Supabase. The AWS plan was withdrawn on 2026-11-21.
 
-- Runs on Vercel, from main: https://10kdaysclub.com (also https://daygame-coach.vercel.app). Database and login: Supabase.
-- Vercel Pro ($20/month): the free plan is for non-commercial use, and the site sells coaching. He buys it himself ("As it looks now, i will buy vercel pro", 2026-11-28).
-- What is live: `https://10kdaysclub.com/api/healthz` gives `buildId`, the commit. Compare it with `git rev-parse origin/main`.
-- After each production deploy, `.github/workflows/live-check.yml` opens the public pages, read-only.
-- Crashes: `npx tsx scripts/list-errors.ts --hours 24` (table `error_reports`, kept 30 days, no typed text or emails).
-- Notifications ring from one database clock, `notifications-clock`, every minute. Stop all of them now: `select cron.unschedule('notifications-clock');` (deletes nothing). Start again: `select cron.schedule('notifications-clock', '* * * * *', 'select public.notifications_clock_tick()');`.
-- Every address the app is served on must be on Supabase's redirect allow-list, or sign-up and password reset break.
-- Never run the rollbacks `20261030120000_thought_frequencies.down.sql` or `20261030130000_thoughts_clock.down.sql`. They drop tables the Time Log needs.
-- Account names and the database id are in Claude's private notes, not here.
+Role-model library agents follow `scripts/role-models/prompts/_rules.md` (stays with the code). His bar there: "we cannot
+accept anything that could be argued against strongly".
 
-## 8. Servers on his PC
+## Questions for him
 
-- His dev server on :3000 is the user service `daygame-dev` (`systemctl --user restart daygame-dev`). Starting `npm run dev` as well makes a second server on :3001. Both use the LIVE database.
-- A timer (`daygame-deploy`, every minute) runs the newest main's Docker image at https://localhost, also on the LIVE database. He keeps it running (2026-11-28: "i dont see the problem in something running on my localhost"). CI builds that image on every push to main (`image-staging`, repo variable `STAGING_PUBLISH=on`). The Supabase URL and anon key are baked into each image: rotating them needs new GitHub variables and a new image. `tests/unit/infra/*` check the Docker files.
-- Not in use: the production-server half of `infra/` (Hetzner server, DNS, production image). Old runbook: `git show 18efdb10:infra/RUNBOOK.md`.
-
-## 9. The app
-
-His CLAUDE.md: the app is "one of the next big priorities". Nothing built yet.
-- What it must do (his examples, 2026-09-26): a real installed app, not a website that looks like one; notifications arrive when the app is closed; a timer runs "with the screen dark or the phone in a pocket while it keeps counting". Build for the app from the start, so login is not rebuilt twice.
-- Phones: "I carry an android, app must work for both" (2026-11-28). His Android is the test device; iPhone must work too.
-- Next: a small proposal (for example an Expo app on today's Supabase backend). Claude's larger AWS plan was withdrawn on 2026-11-21 (`git show 18efdb10:Plans/platform.md`).
-- The repo stays public: private would end the free GitHub Actions minutes ("we cannot make the repo private due to costs", 2026-11-28).
-</content>
-</invoke>
+1. **Save quit answers to the account (B1).** Asked 2026-11-19, no answer. His XP rule (2 Dec, in Claude's summary in Plans/quit-finish.md): real users always keep their XP, saved with the account in that same table. Recommend yes: one new table. Cost if wrong: a user who changes phone loses his quit date and answers.
+2. **Did you buy Vercel Pro?** You said "As it looks now, i will buy vercel pro" (2026-11-28). No record says it happened. Cost if not: the free plan's terms forbid a site that sells.
+3. **Bot protection plan waits for your yes on O1-O3** (private notes). Recommend: read its one-page summary first. Cost if it waits: sign-up spam and AI cost from bots.
+4. **Time Log: your 10 everyday tasks.** The guard tests use Claude's list "until he checks it". Recommend: tick or fix the list once (5 min). Cost if wrong: the tests guard the wrong things.
+5-6. Two more are in the private `weak-spots.md` (they name live weak spots, so they stay out of the repo).
