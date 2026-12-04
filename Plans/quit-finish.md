@@ -261,15 +261,19 @@ brave warrior named [x]..." (his idea); old answer words kept, the "You believe.
 coaching is not baked into the beliefs; it sits further down or is clickable from somewhere. No video here.
 Next: read his v2 marks (X wording, book voice), then write the whole book.
 
-**0h. Treasure map order (2026-12-04).** His note: a level started from the top, and "What it costs you" was already
-answered. Built in the prototype (not published yet, waits for the flow-bugs session): every place climbs from the
-bottom; "What it costs you" left the map (the campfire price scene is that screen; "Change the amounts" is on Your
-record); order per place: Understand it = Beliefs, Your past attempts, How people quit; Plan it = If-then plan, Your
-quit date, then Soon ones; Get through it = Craving now?, What you'll feel, Today's lesson, Daily check-in; a "Next"
-glow; Get help (all Soon) does not open; top XP level 540. Three attackers found, NOT built, his call: a "Day 1"
-start button (Levels 3-4 show fake day-12 data), a "What will help you" tool (quit aids), if-then has no "when do you
-use" step and can be empty, past attempts starts with three invented tries, the live site keeps its cost tool (ship
-decision), "Next" button at the end of each tool.
+**0h. Treasure map order, then the five open items (2026-12-04).** His note: a level started from the top, and "What it
+costs you" was already answered. Quit Flow v5 (same link): every place climbs from the bottom; "What it costs you" left
+the map (the campfire price scene is that screen; "Change the amounts" is on Your record); a "Next" glow; a place with
+more than 5 tools scrolls. Order: Understand it = Beliefs, Your past attempts, How people quit; Plan it = If-then plan,
+What will help you, Your quit date, then Soon ones; Get through it = Start day 1, Craving now?, What you'll feel,
+Today's lesson, Daily check-in; Stay free = Your record, Had a slip?, Who you are now (Soon); Get help = What helps
+besides apps, Talk to a coach (Soon). His "go ahead and build all of this, grey out what is not there" (4 Dec) built:
+Start day 1 (record, check-in, lesson, slip count from the real day), What will help you and What helps besides apps
+(nicotine only, grey Soon for other addictions; numbers from how.json, quitline numbers checked on CDC and NHS pages),
+"When do you use it?" before the if-then plan, a first-timer path in Your past attempts, an evening check-in, a
+"Next: <tool>" button at the end of each tool. Top XP level follows the open tools (nicotine 660). Not done: the live
+site keeps its cost tool (ship decision); "not yet / a break" answers still change nothing after the date screen.
+No independent review of this build (the reviewer agent hit the usage limit); only the prototype tests ran (211 and 53).
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
