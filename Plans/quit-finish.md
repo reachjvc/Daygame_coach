@@ -284,7 +284,8 @@ under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no
 Your answer of 2026-11-28, "do all other things you want to recommend", is a yes to B4, B2, 5 and 8 below.
 
 1. **B1, save to your account.** Keep quit date, unit, price and the tools' answers on the server (one small new
-   table in the live database)? Asked 2026-11-19, no answer yet. Recommendation: yes, it is your data rule.
+   table in the live database)? **His yes, 4 Dec** (👍 on "Save the quit answers (quit date, amount, price) to the user's
+   account", page "Your Eight Documents"). Not built yet; it is the next live-site quit job.
    XP rule for when the warrior XP reaches the real site (his 2 Dec): real users always keep their XP. It is saved
    with the account in this same table, never only in the browser, and no new version or storage change resets it.
    Only the prototype resets XP, for his testing.
