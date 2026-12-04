@@ -63,7 +63,7 @@ said" (chg-0).
 
 ## Shipping and clean-up
 - Commit and ship every turn, docs too, never ask: "You are to always just push and commit stuff as you go"
-  (2026-12-02). How: `docs/tech.md`.
+  (2026-12-02). How: `docs/tech/shipping.md`.
 - Clean up "only where nothing can be lost": a done plan or .md Claude wrote is deleted (git keeps it) with 1-3 lines
   left in its area doc; remove only Claude's own worktrees, branches, servers and temp files, once merged and unused;
   files outside git with his words, marks or results go to a backup folder, never deleted. (CLAUDE.md)

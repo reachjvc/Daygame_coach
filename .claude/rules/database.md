@@ -5,7 +5,7 @@ paths:
 ---
 # Database code
 
-The one home of the rules for database code. Reading the live database, the two CLIs and keys: `docs/tech.md` section 4.
+The one home of the rules for database code. Reading the live database, the two CLIs and keys: `docs/tech/database-and-backups.md`.
 All lines are Claude's engineering safety rules unless marked his.
 
 - All database access goes through `src/db/*Repo.ts`.

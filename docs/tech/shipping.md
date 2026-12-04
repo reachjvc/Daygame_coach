@@ -1,0 +1,34 @@
+# Shipping: how a change reaches the live site
+
+Linked from `docs/tech.md`. Lines with a date in quotes are his; lines marked (Claude) are Claude's engineering safety rules.
+
+## The one way
+- `node scripts/ship.mjs`, run from your own branch. It puts your commits on top of the newest main, on a `ship-*` branch,
+  and waits for "CI passed" and "E2E passed". Both green: main moves to that commit and Vercel puts it live. Red: main stays.
+- GitHub refuses every other push to main, his account included.
+- Only a full run is named "E2E passed". A plain branch push is "E2E quick passed" and never stands in for it.
+- Before shipping: `node scripts/typecheck-ratchet.mjs` and `npm run lint:ratchet`. The pre-commit hook runs the related
+  unit tests and lints staged files. The pre-push hook runs gitleaks and refuses the push if gitleaks is missing.
+- Commits keep the `Co-Authored-By` line. The old idea of dropping it (originality D11) only mattered for a private repo. (Claude)
+
+## Working in the shared folder (Claude)
+- Several sessions share one checkout; its local main can be old. Build on your own branch in a worktree from GitHub's main:
+  `git fetch origin && git worktree add -b <b> <dir> origin/main`, then symlink `node_modules`.
+  Multi-hour worktrees go in `~/.cache/daygame-research/<topic>/`, never `/tmp` (a crash wiped `/tmp` on 2026-11-10).
+- An old worktree holds the docs of its own commit: rebase it on `origin/main` before you read its rules.
+- In the shared folder commit with `git commit --only <paths>`. Never `git add -A`, never `git stash`.
+- Clean-up of your own branches and worktrees: `.claude/rules/finished-work.md`.
+
+## Claude Code setup (`.claude/settings.json`)
+On session start `scripts/ci/sync-checkout.sh` and `scripts/ci/main-status.mjs` (red workflows on main); before an Artifact
+publish `scripts/content/reel-gate.mjs`. Denied: `.env*`, `git reset --hard`, `git clean`, force push, `supabase db reset`.
+
+## Traps that cost real time before (Claude)
+- Vercel's deploy limit: about 60 pushes a day gave "retry in 24 hours". Batch commits. If it returns, `vercel ls daygame-coach`:
+  rows of 20-second "Error" deploys mean a CLI loop runs somewhere.
+- Late deploy: a push without a Vercel status can go live late, over newer code. After "live", check healthz again later;
+  if its buildId is older than main, redeploy main.
+- Known flaky test: `tests/e2e/audit-ping.spec.ts` F12 fails between 00:00 and 01:00 UTC and blocks every ship in that hour.
+- Never `pkill -f <pattern>`: it kills your own shell. Kill by PID, wait on a PID.
+- `/security-review` fails here (no `origin/HEAD`). Run the review through a subagent on `<start>..HEAD`.
+- Test database and dev-server traps: `.claude/rules/testing.md`.

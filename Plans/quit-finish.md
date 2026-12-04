@@ -338,4 +338,4 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
 - Competitors you want to beat on everything (your ask, 2026-11-26): one private file each in
   `~/research/competitors/` (README says how to revisit). Read the matching file before building a tool they also have.
 - Old texts (briefs, review rounds, small choices): `git show 18efdb10:Plans/quit-finish.md` and
-  `git show 18efdb10:Plans/beliefs-rethink-r3.md`. The app plan: `docs/tech.md`, section 9.
+  `git show 18efdb10:Plans/beliefs-rethink-r3.md`. The app plan: `docs/tech/app.md`.

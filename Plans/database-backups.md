@@ -3,7 +3,7 @@
 Status: **building**. Approved 2026-11-26 in his words: "lets go ahead with the
 entire plan" (read as yes to every recommendation in D1-D8). Phases 1, 3.1-3.3
 and 6.3 done; waiting for him: Phase 0 looks and Phase 2 (the key). When the
-build is done: delete this plan, leave 2-3 lines in `docs/tech.md` section 5.
+build is done: delete this plan, leave 1-3 lines in `docs/tech/database-and-backups.md` (Backups).
 
 The owner's answers so far: delete nothing, keep every copy; a failure must
 reach him on his phone or somewhere he really sees; two-factor sign-in is on
@@ -225,7 +225,7 @@ setup and the checks below. Until it passes, the report says "built, not yet att
 
 ### Phase 10: write it down (Sonnet 5.5, medium; depends on 9)
 
-- `docs/tech.md` section 5 (public; no separate runbook file, per the few-docs rule): the restore steps from the backups README, without key locations; what a copy does not hold; that everyone is logged out after a restore. Marked "draft" until Phase 9 passes.
+- `docs/tech/database-and-backups.md`, Backups (public; no separate runbook file, per the few-docs rule): the restore steps from the backups README, without key locations; what a copy does not hold; that everyone is logged out after a restore. Marked "draft" until Phase 9 passes.
 - Memory notes `live-db-backup-method` and `infra-decision-2026-11-21`: point to this plan and the new repo.
 - Stop rule in the runbook: before making any repo of his private, re-check this plan's minute budget (M12).
 
