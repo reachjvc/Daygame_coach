@@ -34,9 +34,10 @@ final message, never call Artifact `open` (main.md, "His screen"). He looks on h
   would be wrong" (2026-11-21).
 - A "how done" score is a 0-100 slider: "Perhaps, in all future artifacts, make this a scroller from 0-100%, and let
   me just easily scroll it" (ST3-18, 5 Dec; replaces the 1-10 buttons of SM1-12; 20-100 in steps was too coarse, R18-4).
-- A time estimate at the top of every page, so it can be checked against his real time: "i would enjoy having a time
-  estimate on the top of the page, then we can compare to the 20 minutes it took me from first to last comment"
-  (ST3-20). Claude logs estimate against his real time (first to last mark) in the page notes.
+- One estimate of his review time at the top of a round page, to check against his real time: "i would enjoy having a
+  time estimate on the top of the page, then we can compare to the 20 minutes it took me from first to last comment"
+  (ST3-20, 5 Dec, on a content round page). No other time estimates (the 4 Dec line above). Claude logs estimate
+  against his real time (first to last mark) in the page notes. Open: every page, or only round pages (asked 5 Dec).
 - No proof of Claude's own work on his page: "i dont need to see your documentation that you have also done it ...
   i am wasting time looking at the documentation of you havign done your job" (ST3-17); "too much documentation"
   (ST3-19); framing before the thing he judges was "more fill than useful" (ST3-7). Lead with the thing itself.
