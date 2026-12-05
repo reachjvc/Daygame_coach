@@ -248,7 +248,13 @@ function Screens({ addiction, beliefs, moments, swaps, needs, signedIn, bb }: In
     return r ? fill(t.inRecord, { day: dayWords(r.at.slice(0, 10)) }) : null
   })()
 
-  const bLine = inRecord && (
+  // Case A with only today left to pick although the run is older: a close call filed today comes first in the record.
+  const todayOnly = state.kase === "A" && state.min === today && bb.run !== null && bb.run.startedOn < today
+  const bLine = todayOnly ? (
+    <p data-testid="slip-today-only" className="text-sm text-muted-foreground">
+      {t.todayOnly}
+    </p>
+  ) : inRecord && (
     <p data-testid="slip-in-record" className="text-sm text-muted-foreground">
       {inRecord}
     </p>

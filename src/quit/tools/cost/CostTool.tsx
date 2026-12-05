@@ -225,16 +225,20 @@ function Inner({ addiction, units }: { addiction: string; units: QuitUnit[] }) {
     commit()
     setSaved(false)
     touched.current = false
-    update((s) => ({ ...s, countMode: null, priceMode: "pack", packSize: EMPTY_COST.packSize, packPrice: null }))
+    // The pack settings (price type, size, pack price) belong to cigarettes and are kept: switching away and back must not forget them.
+    update((s) => ({ ...s, countMode: null }))
+    const packMode: PriceMode = state?.priceMode ?? "pack"
+    const packSize = pending?.size ?? size
+    const packPrice = pending?.packPrice ?? savedPack
     if (recNow && recNow.id === id) {
       setDraft(null)
-      reseed(recNow, defaultCountMode(id), "pack", EMPTY_COST.packSize, null)
+      reseed(recNow, defaultCountMode(id), packMode, packSize, packPrice)
       return
     }
     const kept = state?.lastByUnit[id]
     const next: RecordUnit = kept ? { id, ...kept } : { id, perDay: null, priceUsd: u.defaultPriceUsd ?? 0, priceBasis: "default" }
     setDraft(next)
-    reseed(next, defaultCountMode(id), "pack", EMPTY_COST.packSize, null)
+    reseed(next, defaultCountMode(id), packMode, packSize, packPrice)
   }
   const onCount = (text: string) => {
     touched.current = true

@@ -11,7 +11,7 @@ import { useCarry } from "../hooks"
 import { usable } from "../common"
 import { BeliefBasis } from "./BeliefBasis"
 import { IMAGE_FILE, bandAction, changesSince, liesInSentence, resultTop, takenAt, toolFinished, type BeliefResult } from "./flow"
-import { bandFor, heldCount, seeThrough, shareUrl } from "./logic"
+import { bandFor, heldCount, partlyCount, seeThrough, shareUrl } from "./logic"
 
 interface Props {
   addiction: string
@@ -50,7 +50,10 @@ export function BeliefsResult({ addiction, beliefs, facts, bands, needs, results
   const lies = isAddictionId(addiction) ? menu.addictions[addiction].lies : ""
   const slots = { n: held, total: beliefs.length, lies: liesInSentence(lies) }
   const canStop = latest.canStop
-  const none = held === 0
+  const partly = partlyCount(latest.ratings, beliefs)
+  // Nothing is held (4 or 5), but "Somewhat" answers still pull: "none hold you" would not be true.
+  const none = held === 0 && partly === 0
+  const nonePartly = held === 0 && partly > 0
   const lastHeld = previous ? heldCount(previous.ratings, beliefs) : null
   const [confirmClear, setConfirmClear] = useState(false)
 
@@ -137,7 +140,7 @@ export function BeliefsResult({ addiction, beliefs, facts, bands, needs, results
 
       <section data-testid="band" className="rounded-lg border border-border bg-card p-4">
         <p data-testid="held-line" className="text-2xl font-semibold">
-          {fill(none ? t.beliefs.heldNone : t.beliefs.heldLine, slots)}
+          {fill(none ? t.beliefs.heldNone : nonePartly ? t.beliefs.heldNonePartly : t.beliefs.heldLine, { ...slots, partly })}
         </p>
         {lastHeld !== null && lastHeld !== held && (
           <p data-testid="last-held" className="text-sm text-muted-foreground">

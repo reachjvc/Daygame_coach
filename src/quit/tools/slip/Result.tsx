@@ -162,7 +162,7 @@ export function Result(p: ResultProps) {
       <section data-testid="step-lies" className="flex flex-col gap-3">
         <h4 className="text-lg font-semibold">{`1. ${p.lie || p.top.length > 0 ? (oneLie ? t.step1One : t.step1) : t.step1Empty}`}</h4>
         {p.ownWords && (
-          <p data-testid="own-words" className="text-base">
+          <p data-testid="own-words" className="text-base [overflow-wrap:anywhere]">
             {fill(t.toldYourself, { words: p.ownWords })}
           </p>
         )}

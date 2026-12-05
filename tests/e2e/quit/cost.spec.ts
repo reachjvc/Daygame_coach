@@ -84,7 +84,7 @@ test.describe("what it costs you, phone", () => {
     await expect(page.getByTestId("cost-working")).toContainText("A year is 365 days. No price rise is counted")
     expect(await unitInRecord(page)).toBeNull() // nothing is written while the box still has the cursor
     await commit(page)
-    await expect(page.getByTestId("cost-saved")).toHaveText("Saved on this device.")
+    await expect(page.getByTestId("cost-saved")).toHaveText("Saved in this browser.")
     expect(await unitInRecord(page)).toEqual({ id: "cigarettes", perDay: 10, priceUsd: 0.52, priceBasis: "default" })
     await expect(page.locator("details#sources")).toHaveCount(1)
     await expect(page.locator("details")).toHaveCount(2)
@@ -117,6 +117,19 @@ test.describe("what it costs you, phone", () => {
     await expect(page.getByTestId("cost-year")).toHaveText("$1,825.00")
     expect((await lines(page))[0]).toBe("10 a day × $0.50 × 365 days = $1,825.00 a year.")
     await shot(page, "03-one-cigarette-mode")
+  })
+
+  test("2b a pack of 25 at $12.50 is still there after Vape and back to cigarettes", async ({ page }) => {
+    await page.goto(URL)
+    await page.getByTestId("chip-cigarettes").click()
+    await page.getByTestId("cost-count").fill("10")
+    await page.getByTestId("cost-price").fill("12.50")
+    await page.getByTestId("cost-size").fill("25")
+    await commit(page)
+    await page.getByTestId("chip-vape").click()
+    await page.getByTestId("chip-cigarettes").click()
+    await expect(page.getByTestId("cost-price")).toHaveValue("12.50")
+    await expect(page.getByTestId("cost-size")).toHaveValue("25")
   })
 
   test("3 a record as Tool 1 leaves it opens on the summary, shown a week for a vape; Change, the day switch, Done", async ({ page }) => {
@@ -183,7 +196,7 @@ test.describe("what it costs you, phone", () => {
     await page.getByTestId("cost-count").fill("10")
     await commit(page)
     await page.getByTestId("cost-price").fill("abc")
-    await expect(page.getByTestId("cost-price-error")).toHaveText("Type a price up to $1,000, like 7.50")
+    await expect(page.getByTestId("cost-price-error")).toHaveText("Type a price up to 1000, like 7.50. No commas.")
     expect((await unitInRecord(page)).priceUsd).toBe(0.52)
     await page.getByTestId("cost-price").fill("10.40")
     await page.getByTestId("cost-size").fill("0")

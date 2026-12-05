@@ -660,8 +660,8 @@ describe("two things quit at once are two records, not one", () => {
     // MOST RECENT run's vice: "Lit is time without porn" over a 100-day
     // smoking bar, and 215 days "across every run" for two different things.
     const r = both()
-    expect(stats(r, TODAY).totalCleanDays).toBe(212)
-    expect(stats(forVice(r, "nicotine"), TODAY).totalCleanDays).toBe(100)
+    expect(stats(r, TODAY).totalCleanDays).toBe(211)
+    expect(stats(forVice(r, "nicotine"), TODAY).totalCleanDays).toBe(99)
     expect(stats(forVice(r, "porn"), TODAY).totalCleanDays).toBe(112)
   })
 

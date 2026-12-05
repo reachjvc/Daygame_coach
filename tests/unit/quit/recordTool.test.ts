@@ -41,18 +41,20 @@ const box: BlackBoxRecord = {
 const view = viewOf(box, "nicotine", TODAY)
 
 describe("viewOf: the Black Box's own maths", () => {
-  it("counts both ends of every run, the slip day included, and ignores another vice", () => {
+  it("counts the clean days of every run, the slip day left out, and ignores another vice", () => {
     expect(view.runs.map((r) => [r.start, r.end, r.days, r.live])).toEqual([
-      ["2026-10-20", "2026-10-28", 9, false],
+      ["2026-10-20", "2026-10-28", 8, false],
       ["2026-10-29", null, 22, true],
     ])
-    expect(view.total).toBe(31)
+    expect(view.total).toBe(30)
     expect(view.current).toBe(22)
     expect(view.best).toBe(22)
     expect(view.closeCalls).toBe(2)
-    expect(view.cleanDays).toHaveLength(31)
+    expect(view.cleanDays).toHaveLength(30)
     expect(view.cleanDays[0]).toBe("2026-10-20")
-    expect(view.cleanDays[30]).toBe(TODAY)
+    expect(view.cleanDays[29]).toBe(TODAY)
+    // the slip day is not a clean day
+    expect(view.cleanDays).not.toContain("2026-10-28")
   })
   it("keeps the slip and the close calls with their run", () => {
     expect(view.runs[0].slip).toEqual({ day: "2026-10-28", thought: "just one" })
@@ -82,14 +84,14 @@ describe("ladders", () => {
     const steps = dayMilestones(view, TODAY)
     expect(steps.map((s) => s.threshold)).toEqual([...DAY_LADDER])
     expect(steps.find((s) => s.threshold === 7)?.date).toBe("2026-10-26")
-    // the 14th clean day is in the second run: 9 days in run one, so day 5 of run two
-    expect(steps.find((s) => s.threshold === 14)?.date).toBe("2026-11-02")
+    // the 14th clean day is in the second run: 8 days in run one (the slip day is not one), so day 6 of run two
+    expect(steps.find((s) => s.threshold === 14)?.date).toBe("2026-11-03")
     const sixty = steps.find((s) => s.threshold === 60)
-    expect(sixty).toMatchObject({ date: null, toGo: 29, projected: "2026-12-18" })
+    expect(sixty).toMatchObject({ date: null, toGo: 30, projected: "2026-12-19" })
   })
   it("without a living run nothing is projected", () => {
     const ended = viewOf({ version: 1, attempts: [run("a", "2026-10-20", "2026-10-28", "s")], reports: [rep("s", "a", "2026-10-28", true, "")] }, "nicotine", TODAY)
-    expect(dayMilestones(ended, TODAY).find((s) => s.threshold === 14)).toMatchObject({ date: null, toGo: 5, projected: null })
+    expect(dayMilestones(ended, TODAY).find((s) => s.threshold === 14)).toMatchObject({ date: null, toGo: 6, projected: null })
   })
 })
 
@@ -248,7 +250,8 @@ describe("robustness and cents", () => {
     expect(v.total).toBe(22)
   })
   it("a day held by two runs is listed once for the milestones, the Black Box total stays", () => {
-    const two: BlackBoxRecord = { version: 1, attempts: [run("a", "2026-11-10", "2026-11-12", "s"), run("b", "2026-11-12", null, null)], reports: [rep("s", "a", "2026-11-12", true, "")] }
+    // two runs that overlap on one day (data from an older version of the app): the day is listed once
+    const two: BlackBoxRecord = { version: 1, attempts: [run("a", "2026-11-10", "2026-11-13", "s"), run("b", "2026-11-12", null, null)], reports: [rep("s", "a", "2026-11-13", true, "")] }
     const v = viewOf(two, "nicotine", TODAY)
     expect(v.total).toBe(3 + 8)
     expect(v.cleanDays).toHaveLength(10)
@@ -268,7 +271,7 @@ describe("robustness and cents", () => {
 
 describe("one count for the milestones and the next step", () => {
   it("uses the de-duplicated list; the ring keeps the Black Box total", () => {
-    const two: BlackBoxRecord = { version: 1, attempts: [run("a", "2026-11-10", "2026-11-12", "s"), run("b", "2026-11-12", null, null)], reports: [rep("s", "a", "2026-11-12", true, "")] }
+    const two: BlackBoxRecord = { version: 1, attempts: [run("a", "2026-11-10", "2026-11-13", "s"), run("b", "2026-11-12", null, null)], reports: [rep("s", "a", "2026-11-13", true, "")] }
     const v = viewOf(two, "nicotine", TODAY)
     expect(v.total).toBe(11)
     expect(v.uniqueTotal).toBe(10)

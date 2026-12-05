@@ -29,9 +29,9 @@ describe("how: sections", () => {
     expect(all.filter((i) => i.type === "number")).toHaveLength(data.numbers.length - 1)
     expect(all.filter((i) => i.type === "fact").map((i) => (i.type === "fact" ? i.f.id : "")).sort()).toEqual(["f1", "f2", "f3"])
   })
-  it("puts the second hope number under who gets free, and facts where they belong", () => {
+  it("puts the other hope number under who gets free, and facts where they belong", () => {
     expect(sections.map((s) => s.section)).toEqual(["who", "how", "helps", "after"])
-    expect(kinds("who")).toEqual(["hope-lifetime", "who-years"])
+    expect(kinds("who")).toEqual(["hope-free-now", "who-years"])
     expect(kinds("how")).toContain("f3")
     expect(kinds("helps")).toContain("f1")
     expect(kinds("after")).toContain("f2")
@@ -45,5 +45,12 @@ describe("how: sections", () => {
 describe("how: outside help", () => {
   it("keeps the four services and leaves out tips and the unsourced forum", () => {
     expect(outsideHelp(data.besides).map((b) => b.id)).toEqual(["quitline-us", "smokefree-gov", "quitline-uk", "nhs-services"])
+  })
+})
+
+describe("how: the first number", () => {
+  it("leads with the lifetime share (about 84 in 100), not the snapshot", () => {
+    expect(data.hope.kind).toBe("hope-lifetime")
+    expect(data.hope.big).toBe("About 84 in 100")
   })
 })

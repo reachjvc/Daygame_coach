@@ -71,6 +71,8 @@ export function DaySummary({ date, day, verb, testId, hideDate = false, hideOutc
   if (day?.urges !== undefined) lines.push({ id: "urges", text: t.sumUrges(day.urges) })
   if (day?.feelings?.length) lines.push({ id: "feelings", text: t.sumFeelings(day.feelings.map(feelingLabel)) })
   if (day?.note?.trim()) lines.push({ id: "note", text: t.sumNote(day.note.trim()) })
+  // The only line was the outcome, said above already: no box, never "Nothing saved" for a day that was saved.
+  if (lines.length === 0 && hideOutcome) return null
   return (
     <Card testId={testId}>
       {!hideDate && <h3 className="font-medium">{dayLabel(date)}</h3>}

@@ -2,7 +2,7 @@
  * Money kept since quitting, one place for every quit tool.
  *
  * Clean time x count a day x price of one - spending. Clean time per run runs from 00:00 of its start day to now
- * while it lives, and to 00:00 of its end day once a slip ended it (the slip day is not counted for money).
+ * while it lives, and to 00:00 of its end day once a slip ended it (the slip day is not counted for money, nor for days: `runDays` agrees).
  * Days are local calendar days (`YYYY-MM-DD`). Time is measured on a calendar line: whole calendar days between
  * the day keys (as the Black Box counts them) plus the time since local 00:00 of the last day, so a clock change
  * never moves a run by an hour.

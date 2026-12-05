@@ -190,7 +190,7 @@ test.describe("slipped, signed out @phone", () => {
     const result = page.getByTestId("result")
     await expect(result).toBeVisible()
     await expect(result.getByRole("heading", { level: 2 })).toHaveText(t.resultHeading)
-    await expect(page.getByTestId("days-line")).toHaveText(`Your run: ${words(day(-20))} to ${words(day(-1))}, 20 days. It stays in your record.`)
+    await expect(page.getByTestId("days-line")).toHaveText(`Your run: ${words(day(-20))} to ${words(day(-1))}, 19 days. It stays in your record.`)
     await expect(page.getByTestId("days-basis")).toHaveText(t.daysBasis)
     await expect(page.getByTestId("days-all")).toHaveCount(0)
     await expect(page.getByTestId("slip-saved-text")).toHaveText(t.savedLocal)
@@ -324,7 +324,7 @@ test.describe("slipped, signed out @phone", () => {
     await tap(page, "slip-continue")
     await expect(page.getByTestId("result")).toBeVisible()
     await expect(page.getByTestId("slip-in-record")).toBeVisible()
-    await expect(page.getByTestId("days-line")).toHaveText(`Your run: ${words(day(-14))} to ${words(day(0))}, 15 days. It stays in your record.`)
+    await expect(page.getByTestId("days-line")).toHaveText(`Your run: ${words(day(-14))} to ${words(day(0))}, 14 days. It stays in your record.`)
     // the slip is today, so a new run cannot start today: said as a line, tomorrow is the day 1
     await expect(page.getByTestId("day1-forced")).toHaveText(`A new run can't start on the slip day, so your new day 1 is tomorrow, ${words(day(1))}.`)
     await expect(page.getByTestId("day1-today")).toHaveCount(0)
@@ -374,6 +374,24 @@ test.describe("slipped, signed out @phone", () => {
     expect(reports[0].at.slice(0, 10)).toBe(day(0))
   })
 
+  test("5b a close call filed today: the slip tool says why only today is offered", async ({ page }) => {
+    const run = attempt(-10)
+    await open(page, { box: box([run], [report(run.id, 0, { wentThrough: false })]) })
+    await expect(page.getByTestId("slip-today-only")).toHaveText(t.todayOnly)
+  })
+
+  test("5c 80 letters with no space in the own words do not widen the result past the phone", async ({ page }) => {
+    await open(page, { box: box([attempt(-10)]) })
+    await tap(page, "chip-yesterday")
+    await tap(page, "slip-continue")
+    await tap(page, "slip-skip")
+    await tap(page, "chip-other")
+    await page.getByTestId("slip-own").fill("x".repeat(80))
+    await tap(page, "slip-continue")
+    await expect(page.getByTestId("own-words")).toBeVisible()
+    await noSideways(page)
+  })
+
   test("6 Another day: the date field refuses a day before the run's start; a run from yesterday offers no Another day", async ({ page }) => {
     await open(page, { box: box([attempt(-10)]) })
     await tap(page, "chip-another")
@@ -395,7 +413,7 @@ test.describe("slipped, signed out @phone", () => {
     await shot(page, "p-10-another-day")
     await tap(page, "slip-continue")
     await toResult(page, { when: null })
-    await expect(page.getByTestId("days-line")).toContainText(`to ${words(day(-6))}, 5 days`)
+    await expect(page.getByTestId("days-line")).toContainText(`to ${words(day(-6))}, 4 days`)
     // a run from yesterday: only today and yesterday
     await seed(page, { box: box([attempt(-1)]) })
     await page.goto(URL)
@@ -447,7 +465,7 @@ test.describe("slipped, signed out @phone", () => {
     await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuemax", "3")
     await expect.poll(async () => (await liveRuns(page)).map((a) => [a.startedOn, a.endedOn])).toEqual([[day(-5), null]])
     await toResult(page, { when: "today" })
-    await expect(page.getByTestId("days-line")).toContainText(`${words(day(-5))} to ${words(day(0))}, 6 days`)
+    await expect(page.getByTestId("days-line")).toContainText(`${words(day(-5))} to ${words(day(0))}, 5 days`)
   })
 
   test("8 a double tap on the last Continue files one slip; reload resumes on each screen; browser Back steps back", async ({ page }) => {

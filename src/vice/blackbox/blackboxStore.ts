@@ -413,9 +413,10 @@ export function recordPastRun(
 /**
  * Does this stretch of days touch a run OFF THE SAME VICE already on the record?
  *
- * Inclusive on both ends, matching `runDays`: a run that ended on the 5th and
- * one that started on the 5th share a day, and that day would be counted twice
- * in the lifetime total.
+ * Inclusive on both ends: a run that ended on the 5th and one that started on
+ * the 5th touch on one day. `runDays` no longer counts the slip day as clean, but
+ * a new run still cannot start on the slip day (the slip tool says so), and two
+ * runs never share a day on the record.
  *
  * PER VICE, because the total it protects is per vice. Without the vice this
  * refused the most ordinary thing a person does — stopping two things over the

@@ -434,6 +434,11 @@ export function BlackBoxPage() {
           />
         </div>
       )}
+      {ready && summary.runs > 0 && (
+        <p data-testid="slip-day-note" className="mt-2 text-xs opacity-70">
+          A slip day is not counted as a clean day.
+        </p>
+      )}
 
       </div>
 

@@ -134,6 +134,41 @@ export function setNote(s: LessonState, day: number, text: string): LessonState 
   return { ...s, notes }
 }
 
+/**
+ * The moment (ms) before which a "done" mark belongs to an earlier run: the moment the slip that ended the latest run was
+ * filed (a mark made after it, on the slip day or the days before the new day 1, belongs to the new run), but not before
+ * the day this run's lessons open (day −3). Null when no run ended: every mark counts, a lesson read early included.
+ */
+export function oldMarksBefore(lastEndedAt: number | null, start: string | null): number | null {
+  if (lastEndedAt === null) return null
+  if (!start) return lastEndedAt
+  return Math.max(lastEndedAt, new Date(`${shift(start, FIRST_DAY)}T00:00:00`).getTime())
+}
+
+/** The saved state as the current run sees it: marks made before `since`, and the notes of those days, are not shown. */
+export function forgetOld(s: LessonState, since: number | null): LessonState {
+  if (since === null) return s
+  const done = { ...s.done }
+  const notes = { ...s.notes }
+  for (const [k, at] of Object.entries(s.done)) {
+    if (at >= since) continue
+    delete done[k]
+    delete notes[k]
+  }
+  return { done, notes }
+}
+
+/** Removes one day's mark and note when the mark is from an earlier run, so a new mark or note starts that day clean. */
+export function dropOldDay(s: LessonState, day: number, since: number | null): LessonState {
+  const k = String(day)
+  if (since === null || !(k in s.done) || s.done[k] >= since) return s
+  const done = { ...s.done }
+  const notes = { ...s.notes }
+  delete done[k]
+  delete notes[k]
+  return { done, notes }
+}
+
 /** How many of these lesson days are marked done. */
 export const doneCount = (s: LessonState, lessons: QuitLesson[]) => lessons.filter((l) => isDone(s, l.day)).length
 

@@ -8,7 +8,8 @@ import { SourceTap } from "../../components/kit"
 import { useLocalQuitBlackBox, useQuitBlackBox, useSignedIn, type QuitBlackBoxApi } from "../../blackbox"
 import { isLiveTool } from "../../menu"
 import { todayIso, useQuitRecord } from "../../record"
-import type { QuitBelief, QuitLesson, ToolProps } from "../../types"
+import type { ViceAttempt } from "@/src/vice/types"
+import type { QuitBelief, QuitLesson, QuitRef, ToolProps } from "../../types"
 import { realRefs, usable } from "../common"
 import { useCarry, useToolState } from "../hooks"
 import { NotReady } from "../NotReady"
@@ -17,6 +18,9 @@ import {
   MAX_NOTE,
   doneCount,
   isDone,
+  forgetOld,
+  dropOldDay,
+  oldMarksBefore,
   lessonOn,
   nextLesson,
   parseDayParam,
@@ -131,7 +135,11 @@ function useView(lessons: QuitLesson[]) {
     [href, tab, day],
   )
   const replace = useCallback(
-    (next: { tab?: "all" | null; day?: number | null }) => window.history.replaceState({ lessonFromList: window.history.state?.lessonFromList === true }, "", href(next)),
+    (next: { tab?: "all" | null; day?: number | null }) => {
+      window.history.replaceState({ lessonFromList: window.history.state?.lessonFromList === true }, "", href(next))
+      // Another lesson opens at its top, not where the last one was scrolled to.
+      window.scrollTo({ top: 0 })
+    },
     [href],
   )
   /** Back from an opened lesson to the list: the browser's Back when the entry before is the list, else a rewrite. */
@@ -146,7 +154,7 @@ function Screens({ addiction, lessons, beliefs, bb }: InnerProps & { bb: QuitBla
   const today = useToday()
   const carry = useCarry()
   const rec = useQuitRecord(addiction)
-  const { state, update } = useToolState<LessonState>(addiction, TOOL, EMPTY_LESSON, parseLessonState)
+  const { state: stored, update } = useToolState<LessonState>(addiction, TOOL, EMPTY_LESSON, parseLessonState)
   const view = useView(lessons)
 
   const lastSlip = useMemo(() => {
@@ -154,11 +162,18 @@ function Screens({ addiction, lessons, beliefs, bb }: InnerProps & { bb: QuitBla
     return days.length > 0 ? days.sort()[days.length - 1] : null
   }, [bb?.reports])
 
-  if (!state || !rec.ready || !bb || !bb.ready) return null
+  if (!stored || !rec.ready || !bb || !bb.ready) return null
 
   const lastDay = lessons[lessons.length - 1].day
   const runStart = bb.run?.startedOn ?? null
   const place = placeFor({ today, runStart, quitDate: rec.record.quitDate, goal: rec.record.goal, lastSlip, lastDay })
+  // Marks and notes from a run that a slip ended are not this run's: its Day 1 starts empty.
+  const lastEnded = bb.runs.reduce<ViceAttempt | null>((m, r) => (r.endedOn !== null && (m === null || r.endedOn > (m.endedOn as string)) ? r : m), null)
+  // When the slip was filed; without its report, the start of the slip day.
+  const endedReport = lastEnded ? bb.reports.find((r) => r.id === lastEnded.endedByReportId) : undefined
+  const endedAt = lastEnded ? new Date(endedReport ? endedReport.at : `${lastEnded.endedOn}T00:00:00`).getTime() : null
+  const since = oldMarksBefore(endedAt !== null && Number.isFinite(endedAt) ? endedAt : null, runStart ?? (place.kind === "day" || place.kind === "early" || place.kind === "end" ? rec.record.quitDate : null))
+  const state = forgetOld(stored, since)
   // The day the program counts from, when there is one: dates are shown only then.
   const start = runStart ?? (place.kind === "day" || place.kind === "early" || place.kind === "end" ? rec.record.quitDate : null)
   const dateOf = (day: number) => (start ? fmt(shift(start, day > 0 ? day - 1 : day)) : null)
@@ -173,8 +188,9 @@ function Screens({ addiction, lessons, beliefs, bb }: InnerProps & { bb: QuitBla
       date={dateOf(l.day)}
       state={state}
       isToday={opts.isToday}
-      onDone={(on) => update((s) => setDone(s, l.day, on, Date.now()))}
-      onNote={(text) => update((s) => setNote(s, l.day, text))}
+      carry={carry}
+      onDone={(on) => update((s) => setDone(dropOldDay(s, l.day, since), l.day, on, Date.now()))}
+      onNote={(text) => update((s) => setNote(dropOldDay(s, l.day, since), l.day, text))}
       onBack={opts.onBack}
       onOpen={(d) => view.replace({ day: d })}
     />
@@ -358,13 +374,14 @@ interface CardProps {
   date: string | null
   state: LessonState
   isToday: boolean
+  carry: (p: string) => string
   onDone: (on: boolean) => void
   onNote: (text: string) => void
   onBack?: () => void
   onOpen: (day: number) => void
 }
 
-function LessonCard({ lesson: l, lessons, belief, date, state, isToday, onDone, onNote, onBack, onOpen }: CardProps) {
+function LessonCard({ lesson: l, lessons, belief, date, state, isToday, carry, onDone, onNote, onBack, onOpen }: CardProps) {
   const done = isDone(state, l.day)
   const stored = state.notes[String(l.day)] ?? ""
   const [note, setNoteText] = useState(stored)
@@ -453,6 +470,14 @@ function LessonCard({ lesson: l, lessons, belief, date, state, isToday, onDone, 
         )}
       </section>
 
+      {l.day === -2 && (
+        <div data-testid="gives-link-line">
+          <ToolLink id="gives" carry={carry}>
+            {t.givesLink}
+          </ToolLink>
+        </div>
+      )}
+
       {(l.counted || refs.length > 0 || belief) && (
         <section data-testid="evidence" className="rounded-lg border border-border p-4">
           <h3 className="text-sm font-semibold text-muted-foreground">{t.sourcesTitle}</h3>
@@ -462,7 +487,7 @@ function LessonCard({ lesson: l, lessons, belief, date, state, isToday, onDone, 
             </p>
           )}
           <SourceTap refs={refs} />
-          {belief && <BeliefFold belief={belief} body={l.body} />}
+          {belief && <BeliefFold belief={belief} body={l.body} skip={refs} />}
         </section>
       )}
 
@@ -490,7 +515,7 @@ function LessonCard({ lesson: l, lessons, belief, date, state, isToday, onDone, 
   )
 }
 
-function BeliefFold({ belief: b, body }: { belief: QuitBelief; body: string }) {
+function BeliefFold({ belief: b, body, skip }: { belief: QuitBelief; body: string; skip: QuitRef[] }) {
   const [open, setOpen] = useState(false)
   // A proof the lesson already says word for word is not repeated.
   const repeats = proofRepeats(body, b.proof)
@@ -515,7 +540,7 @@ function BeliefFold({ belief: b, body }: { belief: QuitBelief; body: string }) {
                   <span className="font-medium text-foreground">{t.countedLabel}</span> {b.counted}
                 </p>
               )}
-              <SourceTap refs={realRefs(b.refs)} />
+              <SourceTap refs={realRefs(b.refs).filter((r) => !skip.some((k) => k.url === r.url))} />
             </>
           )}
         </div>

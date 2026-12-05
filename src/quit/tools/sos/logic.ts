@@ -1,6 +1,8 @@
+import type { ViceAttempt, ViceReport } from "@/src/vice/types"
 import type { QuitBelief, QuitOption } from "../../types"
 import liveTools from "../../data/liveTools.json"
 import { isObj, pickInt, pickStr } from "../common"
+import { moneyFor, moneyRuns, viewOf, type Spend } from "../record/logic"
 
 /** The wait lengths he can choose, in minutes; the middle one is the default. */
 export const WAIT_CHOICES = [5, 10, 15] as const
@@ -161,23 +163,47 @@ export function isFinished(id: string): boolean {
 
 export interface Kept {
   amountUsd: number
+  /** Clean time in days (fractions kept): the record counts the hours too. */
   days: number
+  /** Spending taken off, in dollars; 0 when none. */
+  spentUsd: number
   /** Price of one counted thing: a cigarette, a vape, a tin. */
   eachUsd: number
   perDay: number
+  /** The day the first run started: what "kept since" counts from. */
+  since: string
 }
 
 /**
- * Money kept since a past quit date, from his own numbers: count a day times the price of one
- * (the record's price is per cigarette, per vape, per can). Null without a past date, a count or a price.
+ * Money kept, worked out exactly as the record does it (clean time of every run, slip days left out, spending taken
+ * off), so the two screens never differ. A quit date in the past with no run in the Black Box yet counts as one run
+ * from that date (the record starts that run the first time it opens). Null without a count, a price or a day of clean time.
  */
-export function moneyKept(quitDate: string | null, today: string, unit: { id: string; perDay: number | null; priceUsd: number } | null): Kept | null {
-  if (!quitDate || !unit || quitDate >= today) return null
-  if (unit.perDay === null || !(unit.perDay > 0) || !(unit.priceUsd > 0)) return null
-  const days = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${quitDate}T00:00:00Z`)) / 86_400_000)
-  if (days < 1) return null
-  const eachUsd = unit.priceUsd
-  return { amountUsd: eachUsd * unit.perDay * days, days, eachUsd, perDay: unit.perDay }
+export function keptFor(i: {
+  viceId: string
+  runs: ViceAttempt[]
+  reports: ViceReport[]
+  quitDate: string | null
+  /** The record's goal: a past date with no run counts as a run only for "stop" or "break" (the record starts one then). */
+  goal: string | null
+  today: string
+  nowMs: number
+  unit: { perDay: number | null; priceUsd: number } | null
+  spends: Spend[]
+}): Kept | null {
+  const { unit } = i
+  if (!unit || unit.perDay === null || !(unit.perDay > 0) || !(unit.priceUsd > 0)) return null
+  const view = viewOf({ version: 1, attempts: i.runs, reports: i.reports }, i.viceId, i.today)
+  let runs = moneyRuns(view.runs)
+  let since = view.runs[0]?.start ?? null
+  if (runs.length === 0) {
+    if (!i.quitDate || i.quitDate >= i.today || (i.goal !== "stop" && i.goal !== "break")) return null
+    runs = [{ start: i.quitDate, end: null }]
+    since = i.quitDate
+  }
+  const pm = moneyFor(runs, unit, i.spends, i.nowMs, null)
+  if (pm.money === null || pm.money <= 0 || pm.cleanDays < 1 || since === null) return null
+  return { amountUsd: pm.money, days: pm.cleanDays, spentUsd: pm.spent, eachUsd: unit.priceUsd, perDay: unit.perDay, since }
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]

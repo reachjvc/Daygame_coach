@@ -77,7 +77,7 @@ test.describe("past attempts", () => {
     await expect(page.getByTestId("try-list")).toHaveCount(0)
     await expect(page.getByTestId("next-ifthen")).toHaveCount(0)
     await expect(page.getByTestId("chart")).toHaveCount(0)
-    await expect(page.getByTestId("saved-line")).toHaveText("Saved on this phone.")
+    await expect(page.getByTestId("saved-line")).toHaveText("Saved in this browser.")
     await shot(page, "01-fresh-390")
     const before = await store(page)
     await tap(page, "see-example")

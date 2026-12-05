@@ -16,6 +16,7 @@ import {
   googleCalendarUrl,
   icsFor,
   mondayIndex,
+  packHint,
   parseTyped,
   showsInfo,
 } from "@/src/quit/tools/date/logic"
@@ -229,5 +230,16 @@ describe("shared price basis and count text", () => {
     expect(countText(1 / 7)).toBe("0.14")
     expect(countText(2.5)).toBe("2.5")
     expect(countText(10)).toBe("10")
+  })
+})
+
+describe("a pack price typed as the price of one cigarette", () => {
+  it("$9.50 for one cigarette is flagged, with the price of one worked out from a pack of 20", () => {
+    expect(packHint("cigarettes", 9.5)).toEqual({ each: 0.475 })
+  })
+  it("a normal price of one, another product, or nothing typed is not flagged", () => {
+    expect(packHint("cigarettes", 0.52)).toBeNull()
+    expect(packHint("cigarettes", null)).toBeNull()
+    expect(packHint("vape", 14.07)).toBeNull()
   })
 })

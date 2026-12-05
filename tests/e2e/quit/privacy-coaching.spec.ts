@@ -29,7 +29,8 @@ test("@phone /privacy loads with its five sections and the draft line", async ({
   await expect(page.getByRole("heading", { level: 1, name: "Privacy" })).toBeVisible()
   await expect(page.getByRole("heading", { level: 2 })).toHaveCount(5)
   await expect(page.getByText("Draft, 2026-11-18. Not legal advice.")).toBeVisible()
-  await expect(page.getByRole("link", { name: "30 days with a coach" })).toBeVisible()
+  // the contact address is set: the delete-my-account line names it
+  await expect(page.getByText("support@10kdaysclub.com")).toBeVisible()
   await noSidewaysScroll(page)
   await shot(page, "privacy")
 })

@@ -35,7 +35,7 @@ export interface RunView {
   start: string
   /** The slip day, or null while it lives. */
   end: string | null
-  /** Black Box days: both ends counted. */
+  /** Clean days: the first day to the day before the slip (a living run counts today). */
   days: number
   live: boolean
   closeCalls: Moment[]
@@ -52,7 +52,7 @@ export interface RecordView {
   current: number | null
   best: number
   closeCalls: number
-  /** Every clean day, one entry per counted day, oldest first (the slip day counts, as in the Black Box). */
+  /** Every clean day, one entry per counted day, oldest first (the slip day does not count). */
   cleanDays: string[]
   slips: Moment[]
   closeCallList: Moment[]
@@ -255,7 +255,7 @@ export type CellState = "slip" | "clean" | "plain"
 export function dayInfo(day: string, view: RecordView, today: string): DayInfo {
   let clean: DayInfo["clean"] = null
   for (const r of view.runs) {
-    const last = r.end ?? today
+    const last = r.end ? addDays(r.end, -1) : today
     if (day >= r.start && day <= last) {
       clean = { runStart: r.start, dayNo: daysBetween(r.start, day) + 1 }
       break
@@ -271,7 +271,7 @@ export function dayInfo(day: string, view: RecordView, today: string): DayInfo {
   }
 }
 
-/** A slip day is dashed even though the Black Box counts it as a day; a clean day is filled; any other day is plain. */
+/** A slip day is dashed, not filled: it is not a clean day; a clean day is filled; any other day is plain. */
 export function cellState(info: DayInfo): CellState {
   if (info.slips.length > 0) return "slip"
   return info.clean ? "clean" : "plain"

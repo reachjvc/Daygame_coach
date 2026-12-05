@@ -98,9 +98,9 @@ export function dayLine(day1: string, today: string): DayLine {
 
 export type Typed = { kind: "empty" } | { kind: "ok"; value: number } | { kind: "bad" }
 
-/** "7,50" and "7.50" both give 7.5; blank is empty; anything else is bad. A comma with exactly three digits after it ("1,000") could mean a thousand or one, so it is refused. */
+/** "7,50" and "7.50" both give 7.5; blank is empty; anything else is bad. A currency sign on either side ("$10", "10€") is ignored. A comma with exactly three digits after it ("1,000") could mean a thousand or one, so it is refused. */
 export function parseTyped(text: string, max: number): Typed {
-  const t = text.trim()
+  const t = text.trim().replace(/^[$€£]\s*|\s*[$€£]$/g, "")
   if (t === "") return { kind: "empty" }
   if (!/^\d*[.,]?\d+$|^\d+[.,]$/.test(t)) return { kind: "bad" }
   if (/^\d+,\d{3}$/.test(t)) return { kind: "bad" }
@@ -169,4 +169,21 @@ export function calendarWeeks(day1: string): (CalCell | null)[][] {
   const rows: (CalCell | null)[][] = []
   for (let i = 0; i < cells.length; i += 7) rows.push(cells.slice(i, i + 7))
   return rows
+}
+
+/* ---------- a pack price typed where the price of one belongs ---------- */
+
+/** A pack of cigarettes: the size the hint divides by (the cost tool's own starting size). */
+export const HINT_PACK_SIZE = 20
+
+/**
+ * A price of one cigarette above this is almost certainly a pack price typed by mistake (a pack of 20 at $2 is $0.10 each;
+ * the starting price is $0.52). The box is not blocked: a hint offers the price of one worked out from a pack of 20.
+ */
+export const LOOKS_LIKE_PACK = 2
+
+/** The price of one a typed pack price gives, to 4 decimals; null unless this is cigarettes and the number looks like a pack. */
+export function packHint(unitId: string | null | undefined, typed: number | null): { each: number } | null {
+  if (unitId !== "cigarettes" || typed === null || !(typed > LOOKS_LIKE_PACK)) return null
+  return { each: Math.round((typed / HINT_PACK_SIZE) * 10_000) / 10_000 }
 }

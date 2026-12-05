@@ -126,6 +126,8 @@ export function useScreens(firstUnanswered: number, total: number, ready = true,
   // runs on those moves only, never on the tool's own `go`, which changes address and answers in one transition.
   const latest = useRef({ firstUnanswered, total, ready, resultShown })
   latest.current = { firstUnanswered, total, ready, resultShown }
+  const screenRef = useRef(screen)
+  screenRef.current = screen
   useEffect(() => {
     if (latest.current.resultShown === undefined) return
     const fix = () => {
@@ -186,6 +188,15 @@ export function useScreens(firstUnanswered: number, total: number, ready = true,
   // Native history calls: Next syncs useSearchParams with them and no server round trip is needed.
   const go = useCallback(
     (n: number) => {
+      // The first entry of a visit may have the plain address of the tool (no `s`). Before the first move on from it, it is
+      // given the number of the screen it shows, so Back lands on that screen and not on the first unanswered one (which, with
+      // answers saved, is further on). Nothing is written until then, so a tab left open still follows answers saved elsewhere.
+      const l = latest.current
+      const shownNow = screenRef.current
+      const isResult = l.resultShown ?? shownNow === l.total + 1
+      if (l.ready && !isResult && new URLSearchParams(window.location.search).get("s") === null) {
+        window.history.replaceState({ qd: depthOf() }, "", hrefFor(shownNow))
+      }
       window.history.pushState({ qd: depthOf() + 1 }, "", hrefFor(n))
       addressMoved()
     },

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { Chips, OneQuestion, PrimaryButton } from "../../components/kit"
-import { useLocalQuitBlackBox, useQuitBlackBox, useSignedIn, type QuitRunApi } from "../../blackbox"
+import { useLocalQuitBlackBox, useQuitBlackBox, useSignedIn, type QuitBlackBoxApi } from "../../blackbox"
 import { isLiveTool } from "../../menu"
 import { addDays, isIsoDay, todayIso, useQuitRecord, type QuitGoal, type QuitRecord } from "../../record"
 import type { QuitPlanStep, QuitSymptomCourse, QuitUnit, ToolProps } from "../../types"
@@ -11,7 +11,7 @@ import { usable, countText } from "../common"
 import { dayState, latestSlipDay } from "../symptoms/logic"
 import { useCarry, useDoneCount, useScreens, useStartCount, useToolState } from "../hooks"
 import { NotReady } from "../NotReady"
-import { BasisBox, InfoLine, OptionCard } from "./Bits"
+import { BasisBox, InfoLine, OptionCard, PackHint } from "./Bits"
 import { DATE_EVIDENCE } from "./evidence"
 import { stretchAt, stretches, type Stretch } from "./hardDays"
 import {
@@ -27,6 +27,7 @@ import {
   daysBetween,
   googleCalendarUrl,
   icsFor,
+  packHint,
   parseTyped,
   showsInfo,
   type BreakLen,
@@ -54,7 +55,7 @@ function useToday(): string {
 }
 
 /** The Black Box bridge, signed in (synced with the account) or signed out (the browser copy). Mounted at one fixed place. */
-function SignedBridge({ viceId, onApi }: { viceId: string; onApi: (api: QuitRunApi | null) => void }) {
+function SignedBridge({ viceId, onApi }: { viceId: string; onApi: (api: QuitBlackBoxApi | null) => void }) {
   const api = useQuitBlackBox(viceId)
   useEffect(() => {
     onApi(api)
@@ -62,7 +63,7 @@ function SignedBridge({ viceId, onApi }: { viceId: string; onApi: (api: QuitRunA
   }, [api, onApi])
   return null
 }
-function LocalBridge({ viceId, onApi }: { viceId: string; onApi: (api: QuitRunApi | null) => void }) {
+function LocalBridge({ viceId, onApi }: { viceId: string; onApi: (api: QuitBlackBoxApi | null) => void }) {
   const api = useLocalQuitBlackBox(viceId)
   useEffect(() => {
     onApi(api)
@@ -89,8 +90,8 @@ interface InnerProps {
 
 function Inner(props: InnerProps) {
   const signedIn = useSignedIn(false, true)
-  const [bb, setBb] = useState<QuitRunApi | null>(null)
-  const onApi = useCallback((api: QuitRunApi | null) => setBb(api), [])
+  const [bb, setBb] = useState<QuitBlackBoxApi | null>(null)
+  const onApi = useCallback((api: QuitBlackBoxApi | null) => setBb(api), [])
   return (
     <div className="w-full">
       {signedIn === true ? <SignedBridge key="in" viceId={props.addiction} onApi={onApi} /> : null}
@@ -100,7 +101,7 @@ function Inner(props: InnerProps) {
   )
 }
 
-function Screens({ addiction, units, steps, course, courseNote, bb }: InnerProps & { bb: QuitRunApi | null }) {
+function Screens({ addiction, units, steps, course, courseNote, bb }: InnerProps & { bb: QuitBlackBoxApi | null }) {
   const carry = useCarry()
   const today = useToday()
   const rec = useQuitRecord(addiction)
@@ -435,6 +436,10 @@ function Screens({ addiction, units, steps, course, courseNote, bb }: InnerProps
                   {t.badNumber}
                 </span>
               )}
+              {(() => {
+                const hint = packHint(unit.id, price.kind === "ok" ? price.value : null)
+                return hint ? <PackHint testId="use-pack-hint" typed={state.price.trim().replace(/^[$€£]\s*|\s*[$€£]$/g, "")} each={hint.each} onUse={(each) => update((s) => ({ ...s, price: each, priceTouched: true }))} /> : null
+              })()}
             </label>
             <p className="text-sm text-muted-foreground">{t.useNote}</p>
           </>
@@ -554,7 +559,7 @@ interface ResultProps {
   steps: QuitPlanStep[]
   course: QuitSymptomCourse[]
   courseNote: string
-  bb: QuitRunApi | null
+  bb: QuitBlackBoxApi | null
   carry: (p: string) => string
   addiction: string
   acked: string | null
@@ -566,10 +571,14 @@ interface ResultProps {
 
 function Result({ today, record, course, courseNote, bb, carry, addiction, acked, onAck, onChange, onStopForGood, onAnother }: ResultProps) {
   const [refused, setRefused] = useState(false)
+  const [changeRefused, setChangeRefused] = useState(false)
   const tried = useRef<string | null>(null)
   const quitDate = record.quitDate
   const isBreak = record.goal === "break"
   const run = bb?.run ?? null
+  // A run with a close call or a slip filed against it is never moved under the reader; a run with none can be changed.
+  const runHoldsReports = run !== null && (bb?.reports ?? []).some((r) => r.attemptId === run.id)
+  const runDaysSoFar = run ? Math.max(1, daysBetween(run.startedOn, today) + 1) : 0
   // The same rule as What you'll feel: no living run after a slip on or after the saved date means no "Day N".
   const slip = bb && bb.ready ? dayState({ runStart: run ? run.startedOn : null, recordDate: quitDate, goal: record.goal, slipDay: latestSlipDay(bb.reports), today }) : null
   const afterSlip = slip !== null && slip.kind === "slip"
@@ -703,6 +712,41 @@ function Result({ today, record, course, courseNote, bb, carry, addiction, acked
         <button type="button" data-testid="plan-change" onClick={onChange} className="inline-flex min-h-11 items-center self-start text-sm text-muted-foreground underline">
           {t.change}
         </button>
+      )}
+      {run && !runHoldsReports && bb && (
+        <div className="flex flex-col items-start">
+          <button
+            type="button"
+            data-testid="plan-change-run"
+            onClick={() => {
+              // The run that started on the old date holds nothing yet (no close call, no slip): it goes, the new date starts its own.
+              if (!bb.removeRun(run.id)) {
+                setChangeRefused(true)
+                return
+              }
+              setChangeRefused(false)
+              tried.current = null
+              onChange()
+            }}
+            className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline"
+          >
+            {t.change}
+          </button>
+          <p className="text-sm text-muted-foreground">{t.changeRunNote(runDaysSoFar)}</p>
+          {changeRefused && (
+            <p data-testid="change-refused" className="text-sm">
+              {t.changeRefused}
+            </p>
+          )}
+        </div>
+      )}
+      {isLiveTool("lesson") && !afterSlip && (
+        <p className="text-sm">
+          {t.lessonsLine}{" "}
+          <Link href={carry(`/quit/${addiction}/lesson`)} data-testid="to-lessons" className="-my-3 inline-block py-3 text-primary underline">
+            {t.lessonsLink}
+          </Link>
+        </p>
       )}
       <Link href={carry(`/quit/${addiction}`)} data-testid="to-menu" className="inline-flex min-h-11 items-center self-start text-primary underline">
         {t.toMenu}

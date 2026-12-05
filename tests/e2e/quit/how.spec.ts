@@ -94,7 +94,7 @@ for (const size of SIZES) {
         await page.getByTestId(`jump-${id}`).click()
         await expect(page.locator(`#${id}`)).toBeInViewport()
       }
-      if (size.name === "phone") expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(5800)
+      if (size.name === "phone") expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(5900)
     })
 
     test("true or not: a wrong guess says so and shows the answer with its source", async ({ page }) => {

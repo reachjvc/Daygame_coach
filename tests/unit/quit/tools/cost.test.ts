@@ -110,6 +110,11 @@ describe("reading the form", () => {
     expect(parsePrice("1,000", "one", 20).kind).toBe("bad")
     expect(parsePrice("7,500", "one", 20).kind).toBe("bad")
     expect(parsePrice("7,5", "one", 20)).toEqual({ kind: "ok", value: 7.5 })
+    // a currency sign typed by habit is ignored, on either side
+    expect(parsePrice("$10", "one", 20)).toEqual({ kind: "ok", value: 10 })
+    expect(parsePrice("€8", "one", 20)).toEqual({ kind: "ok", value: 8 })
+    expect(parsePrice("10$", "one", 20)).toEqual({ kind: "ok", value: 10 })
+    expect(parsePrice("$", "one", 20).kind).toBe("bad")
     expect(parseCount("2,5", "day")).toEqual({ kind: "ok", value: 2.5 })
   })
   it("a price of one is kept to 4 decimals", () => {

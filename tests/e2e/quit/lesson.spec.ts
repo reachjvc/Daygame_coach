@@ -26,6 +26,8 @@ interface Seed {
   runStart?: string
   /** A run that ended with a slip on this day (started 10 days before). */
   slipOn?: string
+  /** The lesson tool's own saved marks and notes (`done`: day -> time marked, ms). */
+  lesson?: { done: Record<string, number>; notes: Record<string, string> }
 }
 
 function box(s: Seed) {
@@ -60,14 +62,14 @@ async function open(page: Page, s: Seed = {}, url = URL) {
   await page.clock.install({ time: NOW })
   const record = s.quitDate ? { quitDate: s.quitDate, goal: s.goal ?? "stop", breakEnd: null, unit: null } : null
   await page.addInitScript(
-    ({ record, bb }) => {
+    ({ record, bb, lesson }) => {
       if (sessionStorage.getItem("lesson-seeded")) return
       sessionStorage.setItem("lesson-seeded", "1")
       localStorage.clear()
-      if (record) localStorage.setItem("quit-v1", JSON.stringify({ nicotine: { record } }))
+      if (record || lesson) localStorage.setItem("quit-v1", JSON.stringify({ nicotine: { ...(record ? { record } : {}), ...(lesson ? { lesson } : {}) } }))
       localStorage.setItem("vice-blackbox-v1", JSON.stringify(bb))
     },
-    { record, bb: box(s) },
+    { record, bb: box(s), lesson: s.lesson ?? null },
   )
   await page.goto(url)
   await expect(page.getByTestId("lesson-tool")).toBeVisible()
@@ -133,7 +135,7 @@ test.describe("today's lesson, signed out, phone", () => {
   test("4 the note saves as he types; done and not done keep it", async ({ page }) => {
     await open(page, { quitDate: day(0), runStart: day(0) })
     await page.getByTestId("note").fill("Five-minute walk after lunch")
-    await expect(page.getByTestId("note-status")).toHaveText("Saved on this phone.")
+    await expect(page.getByTestId("note-status")).toHaveText("Saved in this browser.")
     await page.reload()
     await expect(page.getByTestId("note")).toHaveValue("Five-minute walk after lunch")
     // a double tap marks done once and leaves it done
@@ -146,6 +148,33 @@ test.describe("today's lesson, signed out, phone", () => {
     await page.getByTestId("not-done").click()
     await expect(page.getByTestId("done-btn")).toBeVisible()
     await expect(page.getByTestId("note")).toHaveValue("Five-minute walk after lunch")
+  })
+
+  test("4b after a slip the new Day 1 is not done and shows no note of the old run", async ({ page }) => {
+    const before = new Date(`${day(-3)}T12:00:00`).getTime()
+    await open(page, { quitDate: day(0), runStart: day(0), slipOn: day(-1), lesson: { done: { "1": before, "-3": before }, notes: { "1": "OLD RUN NOTE" } } })
+    await expect(page.getByTestId("lesson")).toHaveAttribute("data-day", "1")
+    await expect(page.getByTestId("done-btn")).toBeVisible()
+    await expect(page.getByTestId("done-line")).toHaveCount(0)
+    await expect(page.getByTestId("note")).toHaveValue("")
+    await expect(page.locator('[data-testid="strip"] [data-done="true"]')).toHaveCount(0)
+  })
+
+  test("4c Next lesson opens at the top of the page", async ({ page }) => {
+    await open(page, { quitDate: day(-4), runStart: day(-4) })
+    await page.getByTestId("tab-all").click()
+    await page.getByTestId("day-row-5").click()
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight }))
+    await page.getByTestId("next-lesson").click()
+    await expect(page.getByTestId("lesson")).toHaveAttribute("data-day", "6")
+    await expect(page.getByTestId("lesson-title")).toBeInViewport()
+  })
+
+  test("4d the day -2 lesson links to What it gives you", async ({ page }) => {
+    await open(page, { quitDate: day(2), runStart: undefined })
+    await page.getByTestId("tab-all").click()
+    await page.getByTestId("day-row--2").click()
+    await expect(page.getByTestId("link-gives")).toHaveAttribute("href", /\/quit\/nicotine\/gives/)
   })
 
   test("5 All days, a lesson, browser Back, reload stays", async ({ page }) => {

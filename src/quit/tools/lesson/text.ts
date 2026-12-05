@@ -20,6 +20,7 @@ export const lessonText = {
   earlyTitle: (date: string) => `Your lessons start on ${date}, 3 days before your quit date.`,
   earlyLine: (n: number) => (n === 1 ? "Your quit date is tomorrow." : `Your quit date is in ${n} days.`),
   readFirst: "Read the first lesson now",
+  givesLink: "Pick your swaps in What it gives you.",
 
   endTitle: "That was the last lesson, on day 14.",
   endDone: (n: number) => (n === 1 ? "1 exercise done." : `${n} exercises done.`),
@@ -32,8 +33,8 @@ export const lessonText = {
   proofLabel: "What the evidence says",
   exerciseTitle: "Do this today",
   noteLabel: "Your note (optional)",
-  noteSaved: "Saved on this phone.",
-  noteKept: "Your notes are kept on this phone.",
+  noteSaved: "Saved in this browser.",
+  noteKept: "Your notes are kept in this browser.",
   markDone: "Mark as done",
   doneLine: "Done.",
   notDone: "Undo",

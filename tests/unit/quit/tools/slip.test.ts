@@ -143,20 +143,20 @@ describe("slip default day 1", () => {
 })
 
 describe("slip days card", () => {
-  it("counts like the Black Box: first and last day, both counted", () => {
+  it("counts like the Black Box: day 1 to the day before the slip, the slip day left out", () => {
     const ended = attempt("2026-10-30", "2026-11-18")
     const card = daysCard(ended, [ended], TODAY)
-    expect(card).toEqual({ start: "2026-10-30", end: "2026-11-18", days: 20, all: null })
+    expect(card).toEqual({ start: "2026-10-30", end: "2026-11-18", days: 19, all: null })
     expect(card!.days).toBe(runDays(ended, TODAY))
-    expect(daysCard(attempt("2026-11-18", "2026-11-18"), [], TODAY)!.days).toBe(1)
+    expect(daysCard(attempt("2026-11-18", "2026-11-18"), [], TODAY)!.days).toBe(0)
   })
   it("sums only ended runs, and only with two or more of them", () => {
     const a = attempt("2026-09-01", "2026-09-10")
     const b = attempt("2026-10-30", "2026-11-18")
     const c = attempt(TODAY)
-    expect(daysCard(b, [a, b], TODAY)!.all).toBe(10 + 20)
+    expect(daysCard(b, [a, b], TODAY)!.all).toBe(9 + 19)
     // a new run that is still going does not change the number (no jump when Today is tapped)
-    expect(daysCard(b, [a, b, c], TODAY)!.all).toBe(10 + 20)
+    expect(daysCard(b, [a, b, c], TODAY)!.all).toBe(9 + 19)
     expect(daysCard(b, [b, c], TODAY)!.all).toBeNull()
   })
   it("has no card without an ended run", () => {

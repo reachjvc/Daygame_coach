@@ -77,3 +77,17 @@ export function InfoLine({ text, basis, refs, testId }: { text: string; basis: B
     </div>
   )
 }
+
+/** Shown under the price of one cigarette when the number looks like a pack price. One tap fills in the price of one. */
+export function PackHint({ typed, each, onUse, testId }: { typed: string; each: number; onUse: (each: string) => void; testId: string }) {
+  // 0.475 shows as $0.48 (to the cent, halves up), not as the $0.47 a binary rounding gives.
+  const cents = (Math.round(each * 100 + 1e-9) / 100).toFixed(2)
+  return (
+    <span data-testid={testId} className="flex flex-col items-start gap-1 text-sm">
+      <span>{t.packHint(`$${typed}`, `$${cents}`)}</span>
+      <button type="button" data-testid={`${testId}-use`} onClick={() => onUse(String(each))} className="inline-flex min-h-11 items-center rounded-md border border-border bg-card px-4 text-sm font-medium">
+        {t.packUse(`$${cents}`)}
+      </button>
+    </span>
+  )
+}

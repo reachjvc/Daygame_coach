@@ -4,7 +4,8 @@ import { useState } from "react"
 import { Chips } from "../../components/kit"
 import { addDays } from "../../record"
 import { amountPerDay, fmtMoney } from "../../money"
-import { MAX_PER_DAY, MAX_PRICE } from "../date/logic"
+import { MAX_PER_DAY, MAX_PRICE, packHint } from "../date/logic"
+import { PackHint } from "../date/Bits"
 import { dateText } from "../date/text"
 import type { RecordCtx } from "./ctx"
 import { fmtShort } from "./fmt"
@@ -78,6 +79,10 @@ function AmountForm({ ctx }: { ctx: RecordCtx }) {
                 {priceZero ? t.aboveZeroPrice : priceP.kind === "big" ? t.bigPrice : t.badNumber}
               </span>
             )}
+            {(() => {
+              const hint = packHint(unit.id, priceP.kind === "ok" ? priceP.value : null)
+              return hint ? <PackHint testId="form-pack-hint" typed={price.trim().replace(/^[$€£]\s*|\s*[$€£]$/g, "")} each={hint.each} onUse={setPrice} /> : null
+            })()}
           </label>
         </>
       )}

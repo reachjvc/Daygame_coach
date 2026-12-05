@@ -6,6 +6,7 @@ import { fill, tooltext as tt } from "../../tooltext"
 import type { Evidence, QuitBelief, QuitMomentSwap, QuitOption, QuitRef } from "../../types"
 import { usable, countText } from "../common"
 import { BeliefBasis } from "../beliefs/BeliefBasis"
+import { daysText } from "../record/logic"
 import { addTile, canMove, move, newBoard, type Board, type Dir } from "./game2048"
 import { BUBBLE_COUNT, freshSheet, pop, poppedCount, sheetDone } from "./bubbles"
 import { lineForMoment, showThen, withStop, type Line } from "../ifthen/logic"
@@ -367,7 +368,7 @@ export function Help({ moments, swaps, plan, onBack }: { moments: QuitOption[]; 
 }
 
 /** His reasons, and the money kept when his numbers allow it. */
-export function Reasons({ reasons, onReasons, kept, quitDate, onBack }: { reasons: string; onReasons: (s: string) => void; kept: Kept | null; quitDate: string | null; onBack: () => void }) {
+export function Reasons({ reasons, onReasons, kept, onBack }: { reasons: string; onReasons: (s: string) => void; kept: Kept | null; onBack: () => void }) {
   const usd = (n: number, places = 2) => `$${n.toFixed(places)}`
   return (
     <Frame id="reasons" title={t.tools.reasons} line={t.reasonsLine} onBack={onBack}>
@@ -383,13 +384,13 @@ export function Reasons({ reasons, onReasons, kept, quitDate, onBack }: { reason
           className="rounded-md border border-border bg-card p-3 text-base"
         />
       </label>
-      {kept && quitDate && (
+      {kept && (
         <section data-testid="kept" className="rounded-lg border border-border bg-card p-4">
           <p data-testid="kept-amount" className="text-2xl font-semibold tabular-nums">
-            {fill(t.kept, { amount: usd(kept.amountUsd, 0), date: niceDay(quitDate) })}
+            {fill(t.kept, { amount: usd(kept.amountUsd, 0), date: niceDay(kept.since) })}
           </p>
           <p data-testid="kept-sum" className="mt-1 text-sm text-muted-foreground">
-            {fill(t.keptSum, { perDay: countText(kept.perDay), each: usd(kept.eachUsd, kept.eachUsd < 1 ? 3 : 2), days: kept.days, total: usd(kept.amountUsd) })}
+            {fill(t.keptSum, { perDay: countText(kept.perDay), each: usd(kept.eachUsd, kept.eachUsd < 1 ? 3 : 2), days: daysText(kept.days), spent: kept.spentUsd !== 0 ? ` − ${usd(kept.spentUsd)} spent` : "", total: usd(kept.amountUsd) })}
           </p>
         </section>
       )}

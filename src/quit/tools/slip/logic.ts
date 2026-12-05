@@ -232,7 +232,7 @@ export function daysWord(n: number): string {
 export interface DaysCard {
   start: string
   end: string
-  /** The Black Box's own count: day 1 to the slip day, both counted. */
+  /** The Black Box's own count: day 1 to the day before the slip (the slip day is not a clean day). */
   days: number
   /** Every ended run of this vice together; null with fewer than two ended runs. */
   all: number | null
