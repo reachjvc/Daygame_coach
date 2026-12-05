@@ -151,10 +151,10 @@
     ]
   },
   "hope": {
-    "kind": "hope-free-now",
-    "big": "About 19 in 100",
-    "headline": "About 19 in 100 Americans who were ever hooked on nicotine had already got free of it when asked.",
-    "mirror": "You think nobody hooked like you ever really gets free.",
+    "kind": "hope-lifetime",
+    "big": "About 84 in 100",
+    "headline": "About 84 in 100 people hooked on nicotine get free of it at some point in life, a survey model projects.",
+    "mirror": "You've smoked so long you think it's too late for you.",
     "severity": "dependent",
     "counted": "6,937 US adults who were ever hooked on nicotine",
     "basis": {
@@ -165,8 +165,8 @@
       "when": "2001–2002",
       "measured": "The age when the signs first appeared and the age when they finally stopped and never came back, as people recalled it. From those ages the model projects the share free over a whole life. The model puts 3 in 100 free within a year of getting hooked and about 18 in 100 within 10 years."
     },
-    "caveat": "A snapshot at the interview, not a lifetime share. 'Free' means no signs of being hooked left, not always nicotine-free. The authors say people tend to over-report getting free, and men got free less often than women. People in prison or hospital were not asked.",
-    "projection": false,
+    "caveat": "'Free' means no signs of being hooked left, not that they never touched it again. Men got free less often than women. People in prison or hospital weren't surveyed, so the true share may be lower.",
+    "projection": true,
     "weak": null,
     "ref": {
       "cite": "Lopez-Quintero C, Hasin DS, de los Cobos JP, Pines A, Wang S, Grant BF, Blanco C (2011). Probability and predictors of remission from life-time nicotine, alcohol, cannabis or cocaine dependence: results from the National Epidemiologic Survey on Alcohol and Related Conditions. Addiction 106(3):657-69.",
