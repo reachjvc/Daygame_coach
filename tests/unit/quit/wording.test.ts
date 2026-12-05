@@ -17,3 +17,9 @@ describe("unit wording", () => {
     expect(didYouUse({ id: "unknown" })).toBe("Did you use it?")
   })
 })
+
+describe("the plan reads right for every unit", () => {
+  it("never says smoking in a step that a vaper or a pouch user also reads", () => {
+    for (const step of nicotine.planSteps) expect(step.text).not.toMatch(/smoking/i)
+  })
+})

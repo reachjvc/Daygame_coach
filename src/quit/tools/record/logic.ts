@@ -2,7 +2,6 @@ import type { BlackBoxRecord } from "@/src/vice/types"
 import { forVice, runLanes, stats } from "@/src/vice/blackboxService"
 import { addDays, isIsoDay } from "../../record"
 import { DAY_MS, amountPerDay, dayStartMs, moneyKept, round2, totalCleanMs, calPos, dayPos, windowFrom, type MoneyRun } from "../../money"
-import { parseTyped, type Typed } from "../date/logic"
 import { daysBetween, mondayIndex } from "../date/logic"
 
 export { daysBetween, mondayIndex }
@@ -354,16 +353,4 @@ export function fmtCount(n: number): string {
   return String(Math.round(n * 100) / 100)
 }
 
-export type Amount = Typed | { kind: "big" }
-
-/**
- * A number typed in this tool's inputs. "1,000" and "1,000.50" are thousands separators (a comma followed by exactly
- * three digits); "7,50" is 7.50. A number above the limit is "big", so the error can name the limit.
- */
-export function parseAmount(text: string, max: number): Amount {
-  const t = text.trim()
-  const plain = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t) ? t.replace(/,/g, "") : t
-  const r = parseTyped(plain, max)
-  if (r.kind === "bad" && /^\d*[.,]?\d+$|^\d+[.,]$/.test(plain) && Number(plain.replace(",", ".")) > max) return { kind: "big" }
-  return r
-}
+export { parseAmount, type Amount } from "../date/logic"

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { CharCount } from "../../components/kit"
 import { amountPerDay, fmtMoney } from "../../money"
 import type { Gone, RecordCtx } from "./ctx"
 import { fmtShort } from "./fmt"
@@ -110,6 +111,7 @@ export function SpendBlock({ ctx }: { ctx: RecordCtx }) {
               <span className="font-medium">{t.spendNote}</span>
               <input type="text" data-testid="spend-note" value={note} maxLength={MAX_NOTE} onChange={(e) => setNote(e.target.value)} className={inputClass} />
               <span className="text-muted-foreground">{t.spendNoteHelp}</span>
+              <CharCount n={note.length} max={MAX_NOTE} />
             </label>
             {error && (
               <p data-testid="spend-error" role="alert" className="text-sm">
@@ -229,6 +231,7 @@ export function TargetsBlock({ ctx }: { ctx: RecordCtx }) {
             <label className="flex flex-col gap-1 text-sm">
               <span className="font-medium">{t.targetName}</span>
               <input type="text" data-testid="target-name" value={name} maxLength={MAX_NOTE} onChange={(e) => setName(e.target.value)} className={inputClass} />
+              <CharCount n={name.length} max={MAX_NOTE} />
             </label>
             <label className="flex flex-col gap-1 text-sm">
               <span className="font-medium">{t.targetPrice}</span>

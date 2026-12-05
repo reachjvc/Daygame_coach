@@ -70,8 +70,10 @@ test.describe("quit date, signed out", () => {
     page.on("pageerror", (e) => errors.push(e.message))
     await open(page)
     await expect(page.getByTestId("question")).toBeVisible()
-    await expect(page.getByRole("progressbar")).toBeVisible()
+    // the first question has no bar: its length is not known until the goal is chosen
+    await expect(page.getByRole("progressbar")).toHaveCount(0)
     await toDate(page)
+    await expect(page.getByRole("progressbar")).toBeVisible()
     await tap(page, "chip-today")
     await tap(page, "date-next")
     await throughUse(page, "vape", "1")
@@ -84,6 +86,9 @@ test.describe("quit date, signed out", () => {
     await expect(page.getByTestId("result-days")).toHaveText("Today is day 1.")
     await expect(page.getByTestId("cal-day-1")).toHaveAttribute("data-date", TODAY)
     await expect(page.getByTestId("cal-day-1")).toHaveAttribute("data-today", "true")
+    // day 1 is today: no calendar entry for a day that has begun
+    await expect(page.getByTestId("cal-google")).toHaveCount(0)
+    await expect(page.getByTestId("cal-month-0")).toHaveText("November")
     for (const s of ["hard", "fade", "cue"]) {
       await tap(page, `stretch-${s}-basis-toggle`)
       await expect(page.getByTestId(`stretch-${s}-basis-detail`)).toContainText(/How many/)
@@ -182,7 +187,9 @@ test.describe("quit date, signed out", () => {
   test("6 not ready: step 1, and no 'above' text", async ({ page }) => {
     await open(page)
     await tap(page, "goal-later")
+    await expect(page.getByTestId("goal-later")).toContainText("Step 1 comes first: “Name what it does for you”")
     await tap(page, "goal-next")
+    await expect(page.getByTestId("to-menu")).toBeVisible()
     await expect(page.getByTestId("later-step")).toContainText("Name what it does for you")
     await expect(page.getByTestId("later-step")).toContainText("the 12 lies test")
     await expect(page.locator("body")).not.toContainText(/above|table above/i)

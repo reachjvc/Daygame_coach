@@ -265,26 +265,44 @@ function Screens({ addiction, beliefs, moments, swaps, evidence, refs, signedIn,
     else if (view !== "after") window.history.replaceState(null, "", hrefFor("after"))
   }
 
+  const askButton = "inline-flex min-h-12 w-full items-center justify-center rounded-md border border-border px-4 text-base"
   const askBlock = (
     <div className="flex flex-col gap-2" data-testid="ask">
       <p className="text-xl font-semibold">{verb}</p>
       <button type="button" data-testid="ask-no" onClick={() => answer("no")} className="inline-flex min-h-12 w-full items-center justify-center rounded-md bg-primary px-4 text-base font-medium text-primary-foreground">
         {t.askNo}
       </button>
-      <button type="button" data-testid="ask-fight" onClick={() => answer("fight")} className="inline-flex min-h-12 w-full items-center justify-center rounded-md border border-border px-4 text-base">
+      <button type="button" data-testid="ask-fight" onClick={() => answer("fight")} className={askButton}>
         {t.askStill}
       </button>
-      <button type="button" data-testid="ask-yes" onClick={() => answer("yes")} className="inline-flex min-h-12 w-full items-center justify-center rounded-md border border-border px-4 text-base">
+      <button type="button" data-testid="ask-yes" onClick={() => answer("yes")} className={askButton}>
         {t.askYes}
       </button>
+    </div>
+  )
+  // A game or exercise is on screen: the same question in a short box, so the screen under it stays in view.
+  const askCompact = (
+    <div className="flex flex-col gap-2" data-testid="ask">
+      <p className="text-base font-semibold">{verb}</p>
+      <div className="grid grid-cols-3 gap-2">
+        <button type="button" data-testid="ask-no" onClick={() => answer("no")} className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-2 text-sm font-medium leading-tight text-primary-foreground">
+          {t.askNo}
+        </button>
+        <button type="button" data-testid="ask-fight" onClick={() => answer("fight")} className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-2 text-sm leading-tight">
+          {t.askStill}
+        </button>
+        <button type="button" data-testid="ask-yes" onClick={() => answer("yes")} className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-2 text-sm leading-tight">
+          {t.askYes}
+        </button>
+      </div>
     </div>
   )
 
   const banner =
     over && view !== "after" ? (
-      <div data-testid="ring-over" role="status" className="sticky top-0 z-10 flex flex-col gap-3 rounded-lg border border-primary bg-card p-4 shadow-md">
-        <p className="text-lg font-semibold">{fill(t.ringOver, { Words: ringWords.charAt(0).toUpperCase() + ringWords.slice(1) })}</p>
-        {askBlock}
+      <div data-testid="ring-over" role="status" className={`sticky top-0 z-10 flex flex-col rounded-lg border border-primary bg-card shadow-md ${view === "shelf" ? "gap-3 p-4" : "gap-1 p-3"}`}>
+        <p className={view === "shelf" ? "text-lg font-semibold" : "text-sm text-muted-foreground"}>{fill(t.ringOver, { Words: ringWords.charAt(0).toUpperCase() + ringWords.slice(1) })}</p>
+        {view === "shelf" ? askBlock : askCompact}
       </div>
     ) : null
 

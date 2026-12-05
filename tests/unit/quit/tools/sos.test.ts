@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import nicotine from "@/src/quit/data/nicotine.json"
 import {
   EMPTY_SOS,
+  eachText,
   freshVisit,
   isNewVisit,
   keptFor,
@@ -154,5 +155,14 @@ describe("the question after", () => {
   it("fits the unit, or says it", () => {
     expect(didYouUse({ id: "vape" })).toBe("Did you vape?")
     expect(didYouUse(null)).toBe("Did you use it?")
+  })
+})
+
+describe("the price of one", () => {
+  it("shows cents, and a third decimal only when it is not a zero", () => {
+    expect(eachText(0.5)).toBe("$0.50")
+    expect(eachText(0.52)).toBe("$0.52")
+    expect(eachText(0.475)).toBe("$0.475")
+    expect(eachText(14.07)).toBe("$14.07")
   })
 })

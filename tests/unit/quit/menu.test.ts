@@ -18,6 +18,10 @@ import { QUIT_TOOL_IDS } from "@/src/quit/types"
 afterEach(() => vi.unstubAllEnvs())
 
 describe("menu text", () => {
+  it("gives every tool's time a unit", () => {
+    const times = menu.groups.flatMap((g) => g.tools.map((t) => minutesText(t.minutes))).filter((m): m is string => m !== null)
+    for (const m of times) expect(m).toMatch(/\b(min|s)$/)
+  })
   it("lists every tool id exactly once, in 5 groups", () => {
     const ids = menu.groups.flatMap((g) => g.tools.map((t) => t.id))
     expect(menu.groups).toHaveLength(5)

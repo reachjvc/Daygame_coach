@@ -458,6 +458,7 @@ test.describe("your record", () => {
     await page.getByTestId("add-numbers").click()
     await expect(page.getByTestId("panel-money")).toBeVisible()
     await expect(page.getByTestId("money-total")).toHaveText("–")
+    await expect(page.getByTestId("money-hint")).toHaveText("Add your numbers to see this.")
     await expect(page.getByRole("button", { name: "Add your numbers", exact: true })).toHaveCount(1)
     await page.getByTestId("amount-add").click()
     await expect(page.getByText("What do you use?")).toBeVisible()
