@@ -292,7 +292,7 @@ for (const vp of [
       const before = (await store(page))[1]
       await startEvening(page)
       await page.getByTestId("outcome-slip").click()
-      await expect(page.getByTestId("slip-none")).toContainText("Your quit hasn't started in your record yet, so this isn't saved as a slip.")
+      await expect(page.getByTestId("slip-none")).toContainText("Your quit has not started yet, so there is nothing to restart. Set your date first. This answer stays in your check-in.")
       await expect(page.getByTestId("none-date-link")).toHaveAttribute("href", /\/quit\/nicotine\/date/)
       await expect(page.getByText("A slip doesn't undo the days before.")).toHaveCount(0)
       await shot(page, S("6-no-run"))
@@ -383,7 +383,7 @@ for (const vp of [
       await expect(page.getByTestId("day-summary")).toBeInViewport({ ratio: 1 })
       await page.getByTestId("fill-day").click()
       await step(page, "outcome")
-      await expect(page.getByTestId("step-outcome")).toHaveText("Did you smoke on Fri 30 Oct?")
+      await expect(page.getByTestId("step-outcome")).toHaveText("Did you smoke on Fri, Oct 30?")
       await expect(page).toHaveURL(new RegExp(`d=${day(-20)}`))
       await page.getByTestId("outcome-clear").click()
       await page.getByTestId("flow-next").click()

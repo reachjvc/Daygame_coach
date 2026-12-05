@@ -410,7 +410,7 @@ function AfterSlipBlock({ addiction, value, onChange, belief, carry }: { addicti
   const lies = (
     <>
       {isLiveTool("beliefs") ? (
-        <Link href={carry(`/quit/${addiction}/beliefs`)} className="text-primary underline">
+        <Link href={carry(`/quit/${addiction}/beliefs`)} className="-my-3.5 inline-block py-3.5 text-primary underline">
           {t.slipJustOnceName}
         </Link>
       ) : (
@@ -441,7 +441,7 @@ function AfterSlipBlock({ addiction, value, onChange, belief, carry }: { addicti
             <p>
               {t.slipRestartedPre}
               {isLiveTool("date") ? (
-                <Link href={carry(`/quit/${addiction}/date`)} className="text-primary underline">
+                <Link href={carry(`/quit/${addiction}/date`)} className="-my-3.5 inline-block py-3.5 text-primary underline">
                   {t.slipRestartedName}
                 </Link>
               ) : (

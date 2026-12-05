@@ -184,7 +184,7 @@ test.describe("what it costs you, phone", () => {
     await page.getByTestId("cost-count").fill("10")
     await expect(page.getByTestId("cost-year")).toHaveText("$1,898.00")
     await commit(page)
-    for (const bad of ["abc", "501", "-3", "1,000"]) {
+    for (const bad of ["abc", "501", "-3"]) {
       await page.getByTestId("cost-count").fill(bad)
       await expect(page.getByTestId("cost-count-error")).toHaveText("Type a number from 0 to 500")
       await expect(page.getByTestId("cost-fix")).toHaveText("Fix the number above to see the cost.")
@@ -192,6 +192,8 @@ test.describe("what it costs you, phone", () => {
       await expect(page.getByTestId("cost-count-error")).toHaveAttribute("role", "alert")
       expect((await unitInRecord(page)).perDay).toBe(10)
     }
+    await page.getByTestId("cost-count").fill("1,000")
+    await expect(page.getByTestId("cost-count-error")).toHaveText("No commas. Type 1000.")
     await expect(page.getByTestId("cost-done")).toBeDisabled()
     await page.getByTestId("cost-count").fill("10")
     await commit(page)

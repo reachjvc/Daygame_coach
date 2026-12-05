@@ -9,7 +9,7 @@
   "app/auth/sign-up/page.tsx": 1,
   "app/global-error.tsx": 5,
   "app/layout.tsx": 1,
-  "app/quit/[addiction]/card/route.tsx": 4,
+  "app/quit/[addiction]/card/route.tsx": 3,
   "components/AppFrame.tsx": 2,
   "components/BrandMark.tsx": 6,
   "src/articles/components/ArticlesPage.tsx": 16,
