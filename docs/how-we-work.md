@@ -6,6 +6,7 @@ front door; this doc spells out his corrections it does not hold. Sub-docs:
 - `docs/how-we-work/reading-his-notes.md`: reading all his marks first, his words word for word, never dropping a liked thing.
 - `docs/how-we-work/naming-and-options.md`: names he reads, how many options, real names not codes.
 - `docs/how-we-work/page-notes.md`: his notes on pages themselves, read before building any page.
+- `docs/how-we-work/misses.md`: each past miss, his words, the rule it broke and the check that catches it now.
 
 **The rule above the rules.** "I am afraid of too many rules. My experience is that it becomes brittle and drifts
 anyway." (2026-11-11). A note of his fixes the thing he looked at; it becomes a rule only when he says it holds
@@ -60,6 +61,16 @@ said" (chg-0).
 - "just work independently, or give me the very worst contenders here in text" (2026-11-19, how to work).
 - His daily task page: any session that changes what he should do writes the coming days onto it in the same turn;
   read his ticks and notes first; concrete, doable tasks (his rule, 2026-11-18; where it lives: MEMORY.md).
+- Checks on pages only warn; they never block a link (his answer in chat, 5 Dec). Past misses and their checks:
+  `docs/how-we-work/misses.md`.
+- No standing rule for choosing among several good options: "it depends ... make that a learning point, and simply
+  meta test it over time" (5 Dec). Say each time which way the options were shown; what helped him goes into the
+  "Learning" part of `misses.md`.
+- Time estimates: one at the top of each page he reviews, for his own review work (`review-pages.md`); none for the
+  user inside a tool, except the reading time of the belief book (his ask on the book, 5 Dec).
+- When a job runs as several separate sessions (his pick for the quit round, 5 Dec): every question for him goes to
+  that round's one questions page, never to chat, and the session keeps working on its stated default. Money, real
+  data and anything that cannot be undone still get asked first.
 
 ## Shipping and clean-up
 - Commit and ship every turn, docs too, never ask: "You are to always just push and commit stuff as you go"

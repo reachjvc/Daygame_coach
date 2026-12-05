@@ -89,6 +89,9 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
   anywhere: find a source or cut the line (RULEBOOK rule 2; done 2026-12-02, the validator refuses those words).
 - One public page per addiction, linked from your book and videos (Claude's summary, one-pager notes). On
   2026-11-18 you said the one-pager is not the right frame for the tools. Are the pages still wanted? (check with him)
+- 2026-12-05: nothing reaches the live site until "a full MVP across addictions, including several tools. Until
+  then, nothing needs to be shipped". Prototypes are the work; what the MVP holds is being mapped in the quit round
+  (session S4).
 
 ## Now
 

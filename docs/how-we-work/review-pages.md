@@ -47,6 +47,9 @@ final message, never call Artifact `open` (main.md, "His screen"). He looks on h
 - Decision pages: he answers the most in one sweep; think steps ahead (his ask).
 - Don't ask him to vote on the same thing twice: "why am i voting this here too?" (R13-2).
 - Never republish a page while he works on it: it "reset what i was doing" (loop 3).
+- One folded line at the very top holds the review-time estimate, the page checks' warnings (warn only) and the count
+  of things dropped or changed that wait for his OK; the page then opens with the thing itself (quit round plan,
+  5 Dec, Claude's design). Dropped or changed things still show in place for his OK (`reading-his-notes.md`).
 
 ## He must be able to read everything from the page (his notes, 4 Dec, ED1-2..ED1-8)
 - "Why can i not read this?"; "I cannot read it from here."; "I need to be able to see everything, so i can comment
