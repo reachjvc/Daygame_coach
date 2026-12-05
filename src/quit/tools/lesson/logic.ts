@@ -1,4 +1,4 @@
-import type { QuitLesson } from "../../types"
+import type { QuitLesson, QuitRef } from "../../types"
 import { isObj } from "../common"
 
 /** First lesson day: three days before day 1. There is no day 0. */
@@ -89,6 +89,15 @@ export function prevLesson(lessons: QuitLesson[], day: number): QuitLesson | nul
   return before.length > 0 ? before[before.length - 1] : null
 }
 
+/**
+ * The belief's own sources once the ones the lesson already shows are left out. When it had sources and all of them
+ * are shown already, its "Counted" line is the same evidence again, so it is hidden too.
+ */
+export function beliefSourcesLeft(refs: QuitRef[], shown: QuitRef[]): { refs: QuitRef[]; showCounted: boolean } {
+  const left = refs.filter((r) => !shown.some((k) => k.url === r.url))
+  return { refs: left, showCounted: refs.length === 0 || left.length > 0 }
+}
+
 /** A lesson is usable when it has the fields the screen shows. */
 export function validLesson(l: unknown): l is QuitLesson {
   const x = l as Partial<QuitLesson> | null
@@ -102,6 +111,8 @@ export interface LessonState {
   done: Record<string, number>
   /** Lesson day → his note, saved as he types. */
   notes: Record<string, string>
+  /** Lesson day → when the note was last written (ms). Notes saved before this was kept have none. */
+  noteAt?: Record<string, number>
 }
 
 export const EMPTY_LESSON: LessonState = { done: {}, notes: {} }
@@ -112,9 +123,11 @@ export function parseLessonState(raw: unknown): LessonState {
   if (!isObj(raw)) return EMPTY_LESSON
   const done: Record<string, number> = {}
   const notes: Record<string, string> = {}
+  const noteAt: Record<string, number> = {}
+  if (isObj(raw.noteAt)) for (const [k, v] of Object.entries(raw.noteAt)) if (DAY_KEY.test(k) && typeof v === "number" && Number.isFinite(v)) noteAt[k] = v
   if (isObj(raw.done)) for (const [k, v] of Object.entries(raw.done)) if (DAY_KEY.test(k) && typeof v === "number" && Number.isFinite(v)) done[k] = v
   if (isObj(raw.notes)) for (const [k, v] of Object.entries(raw.notes)) if (DAY_KEY.test(k) && typeof v === "string") notes[k] = v.slice(0, MAX_NOTE)
-  return { done, notes }
+  return Object.keys(noteAt).length > 0 ? { done, notes, noteAt } : { done, notes }
 }
 
 export const isDone = (s: LessonState, day: number) => String(day) in s.done
@@ -126,12 +139,18 @@ export function setDone(s: LessonState, day: number, on: boolean, at: number): L
   return { ...s, done }
 }
 
-export function setNote(s: LessonState, day: number, text: string): LessonState {
+export function setNote(s: LessonState, day: number, text: string, at?: number): LessonState {
   const notes = { ...s.notes }
+  const noteAt = { ...s.noteAt }
   const t = text.slice(0, MAX_NOTE)
-  if (t === "") delete notes[String(day)]
-  else notes[String(day)] = t
-  return { ...s, notes }
+  if (t === "") {
+    delete notes[String(day)]
+    delete noteAt[String(day)]
+  } else {
+    notes[String(day)] = t
+    if (at !== undefined) noteAt[String(day)] = at
+  }
+  return Object.keys(noteAt).length > 0 ? { ...s, notes, noteAt } : { done: s.done, notes }
 }
 
 /**
@@ -145,28 +164,38 @@ export function oldMarksBefore(lastEndedAt: number | null, start: string | null)
   return Math.max(lastEndedAt, new Date(`${shift(start, FIRST_DAY)}T00:00:00`).getTime())
 }
 
-/** The saved state as the current run sees it: marks made before `since`, and the notes of those days, are not shown. */
-export function forgetOld(s: LessonState, since: number | null): LessonState {
-  if (since === null) return s
-  const done = { ...s.done }
-  const notes = { ...s.notes }
-  for (const [k, at] of Object.entries(s.done)) {
-    if (at >= since) continue
-    delete done[k]
-    delete notes[k]
-  }
-  return { done, notes }
+/** True when this day's mark (or, with no mark, its note) was made before `since`: it belongs to an earlier run. */
+function isOldDay(s: LessonState, k: string, since: number): boolean {
+  if (k in s.done) return s.done[k] < since
+  return k in s.notes && (s.noteAt?.[k] ?? 0) < since
 }
 
-/** Removes one day's mark and note when the mark is from an earlier run, so a new mark or note starts that day clean. */
-export function dropOldDay(s: LessonState, day: number, since: number | null): LessonState {
-  const k = String(day)
-  if (since === null || !(k in s.done) || s.done[k] >= since) return s
+function without(s: LessonState, k: string): LessonState {
   const done = { ...s.done }
   const notes = { ...s.notes }
+  const noteAt = { ...s.noteAt }
   delete done[k]
   delete notes[k]
-  return { done, notes }
+  delete noteAt[k]
+  return Object.keys(noteAt).length > 0 ? { done, notes, noteAt } : { done, notes }
+}
+
+/**
+ * The saved state as the current run sees it: marks made before `since`, and the notes of those days, are not shown.
+ * A note with no mark counts as old when it was written before `since` (or has no time saved, so it is from before this was kept).
+ */
+export function forgetOld(s: LessonState, since: number | null): LessonState {
+  if (since === null) return s
+  let out = s
+  for (const k of new Set([...Object.keys(s.done), ...Object.keys(s.notes)])) if (isOldDay(s, k, since)) out = without(out, k)
+  return out
+}
+
+/** Removes one day's mark and note when they are from an earlier run, so a new mark or note starts that day clean. */
+export function dropOldDay(s: LessonState, day: number, since: number | null): LessonState {
+  const k = String(day)
+  if (since === null || !isOldDay(s, k, since)) return s
+  return without(s, k)
 }
 
 /** How many of these lesson days are marked done. */
@@ -178,3 +207,6 @@ export function parseDayParam(raw: string | null, lessons: QuitLesson[]): number
   const n = Number(raw)
   return lessons.some((l) => l.day === n) ? n : null
 }
+
+/** Size classes of one dot in the progress bar: today's is a fixed round dot (its ring would squash a stretched one into an oval); the others share the width. */
+export const dotSize = (now: boolean): string => (now ? "size-3 flex-none" : "h-2.5 flex-1")

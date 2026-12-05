@@ -26,6 +26,9 @@ export function viewableIds(preview: boolean): QuitAddictionId[] {
   return [...live, ...rest]
 }
 
+/** The "Quit what?" dropdown is shown only when there is something to choose between. */
+export const showsSwitcher = (options: readonly unknown[]): boolean => options.length > 1
+
 export function isViewable(id: string, preview: boolean): id is QuitAddictionId {
   return isAddictionId(id) && viewableIds(preview).includes(id)
 }

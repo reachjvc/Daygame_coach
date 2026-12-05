@@ -9,6 +9,7 @@ import {
   menu,
   minutesText,
   previewAllowed,
+  showsSwitcher,
   toolName,
   toolReachable,
   viewableIds,
@@ -16,6 +17,13 @@ import {
 import { QUIT_TOOL_IDS } from "@/src/quit/types"
 
 afterEach(() => vi.unstubAllEnvs())
+
+describe("addiction switcher", () => {
+  it("shows only when there is more than one addiction to choose", () => {
+    expect(showsSwitcher(["nicotine"])).toBe(false)
+    expect(showsSwitcher(["nicotine", "weed"])).toBe(true)
+  })
+})
 
 describe("menu text", () => {
   it("gives every tool's time a unit", () => {
@@ -38,6 +46,10 @@ describe("menu text", () => {
     expect(minutesText(3)).toBe("3 min")
     expect(minutesText("30 s")).toBe("30 s")
     expect(minutesText(null)).toBeNull()
+  })
+  it("gives every time range its unit", () => {
+    const ranges = menu.groups.flatMap((g) => g.tools.map((t) => t.minutes)).filter((m): m is string => typeof m === "string")
+    for (const m of ranges) expect(m).toMatch(/\b(s|min)$/)
   })
 })
 

@@ -7,6 +7,7 @@ import {
   foldLine,
   isDuplicateOwn,
   isEightyPercent,
+  isNewOnList,
   listGroups,
   ALSO,
   EMPTY_GIVES,
@@ -151,6 +152,13 @@ describe("own swaps", () => {
     s = removeTried(s, "a")
     expect(s.tried).toEqual({})
     expect(s.rated).toEqual({})
+  })
+})
+
+describe("rate hint", () => {
+  it("says try it soon only for a swap put on the list today", () => {
+    expect(isNewOnList("2026-12-05", "2026-12-05")).toBe(true)
+    expect(isNewOnList("2026-11-27", "2026-12-05")).toBe(false)
   })
 })
 

@@ -99,7 +99,7 @@ function NumberRow({ n, hero = false }: { n: QuitNumber; hero?: boolean }) {
 }
 
 /** "True or not?": he guesses, then sees which was right, why, who was counted and the source. Nothing is saved. */
-function FactCard({ f }: { f: QuitFact }) {
+export function FactCard({ f }: { f: QuitFact }) {
   const [guess, setGuess] = useState<boolean | null>(null)
   const refs = realRefs(f.refs)
   const choice = (value: boolean) => {
@@ -119,7 +119,7 @@ function FactCard({ f }: { f: QuitFact }) {
         type="button"
         data-testid={value ? "guess-true" : "guess-false"}
         aria-pressed={picked}
-        onClick={() => setGuess(value)}
+        onClick={() => guess === null && setGuess(value)}
         className={`inline-flex min-h-11 min-w-32 flex-1 items-center justify-center gap-1.5 rounded-md border px-3 text-center text-sm font-medium ${tone}`}
       >
         {guess !== null && correct && <Check aria-hidden className="size-4" />}
@@ -182,7 +182,7 @@ function OutsideRow({ b }: { b: QuitBesides }) {
         )}
       </div>
       {open && (
-        <ul className="mb-3 flex flex-col gap-3 rounded-md border border-border p-3 text-sm">
+        <ul className="mb-3 mt-1 flex flex-col gap-3 rounded-md border border-border p-3 text-sm">
           {refs.map((r) => (
             <li key={r.url || r.cite}>
               <p>{r.cite}</p>

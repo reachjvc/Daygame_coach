@@ -448,7 +448,7 @@ for (const view of [
       await expect(page.getByTestId("next-sos")).toContainText("Craving now?")
       await expect(page.getByTestId("next-sos")).toContainText("Help for the moment itself")
       await expect(page.getByTestId("next-date")).toContainText("Your quit date")
-      await expect(page.getByTestId("next-date")).toContainText("Step 3 of the plan: pick day 1")
+      await expect(page.getByTestId("next-date")).toContainText("Pick your day 1")
       expect(await page.getByTestId("next-date").getAttribute("href")).toMatch(/\/quit\/nicotine\/date/)
       expect(await page.getByTestId("to-menu").getAttribute("href")).toMatch(/^\/quit\/nicotine/)
       await shot(page, "3-result-links")
