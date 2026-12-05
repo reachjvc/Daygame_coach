@@ -167,6 +167,9 @@ export function parseLength(text: string): Typed {
   return r
 }
 
+/** What the length box shows for a saved length: the number as typed with a point ("1.5"; the box takes a comma too). */
+export const lengthBoxText = (len: number | null): string => (len === null ? "" : String(len))
+
 /** "YYYY-MM" of a "YYYY-MM-DD" day. */
 export const monthOf = (day: string) => day.slice(0, 7)
 

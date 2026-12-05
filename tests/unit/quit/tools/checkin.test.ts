@@ -221,7 +221,7 @@ describe("the calendar file", () => {
 describe("words: that day and today, the unit", () => {
   it("the slip question says today, or that day for a past day", () => {
     expect(t.outcomeTitle("smoke", false)).toBe("Did you smoke today?")
-    expect(t.outcomeTitle("smoke", true, "Thu 12 Nov")).toBe("Did you smoke on Thu 12 Nov?")
+    expect(t.outcomeTitle("smoke", true, "Thu, Nov 12")).toBe("Did you smoke on Thu, Nov 12?")
     expect(t.outcomeTitle("smoke", true)).toBe("Did you smoke that day?")
   })
   it("no question of a past day says today", () => {
@@ -238,8 +238,8 @@ describe("words: that day and today, the unit", () => {
     expect(verbPhrase("use")).toBe("use nicotine")
   })
   it("dates read like Tool 4", () => {
-    expect(dayLabel("2026-11-19")).toBe("Thu 19 Nov")
-    expect(t.slipInRecord(dayLabel("2026-11-19"))).toBe("Your slip on Thu 19 Nov is in your record.")
+    expect(dayLabel("2026-11-19")).toBe("Thu, Nov 19")
+    expect(t.slipInRecord(dayLabel("2026-11-19"))).toBe("Your slip on Thu, Nov 19 is in your record.")
   })
 })
 
@@ -277,7 +277,7 @@ describe("never an empty day, the no-slip cases, words", () => {
   it("no word says run, phone or pledge", () => {
     const all = [t.clearResult, t.outcomeClear, t.clearBig, t.countsNote("smoke"), t.noSlipLater, t.noSlipNever, t.noSlipBefore, t.noSlipEnded, t.noSlipOther, t.slipBlocked, t.saving, t.slipGone, t.keptHere, t.savedLocal, t.localOnly, t.remindersLine, t.pledgeLine("x"), t.pledgeTitle(false)].join(" ")
     expect(all).not.toMatch(/\brun\b|phone|pledge|black box|clear|urge/i)
-    for (const l of [t.noSlipLater, t.noSlipNever, t.noSlipBefore, t.noSlipEnded, t.noSlipOther]) expect(l.endsWith("It stays in your check-in.")).toBe(true)
+    for (const l of [t.noSlipLater, t.noSlipNever, t.noSlipBefore, t.noSlipEnded, t.noSlipOther]) expect(l.endsWith("stays in your check-in.")).toBe(true)
   })
 })
 

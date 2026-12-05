@@ -59,6 +59,7 @@ export const pastText = {
   chartTitle: "How long each try lasted",
   chartBasis: (n: number) => `${n} tries with a length`,
   avg: (len: string) => `Average: ${len}`,
+  chartSwipe: "Swipe sideways to see older tries.",
   chartNote: "Bar tops show days; 60 days or more show months (mo) or years (y). The dashed line is the average.",
   noMonth: "—",
 

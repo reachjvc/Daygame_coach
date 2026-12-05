@@ -145,10 +145,10 @@ const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
-/** "Thu 19 Nov", the format of Tool 4. */
+/** "Thu, Nov 19": the same day style as the cost, date, lesson and record tools. */
 export function dayLabel(day: string): string {
   const d = new Date(`${day}T12:00:00Z`)
-  return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS_SHORT[d.getUTCMonth()]}`
+  return `${WEEKDAYS[d.getUTCDay()]}, ${MONTHS_SHORT[d.getUTCMonth()]} ${d.getUTCDate()}`
 }
 
 export function monthName(ym: string): string {
@@ -436,3 +436,17 @@ export function noSlipCase(date: string, runs: readonly RunLike[]): "later" | "n
 
 /** Days with something he answered (a day holding only the "slip removed" flag is not an entry). */
 export const entryCount = (days: Days): number => Object.values(days).filter((d) => hasAnyMoment(d)).length
+
+/**
+ * How many flow screens in a row end at a history entry. Each entry carries it in its state (`qcf`), so it is right after a reload
+ * and "Done" can walk back over all of them. Anything that is not a small whole number counts as none.
+ */
+export function flowRunOf(state: unknown): number {
+  const d = (state as { qcf?: unknown } | null)?.qcf
+  return typeof d === "number" && Number.isInteger(d) && d > 0 && d < 200 ? d : 0
+}
+
+/** Back steps back in history when this visit has an earlier entry and it is the wanted screen (or any entry, with `any`). Else the entry is rewritten. */
+export function backStepsHistory(stack: readonly string[], idx: number, wantKey: string, any = false): boolean {
+  return idx > 0 && (any || stack[idx - 1] === wantKey)
+}

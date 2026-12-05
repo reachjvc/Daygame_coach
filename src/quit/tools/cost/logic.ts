@@ -149,7 +149,7 @@ export function boxNumber(n: number, minDecimals = 0, maxDecimals = 4): string {
 export type Field<T> = { kind: "ok"; value: T } | { kind: "empty" } | { kind: "bad" }
 
 /** "1,000" could be a thousand or one: refused, so a thousands comma never saves a wrong number. */
-const thousands = (text: string) => /^\d{1,3},\d{3}$/.test(text.trim())
+export const thousands = (text: string) => /^\d{1,3},\d{3}$/.test(text.trim())
 
 export function parseCount(text: string, mode: CountMode): Field<number> {
   if (thousands(text)) return { kind: "bad" }
