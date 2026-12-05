@@ -5,7 +5,7 @@ import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
 import { BlackBoxBridge } from "../../components/BlackBoxBridge"
 import { LocalBlackBoxBridge } from "../../components/LocalBlackBoxBridge"
-import { OneQuestion, PrimaryButton } from "../../components/kit"
+import { CharCount, OneQuestion, PrimaryButton } from "../../components/kit"
 import { useSignedIn, type QuitBlackBoxApi } from "../../blackbox"
 import { isLiveTool } from "../../menu"
 import { addDays, todayIso } from "../../record"
@@ -31,6 +31,7 @@ import {
   MAX_OWN_MOMENT,
   moveLine,
   parseIfthen,
+  staleEmptyPlan,
   preTicks,
   reachedTo,
   restore,
@@ -161,6 +162,14 @@ function Screens({ addiction, moments, swaps, ideas, bb }: InnerProps & { bb: Qu
     wasResult.current = isResult
   }, [state, isResult, update, sp, pathname])
 
+  // Coming back to a plan whose lines were all removed shows the moment picker, not an empty plan.
+  const emptyPlanChecked = useRef(false)
+  useEffect(() => {
+    if (state === null || emptyPlanChecked.current) return
+    emptyPlanChecked.current = true
+    if (staleEmptyPlan(state)) update((s) => ({ ...s, draft: null }))
+  }, [state, update])
+
   // A double tap on Continue / Next must not pick a card on the next screen: option taps wait 400 ms after a screen change.
   const changedAt = useRef(0)
   useEffect(() => {
@@ -277,6 +286,7 @@ function Screens({ addiction, moments, swaps, ideas, bb }: InnerProps & { bb: Qu
               }}
               className="min-h-12 min-w-0 rounded-md border border-border bg-card px-3 text-base"
             />
+            <CharCount n={own.length} max={MAX_OWN_MOMENT} />
           </label>
           <button type="button" data-testid="own-moment-add" onClick={addOwn} className={`${btn} min-h-12 self-end`}>
             {t.customAdd}

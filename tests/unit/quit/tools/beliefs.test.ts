@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { bandFor, firstUnanswered, heldCount, parseHeld, partlyCount, seeThrough, shareUrl, topBeliefs } from "@/src/quit/tools/beliefs/logic"
+import { bandFor, firstUnanswered, heldCount, parseHeld, partlyCount, seeThrough, showBandText, shareUrl, topBeliefs } from "@/src/quit/tools/beliefs/logic"
 import { makeValid } from "../fixtures/valid"
 
 const { beliefs, facts, bands } = makeValid()
@@ -78,6 +78,11 @@ describe("beliefs answered Somewhat", () => {
     const r = all(3)
     expect(heldCount(r, beliefs)).toBe(0)
     expect(partlyCount(r, beliefs)).toBe(12)
+  })
+  it("the band's 'Mostly free' words are hidden when nothing is held but some answers are Somewhat", () => {
+    expect(showBandText(0, 12)).toBe(false)
+    expect(showBandText(0, 0)).toBe(true)
+    expect(showBandText(2, 5)).toBe(true)
   })
   it("only a rating of 3 counts as partly: a 2 is seen through, a 4 is held", () => {
     expect(partlyCount({ ...all(1), b1: 3, b2: 2, b3: 4 }, beliefs)).toBe(1)

@@ -395,7 +395,7 @@ for (const size of SIZES) {
       await expect(page.getByTestId("check-none")).toHaveCount(0)
       await expect(page.getByTestId("check-shown")).toHaveCount(0)
       await tap(page, "check-1w")
-      await expect(page.getByTestId("check-shown")).toHaveText("We will ask on Thu 26 Nov.")
+      await expect(page.getByTestId("check-shown")).toHaveText("We will ask when you open this page on or after Thu 26 Nov.")
       await shot(page, `6-checkback-${size.name}`)
       await page.clock.setSystemTime(new Date("2026-11-27T10:00:00"))
       await page.reload()
@@ -422,7 +422,7 @@ for (const size of SIZES) {
       await shot(page, `6-due-done-${size.name}`)
       await tap(page, "check-2w")
       await expect(page.getByTestId("due-banner")).toHaveCount(0)
-      await expect(page.getByTestId("check-shown")).toHaveText("We will ask on Fri 11 Dec.")
+      await expect(page.getByTestId("check-shown")).toHaveText("We will ask when you open this page on or after Fri 11 Dec.")
     })
 
     test("7 Craving now? shows his plan line first for a moment that has one", async ({ page }) => {
@@ -612,6 +612,23 @@ for (const size of SIZES) {
       await expect(page.getByTestId("card-0-remove")).toBeVisible()
       const kept = await page.evaluate(() => JSON.parse(window.localStorage.getItem("quit-v1") ?? "{}").nicotine.ifthen.lines)
       expect(kept.map((l: { id: string; then: string }) => [l.id, l.then])).toEqual([["a", "Old"], ["b", "Have gum"], ["c", "Sing"]])
+    })
+
+    test("13b after removing every line, coming back shows the moment picker, not an empty plan", async ({ page }) => {
+      await open(page)
+      await build(page, [{ moment: "coffee", swap: 0 }])
+      await tap(page, "card-0-change")
+      await tap(page, "card-0-remove")
+      await expect(page.getByTestId("plan-empty")).toBeVisible()
+      await page.reload()
+      await expect(page.getByTestId("pick-next")).toBeVisible()
+      await expect(page.getByTestId("plan-empty")).toHaveCount(0)
+    })
+
+    test("13c the own-moment box counts its letters near the 80 limit", async ({ page }) => {
+      await open(page)
+      await page.getByTestId("own-moment").fill("m".repeat(70))
+      await expect(page.getByTestId("char-count")).toHaveText("70 of 80 characters")
     })
 
     test("13 leaving the plan after a removal lands on the first screen with only the plan's moments", async ({ page }) => {

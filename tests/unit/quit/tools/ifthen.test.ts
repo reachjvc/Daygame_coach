@@ -19,6 +19,7 @@ import {
   moveLine,
   ownKey,
   parseIfthen,
+  staleEmptyPlan,
   preTicks,
   reachedTo,
   restore,
@@ -62,6 +63,18 @@ describe("parseIfthen", () => {
     expect(s.lines[0].then).toHaveLength(160)
     expect(s.lines[0].ownMoment).toHaveLength(80)
     expect(s.checkin).toBe("2026-12-03")
+  })
+})
+
+describe("staleEmptyPlan", () => {
+  const atPlan = { ticked: ["coffee"], choices: { coffee: { then: "x", from: "own" as const } }, pre: false, reached: 3 }
+  it("is true when every line was removed and the draft still sits on the plan", () => {
+    expect(staleEmptyPlan({ lines: [], draft: atPlan, checkin: "", reviews: {} })).toBe(true)
+  })
+  it("is false while a line exists, or while the draft is still being filled in", () => {
+    expect(staleEmptyPlan({ lines: [line("a", "coffee", "x")], draft: atPlan, checkin: "", reviews: {} })).toBe(false)
+    expect(staleEmptyPlan({ lines: [], draft: { ...atPlan, reached: 2 }, checkin: "", reviews: {} })).toBe(false)
+    expect(staleEmptyPlan({ lines: [], draft: null, checkin: "", reviews: {} })).toBe(false)
   })
 })
 
@@ -281,5 +294,14 @@ describe("round 1 helpers", () => {
     const c = cleanState(s, [])
     expect(c.lines.map((l) => l.ownMoment)).toEqual(["Other moment", "Other moment 2"])
     expect(c.draft?.ticked).toEqual([ownKey("Other moment"), ownKey("Other moment 2")])
+  })
+})
+
+describe("the check-back line", () => {
+  it("says the question shows when he opens the page, not that a reminder is sent", async () => {
+    const { ifthenText } = await import("@/src/quit/tools/ifthen/text")
+    const out = ifthenText.checkSet("Fri 4 Dec")
+    expect(out).toContain("Fri 4 Dec")
+    expect(out).toContain("open this page")
   })
 })

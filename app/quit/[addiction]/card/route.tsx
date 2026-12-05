@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og"
 import { BrandMark } from "@/components/BrandMark"
 import type { NextRequest } from "next/server"
 import { getAddiction } from "@/src/quit/data"
+import { SHARE_NUMBER_COLOUR } from "@/src/quit/shareCard"
 import { frame, isFlag, isViewable, menu } from "@/src/quit/menu"
 import { liesInSentence } from "@/src/quit/tools/beliefs/flow"
 import { parseHeld } from "@/src/quit/tools/beliefs/logic"
@@ -40,7 +41,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ addi
           {frame.siteName}
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", fontSize: 360, fontWeight: 700, lineHeight: 1, color: "#a78bfa" }}>{held === null ? "?" : held}</div>
+          <div style={{ display: "flex", fontSize: 360, fontWeight: 700, lineHeight: 1, color: SHARE_NUMBER_COLOUR }}>{held === null ? "?" : held}</div>
           <div style={{ display: "flex", fontSize: 72, fontWeight: 700, lineHeight: 1.15, marginTop: 30 }}>{line}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", fontSize: 36, color: MUTED }}>

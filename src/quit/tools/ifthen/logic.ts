@@ -94,6 +94,12 @@ export function draftFromLines(lines: Line[], reached: "plan" | "pick" = "plan")
   return { ticked, choices, pre: false, reached: reached === "plan" ? ticked.length + 2 : 1 }
 }
 
+/** True when every line is gone but the saved draft still sits on the plan screen (he removed the last line, then left). */
+export function staleEmptyPlan(s: IfthenState): boolean {
+  const d = s.draft
+  return s.lines.length === 0 && d !== null && d.ticked.length > 0 && d.reached >= d.ticked.length + 2
+}
+
 /** Trusts nothing: bad pieces are dropped, not repaired. */
 export function parseIfthen(raw: unknown): IfthenState {
   if (!isObj(raw)) return EMPTY_IFTHEN

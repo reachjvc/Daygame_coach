@@ -60,7 +60,7 @@ export const ifthenText = {
   in1: "In 1 week",
   in2: "In 2 weeks",
   noDate: "No date",
-  checkSet: (day: string) => `We will ask on ${day}.`,
+  checkSet: (day: string) => `We will ask when you open this page on or after ${day}.`,
   clearDate: "Clear",
   planNote: "A plan is a first try. If a line doesn't work, change it.",
 
