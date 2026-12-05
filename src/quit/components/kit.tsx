@@ -133,6 +133,29 @@ export function FoldSummary({ children }: { children: React.ReactNode }) {
   )
 }
 
+/** "48 of 60 characters", shown near the limit of a text box, so a box that stops taking letters never does it silently. */
+export function CharCount({ n, max }: { n: number; max: number }) {
+  if (n < Math.floor(max * 0.8)) return null
+  return (
+    <span data-testid="char-count" className="text-xs text-muted-foreground">
+      {fill(t.common.charCount, { n, max })}
+    </span>
+  )
+}
+
+/** One entry per paper: the references that share a link (or, without one, a citation) are merged, their quotes kept in order. */
+export function papersOf(refs: QuitRef[]): { ref: QuitRef; quotes: string[] }[] {
+  const out: { ref: QuitRef; quotes: string[] }[] = []
+  for (const r of refs) {
+    const key = r.url || r.cite
+    const hit = out.find((o) => (o.ref.url || o.ref.cite) === key)
+    if (hit) {
+      if (r.quote && !hit.quotes.includes(r.quote)) hit.quotes.push(r.quote)
+    } else out.push({ ref: r, quotes: r.quote ? [r.quote] : [] })
+  }
+  return out
+}
+
 /** Tap to read where a claim comes from: cite, quote, link (P22). */
 export function SourceTap({ refs }: { refs: QuitRef[] }) {
   const [open, setOpen] = useState(false)
@@ -149,10 +172,12 @@ export function SourceTap({ refs }: { refs: QuitRef[] }) {
       </button>
       {open && (
         <ul className="mt-1 flex flex-col gap-3 rounded-md border border-border bg-card p-3 text-sm">
-          {refs.map((r, i) => (
+          {papersOf(refs).map(({ ref: r, quotes }, i) => (
             <li key={`${r.url}-${i}`}>
               <p>{r.cite}</p>
-              {r.quote && <p className="mt-1 italic text-muted-foreground">{`“${r.quote}”`}</p>}
+              {quotes.map((q) => (
+                <p key={q} className="mt-1 italic text-muted-foreground">{`“${q}”`}</p>
+              ))}
               {r.url && (
                 <a href={r.url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-11 items-center break-all text-primary underline">
                   {t.common.openSource}

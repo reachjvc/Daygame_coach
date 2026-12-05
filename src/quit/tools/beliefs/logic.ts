@@ -50,6 +50,11 @@ export function heldCount(ratings: Record<string, number>, beliefs: Pick<QuitBel
   return beliefs.filter((b) => (rated(ratings, b.id) ?? 0) >= 4).length
 }
 
+/** How many beliefs were rated 3 ("Somewhat"): they still partly hold the reader, though they do not count as held. */
+export function partlyCount(ratings: Record<string, number>, beliefs: Pick<QuitBelief, "id">[]): number {
+  return beliefs.filter((b) => rated(ratings, b.id) === 3).length
+}
+
 export function bandFor(held: number, bands: QuitBand[]): QuitBand | null {
   return bands.find((b) => held >= b.min && held <= b.max) ?? null
 }

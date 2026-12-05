@@ -117,7 +117,8 @@ for (const vp of VIEWPORTS) {
       await noSideways(page)
       await fullTest(page, ALL(3), "unsure", vp.name)
       await noSideways(page)
-      await expect(page.getByTestId("held-line")).toHaveText(tt.beliefs.heldNone.replace("{total}", "12"))
+      await expect(page.getByTestId("held-line")).toHaveText(tt.beliefs.heldNonePartly.replace("{total}", "12").replace("{partly}", "12"))
+      await expect(page.getByTestId("held-line")).not.toContainText("None of the 12 hold you.")
       await expect(page.getByTestId("top-heading")).toHaveText(tt.beliefs.softHeading)
       await expect(page.getByTestId("top-belief")).toHaveCount(3)
       await expect(page.locator("body")).not.toContainText(tt.beliefs.topHeading)
@@ -612,7 +613,7 @@ for (const vp of VIEWPORTS) {
       await page.goto(URL)
       await rateFrom(page, [5, 3], 0, undefined, 2)
       await expect(page.getByTestId("screen-back")).toHaveText(tt.beliefs.previous)
-      await expect(page.getByRole("link", { name: /Back/ }).first()).toBeVisible()
+      await expect(page.getByRole("link", { name: "All tools" }).first()).toBeVisible()
       await rateFrom(page, ALL(3), 2)
       await expect(page.getByTestId("fact-heading")).toHaveText(tt.beliefs.factHeading)
       await expect(page.getByTestId("screen-back")).toHaveText(tt.beliefs.previous)
@@ -627,6 +628,17 @@ for (const vp of VIEWPORTS) {
       await fullTest(page, ALL(1), "yes")
       await expect(page.getByTestId("held-line")).toHaveText("None of the 12 hold you")
       await expect(page.locator("body")).not.toContainText(tt.beliefs.noTop)
+    })
+
+    test("19b Previous from question 3 goes to 2, then to 1, and stays in the tool", async ({ page }) => {
+      await page.goto(URL)
+      await rateFrom(page, ALL(3), 0, undefined, 2)
+      await expect(page.getByTestId("step-text")).toHaveText("Question 3 of 16")
+      await tap(page, "screen-back")
+      await expect(page.getByTestId("step-text")).toHaveText("Question 2 of 16")
+      await tap(page, "screen-back")
+      await expect(page.getByTestId("step-text")).toHaveText("Question 1 of 16")
+      await expect(page.getByTestId("scene")).toHaveText(data.beliefs[0].scene)
     })
 
     test("20 round 2: Last time shows only when the count changed", async ({ page }) => {

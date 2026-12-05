@@ -182,6 +182,38 @@ for (const view of [
       await expect(page.getByTestId("need-empty")).toContainText("Nothing on your list for Relief yet.")
     })
 
+    test("4b a swap typed and not added is saved on its own need by Next; the next need's box is empty", async ({ page }) => {
+      await open(page)
+      await pick(page, "relief", "reward")
+      await tap(page, "gives-continue")
+      await page.getByTestId("own-input").fill("Cold water on face")
+      await tap(page, "gives-next")
+      expect((await stored(page)).gives.own.relief).toEqual([expect.objectContaining({ text: "Cold water on face" })])
+      await expect(page.getByTestId("own-input")).toHaveValue("")
+      expect((await stored(page)).gives.own.reward ?? []).toHaveLength(0)
+    })
+
+    test("4c a link to one need adds it to his picks and never replaces them", async ({ page }) => {
+      await open(page)
+      await pick(page, "relief", "reward")
+      await tap(page, "gives-continue")
+      await page.goto(quitUrl("/quit/nicotine/lesson"))
+      await page.goto(quitUrl("/quit/nicotine/gives#need=focus"))
+      await expect(page.getByTestId("need-focus")).toHaveAttribute("aria-checked", "true")
+      await expect(page.getByTestId("need-relief")).toHaveAttribute("aria-checked", "true")
+      await expect.poll(async () => (await stored(page)).gives.picked).toEqual(["relief", "reward", "focus"])
+    })
+
+    test("4d with three picks a link to a fourth need changes nothing", async ({ page }) => {
+      await open(page)
+      await pick(page, "relief", "reward", "sleep")
+      await tap(page, "gives-continue")
+      await page.goto(quitUrl("/quit/nicotine/lesson"))
+      await page.goto(quitUrl("/quit/nicotine/gives#need=focus"))
+      await expect(page.getByTestId("need-relief")).toHaveAttribute("aria-checked", "true")
+      expect((await stored(page)).gives.picked).toEqual(["relief", "reward", "sleep"])
+    })
+
     test("5 own swap on Relief; Something else gets its own screen; the list shows both", async ({ page }) => {
       await open(page)
       await pick(page, "relief", "own")
@@ -307,7 +339,7 @@ for (const view of [
       await seed(page, { beliefs: { ratings: { b3: 2 }, facts: {} } })
       await page.goto(PAGE)
       await walk(page, ["relief"])
-      await expect(page.getByTestId("result")).toContainText("Your list is kept on this device.")
+      await expect(page.getByTestId("result")).toContainText("Your list is kept in this browser.")
       await expect(page.getByTestId("start-again-ask")).toHaveCount(0)
       await page.getByTestId("start-again").click()
       await expect(page.getByTestId("start-again-ask")).toContainText("This empties your list, your own swaps and your ratings.")
@@ -560,6 +592,8 @@ for (const view of [
       expect(order).toBe(true)
       await page.getByTestId("own-remove").click()
       await expect(page.getByTestId("own-swaps").getByRole("heading")).toHaveCount(0)
+      // the text left in the box is saved by Next (test 4b), so it is cleared here to keep the list empty
+      await page.getByTestId("own-input").fill("")
       await tap(page, "gives-next")
       await expect(page.getByTestId("remind-ics")).toHaveCount(0)
       await expect(page.getByTestId("remind-google")).toHaveCount(0)
@@ -594,7 +628,7 @@ for (const view of [
       const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("remind-ics").click()])
       const text = readFileSync(await download.path(), "utf8")
       for (const line of text.split("\r\n")) expect(Buffer.byteLength(line)).toBeLessThanOrEqual(75)
-      await expect(page.getByTestId("result")).toContainText("Your list is kept on this device.")
+      await expect(page.getByTestId("result")).toContainText("Your list is kept in this browser.")
       await noSideways(page)
       await bigTargets(page)
       await shot(page, "3-result-own")

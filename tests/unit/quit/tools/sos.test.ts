@@ -4,7 +4,7 @@ import {
   EMPTY_SOS,
   freshVisit,
   isNewVisit,
-  moneyKept,
+  keptFor,
   niceDay,
   parseSos,
   recentCloseCall,
@@ -14,6 +14,8 @@ import {
   VISIT_MS,
 } from "@/src/quit/tools/sos/logic"
 import { didYouUse } from "@/src/quit/wording"
+import { moneyFor, moneyRuns, viewOf } from "@/src/quit/tools/record/logic"
+import type { ViceAttempt, ViceReport } from "@/src/vice/types"
 
 describe("the ring", () => {
   const t0 = 1_000_000
@@ -91,26 +93,57 @@ describe("his own pattern", () => {
   })
 })
 
-describe("money kept comes from his numbers", () => {
-  it("10 cigarettes a day, 0.517 each (10.34 a pack of 20), 30 days is about 155", () => {
-    const k = moneyKept("2026-10-20", "2026-11-19", { id: "cigarettes", perDay: 10, priceUsd: 0.517 })
-    expect(k?.days).toBe(30)
+describe("money kept is the record's money", () => {
+  const NOW = new Date(2026, 10, 19, 12, 0, 0).getTime()
+  const TODAY = "2026-11-19"
+  const base = { viceId: "nicotine", reports: [], goal: "stop", today: TODAY, nowMs: NOW, spends: [] }
+  const unit = { perDay: 10, priceUsd: 0.5 }
+  let n = 0
+  const run = (startedOn: string, endedOn: string | null = null, endedByReportId: string | null = null): ViceAttempt => ({
+    id: `a${++n}`, viceId: "nicotine", label: "x", startedOn, startedBy: "", structure: [], endedOn, endedByReportId, updatedAt: "2026-11-01T00:00:00.000Z", deletedAt: null,
+  })
+  const slip = (attemptId: string, day: string): ViceReport => ({
+    id: `r${++n}`, attemptId, at: `${day}T12:00:00`, wentThrough: true, thought: "", ending: "other", closeness: null, withWhom: "", where: "", factors: [], didInstead: "", updatedAt: "2026-11-01T00:00:00.000Z", deletedAt: null,
+  })
+
+  it("10 cigarettes a day at 0.517 each for 30 clean days is about 155", () => {
+    const k = keptFor({ ...base, runs: [run("2026-10-20")], quitDate: "2026-10-20", unit: { perDay: 10, priceUsd: 0.517 }, nowMs: new Date(2026, 10, 19, 0, 0, 0).getTime() })
     expect(Math.round(k!.amountUsd)).toBe(155)
-    expect(k?.eachUsd).toBe(0.517)
   })
-  it("a vape is the price of one times the count", () => {
-    const k = moneyKept("2026-11-17", "2026-11-19", { id: "vape", perDay: 1, priceUsd: 14.07 })
-    expect(k?.amountUsd).toBeCloseTo(28.14, 2)
+  it("after a slip it counts the clean time of every run, the slip day left out, like the record", () => {
+    const first = run("2026-11-01", "2026-11-10")
+    const second = run("2026-11-12")
+    const k = keptFor({ ...base, runs: [first, second], reports: [slip(first.id, "2026-11-10")], quitDate: "2026-11-12", unit })
+    // 9 days (1 to 10 Nov, the slip day left out) + 7.5 days (12 Nov to noon on the 19th) at $5 a day
+    expect(k?.amountUsd).toBe(82.5)
+    expect(k?.since).toBe("2026-11-01")
   })
-  it("nothing without a past date, a count or a price", () => {
-    const u = { id: "vape", perDay: 1, priceUsd: 14 }
-    expect(moneyKept(null, "2026-11-19", u)).toBeNull()
-    expect(moneyKept("2026-11-19", "2026-11-19", u)).toBeNull()
-    expect(moneyKept("2026-11-25", "2026-11-19", u)).toBeNull()
-    expect(moneyKept("2026-11-01", "2026-11-19", null)).toBeNull()
-    expect(moneyKept("2026-11-01", "2026-11-19", { ...u, perDay: 0 })).toBeNull()
-    expect(moneyKept("2026-11-01", "2026-11-19", { ...u, perDay: null })).toBeNull()
-    expect(moneyKept("2026-11-01", "2026-11-19", { ...u, priceUsd: 0 })).toBeNull()
+  it("equals what the record counts for the same runs and spending", () => {
+    const first = run("2026-11-01", "2026-11-10")
+    const second = run("2026-11-12")
+    const reports = [slip(first.id, "2026-11-10")]
+    const spends = [{ id: "s", day: "2026-11-10", amount: 12.5, note: "" }]
+    const k = keptFor({ ...base, runs: [first, second], reports, quitDate: "2026-11-12", unit, spends })
+    const view = viewOf({ version: 1, attempts: [first, second], reports }, "nicotine", TODAY)
+    expect(k?.amountUsd).toBe(moneyFor(moneyRuns(view.runs), unit, spends, NOW, null).money)
+    expect(k?.spentUsd).toBe(12.5)
+  })
+  it("a past quit date with no run yet counts as one run from that date", () => {
+    expect(keptFor({ ...base, runs: [], quitDate: "2026-11-17", unit: { perDay: 1, priceUsd: 14.07 } })?.amountUsd).toBeCloseTo(14.07 * 2.5, 2)
+  })
+  it("a past date with the goal \"later\" and no run counts nothing, as the record does", () => {
+    expect(keptFor({ ...base, goal: "later", runs: [], quitDate: "2026-11-01", unit: { perDay: 1, priceUsd: 14 } })).toBeNull()
+  })
+  it("nothing without a past date or a run, a count, a price or a day of clean time", () => {
+    const u = { perDay: 1, priceUsd: 14 }
+    expect(keptFor({ ...base, runs: [], quitDate: null, unit: u })).toBeNull()
+    expect(keptFor({ ...base, runs: [], quitDate: TODAY, unit: u })).toBeNull()
+    expect(keptFor({ ...base, runs: [], quitDate: "2026-11-25", unit: u })).toBeNull()
+    expect(keptFor({ ...base, runs: [], quitDate: "2026-11-01", unit: null })).toBeNull()
+    expect(keptFor({ ...base, runs: [], quitDate: "2026-11-01", unit: { ...u, perDay: 0 } })).toBeNull()
+    expect(keptFor({ ...base, runs: [], quitDate: "2026-11-01", unit: { ...u, perDay: null } })).toBeNull()
+    expect(keptFor({ ...base, runs: [], quitDate: "2026-11-01", unit: { ...u, priceUsd: 0 } })).toBeNull()
+    expect(keptFor({ ...base, runs: [run(TODAY)], quitDate: TODAY, unit: u })).toBeNull()
   })
   it("writes a day plainly", () => {
     expect(niceDay("2026-10-20")).toBe("20 Oct 2026")

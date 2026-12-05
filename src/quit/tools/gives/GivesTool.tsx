@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
-import { EvidenceChip, OneQuestion, PrimaryButton, SourcesFold } from "../../components/kit"
+import { CharCount, EvidenceChip, OneQuestion, PrimaryButton, SourcesFold } from "../../components/kit"
 import { isLiveTool } from "../../menu"
 import { useQuitStore } from "../../store"
 import { fill, tooltext as t } from "../../tooltext"
@@ -84,23 +84,35 @@ function Inner({ addiction, needs, beliefs }: { addiction: string; needs: QuitNe
   }, [ratings, beliefs, known, linkNeed])
 
   const picked = state ? cleanNeeds(state.picked ?? pre, known) : []
+  const total = 1 + picked.length
+  const first = state ? firstScreen(state, picked) : 1
+  const { screen, go, back: goBack, reset, isResult } = useScreens(first, total, state !== null)
+  const started = useStartCount(addiction, "gives")
+  useDoneCount(addiction, "gives", state !== null && isResult)
+
   // A link with a need starts the pick again from that need.
   const appliedNeed = useRef<string | null>(null)
   useEffect(() => {
     if (!state || !linkNeed || appliedNeed.current === linkNeed) return
     appliedNeed.current = linkNeed
     const fromLink = cleanNeeds(linkNeed.split(",").filter((x) => x !== OWN), known)
-    if (fromLink.length > 0) update((s) => ({ ...s, picked: fromLink, done: 0 }))
+    if (fromLink.length > 0) {
+      // A link never throws away picks he made: with picks, the linked need is added when there is room and opened.
+      const mine = state.picked !== null && state.picked.length > 0 ? cleanNeeds(state.picked, known) : []
+      if (mine.length === 0) update((s) => ({ ...s, picked: fromLink, done: 0 }))
+      else {
+        // The linked need joins his picks when there is room, and the pick screen shows them; three picks stay three.
+        const want = fromLink[0]
+        const next = mine.includes(want) || mine.length >= MAX_NEEDS ? mine : [...mine, want]
+        if (next !== mine) update((s) => ({ ...s, picked: next }))
+        go(1)
+      }
+    }
     // Applied once: the link leaves the address, so a reload after Back does not reset his picks.
     const here = new URL(window.location.href)
     if (here.hash) window.history.replaceState(null, "", `${here.pathname}${here.search}`)
-  }, [state, linkNeed, known, update])
+  }, [state, linkNeed, known, update, go])
 
-  const total = 1 + picked.length
-  const first = state ? firstScreen(state, picked) : 1
-  const { screen, go, back: goBack, reset, isResult } = useScreens(first, total, state !== null)
-  const started = useStartCount(addiction, "gives")
-  useDoneCount(addiction, "gives", state !== null && isResult)
 
   // A tap within 250 ms of a screen move is ignored, and a button only moves from the screen it was drawn on.
   const lastMove = useRef(0)
@@ -126,6 +138,7 @@ function Inner({ addiction, needs, beliefs }: { addiction: string; needs: QuitNe
   }
 
   // Set when he reached a need screen from his list ("Try another one", "Pick swaps"); its main button then returns to the list.
+  const typedOwn = useRef("")
   const [fromList, setFromList] = useState(false)
   // Needs picked from the 12 lies test (and not from a link): one grey line says so on the pick screen.
   const [fromTest, setFromTest] = useState(false)
@@ -223,7 +236,9 @@ function Inner({ addiction, needs, beliefs }: { addiction: string; needs: QuitNe
             </section>
           )}
           <OwnSwaps
+            key={id}
             need={id}
+            typedRef={typedOwn}
             list={own}
             onAdd={(text) => update((s) => addOwn(s, id, text, today, Date.now()))}
             onRemove={(sid) => once("remove", () => update((s) => removeOwn(s, id, sid)), 400)}
@@ -232,6 +247,10 @@ function Inner({ addiction, needs, beliefs }: { addiction: string; needs: QuitNe
             testId="gives-next"
             onClick={() =>
               move(screen, () => {
+                // A swap typed but not added with Add is added by Next, on this need, unless it is a repeat or the list is full.
+                const typed = typedOwn.current
+                typedOwn.current = ""
+                if (tidy(typed) !== "" && own.length < MAX_OWN_PER_NEED && !isDuplicateOwn(own, typed)) update((s) => addOwn(s, id, typed, today, Date.now()))
                 if (fromList) {
                   setFromList(false)
                   go(total + 1)
@@ -346,6 +365,7 @@ function PickScreen(props: {
             onChange={(e) => props.onOwnNeed(e.target.value)}
             className="min-h-11 w-full rounded-md border border-border bg-background px-3 text-base"
           />
+          <CharCount n={(ownNeed ?? "").length} max={MAX_TEXT} />
         </label>
       )}
       {needsText && (
@@ -389,8 +409,20 @@ function SwapCard({ swap, onList, rating, onToggle }: { swap: QuitSwap; onList: 
   )
 }
 
-function OwnSwaps({ need, list, onAdd, onRemove }: { need: string; list: { id: string; text: string }[]; onAdd: (text: string) => void; onRemove: (id: string) => void }) {
-  const [text, setText] = useState("")
+function OwnSwaps({ need, list, typedRef, onAdd, onRemove }: { need: string; list: { id: string; text: string }[]; typedRef: { current: string }; onAdd: (text: string) => void; onRemove: (id: string) => void }) {
+  const [text, setTextState] = useState("")
+  // The parent reads what is typed but not added yet, so Next never drops it.
+  const setText = (v: string) => {
+    typedRef.current = v
+    setTextState(v)
+  }
+  // A box that goes away takes its text with it: nothing typed here is ever added to another need.
+  useEffect(() => {
+    typedRef.current = ""
+    return () => {
+      typedRef.current = ""
+    }
+  }, [typedRef])
   const full = list.length >= MAX_OWN_PER_NEED
   const [dup, setDup] = useState(false)
   const submit = () => {
@@ -447,6 +479,7 @@ function OwnSwaps({ need, list, onAdd, onRemove }: { need: string; list: { id: s
               {t.gives.ownAdd}
             </button>
           </div>
+          <CharCount n={text.length} max={MAX_TEXT} />
           {dup && (
             <p data-testid="own-dup" className="text-sm text-muted-foreground">
               {t.gives.ownDuplicate}

@@ -19,12 +19,15 @@ export async function generateMetadata({
   const preview = isFlag((await searchParams).preview)
   if (!isViewable(addiction, preview) || !menuTool || !toolReachable(tool, preview)) return {}
   const title = `${toolName(menuTool, addiction)} · ${menu.addictions[addiction].title}`
-  if (tool !== "beliefs") return { title: { absolute: title } }
+  // Every tool page says what it is for itself and names its own address, so search results do not show one line for all.
+  const canonical = `/quit/${addiction}/${tool}`
+  if (tool !== "beliefs") return { title: { absolute: title }, description: menuTool.line, alternates: { canonical } }
   // The lies test shares as a question card; `v=2` keeps day-old cached cards from being reused.
   const image = `/quit/${addiction}/card?${preview ? "preview=1&" : ""}v=2`
   return {
     title: { absolute: title },
     description: menuTool.line,
+    alternates: { canonical },
     openGraph: { title, description: menuTool.line, images: [{ url: image, width: 1080, height: 1350 }] },
     twitter: { card: "summary_large_image", title, description: menuTool.line, images: [image] },
   }

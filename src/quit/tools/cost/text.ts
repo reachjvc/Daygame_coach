@@ -7,7 +7,7 @@ export const costText = {
   change: "Change",
   done: "Done",
   shared: "Your quit date and Your record use these same numbers.",
-  saved: "Saved on this device.",
+  saved: "Saved in this browser.",
 
   unitLabel: "What do you use?",
   countLabel: (many: string) => `How many ${many}?`,
@@ -27,7 +27,7 @@ export const costText = {
   basisFold: (x: string) => `Where does ${x} come from?`,
   basisTyped: "Your own price.",
   badSize: "Type a whole number from 1 to 100",
-  needPrice: "Type a price up to $1,000, like 7.50",
+  needPrice: "Type a price up to 1000, like 7.50. No commas.",
   needCount: (max: string) => `Type a number from 0 to ${max}`,
   liveYear: (year: string) => `A year: ${year}`,
   fixFirst: "Fix the number above to see the cost.",

@@ -4,7 +4,7 @@ import { addictionFromParam, catchText, formatUsd, priceText, stepsText, yearlyC
 import { getAddiction } from "@/src/quit/data"
 import { canBuy } from "@/src/quit/offer"
 import { isAddictionId } from "@/src/quit/menu"
-import { visibleItems, privacyDoc } from "@/src/quit/privacyText"
+import { visibleItems, privacyDoc, privacyEmail } from "@/src/quit/privacyText"
 import { QUIT_ADDICTION_IDS } from "@/src/quit/types"
 
 afterEach(() => vi.resetModules())
@@ -79,5 +79,11 @@ describe("privacy text", () => {
   it("has the five sections and the draft line", () => {
     expect(privacyDoc.sections.map((s) => s.id)).toEqual(["phone", "account", "never", "processors", "delete"])
     expect(privacyDoc.draftLine).toBe("Draft, 2026-11-18. Not legal advice.")
+  })
+})
+
+describe("the contact address", () => {
+  it("is set, on the site's own domain", () => {
+    expect(privacyEmail).toMatch(/^support@10kdaysclub\.com$/)
   })
 })

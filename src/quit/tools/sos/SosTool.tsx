@@ -10,6 +10,7 @@ import { nowInBrowser, useSignedIn, type QuitBlackBoxApi } from "../../blackbox"
 import { endingForBelief } from "../../blackboxLogic"
 import { count } from "../../count"
 import { useQuitRecord } from "../../record"
+import { EMPTY_RECORD_TOOL, parseRecordTool, type RecordToolState } from "../record/state"
 import { ROUTES } from "@/src/shared/routes"
 import { fill, tooltext as tt } from "../../tooltext"
 import type { Evidence, QuitBelief, QuitMomentSwap, QuitNeed, QuitOption, QuitRef, ToolProps } from "../../types"
@@ -26,7 +27,7 @@ import {
   freshVisit,
   isFinished,
   isNewVisit,
-  moneyKept,
+  keptFor,
   parseSos,
   recentCloseCall,
   ringClock,
@@ -95,6 +96,7 @@ function Screens({ addiction, beliefs, moments, swaps, evidence, refs, signedIn,
   const { state, update } = useToolState<SosState>(addiction, "sos", EMPTY_SOS, parseSos)
   const { state: plan } = useToolState<IfthenState>(addiction, "ifthen", EMPTY_IFTHEN, parseIfthen)
   const { record } = useQuitRecord(addiction)
+  const { state: recordTool } = useToolState<RecordToolState>(addiction, "record-tool", EMPTY_RECORD_TOOL, parseRecordTool)
   const [ready, setReady] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   const [phase, setPhase] = useState<Phase>("ask")
@@ -307,8 +309,7 @@ function Screens({ addiction, beliefs, moments, swaps, evidence, refs, signedIn,
           <Reasons
             reasons={state.reasons}
             onReasons={(r) => update((s) => ({ ...s, reasons: r }))}
-            kept={moneyKept(record.quitDate, localDate(new Date(now)), unit)}
-            quitDate={record.quitDate}
+            kept={keptFor({ viceId: addiction, runs: bb?.runs ?? [], reports: bb?.reports ?? [], quitDate: record.quitDate, goal: record.goal, today: localDate(new Date(now)), nowMs: now, unit, spends: recordTool?.spends ?? [] })}
             onBack={toShelf}
           />
         )

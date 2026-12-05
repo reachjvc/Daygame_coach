@@ -63,7 +63,7 @@ function liveRun() {
   }
 }
 
-async function seed(page: Page, opts: { run?: boolean; record?: unknown } = {}) {
+async function seed(page: Page, opts: { run?: boolean; box?: unknown; record?: unknown } = {}) {
   await page.goto(URL)
   await expect(page.getByTestId("shelf")).toBeVisible()
   await page.evaluate(
@@ -78,7 +78,7 @@ async function seed(page: Page, opts: { run?: boolean; record?: unknown } = {}) 
         window.localStorage.setItem("quit-v1", JSON.stringify(q))
       }
     },
-    { run: opts.run ? liveRun() : null, record: opts.record ?? null },
+    { run: opts.box ?? (opts.run ? liveRun() : null), record: opts.record ?? null },
   )
   await page.reload()
   await expect(page.getByTestId("shelf")).toBeVisible()
@@ -320,16 +320,35 @@ test.describe("craving now, signed out", () => {
 
     test("10 reasons with a past quit date show the money kept and its sum", async ({ page }) => {
       await startClock(page)
-      const record = { quitDate: "2026-10-19", runs: [{ start: "2026-10-19", end: null, endedBy: null }], slips: [], unit: { id: "cigarettes", perDay: 10, priceUsd: 0.517, priceBasis: "typed" } }
+      const record = { quitDate: "2026-10-19", goal: "stop", runs: [{ start: "2026-10-19", end: null, endedBy: null }], slips: [], unit: { id: "cigarettes", perDay: 10, priceUsd: 0.517, priceBasis: "typed" } }
       await seed(page, { record })
       await page.getByTestId("tile-reasons").click()
-      await expect(page.getByTestId("kept-amount")).toContainText("About $155 kept")
-      await expect(page.getByTestId("kept-sum")).toContainText("30")
+      await expect(page.getByTestId("kept-amount")).toContainText("About $157 kept")
+      // the record counts the hours too: 30 days and 10 hours is 30.42 days
+      await expect(page.getByTestId("kept-sum")).toContainText("30.42 days")
       await page.getByTestId("reason-input").fill("Run with my son")
       await noSideways(page)
       await shot(page, "10-reasons-money")
       await page.reload()
       await expect(page.getByTestId("reason-input")).toHaveValue("Run with my son")
+    })
+
+    test("10b after a slip the money kept counts every run's clean time, slip day left out, as the record does", async ({ page }) => {
+      await startClock(page)
+      const stamp = new Date().toISOString()
+      const first = randomUUID()
+      const slipId = randomUUID()
+      const mk = (id: string, startedOn: string, endedOn: string | null, endedByReportId: string | null) => ({ id, viceId: "nicotine", label: "Smoking or vaping", startedOn, startedBy: "", structure: [], endedOn, endedByReportId, updatedAt: stamp, deletedAt: null })
+      const box = {
+        version: 1,
+        attempts: [mk(first, "2026-10-01", "2026-10-11", slipId), mk(randomUUID(), "2026-10-19", null, null)],
+        reports: [{ id: slipId, attemptId: first, at: "2026-10-11T12:00:00", wentThrough: true, thought: "", ending: "other", closeness: null, withWhom: "", where: "", factors: [], didInstead: "", updatedAt: stamp, deletedAt: null }],
+      }
+      const record = { quitDate: "2026-10-19", runs: [], slips: [], unit: { id: "cigarettes", perDay: 10, priceUsd: 0.5, priceBasis: "typed" } }
+      await seed(page, { box, record })
+      await page.getByTestId("tile-reasons").click()
+      // 10 clean days (1 to 10 Oct) + 30 days and 10 hours (19 Oct to 10:00 on 18 Nov) at $5 a day = $202.08, from the first run on
+      await expect(page.getByTestId("kept-amount")).toContainText("About $202 kept since 1 Oct 2026")
     })
 
     test("no run in the Black Box: a link to keep a record, nothing filed", async ({ page }) => {

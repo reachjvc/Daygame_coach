@@ -206,12 +206,17 @@ function Screens({ addiction, moments, swaps, ideas, bb }: InnerProps & { bb: Qu
       .filter((k) => counts[k] > 0)
       .sort((a, b) => counts[b] - counts[a])
       .map((k) => `${labelOf(k)} (${t.times(counts[k])})`)
+    /** The draft with the typed moment added: a list moment he typed in his own words is ticked, any other becomes his own. */
+    const withTyped = (d: Draft | null): Draft | null => {
+      if (own.trim() === "") return d
+      const hit = matchMoment(own, moments)
+      if (hit) return d?.ticked.includes(hit.id) ? d : toggleTick(d, hit.id)
+      return withOwn(d, own)
+    }
     const addOwn = () => {
       if (own.trim() === "") return
       started()
-      const hit = matchMoment(own, moments)
-      if (hit) setDraft((d) => (d?.ticked.includes(hit.id) ? d : toggleTick(d, hit.id)))
-      else setDraft((d) => withOwn(d, own))
+      setDraft((d) => withTyped(d) as Draft)
       setOwn("")
     }
     return (
@@ -279,22 +284,28 @@ function Screens({ addiction, moments, swaps, ideas, bb }: InnerProps & { bb: Qu
         </div>
         <PrimaryButton
           testId="pick-next"
-          disabled={ticked.length === 0}
+          disabled={ticked.length === 0 && own.trim() === ""}
           onClick={() =>
             move(() => {
+              // A moment typed but not added with "Add" is added now, so Continue never drops it.
+              const withOwnMoment = withTyped(draft) as Draft
+              if (own.trim() !== "") {
+                started()
+                setOwn("")
+              }
               // The first screen gets its own address, so browser Back lands on it and not on the furthest screen.
               if (sp.get("s") === null) {
                 const p = new URLSearchParams(sp.toString())
                 p.set("s", "1")
                 window.history.replaceState(null, "", `${pathname}?${p.toString()}`)
               }
-              const at = firstOpenMoment(draft as Draft)
+              const at = firstOpenMoment(withOwnMoment)
               if (at === -1) {
                 // Every ticked moment has its answer: straight to the plan.
-                finish(draft as Draft)
+                finish(withOwnMoment)
                 return
               }
-              setDraft((d) => reachedTo(d as Draft, at + 2))
+              setDraft(() => reachedTo(withOwnMoment, at + 2))
               go(at + 2)
             })
           }
@@ -536,7 +547,7 @@ function Screens({ addiction, moments, swaps, ideas, bb }: InnerProps & { bb: Qu
           data-testid="add-more"
           onClick={() =>
             move(() => {
-              const d = draftFromLines(lines, "pick")
+              const d = draftFromLines(lines, "plan")
               setRemoved([])
               update((s) => ({ ...s, draft: d }))
               go(1)

@@ -80,7 +80,7 @@ export const pastText = {
   nextRecordPre: "Runs since your quit date are in ",
   nextRecordName: "Your record",
   nextRecordPost: ".",
-  saved: "Saved on this phone.",
+  saved: "Saved in this browser.",
 
   formNew: "Add a past try",
   formEdit: "Edit this try",

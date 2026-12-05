@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
-import { Chips, CountedLine, SourceTap } from "../../components/kit"
+import { CharCount, Chips, CountedLine, SourceTap } from "../../components/kit"
 import { isLiveTool } from "../../menu"
 import { todayIso } from "../../record"
 import type { QuitBelief, QuitEnding, QuitNumber, QuitOption, ToolProps } from "../../types"
@@ -617,6 +617,7 @@ function Form({ initial, endings, helped, today, onSave, onCancel }: { initial: 
         <label className="flex flex-col gap-1">
           {t.endedText}
           <input type="text" data-testid="f-ended-text" maxLength={MAX_FREE} value={x.endedText} onChange={(e) => set({ endedText: e.target.value.slice(0, MAX_FREE) })} className={`${field} w-full`} />
+          <CharCount n={x.endedText.length} max={MAX_FREE} />
         </label>
       </div>
       <div data-testid="f-helped" className="flex flex-col gap-2 text-sm">
@@ -625,6 +626,7 @@ function Form({ initial, endings, helped, today, onSave, onCancel }: { initial: 
         <label className="flex flex-col gap-1">
           {t.helpedText}
           <input type="text" data-testid="f-helped-text" maxLength={MAX_FREE} value={x.helpedText} onChange={(e) => set({ helpedText: e.target.value.slice(0, MAX_FREE) })} className={`${field} w-full`} />
+          <CharCount n={x.helpedText.length} max={MAX_FREE} />
         </label>
       </div>
       {!ok && !lenBad && whenOk && <p className="text-xs text-muted-foreground">{t.needOne}</p>}

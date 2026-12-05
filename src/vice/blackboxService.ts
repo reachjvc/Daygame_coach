@@ -139,21 +139,17 @@ export function viceLabelOf(record: BlackBoxRecord): string | null {
 }
 
 /**
- * How long a run lasted, counting both the first day and the last.
+ * How many clean days a run held.
  *
- * INCLUSIVE ON BOTH ENDS, WHETHER OR NOT THE RUN IS STILL ALIVE, and the two
- * must match. The first version counted a live run inclusively and an ended run
- * exclusively, which looked like a rounding choice and was not: the total clean
- * days across the record DROPPED BY ONE at the moment a run ended. A number
- * that ticks down when you lapse is the small betrayal the whole "nothing ever
- * resets" rule exists to prevent, and a test caught it rather than a reading.
- *
- * So a run that started and ended the same day is 1 day, and a run started
- * four days ago is on day 5 today — which is also how people say it.
+ * A LIVE run counts today (day 1 is the first day, so a run started four days ago is on day 5). A run a slip ended
+ * does not count the slip day: it was not a clean day, and the money (`src/quit/money.ts`) leaves it out too, so days
+ * and money say the same thing. Owner's call (Claude's pick, 2026-11-28): this replaces the older rule that counted
+ * both ends so that a total never dropped when a run ended. The total now drops by one on the day of a slip, and the
+ * screens that show the count say so. A run that started and ended the same day held no clean day.
  */
 export function runDays(attempt: ViceAttempt, today: string): number {
-  const end = attempt.endedOn ?? today
-  return Math.max(1, daysBetween(attempt.startedOn, end) + 1)
+  if (attempt.endedOn === null) return Math.max(1, daysBetween(attempt.startedOn, today) + 1)
+  return Math.max(0, daysBetween(attempt.startedOn, attempt.endedOn))
 }
 
 /** One row per run, oldest first, so the chart reads downwards like a timeline. */

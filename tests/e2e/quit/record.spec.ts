@@ -123,7 +123,7 @@ test.describe("your record", () => {
     const before = await stored(page)
     await page.getByTestId("see-example").click()
     await expect(page.getByTestId("example-bar")).toHaveText(/Example\. Nothing here is yours, and nothing is saved\./)
-    await expect(page.getByTestId("ring-total")).toHaveText("46")
+    await expect(page.getByTestId("ring-total")).toHaveText("45")
     await expect(page.getByTestId("run-row")).toHaveCount(2)
     // 44.4 clean days x $5.20 (an hour more when the zone changes its clock between the two dates)
     await expect(page.getByTestId("tile-money-value")).toHaveText(/^\$23[01]\.\d\d$/)
@@ -205,7 +205,7 @@ test.describe("your record", () => {
     await page.getByTestId("tile-units").getByRole("button").click()
     await expect(page.getByTestId("units-formula")).toHaveText("10 cigarettes a day × 20.42 days = about 204 cigarettes")
     await page.getByTestId("ring").click()
-    await expect(page.getByTestId("ring-basis")).toContainText("Every day of every run, added up, the day of a slip too.")
+    await expect(page.getByTestId("ring-basis")).toContainText("Every clean day of every run, added up. A slip day is not a clean day.")
     await expect(page.getByTestId("card-run-value")).toHaveText("21")
     await expect(page.getByTestId("card-best-value")).toHaveText("21")
     await expect(page.getByTestId("card-close-value")).toHaveText("None yet")
@@ -257,11 +257,11 @@ test.describe("your record", () => {
       ),
     })
     await open(page)
-    // 9 days in run one (slip day counted, as in the Black Box) + 12 in run two
-    await expect(page.getByTestId("ring-total")).toHaveText("21")
+    // 8 days in run one (the slip day is not a clean day) + 12 in run two
+    await expect(page.getByTestId("ring-total")).toHaveText("20")
     await expect(page.getByTestId("run-row")).toHaveCount(2)
     await expect(page.getByTestId("run-row").first()).toContainText("Going now")
-    await expect(page.getByTestId("run-row").last()).toContainText("9 days · Oct 30 to Nov 7")
+    await expect(page.getByTestId("run-row").last()).toContainText("8 days · Oct 30 to Nov 7")
     await expect(page.getByTestId("run-row").last()).toContainText("Ended by a slip on Nov 7")
     await expect(page.getByTestId("run-row").last()).toContainText(thought)
     await expect(page.getByTestId("run-row").last()).toContainText("1 close call beaten")
@@ -290,8 +290,8 @@ test.describe("your record", () => {
       box: box([{ id: "a", start: day(-30), end: day(-22), by: "s" }], [{ id: "s", attemptId: "a", day: day(-22), wentThrough: true, thought: "Stress at work" }]),
     })
     await open(page)
-    await expect(page.getByTestId("ring-total")).toHaveText("9")
-    await expect(page.getByTestId("no-run")).toContainText("Your 9 clean days still count.")
+    await expect(page.getByTestId("ring-total")).toHaveText("8")
+    await expect(page.getByTestId("no-run")).toContainText("Your 8 clean days still count.")
     await expect(page.getByTestId("counter")).toHaveCount(0)
     await expect(page.getByTestId("ring-dot")).toHaveCount(0)
     await expect(page.getByTestId("card-run-value")).toHaveText("None now")
@@ -645,7 +645,7 @@ test.describe("your record, over time", () => {
       box: box([{ id: "a", start: day(-30), end: day(-22), by: "s" }], [{ id: "s", attemptId: "a", day: day(-22), wentThrough: true, thought: "x" }]),
     })
     await open(page)
-    await expect(page.getByTestId("no-run")).toContainText("No run going. Your 9 clean days still count.")
+    await expect(page.getByTestId("no-run")).toContainText("No run going. Your 8 clean days still count.")
     await expect(page.getByTestId("card-run-value")).toHaveText("None now")
     await tab(page, "milestones")
     await expect(page.getByTestId("step-money-250")).toContainText("once a new run starts")

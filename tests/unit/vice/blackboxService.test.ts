@@ -60,9 +60,14 @@ describe("daysBetween and runDays", () => {
     expect(daysBetween("2024-02-28", "2024-03-01")).toBe(2) // 2024 is
   })
 
-  it("a run that started and ended the same day is 1 day, never 0", () => {
+  it("a run that started and ended the same day held no clean day (the slip day is not one)", () => {
     const a = { id: "x", viceId: "v", label: "l", startedOn: "2026-05-01", startedBy: "", structure: [], endedOn: "2026-05-01", endedByReportId: null, updatedAt: "2026-05-01T12:00:00.000Z", deletedAt: null }
-    expect(runDays(a, TODAY)).toBe(1)
+    expect(runDays(a, TODAY)).toBe(0)
+  })
+
+  it("a run a slip ended counts the days before the slip day, not the slip day", () => {
+    const a = { id: "x", viceId: "v", label: "l", startedOn: "2026-05-01", startedBy: "", structure: [], endedOn: "2026-05-11", endedByReportId: null, updatedAt: "2026-05-11T12:00:00.000Z", deletedAt: null }
+    expect(runDays(a, TODAY)).toBe(10)
   })
 
   it("a live run counts up to and including today", () => {
@@ -84,7 +89,7 @@ describe("the record never resets", () => {
     expect(s.runs).toBe(4)
   })
 
-  it("ending a run does not reduce the longest run", () => {
+  it("ending a run takes the slip day out of the total, and the longest run stays", () => {
     const before = stats(record(), TODAY)
     let r = record()
     const live = currentAttempt(r)!
@@ -95,7 +100,7 @@ describe("the record never resets", () => {
     })
     const after = stats(r, TODAY)
     expect(after.longestDays).toBe(before.longestDays)
-    expect(after.totalCleanDays).toBe(before.totalCleanDays)
+    expect(after.totalCleanDays).toBe(before.totalCleanDays - 1)
     expect(after.currentDays).toBeNull()
     expect(after.runs).toBe(before.runs)
   })

@@ -3,6 +3,9 @@ import nicotine from "@/src/quit/data/nicotine.json"
 import {
   dayFrom,
   doneCount,
+  forgetOld,
+  dropOldDay,
+  oldMarksBefore,
   EMPTY_LESSON,
   parseDayParam,
   parseLessonState,
@@ -108,5 +111,49 @@ describe("the lessons in the data file", () => {
     expect(parseDayParam("-3", lessons)).toBe(-3)
     expect(parseDayParam("0", lessons)).toBeNull()
     expect(parseDayParam("abc", lessons)).toBeNull()
+  })
+})
+
+describe("marks of an earlier run (after a slip)", () => {
+  const at = (iso: string) => new Date(`${iso}T12:00:00`).getTime()
+  const old = { done: { "1": at("2026-11-02"), "2": at("2026-11-03") }, notes: { "1": "OLD RUN NOTE", "2": "old two" } }
+
+  it("no earlier run: nothing is old, a lesson read early still counts", () => {
+    expect(oldMarksBefore(null, null)).toBeNull()
+    expect(oldMarksBefore(null, "2026-11-25")).toBeNull()
+  })
+  it("a run whose slip was filed at noon on the 26th makes older marks old; a mark made after it, the same day, is the new run's", () => {
+    const since = oldMarksBefore(at("2026-11-26"), "2026-11-27") as number
+    expect(since).toBe(at("2026-11-26"))
+    expect(at("2026-11-26") + 3_600_000).toBeGreaterThanOrEqual(since)
+    expect(at("2026-11-25")).toBeLessThan(since)
+  })
+  it("Day 1 of the new run is not done and shows no note of the old run", () => {
+    const shown = forgetOld(old, oldMarksBefore(at("2026-11-26"), "2026-11-27"))
+    expect(doneCount(shown, lessons)).toBe(0)
+    expect(shown.notes["1"]).toBeUndefined()
+  })
+  it("a mark made on the new run's own days still counts", () => {
+    const fresh = setDone(old, 1, true, at("2026-11-28"))
+    const shown = forgetOld(fresh, oldMarksBefore(at("2026-11-26"), "2026-11-27"))
+    expect(Object.keys(shown.done)).toEqual(["1"])
+    expect(shown.notes["1"]).toBe("OLD RUN NOTE")
+  })
+  it("with no earlier run nothing is hidden", () => {
+    expect(forgetOld(old, null)).toEqual(old)
+  })
+  it("marking or writing on an old day starts that day clean", () => {
+    const since = oldMarksBefore(at("2026-11-26"), "2026-11-27")
+    expect(dropOldDay(old, 1, since).notes["1"]).toBeUndefined()
+    expect(dropOldDay(old, 1, since).done["1"]).toBeUndefined()
+    expect(dropOldDay(old, 1, since).done["2"]).toBe(old.done["2"])
+  })
+})
+
+describe("the first lesson (day -3)", () => {
+  it("does not tell a reader who has a date to pick one", () => {
+    const first = lessons.find((l) => l.day === -3) as QuitLesson
+    expect(first.body).not.toMatch(/pick the nearest day|open your calendar/i)
+    expect(first.title).not.toMatch(/^pick the day$/i)
   })
 })

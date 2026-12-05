@@ -91,6 +91,7 @@ test.describe("quit date, signed out", () => {
     await expect(page.getByTestId("stretch-hard-basis-detail")).toContainText(/single-author review/i)
     await expect(page.getByTestId("run-line")).toContainText("Your run started on Thursday, November 19, 2026")
     await expect(page.getByTestId("plan-change")).toHaveCount(0)
+    await expect(page.getByTestId("to-lessons")).toHaveAttribute("href", /\/quit\/nicotine\/lesson/)
     await noSideways(page)
     expect(errors).toEqual([])
   })
@@ -130,16 +131,28 @@ test.describe("quit date, signed out", () => {
     await expect(page.getByTestId("date-next")).toBeDisabled()
   })
 
-  test("4 a past date starts a living run in the browser Black Box: Day 21, no Change my date", async ({ page }) => {
+  test("4 a past date starts a living run in the browser Black Box: Day 21, Change my date offered while the run holds nothing", async ({ page }) => {
     await stopOnPast(page)
     await expect(page.getByTestId("result-days")).toHaveText("Day 21.")
     await expect(page.getByTestId("plan-change")).toHaveCount(0)
+    await expect(page.getByTestId("plan-change-run")).toBeVisible()
     await expect(page.getByTestId("run-line")).toContainText("Your run started on")
     await expect.poll(async () => (await boxRuns(page)).map((r) => [r.startedOn, r.endedOn])).toEqual([[day(-20), null]])
     // a second visit does not start another
     await page.reload()
     await expect(page.getByTestId("result-days")).toHaveText("Day 21.")
     expect(await boxRuns(page)).toHaveLength(1)
+  })
+
+  test("4b Change my date moves a run that holds nothing: the old run goes, the record starts on the new date", async ({ page }) => {
+    await stopOnPast(page)
+    await expect(page.getByTestId("result-days")).toHaveText("Day 21.")
+    await tap(page, "plan-change-run")
+    await expect(page.getByTestId("question")).toBeVisible()
+    await page.getByTestId("date-input").fill(day(-5))
+    await tap(page, "date-next")
+    await expect(page.getByTestId("result-days")).toHaveText("Day 6.")
+    await expect.poll(async () => (await boxRuns(page)).map((r) => [r.startedOn, r.endedOn])).toEqual([[day(-5), null]])
   })
 
   test("5 a break: end date and countdown, then the break has ended", async ({ page }) => {
@@ -227,6 +240,32 @@ test.describe("quit date, signed out", () => {
     await expect(page.getByTestId("result")).toBeVisible()
     await page.reload()
     await expect(page.getByTestId("result-days")).toHaveText("1 day to go.")
+  })
+
+  test("8b Previous from the use screen goes to the date, then to the goal, and stays in the tool", async ({ page }) => {
+    await open(page)
+    await toDate(page)
+    await tap(page, "chip-today")
+    await tap(page, "date-next")
+    await expect(page.getByTestId("question")).toHaveAttribute("data-step", "3")
+    await tap(page, "screen-back")
+    await expect(page.getByTestId("question")).toHaveAttribute("data-step", "2")
+    await tap(page, "screen-back")
+    await expect(page.getByTestId("question")).toHaveAttribute("data-step", "1")
+  })
+
+  test("8c a pack price typed as the price of one cigarette is flagged and one tap fixes it", async ({ page }) => {
+    await open(page)
+    await toDate(page)
+    await tap(page, "chip-today")
+    await tap(page, "date-next")
+    await tap(page, "chip-cigarettes")
+    await page.getByTestId("use-perday").fill("20")
+    await page.getByTestId("use-price").fill("9.50")
+    await expect(page.getByTestId("use-pack-hint")).toContainText("a pack of 20 at $9.50 is $0.48 each")
+    await tap(page, "use-pack-hint-use")
+    await expect(page.getByTestId("use-price")).toHaveValue("0.475")
+    await expect(page.getByTestId("use-pack-hint")).toHaveCount(0)
   })
 
   test("9 the .ics parses: one event, one reminder, stamp now, summary Day 1", async ({ page }) => {

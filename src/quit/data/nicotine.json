@@ -151,29 +151,29 @@
     ]
   },
   "hope": {
-    "kind": "hope-free-now",
-    "big": "About 19 in 100",
-    "headline": "About 19 in 100 Americans ever hooked on nicotine were already free of it when asked.",
-    "mirror": "You think nobody hooked like you ever really gets free.",
+    "kind": "hope-lifetime",
+    "big": "About 84 in 100",
+    "headline": "About 84 in 100 Americans ever hooked on nicotine are projected to get free of it in their lifetime.",
+    "mirror": "You've smoked so long you think it's too late for you.",
     "severity": "dependent",
     "counted": "people ever hooked on nicotine",
     "basis": {
-      "design": "a national US survey, face-to-face interviews, one snapshot",
+      "design": "a national US survey, face-to-face interviews; ages recalled, then a statistical model projected the share over a whole life",
       "who": "US adults who had ever met the criteria for nicotine dependence (3 or more of 7 signs within one year), before vaping was common; how much they used is not reported",
-      "n": "1,300 who were free, of 6,937 ever hooked (43,093 adults surveyed)",
+      "n": "6,937 adults ever hooked (of 43,093 surveyed)",
       "where": "US",
       "when": "2001–2002",
-      "measured": "Whether, by the interview, the person had finally stopped having any sign of being hooked, with none coming back, as they recalled it. Head counts, not adjusted to match the whole US population."
+      "measured": "The age when the signs first appeared and the age when they finally stopped and never came back, as people recalled it. From those ages the model projects the share free over a whole life. The model puts 3 in 100 free within a year of getting hooked and about 18 in 100 within 10 years."
     },
-    "caveat": "A snapshot at the interview, not a lifetime share. 'Free' means no signs of being hooked left, not always nicotine-free. The authors say people tend to over-report getting free, and men got free less often than women. People in prison or hospital were not asked.",
-    "projection": false,
+    "caveat": "'Free' means no signs of being hooked left, not that they never touched it again. Men got free less often than women. People in prison or hospital weren't surveyed, so the true share may be lower.",
+    "projection": true,
     "checked": "hooked",
     "weak": null,
     "ref": {
       "cite": "Lopez-Quintero C, Hasin DS, de los Cobos JP, Pines A, Wang S, Grant BF, Blanco C (2011). Probability and predictors of remission from life-time nicotine, alcohol, cannabis or cocaine dependence: results from the National Epidemiologic Survey on Alcohol and Related Conditions. Addiction 106(3):657-69.",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3227547/",
       "pmid": "21077975",
-      "quote": "lifetime history of dependence on nicotine (n=6,937) … Nicotine remission (N=1,300)",
+      "quote": "Lifetime cumulative probability estimates of dependence remission were 83.7% for nicotine",
       "fetched": true
     },
     "check": {
@@ -3415,8 +3415,8 @@
     {
       "day": -3,
       "beliefId": "b12",
-      "title": "Pick the day",
-      "body": "There is no calm week coming. Waiting for one is how a month turns into a year. Open your calendar and pick the nearest day that is not a disaster, in days or at most a few weeks. In one trial of 1,848 smokers who chose their own quit day, a model expected 40 in 100 who picked week 1 to be off at 6 months, against 4 in 100 for week 13. Write the date where you can see it, and tell one person. The next three days are setup, not quitting. Keep using nicotine the way you always do.",
+      "title": "Get ready for your day",
+      "body": "There is no calm week coming. Waiting for one is how a month turns into a year, and the nearest day that is not a disaster beats a perfect day later. If your day is set, that is most of the work done. In one trial of 1,848 smokers who chose their own quit day, a model expected 40 in 100 who picked week 1 to be off at 6 months, against 4 in 100 for week 13. Write the date where you can see it, and tell one person. The next three days are setup, not quitting. Keep using nicotine the way you always do.",
       "counted": "1,848 smokers in a US trial, most offered cash for quitting, who picked a quit day within 90 days. A model's estimate; later pickers may differ in other ways.",
       "exercise": "Write the date down. Under it, write the one thing most likely to make that day hard, and one thing to do about it.",
       "refs": [
@@ -3762,7 +3762,7 @@
       "min": 0,
       "max": 2,
       "label": "Mostly free",
-      "text": "None or few of these 12 hold you. Your date and your plan come next, when you’re ready.",
+      "text": "Few of these 12 hold you hard. Your date and your plan come next, when you’re ready.",
       "link": "/quit/nicotine/date"
     },
     {

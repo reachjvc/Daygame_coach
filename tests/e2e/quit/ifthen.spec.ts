@@ -292,6 +292,35 @@ for (const size of SIZES) {
       await expect(page.getByTestId("pick-next")).toBeVisible()
     })
 
+    test("4c Back from the plan after Add or change reaches the plan again, not the first screen only", async ({ page }) => {
+      await open(page)
+      await build(page, [{ moment: "stress", idea: "water" }])
+      await tap(page, "add-more")
+      await expect(page.getByTestId("pick-next")).toBeVisible()
+      await page.goBack()
+      await expect(page.getByTestId("result")).toBeVisible()
+    })
+
+    test("4d a moment typed and not added with Add is added by Continue", async ({ page }) => {
+      await open(page)
+      await page.getByTestId("moment-stress").click()
+      await page.getByTestId("own-moment").fill("Payday")
+      await tap(page, "pick-next")
+      await expect(page.getByTestId("moment-of")).toHaveText("Moment 1 of 2")
+      await pickIdea(page, "water")
+      await tap(page, "then-next")
+      await expect(page.getByTestId("moment-of")).toHaveText("Moment 2 of 2")
+      await expect(page.getByTestId("live-card-if")).toContainText("Payday")
+    })
+
+    test("4e Continue works with only a typed moment", async ({ page }) => {
+      await open(page)
+      await page.getByTestId("own-moment").fill("Payday")
+      await expect(page.getByTestId("pick-next")).toBeEnabled()
+      await tap(page, "pick-next")
+      await expect(page.getByTestId("live-card-if")).toContainText("Payday")
+    })
+
     test("5 remove and undo, move up and down survives reload, an empty change cannot be saved", async ({ page }) => {
       await open(page)
       await build(page, [

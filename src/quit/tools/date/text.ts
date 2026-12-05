@@ -38,7 +38,7 @@ export const dateText = {
   priceLabel: (one: string) => `What does one ${one} cost? (USD)`,
   priceBasis: Object.fromEntries(Object.entries(priceBasisOne).map(([id, line]) => [id, `${line} ${typeOwnPrice}`])) as Record<string, string>,
   badNumber: "Type a number, like 7.50",
-  useNote: "Saved on this phone. The cost tool reads it later, so it asks you nothing twice.",
+  useNote: "Saved in this browser. The cost tool reads it later, so it asks you nothing twice.",
 
   planTitle: "Your plan",
   planLine: "Five steps. Tap “What to do” to open one.",
@@ -79,7 +79,13 @@ export const dateText = {
   noRunSlipPick: "Pick your new day 1 in ",
   noRunSlipPickEnd: ".",
   runSlipPost: ".",
+  packHint: (typed: string, each: string) => `${typed} sounds like the price of a pack. This box is the price of one cigarette: a pack of 20 at ${typed} is ${each} each.`,
+  packUse: (each: string) => `Use ${each} each`,
+  lessonsLine: "A short lesson for each day, from 3 days before your date to day 14.",
+  lessonsLink: "Today's lesson",
   change: "Change my date",
+  changeRunNote: (n: number) => `Your ${n === 1 ? "1 day" : `${n} days`} so far start again from the new date.`,
+  changeRefused: "That did not work. Your date stays as it is.",
   toMenu: "Back to the menu",
 
   laterTitle: "Not ready yet",

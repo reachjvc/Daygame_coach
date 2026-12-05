@@ -55,12 +55,11 @@ describe("the numbers say what the screen claims they say", () => {
   })
 
   /**
-   * Rule 3 of the plan, as arithmetic. Every number on the summary either grows
-   * or holds when a run ends; none of them falls. This is the rule the first
-   * implementation broke — a live run counted today and an ended run did not,
-   * so the lifetime total dropped by one at the exact moment somebody lapsed.
+   * Rule 3 of the plan, as arithmetic, as changed on 2026-11-28 (Claude's pick for the owner): the slip day is not
+   * a clean day, so the clean-day totals are one lower on the day of a slip and the screens say so. Runs and close
+   * calls never fall.
    */
-  it("no headline number falls when a run ends", () => {
+  it("when a run ends only the slip day leaves the clean-day numbers, and the other numbers hold", () => {
     let r = emptyRecord()
     r = startAttempt(r, { viceId: "s", label: "Cigarettes", startedOn: "2026-08-01", startedBy: "", structure: [], acknowledgedRisk: false, today: TODAY })
     const before = stats(r, TODAY)
@@ -71,8 +70,9 @@ describe("the numbers say what the screen claims they say", () => {
     })
     const after = stats(r, TODAY)
 
-    expect(after.totalCleanDays).toBeGreaterThanOrEqual(before.totalCleanDays)
-    expect(after.longestDays).toBeGreaterThanOrEqual(before.longestDays)
+    // The slip day is not a clean day (the money leaves it out too), so the day count is one lower on the day of a slip.
+    expect(after.totalCleanDays).toBe(before.totalCleanDays - 1)
+    expect(after.longestDays).toBe(before.longestDays - 1)
     expect(after.runs).toBeGreaterThanOrEqual(before.runs)
     expect(after.closeCallsSurvived).toBeGreaterThanOrEqual(before.closeCallsSurvived)
   })
