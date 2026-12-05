@@ -510,6 +510,26 @@ export function TimerBar({
     setBoxOpen(false)
   }, [runningId])
 
+  /**
+   * A PRESS THAT BEGAN ON STOP IS NOT A PRESS ON START.
+   *
+   * A length corrected in the running time's box (45 → 35) ends the timer when
+   * the box loses focus, and pressing Stop is what takes the focus. The bar
+   * redrew its one button as Start before the click arrived, so the press that
+   * meant Stop started a new timer with no name. The button remembers what it
+   * was when the finger went down, and a click that began on Stop is let go.
+   * A press lasts well under two seconds, so an older note is a finger that
+   * slid off and is not remembered. (The phone's bar holds the same line by
+   * time, `RunBar`'s `once`, audit b03.)
+   */
+  const pressBeganOnStopAt = useRef(Number.NEGATIVE_INFINITY)
+  const startPressed = () => {
+    const beganOnStop = performance.now() - pressBeganOnStopAt.current < 2000
+    pressBeganOnStopAt.current = Number.NEGATIVE_INFINITY
+    if (beganOnStop) return
+    onStart()
+  }
+
   const suggestion = matchAutotracker(state, draft.description)
   const suggestionProject = suggestion ? state.projects.find((p) => p.id === suggestion.projectId) : null
   const showSuggestion = Boolean(suggestion) && draft.projectId !== suggestion?.projectId
@@ -993,7 +1013,14 @@ export function TimerBar({
               // the one part of an unsure bar that shows: quiet until it is known what it stops
               variant={unsure ? "outline" : undefined}
               className={cn("ml-auto min-w-[104px] flex-1 sm:flex-none", unsure && "visible text-muted-foreground")}
-              onClick={onStop}
+              onPointerDown={() => {
+                pressBeganOnStopAt.current = performance.now()
+              }}
+              onClick={() => {
+                // a Stop that stopped: nothing is left to let go
+                pressBeganOnStopAt.current = Number.NEGATIVE_INFINITY
+                onStop()
+              }}
               aria-label="Stop timer"
               title="Stop time entry (S)"
             >
@@ -1007,7 +1034,10 @@ export function TimerBar({
             <Button
               size="sm"
               className="ml-auto min-w-[104px] flex-1 sm:flex-none"
-              onClick={onStart}
+              onPointerDown={() => {
+                pressBeganOnStopAt.current = Number.NEGATIVE_INFINITY
+              }}
+              onClick={startPressed}
               aria-label="Start timer"
               title="Start time entry"
             >

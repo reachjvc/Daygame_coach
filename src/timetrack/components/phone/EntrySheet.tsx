@@ -830,7 +830,13 @@ export function EntrySheet({
             onChange={(description) => edit((d) => ({ ...d, description }))}
             onPickProject={(projectId, taskId) => edit((d) => ({ ...d, projectId, taskId }))}
             onPickTag={(tagId) => edit((d) => ({ ...d, tagIds: [...new Set([...d.tagIds, tagId])] }))}
-            onSubmit={done}
+            /**
+             * ENTER ON THE KEYBOARD DOES NOT START A TIMER. The phone's Enter key
+             * ("Go") sits under the thumb and started the timer before Start was
+             * reached. A new timer is started by the Start button; Enter only puts
+             * the keyboard away. Saving an existing entry's name by Enter stays.
+             */
+            onSubmit={target.mode === "start" ? () => (document.activeElement as HTMLElement | null)?.blur() : done}
             askProject={askProject}
             inline={{
               onClearProject: () => edit((d) => ({ ...d, projectId: null, taskId: null })),
