@@ -29,6 +29,7 @@ export const costText = {
   badSize: "Type a whole number from 1 to 100",
   needPrice: "Type a price up to 1000, like 7.50. No commas.",
   needCount: (max: string) => `Type a number from 0 to ${max}`,
+  needNoComma: (typed: string) => `No commas. Type ${typed}.`,
   liveYear: (year: string) => `A year: ${year}`,
   fixFirst: "Fix the number above to see the cost.",
 

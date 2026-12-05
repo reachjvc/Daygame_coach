@@ -33,6 +33,7 @@ import {
   parseCount,
   parsePackSize,
   parsePrice,
+  thousands,
   type CostFigures,
   type CostState,
   type CountMode,
@@ -332,7 +333,7 @@ function Inner({ addiction, units }: { addiction: string; units: QuitUnit[] }) {
                   <span className="text-sm text-muted-foreground">{t.countHelp}</span>
                   {countErr && (
                     <span data-testid="cost-count-error" role="alert" className="text-sm font-medium text-destructive">
-                      {t.needCount(countMode === "week" ? "3,500" : "500")}
+                      {thousands(texts.count) ? t.needNoComma(texts.count.trim().replace(",", "")) : t.needCount(countMode === "week" ? "3,500" : "500")}
                     </span>
                   )}
                 </div>

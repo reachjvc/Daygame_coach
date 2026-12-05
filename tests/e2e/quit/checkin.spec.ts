@@ -156,7 +156,7 @@ for (const vp of [
       await expect(page.getByTestId("morning-card")).toContainText("Not done yet")
       await expect(page.getByTestId("evening-card")).toContainText("Not done yet")
       await expect(page.getByTestId("lookback-start")).toHaveCount(0)
-      await expect(page.getByTestId("today-date")).toHaveText("Thu 19 Nov")
+      await expect(page.getByTestId("today-date")).toHaveText("Thu, Nov 19")
       await expect(page.getByText("Your check-ins are kept in this browser.")).toBeVisible()
       await expect(page.getByTestId("main-action")).toHaveText("Start your morning check-in")
       // the big button starts the morning, so the morning card has no Start of its own
@@ -210,7 +210,7 @@ for (const vp of [
       await shot(page, S("2-morning-forecast"))
       // a tap on a row saves it and, on the last morning screen, finishes
       await page.getByTestId("forecast-4").click()
-      await expect(page.getByTestId("done-screen")).toContainText("Saved for Thu 19 Nov")
+      await expect(page.getByTestId("done-screen")).toContainText("Saved for Thu, Nov 19")
       await expect(page.getByTestId("come-back")).toHaveText("Come back this evening to say how it went.")
       await shot(page, S("2-done"))
       await settle(page)
@@ -278,7 +278,7 @@ for (const vp of [
       await shot(page, S("5-month-slip"))
       await openTab(page, "today")
       await page.getByTestId("evening-start").click()
-      await expect(page.getByTestId("step-outcome")).toHaveText("Your slip on Thu 19 Nov is in your record.")
+      await expect(page.getByTestId("step-outcome")).toHaveText("Your slip on Thu, Nov 19 is in your record.")
       await expect(page.getByTestId("outcome-slip")).toHaveCount(0)
       await expect(page.getByText("Did you smoke")).toHaveCount(0)
       await shot(page, S("5-slip-in-record"))
@@ -352,7 +352,7 @@ for (const vp of [
 
     test("8 yesterday: every question says that day; a cell 20 days back can be filled; a future cell cannot", async ({ page }) => {
       await seed(page, { days: { [day(-25)]: { slipped: false }, [day(-3)]: { slipped: false } }, record: CIG })
-      await expect(page.getByTestId("lookback-start")).toHaveText("Fill in yesterday, Wed 18 Nov")
+      await expect(page.getByTestId("lookback-start")).toHaveText("Fill in yesterday, Wed, Nov 18")
       await page.getByTestId("lookback-start").click()
       const titles: string[] = []
       for (const id of ["outcome", "hard", "urges", "feelings", "note"]) {
@@ -366,12 +366,12 @@ for (const vp of [
         if (id === "hard" || id === "urges") await page.getByTestId(`${id}-3`).click()
         else if (id !== "note") await page.getByTestId("flow-next").click()
       }
-      expect(titles[0]).toBe("Did you smoke on Wed 18 Nov?")
+      expect(titles[0]).toBe("Did you smoke on Wed, Nov 18?")
       for (const q of titles.slice(1)) expect(q).toContain("that day")
       for (const q of titles) expect(q.toLowerCase()).not.toContain("today")
       await expect(page.getByTestId("flow-done")).toHaveText("Done for that day")
       await page.getByTestId("flow-done").click()
-      await expect(page.getByTestId("done-screen")).toContainText("Saved for Wed 18 Nov")
+      await expect(page.getByTestId("done-screen")).toContainText("Saved for Wed, Nov 18")
       await settle(page)
       await page.getByTestId("done-back").click()
       await settle(page)
@@ -618,9 +618,9 @@ for (const vp of [
       await shot(page, S("21-month-morning-only"))
     })
 
-    test("22 after noon with no morning answer: Skipped with a Fill in button, and the big button offers the evening", async ({ page }) => {
+    test("22 after noon with no morning answer: Not filled in with a Fill in button, and the big button offers the evening", async ({ page }) => {
       await seed(page, { record: CIG })
-      await expect(page.getByTestId("morning-card")).toContainText("Skipped")
+      await expect(page.getByTestId("morning-card")).toContainText("Not filled in")
       await expect(page.getByTestId("morning-start")).toHaveText("Fill in")
       await expect(page.getByTestId("main-action")).toHaveText("Start your evening check-in")
       await expect(page.getByTestId("evening-start")).toHaveCount(0)

@@ -30,6 +30,7 @@ import {
   exampleTries,
   hasContent,
   helpedCounts,
+  lengthBoxText,
   lengthText,
   longestRun,
   monthAllowed,
@@ -409,7 +410,7 @@ function AfterSlipBlock({ addiction, value, onChange, belief, carry }: { addicti
   const lies = (
     <>
       {isLiveTool("beliefs") ? (
-        <Link href={carry(`/quit/${addiction}/beliefs`)} className="inline-flex min-h-11 items-center text-primary underline">
+        <Link href={carry(`/quit/${addiction}/beliefs`)} className="text-primary underline">
           {t.slipJustOnceName}
         </Link>
       ) : (
@@ -440,7 +441,7 @@ function AfterSlipBlock({ addiction, value, onChange, belief, carry }: { addicti
             <p>
               {t.slipRestartedPre}
               {isLiveTool("date") ? (
-                <Link href={carry(`/quit/${addiction}/date`)} className="inline-flex min-h-11 items-center text-primary underline">
+                <Link href={carry(`/quit/${addiction}/date`)} className="text-primary underline">
                   {t.slipRestartedName}
                 </Link>
               ) : (
@@ -491,8 +492,21 @@ function ManyTries({ count, listed, number }: { count: Count | null; listed: num
 const BAR_AREA = 144
 const BAR_MAX = 116
 
-function Chart({ tries }: { tries: Try[] }) {
+/** True when the bars are wider than their box: a sideways swipe shows more. */
+export const overflows = (el: { scrollWidth: number; clientWidth: number }): boolean => el.scrollWidth > el.clientWidth + 1
+
+export function Chart({ tries }: { tries: Try[] }) {
   const list = bars(tries)
+  const scroller = useRef<HTMLDivElement>(null)
+  const [wide, setWide] = useState(false)
+  const count = list.length
+  // newest try sits at the right: open the chart scrolled to it, and say so when older tries are out of sight
+  useEffect(() => {
+    const el = scroller.current
+    if (!el) return
+    el.scrollLeft = el.scrollWidth
+    setWide(overflows(el))
+  }, [count])
   if (list.length < 2) return null
   const shares = barShares(list)
   const avg = averageDays(tries) ?? 0
@@ -503,7 +517,7 @@ function Chart({ tries }: { tries: Try[] }) {
       <p data-testid="chart-avg" className="text-sm text-muted-foreground">
         {`${t.avg(lengthText(avg))} · ${t.chartBasis(list.length)}`}
       </p>
-      <div data-testid="chart-scroll" className="overflow-x-auto">
+      <div ref={scroller} data-testid="chart-scroll" className="overflow-x-auto">
         <div className="mx-auto" style={{ minWidth: list.length * 48, maxWidth: Math.max(list.length * 96, 240) }}>
           <div className="relative flex items-end" style={{ height: BAR_AREA }}>
             <div aria-hidden="true" data-testid="avg-line" className="pointer-events-none absolute inset-x-0 border-t border-dashed border-muted-foreground" style={{ bottom: line }} />
@@ -525,6 +539,11 @@ function Chart({ tries }: { tries: Try[] }) {
           </div>
         </div>
       </div>
+      {wide && (
+        <p data-testid="chart-swipe" className="text-xs text-muted-foreground">
+          {t.chartSwipe}
+        </p>
+      )}
       <p className="text-xs text-muted-foreground">{t.chartNote}</p>
     </section>
   )
@@ -553,7 +572,7 @@ function Next({ addiction, carry, hasEnding }: { addiction: string; carry: (p: s
 
 function Form({ initial, endings, helped, today, onSave, onCancel }: { initial: Try; endings: Option[]; helped: Option[]; today: string; onSave: (x: Try) => void; onCancel: () => void }) {
   const [x, setX] = useState<Try>(initial)
-  const [len, setLen] = useState(initial.len === null ? "" : String(initial.len).replace(".", ","))
+  const [len, setLen] = useState(lengthBoxText(initial.len))
   const [lenTouched, setLenTouched] = useState(false)
   const saved = useRef(false)
   const set = (p: Partial<Try>) => setX((o) => ({ ...o, ...p }))

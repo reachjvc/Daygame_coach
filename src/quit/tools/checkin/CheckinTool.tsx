@@ -28,7 +28,9 @@ import {
   PLEDGE_MAX,
   NOTE_MAX,
   canFill,
+  backStepsHistory,
   dayLabel,
+  flowRunOf,
   hasOutcome,
   lookBack,
   MODES,
@@ -122,6 +124,8 @@ const STEPS: Record<FlowKind, readonly string[]> = {
   evening: ["outcome", "hard", "urges", "feelings", "note"],
 };
 
+const flowRunNow = (): number => flowRunOf(window.history.state);
+
 /** The answers of a day that a flow edits (the slip answer is saved at once, so it is not one of them). */
 function answersOf(kind: FlowKind, d: Day | undefined): Day {
   if (!d) return {};
@@ -184,7 +188,7 @@ function Screens({
   const filedIds = useRef<Set<string>>(new Set());
   const seen = useRef<Set<string>>(new Set());
 
-  /* ----- the address: the tab or the flow screen is in the URL, so Back and reload work ----- */
+/* ----- the address: the tab or the flow screen is in the URL, so Back and reload work ----- */
   const key = sp.toString();
   const hrefFor = useCallback(
     (params: Record<string, string>) => {
@@ -223,18 +227,26 @@ function Screens({
   }, [key, ready]);
 
   const go = (params: Record<string, string>) =>
-    window.history.pushState(null, "", hrefFor(params));
+    window.history.pushState(
+      { qcf: params.flow ? flowRunNow() + 1 : 0 },
+      "",
+      hrefFor(params),
+    );
   const swap = (params: Record<string, string>) => {
     const href = hrefFor(params);
     const tr = trail.current;
     if (tr) tr.stack[tr.idx] = href.split("?")[1] ?? "";
-    window.history.replaceState(null, "", href);
+    window.history.replaceState(
+      { qcf: params.flow ? Math.max(flowRunNow(), 1) : 0 },
+      "",
+      href,
+    );
   };
   /** Back: a step back in history when the previous entry is the wanted screen (or any, with `any`), else a rewrite of this one. */
   const back = (params: Record<string, string>, any = false) => {
     if (!tapOk()) return;
     const tr = trail.current;
-    if (tr && tr.idx > 0 && (any || tr.stack[tr.idx - 1] === keyOf(params)))
+    if (tr && backStepsHistory(tr.stack, tr.idx, keyOf(params), any))
       window.history.back();
     else swap(params);
   };
@@ -568,6 +580,7 @@ function Screens({
       let n = 0;
       if (tr)
         while (tr.idx - n >= 0 && tr.stack[tr.idx - n].includes("flow=")) n++;
+      n = Math.max(n, flowRunNow());
       if (n > 1) {
         window.addEventListener("popstate", () => swap(doneParams), {
           once: true,
@@ -1024,6 +1037,24 @@ function Screens({
         )}
         {!slipInRecord &&
           dd?.slipped === true &&
+          !!bb?.settled &&
+          noSlipCase(view.date, bb?.runs ?? []) === "never" && (
+            <div data-testid="done-no-run" className="flex flex-col gap-2 rounded-lg border border-border bg-card p-4">
+              <p className="text-lg font-semibold">{t.slipHeld}</p>
+              <p className="text-sm text-muted-foreground">{t.noRunKind}</p>
+              {isLiveTool("date") && (
+                <Link
+                  href={carry(`/quit/${addiction}/date`)}
+                  data-testid="done-date-link"
+                  className="inline-flex min-h-11 items-center self-start text-primary underline"
+                >
+                  {t.openDate}
+                </Link>
+              )}
+            </div>
+          )}
+        {!slipInRecord &&
+          dd?.slipped === true &&
           noSlipCase(view.date, bb?.runs ?? []) === "ended" && (
             <div data-testid="done-restart" className="flex flex-col gap-2">
               {slipNext}
@@ -1044,13 +1075,13 @@ function Screens({
         )}
         <PrimaryButton
           testId="done-back"
-          onClick={() =>
-            swap(
-              view.month
-                ? monthParams({ m: monthOf(view.date), day: view.date })
-                : {},
-            )
-          }
+          onClick={() => {
+            const want = view.month
+              ? monthParams({ m: monthOf(view.date), day: view.date })
+              : {};
+            // a step back in history when there is an earlier entry, so browser Back is never the same screen twice
+            if (tapOk()) move(() => back(want, true), false);
+          }}
         >
           {view.month ? t.doneMonth : t.backToToday}
         </PrimaryButton>
@@ -1112,6 +1143,9 @@ function Screens({
 
       {tab === "today" && (
         <div data-testid="tab-today-panel" className="flex flex-col gap-3">
+          <p data-testid="checkin-subtitle" className="text-base text-muted-foreground">
+            {t.subtitle}
+          </p>
           <p data-testid="today-date" className="text-base font-medium">
             {dayLabel(today)}
           </p>
@@ -1156,7 +1190,7 @@ function Screens({
                 </div>
               ) : (
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {hour >= 12 && !ex ? t.skipped : t.notYet}
+                  {hour >= 12 && !ex ? t.notFilled : t.notYet}
                 </p>
               )}
               {!ex && (morningSaved || mainAction !== "morning") && (
