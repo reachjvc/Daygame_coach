@@ -179,6 +179,9 @@ export function rate(rated: Record<string, number>, swapId: string, value: numbe
 }
 
 /** True when the rating shows on the "Most of it" or "All of it" button (60 or more, the same line orderSwaps uses). */
+/** True when a swap was put on the list today, so "try it in the next few days" still makes sense; an older one is just rated. */
+export const isNewOnList = (since: string, today: string): boolean => since >= today
+
 export const isEightyPercent = (pct: number | undefined): boolean => (ratingIndex(pct) ?? 0) >= 3
 
 /* ---------- the lies test ---------- */

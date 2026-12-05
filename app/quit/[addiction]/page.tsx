@@ -9,6 +9,7 @@ import {
   menu,
   minutesText,
   previewSuffix,
+  showsSwitcher,
   withPreview,
   toolName,
   viewableIds,
@@ -37,9 +38,11 @@ export default async function QuitMenuPage({
     <div>
       <ViewCount addiction={addiction} />
       <h1 className="text-2xl font-semibold leading-tight">{menu.addictions[addiction].title}</h1>
-      <div className="mt-3">
-        <AddictionSwitcher current={addiction} label={frame.switcherLabel} options={options} suffix={q} />
-      </div>
+      {showsSwitcher(options) && (
+        <div className="mt-3">
+          <AddictionSwitcher current={addiction} label={frame.switcherLabel} options={options} suffix={q} />
+        </div>
+      )}
       {isLiveTool(menu.newHere.tool) && (
         <p className="mt-4">
           <Link href={`/quit/${addiction}/${menu.newHere.tool}${q}`} className="flex min-h-11 items-center text-primary underline">
@@ -100,6 +103,12 @@ export default async function QuitMenuPage({
           </ul>
         </section>
       ))}
+
+      <footer className="mt-8 border-t border-border pt-2 text-sm">
+        <Link href="/privacy" className="flex min-h-11 items-center">
+          {frame.privacy}
+        </Link>
+      </footer>
 
       {isLiveTool("sos") && (
         <div className="sticky bottom-0 -mx-4 mt-6 border-t border-border bg-background px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">

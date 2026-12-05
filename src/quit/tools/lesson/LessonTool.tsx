@@ -18,6 +18,8 @@ import {
   MAX_NOTE,
   doneCount,
   isDone,
+  beliefSourcesLeft,
+  dotSize,
   forgetOld,
   dropOldDay,
   oldMarksBefore,
@@ -190,7 +192,7 @@ function Screens({ addiction, lessons, beliefs, bb }: InnerProps & { bb: QuitBla
       isToday={opts.isToday}
       carry={carry}
       onDone={(on) => update((s) => setDone(dropOldDay(s, l.day, since), l.day, on, Date.now()))}
-      onNote={(text) => update((s) => setNote(dropOldDay(s, l.day, since), l.day, text))}
+      onNote={(text) => update((s) => setNote(dropOldDay(s, l.day, since), l.day, text, Date.now()))}
       onBack={opts.onBack}
       onOpen={(d) => view.replace({ day: d })}
     />
@@ -234,7 +236,7 @@ function Strip({ lessons, state, current }: { lessons: QuitLesson[]; state: Less
       <span aria-hidden="true" className="w-5 shrink-0 text-right text-xs text-muted-foreground">
         {t.stripStart}
       </span>
-      <div aria-hidden="true" className="flex flex-1 gap-1">
+      <div aria-hidden="true" className="flex flex-1 items-center gap-1">
         {lessons.map((l) => {
           const done = isDone(state, l.day)
           const now = l.day === current
@@ -244,7 +246,7 @@ function Strip({ lessons, state, current }: { lessons: QuitLesson[]; state: Less
               data-day={l.day}
               data-done={done}
               data-now={now}
-              className={`h-2.5 flex-1 rounded-full ${done ? "bg-primary" : now ? "bg-primary/30" : "bg-muted-foreground/25"} ${now ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : ""} ${l.day === 1 ? "ml-1.5" : ""}`}
+              className={`rounded-full ${dotSize(now)} ${done ? "bg-primary" : now ? "bg-primary/30" : "bg-muted-foreground/25"} ${now ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : ""} ${l.day === 1 ? "ml-1.5" : ""}`}
             />
           )
         })}
@@ -519,6 +521,7 @@ function BeliefFold({ belief: b, body, skip }: { belief: QuitBelief; body: strin
   const [open, setOpen] = useState(false)
   // A proof the lesson already says word for word is not repeated.
   const repeats = proofRepeats(body, b.proof)
+  const own = beliefSourcesLeft(realRefs(b.refs), skip)
   return (
     <div data-testid="belief" data-belief={b.id} className="mt-1 border-t border-border pt-1">
       <button type="button" data-testid="belief-toggle" aria-expanded={open} onClick={() => setOpen(!open)} className="inline-flex min-h-11 w-full items-center justify-between gap-2 text-left text-sm font-medium">
@@ -535,12 +538,12 @@ function BeliefFold({ belief: b, body, skip }: { belief: QuitBelief; body: strin
               <p data-testid="belief-proof" className="break-words text-base">
                 {b.proof}
               </p>
-              {b.counted && (
+              {b.counted && own.showCounted && (
                 <p className="text-muted-foreground">
                   <span className="font-medium text-foreground">{t.countedLabel}</span> {b.counted}
                 </p>
               )}
-              <SourceTap refs={realRefs(b.refs).filter((r) => !skip.some((k) => k.url === r.url))} />
+              <SourceTap refs={own.refs} />
             </>
           )}
         </div>

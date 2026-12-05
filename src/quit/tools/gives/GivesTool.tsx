@@ -27,6 +27,7 @@ import {
   isDuplicateOwn,
   ALSO,
   isEightyPercent,
+  isNewOnList,
   listGroups,
   type ListItem,
   orderSwaps,
@@ -539,7 +540,7 @@ function ResultScreen(props: {
       <li key={it.id} data-testid="listed" data-swap={it.id} className="rounded-lg border border-border bg-card p-3">
         <p className="break-words text-base">{it.text}</p>
         {it.since < today && <p className="text-sm text-muted-foreground">{fill(t.gives.since, { day: fmt(it.since) })}</p>}
-        {sel === null && <p data-testid="rate-hint" className="mt-2 text-sm text-muted-foreground">{t.gives.rateHint}</p>}
+        {sel === null && <p data-testid="rate-hint" className="mt-2 text-sm text-muted-foreground">{isNewOnList(it.since, today) ? t.gives.rateHint : t.gives.rateHintLater}</p>}
         <div role="radiogroup" aria-label={t.gives.rateQuestion} className="mt-2 grid grid-cols-5 gap-1">
           {RATINGS.map((r, i) => (
             <button

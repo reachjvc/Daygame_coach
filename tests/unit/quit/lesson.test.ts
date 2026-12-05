@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
 import nicotine from "@/src/quit/data/nicotine.json"
 import {
+  beliefSourcesLeft,
   dayFrom,
+  dotSize,
   doneCount,
   forgetOld,
   dropOldDay,
@@ -139,6 +141,18 @@ describe("marks of an earlier run (after a slip)", () => {
     expect(Object.keys(shown.done)).toEqual(["1"])
     expect(shown.notes["1"]).toBe("OLD RUN NOTE")
   })
+  it("an old note with no Done tap is not shown on the new Day 1, a note written after the slip is", () => {
+    const since = oldMarksBefore(at("2026-11-26"), "2026-11-27")
+    const oldOnly = setNote(EMPTY_LESSON, 1, "OLD NOTE", at("2026-11-02"))
+    expect(forgetOld(oldOnly, since).notes["1"]).toBeUndefined()
+    const newer = setNote(oldOnly, 1, "NEW NOTE", at("2026-11-28"))
+    expect(forgetOld(newer, since).notes["1"]).toBe("NEW NOTE")
+  })
+  it("a note saved before notes had a time counts as old only once a run has ended", () => {
+    const legacy = { done: {}, notes: { "1": "x" } }
+    expect(forgetOld(legacy, at("2026-11-26")).notes["1"]).toBeUndefined()
+    expect(forgetOld(legacy, null).notes["1"]).toBe("x")
+  })
   it("with no earlier run nothing is hidden", () => {
     expect(forgetOld(old, null)).toEqual(old)
   })
@@ -155,5 +169,30 @@ describe("the first lesson (day -3)", () => {
     const first = lessons.find((l) => l.day === -3) as QuitLesson
     expect(first.body).not.toMatch(/pick the nearest day|open your calendar/i)
     expect(first.title).not.toMatch(/^pick the day$/i)
+  })
+})
+
+describe("lesson sources and progress dot", () => {
+  const ref = (url: string) => ({ cite: "c", url, quote: "q" }) as never
+  it("hides the belief's Counted line when every one of its sources is already shown by the lesson", () => {
+    expect(beliefSourcesLeft([ref("a"), ref("b")], [ref("a"), ref("b")])).toEqual({ refs: [], showCounted: false })
+  })
+  it("keeps the Counted line and the other sources when the belief has one the lesson lacks", () => {
+    const r = beliefSourcesLeft([ref("a"), ref("b")], [ref("a")])
+    expect(r.refs).toHaveLength(1)
+    expect(r.showCounted).toBe(true)
+  })
+  it("keeps the Counted line of a belief with no sources", () => {
+    expect(beliefSourcesLeft([], [ref("a")]).showCounted).toBe(true)
+  })
+  it("gives today's dot a fixed size and the others a shared one", () => {
+    expect(dotSize(true)).toContain("flex-none")
+    expect(dotSize(false)).toContain("flex-1")
+  })
+  it("says the same number of patch trials in the belief as in the lessons", () => {
+    const b4 = (nicotine.beliefs as { id: string; counted: string; proof: string }[]).find((b) => b.id === "b4")!
+    expect(b4.counted).toContain("112")
+    expect(b4.counted).toMatch(/two/)
+    expect(b4.proof).toContain("83 and 97 in 100")
   })
 })

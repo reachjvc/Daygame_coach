@@ -10,7 +10,7 @@ import { test, expect, SIGNED_OUT } from "../fixtures/test"
 import { quitUrl, NICOTINE_HIDDEN_WITHOUT_PREVIEW } from "../helpers/quit"
 import type { Page } from "@playwright/test"
 import { QUIT_TOOL_IDS } from "../../../src/quit/types"
-import { findMenuTool, isLiveTool, liveToolIds } from "../../../src/quit/menu"
+import { findMenuTool, isLiveTool, liveToolIds, showsSwitcher, viewableIds } from "../../../src/quit/menu"
 
 test.use({ storageState: SIGNED_OUT, viewport: { width: 390, height: 844 } })
 
@@ -34,7 +34,9 @@ for (const colorScheme of ["dark", "light"] as const) {
       const res = await page.goto(quitUrl("/quit/nicotine"))
       expect(res?.status()).toBe(200)
       await expect(page.getByRole("heading", { level: 1, name: "Quit nicotine" })).toBeVisible()
-      await expect(page.getByRole("combobox", { name: "Quit what?" })).toBeVisible()
+      // the "Quit what?" dropdown shows only when there is more than one addiction to choose
+      await expect(page.getByRole("combobox", { name: "Quit what?" })).toHaveCount(showsSwitcher(viewableIds(true)) ? 1 : 0)
+      await expect(page.getByRole("link", { name: "Privacy" })).toBeVisible()
       // the hint points at the 12 lies test: it shows only once that tool is in liveTools.json
       await expect(page.getByRole("link", { name: /New here\?/ })).toHaveCount(isLiveTool("beliefs") ? 1 : 0)
       await expect(page.getByRole("heading", { level: 2 })).toHaveCount(5)
