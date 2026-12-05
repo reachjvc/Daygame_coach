@@ -4,6 +4,9 @@
 - "when i need a name for a tool, or a different wording, or standing rule should be 10 alternatives, or 25, not 3"
   (2026-12-02). Also: "make many more different wordings of the things we work with, so i can just pick and choose"
   (PF1-5).
+- His "perhaps" asks for options: "When i say \"perhaps\" that means i would (probably) like 10 quotes + X different
+  ways of achieving what i was aiming at with the particular thing. Thats a meta comment." (ST3-15, 5 Dec). So a
+  "perhaps X" gets about 10 of X plus other ways to reach the same aim.
 - Options before finished copy: when the step is choosing content, show the research's real options side by side to
   pick or combine, not Claude's finished text: "i dunno that i asked for the answers to be fully written already"
   (2026-12-02). Then, per his 4 Dec ask: part 1 = the current version with his notes in, part 2 = the variants.

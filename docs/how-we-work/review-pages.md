@@ -32,7 +32,14 @@ final message, never call Artifact `open` (main.md, "His screen"). He looks on h
 - On a page where he checks Claude's work: the whole context, a small sample to grade, then Claude's own doubt marks:
   "theres a difference between something being wrong, and something being wrong that you knew with high likelihood
   would be wrong" (2026-11-21).
-- A "how done" score is 1-10: "Let all these 'how done' be from 1-10" (SM1-12); 20-100 was too coarse (R18-4).
+- A "how done" score is a 0-100 slider: "Perhaps, in all future artifacts, make this a scroller from 0-100%, and let
+  me just easily scroll it" (ST3-18, 5 Dec; replaces the 1-10 buttons of SM1-12; 20-100 in steps was too coarse, R18-4).
+- A time estimate at the top of every page, so it can be checked against his real time: "i would enjoy having a time
+  estimate on the top of the page, then we can compare to the 20 minutes it took me from first to last comment"
+  (ST3-20). Claude logs estimate against his real time (first to last mark) in the page notes.
+- No proof of Claude's own work on his page: "i dont need to see your documentation that you have also done it ...
+  i am wasting time looking at the documentation of you havign done your job" (ST3-17); "too much documentation"
+  (ST3-19); framing before the thing he judges was "more fill than useful" (ST3-7). Lead with the thing itself.
 - Decision pages: he answers the most in one sweep; think steps ahead (his ask).
 - Don't ask him to vote on the same thing twice: "why am i voting this here too?" (R13-2).
 - Never republish a page while he works on it: it "reset what i was doing" (loop 3).

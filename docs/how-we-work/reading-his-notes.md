@@ -36,4 +36,8 @@ His notes are the spec. "it is dangerous if i like something, and then suddenly 
   items carry over (his 👍 q-left).
 - "Take everything from it ... you can suggest to me a different order of screens or something like that, but you must
   not just remove stuff without my knowing" (2026-11-19).
-- On the page: a "where every one of your notes went" list (in / needs you / open). (Claude; serves PF1-4)
+- Tracking where each note and 👍 went is Claude's job, in the piece file, checked before publishing; it is not shown
+  on his page: "I just want to see everything i have liked or done, i dont need to see your documentation that you
+  have also done it (better to just have a rule that makes sure you dont skip stuff" (ST3-17, 5 Dec; this replaces
+  Claude's earlier "where every one of your notes went" list). On the page: the liked things themselves in place, and
+  only what was dropped or changed, for his OK (PF1-4).
