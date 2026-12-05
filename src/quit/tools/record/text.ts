@@ -7,6 +7,7 @@ export const recordText = {
   refuse: "You already have a run on those days, so no new run was started.",
   useQuestion: "What do you use?",
   noNumbersLine: "Add your numbers to see this.",
+  noCountLine: "Add how many a day to see your money.",
   noneNow: "None now",
   noneYet: "None yet",
 
@@ -35,8 +36,8 @@ export const recordText = {
   counterUnits: { d: "days", h: "hours", m: "min", s: "sec" },
   dayLine: (n: number, since: string) => `Day ${n} · since ${since}`,
   breakEnds: (label: string) => `Break: ends ${label}.`,
-  breakEnded: (label: string) => `Your break ended on ${label}.`,
-  breakToDate: "Your quit date",
+  breakEnded: (label: string) => `Your break ended on ${label}. Next step:`,
+  breakToDate: "Set your quit date",
   noRun: (total: number) => `No run going. Your ${total} clean ${total === 1 ? "day still counts" : "days still count"}.`,
   noRunSlip: "Slipped? Restart today",
   noRunDate: "Pick a new day 1 in Your quit date",

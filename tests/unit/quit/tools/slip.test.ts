@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import nicotine from "@/src/quit/data/nicotine.json"
+import { tooltext } from "@/src/quit/tooltext"
 import type { ViceAttempt, ViceReport } from "@/src/vice/types"
 import type { QuitAddictionFull } from "@/src/quit/types"
 import { runDays } from "@/src/vice/blackboxService"
@@ -279,5 +280,12 @@ describe("slip saved state", () => {
     const s = parseSlip({ kase: "A", steps: ["when", "bad", "voice"], done: 2, touched: 5, min: "2026-10-30", pick: "another", day: "2026-11-01", where: "driving", told: "b3", ownWords: "x".repeat(200), slipId: "r1", day1: "keep", day1On: "2026-11-19", quitBefore: { date: null }, ownDate: "2026-11-20" })
     expect(s).toMatchObject({ kase: "A", steps: ["when", "voice"], done: 2, touched: 5, min: "2026-10-30", pick: "another", day: "2026-11-01", where: "driving", told: "b3", slipId: "r1", day1: "keep", day1On: "2026-11-19", quitBefore: { date: null }, ownDate: "2026-11-20" })
     expect(s.ownWords).toHaveLength(80)
+  })
+})
+
+describe("the saving lines use the name the page shows", () => {
+  it("say your record, not Black Box", () => {
+    const lines = [tooltext.blackbox.keepRecord, tooltext.blackbox.undone, tooltext.blackbox.notSaved, tooltext.blackbox.saving, tooltext.slip.redateRefused]
+    for (const line of lines) expect(line).not.toMatch(/black box/i)
   })
 })

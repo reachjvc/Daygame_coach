@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { CountedLine, SourceTap, EvidenceChip, Chips } from "../../components/kit"
+import { CharCount, CountedLine, SourceTap, EvidenceChip, Chips } from "../../components/kit"
 import { fill, tooltext as tt } from "../../tooltext"
 import type { Evidence, QuitBelief, QuitMomentSwap, QuitOption, QuitRef } from "../../types"
 import { usable, countText } from "../common"
@@ -10,7 +10,7 @@ import { daysText } from "../record/logic"
 import { addTile, canMove, move, newBoard, type Board, type Dir } from "./game2048"
 import { BUBBLE_COUNT, freshSheet, pop, poppedCount, sheetDone } from "./bubbles"
 import { lineForMoment, showThen, withStop, type Line } from "../ifthen/logic"
-import { beliefOf, MOVE_MS, niceDay, OTHER, ringClock, type Kept } from "./logic"
+import { beliefOf, eachText, MOVE_MS, niceDay, OTHER, REASONS_MAX, ringClock, type Kept } from "./logic"
 
 const t = tt.sos
 
@@ -377,12 +377,13 @@ export function Reasons({ reasons, onReasons, kept, onBack }: { reasons: string;
         <textarea
           data-testid="reason-input"
           value={reasons}
-          maxLength={300}
+          maxLength={REASONS_MAX}
           rows={4}
           placeholder={t.reasonsPlaceholder}
           onChange={(e) => onReasons(e.target.value)}
           className="rounded-md border border-border bg-card p-3 text-base"
         />
+        <CharCount n={reasons.length} max={REASONS_MAX} />
       </label>
       {kept && (
         <section data-testid="kept" className="rounded-lg border border-border bg-card p-4">
@@ -390,7 +391,7 @@ export function Reasons({ reasons, onReasons, kept, onBack }: { reasons: string;
             {fill(t.kept, { amount: usd(kept.amountUsd, 0), date: niceDay(kept.since) })}
           </p>
           <p data-testid="kept-sum" className="mt-1 text-sm text-muted-foreground">
-            {fill(t.keptSum, { perDay: countText(kept.perDay), each: usd(kept.eachUsd, kept.eachUsd < 1 ? 3 : 2), days: daysText(kept.days), spent: kept.spentUsd !== 0 ? ` − ${usd(kept.spentUsd)} spent` : "", total: usd(kept.amountUsd) })}
+            {fill(t.keptSum, { perDay: countText(kept.perDay), each: eachText(kept.eachUsd), days: daysText(kept.days), spent: kept.spentUsd !== 0 ? ` − ${usd(kept.spentUsd)} spent` : "", total: usd(kept.amountUsd) })}
           </p>
         </section>
       )}

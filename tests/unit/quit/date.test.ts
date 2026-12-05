@@ -6,6 +6,7 @@ import { countText } from "@/src/quit/tools/common"
 import { priceBasisOne } from "@/src/quit/tools/priceBasis"
 import {
   breakEnd,
+  calendarOffered,
   calendarWeeks,
   chipDate,
   dateAllowed,
@@ -16,9 +17,12 @@ import {
   googleCalendarUrl,
   icsFor,
   mondayIndex,
+  monthsAt,
   packHint,
+  parseAmount,
   parseTyped,
   showsInfo,
+  todayOnCalendar,
 } from "@/src/quit/tools/date/logic"
 import { EMPTY_DATE, firstUnanswered, parseDateState, screensFor } from "@/src/quit/tools/date/state"
 import { stretchAt, stretches } from "@/src/quit/tools/date/hardDays"
@@ -241,5 +245,34 @@ describe("a pack price typed as the price of one cigarette", () => {
     expect(packHint("cigarettes", 0.52)).toBeNull()
     expect(packHint("cigarettes", null)).toBeNull()
     expect(packHint("vape", 14.07)).toBeNull()
+  })
+})
+
+describe("the calendar: month names, today, and when an entry is offered", () => {
+  it("names the month on the first row and on any row holding a 1st", () => {
+    // 2026-11-26 is a Thursday: row 0 is Nov 26-29, row 1 is Nov 30 - Dec 6, row 2 is Dec 7-13.
+    const weeks = calendarWeeks("2026-11-26")
+    expect(monthsAt(weeks[0], 0)).toEqual([10])
+    expect(monthsAt(weeks[1], 1)).toEqual([10, 11])
+    expect(monthsAt(weeks[2], 2)).toEqual([])
+  })
+  it("says today is on the calendar only inside the six weeks", () => {
+    expect(todayOnCalendar("2026-11-19", "2026-11-19")).toBe(true)
+    expect(todayOnCalendar("2026-11-19", "2026-12-30")).toBe(true)
+    expect(todayOnCalendar("2026-11-19", "2026-12-31")).toBe(false)
+    expect(todayOnCalendar("2026-11-25", "2026-11-19")).toBe(false)
+  })
+  it("offers a calendar entry only for a day after today", () => {
+    expect(calendarOffered("2026-11-20", "2026-11-19")).toBe(true)
+    expect(calendarOffered("2026-11-19", "2026-11-19")).toBe(false)
+    expect(calendarOffered("2026-11-01", "2026-11-19")).toBe(false)
+  })
+})
+
+describe("a typed count or price", () => {
+  it("tells a number that is too big from one that is not a number", () => {
+    expect(parseAmount("501", 500)).toEqual({ kind: "big" })
+    expect(parseAmount("-3", 500)).toEqual({ kind: "bad" })
+    expect(parseAmount("1,000", 1000)).toEqual({ kind: "ok", value: 1000 })
   })
 })

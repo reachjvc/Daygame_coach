@@ -71,7 +71,15 @@ export function Result(p: ResultProps) {
           <p data-testid="days-line" className="text-lg font-semibold">
             {p.card.start === p.card.end
               ? fill(t.daysSame, { day: dayWords(p.card.start) })
-              : fill(t.daysLine, { start: dayWords(p.card.start), end: dayWords(p.card.end), days: daysWord(p.card.days) })}
+              : fill(t.daysLine, { start: dayWords(p.card.start), end: dayWords(p.card.end), days: daysWord(p.card.days) })}{" "}
+            {isLiveTool("record") ? (
+              <Link href={toolHref("record")} data-testid="days-record-link" className={LINK}>
+                {t.recordLink}
+              </Link>
+            ) : (
+              t.recordLink
+            )}
+            .
           </p>
           {p.card.start !== p.card.end && (
             <p data-testid="days-basis" className="text-sm text-muted-foreground">

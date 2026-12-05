@@ -136,6 +136,11 @@ export function MoneyTab({ ctx }: { ctx: RecordCtx }) {
           <p data-testid="money-total" className="break-words text-4xl font-semibold tabular-nums">
             {pm.money === null ? t.tileDash : fmtMoney(pm.money)}
           </p>
+          {pm.money === null && (
+            <p data-testid="money-hint" className="mt-1 text-sm text-muted-foreground">
+              {unit ? t.noCountLine : t.noNumbersLine}
+            </p>
+          )}
           {pm.money !== null && pm.money < 0 && (
             <p data-testid="money-negative" className="mt-1 text-sm text-muted-foreground">
               {t.negativeLine}
@@ -161,7 +166,7 @@ export function MoneyTab({ ctx }: { ctx: RecordCtx }) {
           </p>
         ) : unit ? (
           <p data-testid="amount-line" className="break-words text-base text-muted-foreground">
-            {t.tileDash}
+            {t.noCountLine}
           </p>
         ) : null}
         {ui.saved && !ui.editing && (

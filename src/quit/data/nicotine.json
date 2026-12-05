@@ -3791,7 +3791,7 @@
   "planSteps": [
     {
       "title": "Name what it does for you",
-      "text": "Identify what beliefs are driving your smoking. Find a positive reframe (the 12 lies test).",
+      "text": "Identify what beliefs are driving your use. Find a positive reframe (the 12 lies test).",
       "do": [
         "Still using? Don’t quit yet. For the next few days, use it the way you always do.",
         "When one of those thoughts comes up, do the step under it. Don’t go looking for it.",
@@ -3805,7 +3805,7 @@
     },
     {
       "title": "Find your 80% swaps",
-      "text": "Find “80%” alternatives: if you think smoking calms you down, find something that meets 80% of that need, like reading, a show, or talking to a friend.",
+      "text": "Find “80%” alternatives: if you think nicotine calms you down, find something that meets 80% of that need, like reading, a show, or talking to a friend.",
       "do": [
         "Take each line from step 1 and find something that gives you about 80% of it.",
         "Breaks: step outside anyway, without it. Walk, drink water.",

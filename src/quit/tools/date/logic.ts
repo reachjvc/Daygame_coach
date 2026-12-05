@@ -109,6 +109,20 @@ export function parseTyped(text: string, max: number): Typed {
   return { kind: "ok", value }
 }
 
+export type Amount = Typed | { kind: "big" }
+
+/**
+ * A number typed in this tool's inputs. "1,000" and "1,000.50" are thousands separators (a comma followed by exactly
+ * three digits); "7,50" is 7.50. A number above the limit is "big", so the error can name the limit.
+ */
+export function parseAmount(text: string, max: number): Amount {
+  const t = text.trim()
+  const plain = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t) ? t.replace(/,/g, "") : t
+  const r = parseTyped(plain, max)
+  if (r.kind === "bad" && /^\d*[.,]?\d+$|^\d+[.,]$/.test(plain) && Number(plain.replace(",", ".")) > max) return { kind: "big" }
+  return r
+}
+
 export const MAX_PRICE = 1000
 export const MAX_PER_DAY = 500
 
@@ -169,6 +183,23 @@ export function calendarWeeks(day1: string): (CalCell | null)[][] {
   const rows: (CalCell | null)[][] = []
   for (let i = 0; i < cells.length; i += 7) rows.push(cells.slice(i, i + 7))
   return rows
+}
+
+/** The months (0-11, in order) to name above a calendar row: the first row, and any row holding the 1st of a month. Other rows: none. */
+export function monthsAt(week: readonly (CalCell | null)[], rowIndex: number): number[] {
+  const cells = week.filter((c): c is CalCell => c !== null)
+  if (rowIndex > 0 && !cells.some((c) => c.date.slice(8) === "01")) return []
+  return [...new Set(cells.map((c) => Number(c.date.slice(5, 7)) - 1))]
+}
+
+/** A calendar entry (and its evening-before reminder) is offered only for a day still ahead. */
+export function calendarOffered(day1: string, today: string): boolean {
+  return day1 > today
+}
+
+/** True when today is one of the six calendar days, so a ring on the calendar can be mentioned. */
+export function todayOnCalendar(day1: string, today: string): boolean {
+  return today >= day1 && today <= addDays(day1, CALENDAR_DAYS - 1)
 }
 
 /* ---------- a pack price typed where the price of one belongs ---------- */

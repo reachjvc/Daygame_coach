@@ -64,7 +64,7 @@ export function parseSos(x: unknown): SosState {
     belief: pickStr(o.belief, null),
     reportId: pickStr(o.reportId, null),
     reportKind: kind,
-    reasons: typeof o.reasons === "string" ? o.reasons.slice(0, 300) : "",
+    reasons: typeof o.reasons === "string" ? o.reasons.slice(0, REASONS_MAX) : "",
     best2048: pickInt(o.best2048, 0, 100_000_000, 0),
   }
 }
@@ -204,6 +204,15 @@ export function keptFor(i: {
   const pm = moneyFor(runs, unit, i.spends, i.nowMs, null)
   if (pm.money === null || pm.money <= 0 || pm.cleanDays < 1 || since === null) return null
   return { amountUsd: pm.money, days: pm.cleanDays, spentUsd: pm.spent, eachUsd: unit.priceUsd, perDay: unit.perDay, since }
+}
+
+/** The most characters his reasons may hold. */
+export const REASONS_MAX = 300
+
+/** The price of one as dollars: cents, and a third decimal only when it is not a zero ("$0.50", "$0.475"). Dollars and up stay in cents. */
+export function eachText(n: number): string {
+  const third = n.toFixed(3)
+  return `$${n < 1 && !third.endsWith("0") ? third : n.toFixed(2)}`
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]

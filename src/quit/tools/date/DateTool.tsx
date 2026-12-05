@@ -11,6 +11,7 @@ import { usable, countText } from "../common"
 import { dayState, latestSlipDay } from "../symptoms/logic"
 import { useCarry, useDoneCount, useScreens, useStartCount, useToolState } from "../hooks"
 import { NotReady } from "../NotReady"
+import { PriceBasis } from "../record/Bits"
 import { BasisBox, InfoLine, OptionCard, PackHint } from "./Bits"
 import { DATE_EVIDENCE } from "./evidence"
 import { stretchAt, stretches, type Stretch } from "./hardDays"
@@ -19,6 +20,7 @@ import {
   MAX_PER_DAY,
   MAX_PRICE,
   breakEnd,
+  calendarOffered,
   calendarWeeks,
   dateAllowed,
   dateBounds,
@@ -27,8 +29,10 @@ import {
   daysBetween,
   googleCalendarUrl,
   icsFor,
+  monthsAt,
   packHint,
-  parseTyped,
+  parseAmount,
+  todayOnCalendar,
   showsInfo,
   type BreakLen,
 } from "./logic"
@@ -160,6 +164,8 @@ function Screens({ addiction, units, steps, course, courseNote, bb }: InnerProps
       return (
         <Later
           steps={steps}
+          carry={carry}
+          addiction={addiction}
           onPick={() =>
             move(() => {
               update((s) => ({ ...s, goal: "stop", done: 1, editing: false }))
@@ -206,14 +212,14 @@ function Screens({ addiction, units, steps, course, courseNote, bb }: InnerProps
 
   if (id === "goal") {
     return (
-      <OneQuestion step={screen} total={list.length} onBack={null}>
+      <OneQuestion step={screen} total={list.length} onBack={null} hideBar>
         <h2 className="text-lg font-semibold">{t.goalTitle}</h2>
         <div role="radiogroup" aria-label={t.goalTitle} className="flex flex-col gap-2">
           {(
             [
               ["stop", t.goalStop, t.goalStopSub],
               ["break", t.goalBreak, t.goalBreakSub],
-              ["later", t.goalLater, t.goalLaterSub],
+              ["later", t.goalLater, t.goalLaterSub(steps[0].title)],
             ] as const
           ).map(([g, label, sub]) => (
             <OptionCard
@@ -366,9 +372,9 @@ function Screens({ addiction, units, steps, course, courseNote, bb }: InnerProps
 
   if (id === "use") {
     const unit = units.find((u) => u.id === state.unitId) ?? null
-    const count = parseTyped(state.perDay, MAX_PER_DAY)
-    const price = parseTyped(state.price, MAX_PRICE)
-    const bad = count.kind === "bad" || price.kind === "bad"
+    const count = parseAmount(state.perDay, MAX_PER_DAY)
+    const price = parseAmount(state.price, MAX_PRICE)
+    const bad = count.kind === "bad" || count.kind === "big" || price.kind === "bad" || price.kind === "big"
     const save = () => {
       if (unit) {
         const typed = price.kind === "ok" ? price.value : (unit.defaultPriceUsd ?? 0)
@@ -405,17 +411,18 @@ function Screens({ addiction, units, steps, course, courseNote, bb }: InnerProps
                 type="text"
                 inputMode="decimal"
                 data-testid="use-perday"
+                aria-invalid={count.kind === "bad" || count.kind === "big"}
                 value={state.perDay}
                 maxLength={8}
                 onChange={(e) => update((s) => ({ ...s, perDay: e.target.value }))}
                 className="min-h-12 w-full rounded-md border border-border bg-card px-3 text-base"
               />
-              <span className="text-muted-foreground">{t.perDayHelp}</span>
-              {count.kind === "bad" && (
-                <span data-testid="use-error-perday" role="alert" className="text-foreground">
-                  {t.badNumber}
+              {(count.kind === "bad" || count.kind === "big") && (
+                <span data-testid="use-error-perday" role="alert" className="font-medium text-destructive">
+                  {count.kind === "big" ? t.bigCount : t.badNumber}
                 </span>
               )}
+              <span className="text-muted-foreground">{t.perDayHelp}</span>
             </label>
             <label className="flex flex-col gap-1 text-sm">
               <span className="font-medium">{t.priceLabel(unit.one)}</span>
@@ -423,19 +430,20 @@ function Screens({ addiction, units, steps, course, courseNote, bb }: InnerProps
                 type="text"
                 inputMode="decimal"
                 data-testid="use-price"
+                aria-invalid={price.kind === "bad" || price.kind === "big"}
                 value={state.price}
                 maxLength={8}
                 onChange={(e) => update((s) => ({ ...s, price: e.target.value, priceTouched: true }))}
                 className="min-h-12 w-full rounded-md border border-border bg-card px-3 text-base"
               />
-              <span data-testid="use-price-basis" className="text-muted-foreground">
-                {t.priceBasis[unit.id] ?? ""}
-              </span>
-              {price.kind === "bad" && (
-                <span data-testid="use-error-price" role="alert" className="text-foreground">
-                  {t.badNumber}
+              {(price.kind === "bad" || price.kind === "big") && (
+                <span data-testid="use-error-price" role="alert" className="font-medium text-destructive">
+                  {price.kind === "big" ? t.bigPrice : t.badNumber}
                 </span>
               )}
+              <span className="break-words text-muted-foreground">
+                <PriceBasis unitId={unit.id} typed={false} testId="use-price-basis" />
+              </span>
               {(() => {
                 const hint = packHint(unit.id, price.kind === "ok" ? price.value : null)
                 return hint ? <PackHint testId="use-pack-hint" typed={state.price.trim().replace(/^[$€£]\s*|\s*[$€£]$/g, "")} each={hint.each} onUse={(each) => update((s) => ({ ...s, price: each, priceTouched: true }))} /> : null
@@ -527,7 +535,7 @@ function Linked({ text, carry, addiction }: { text: string; carry: (p: string) =
   return <>{text}</>
 }
 
-function Later({ steps, onPick }: { steps: QuitPlanStep[]; onPick: () => void }) {
+function Later({ steps, onPick, carry, addiction }: { steps: QuitPlanStep[]; onPick: () => void; carry: (p: string) => string; addiction: string }) {
   const first = steps[0]
   const lines = usable<string[]>(first.do) ?? []
   return (
@@ -549,6 +557,9 @@ function Later({ steps, onPick }: { steps: QuitPlanStep[]; onPick: () => void })
       <PrimaryButton testId="later-pick" onClick={onPick}>
         {t.laterPick}
       </PrimaryButton>
+      <Link href={carry(`/quit/${addiction}`)} data-testid="to-menu" className="inline-flex min-h-11 items-center self-start text-primary underline">
+        {t.toMenu}
+      </Link>
     </section>
   )
 }
@@ -601,6 +612,8 @@ function Result({ today, record, course, courseNote, bb, carry, addiction, acked
   const ended = end !== null && left !== null && left <= 0
   const list = stretches(course, courseNote)
   const slipLive = isLiveTool("slip")
+  // A calendar entry (and its evening-before reminder) only makes sense for a day still ahead.
+  const showCal = !afterSlip && calendarOffered(day1, today)
 
   const download = () => {
     const blob = new Blob([icsFor(day1, new Date())], { type: "text/calendar;charset=utf-8" })
@@ -676,7 +689,7 @@ function Result({ today, record, course, courseNote, bb, carry, addiction, acked
         </p>
       )}
 
-      {!afterSlip && (
+      {showCal && (
       <section className="flex flex-col gap-2">
         <h3 className="text-base font-semibold">{t.calTitle}</h3>
         <div className="flex flex-wrap gap-2">
@@ -687,7 +700,7 @@ function Result({ today, record, course, courseNote, bb, carry, addiction, acked
             {t.calIcs}
           </button>
         </div>
-        <p className="text-sm text-muted-foreground">{t.calNote}</p>
+        <p className="text-sm text-muted-foreground">{t.calNote} {t.calNoteIcs}</p>
       </section>
       )}
 
@@ -766,7 +779,7 @@ function HardDays({ day1, today, list }: { day1: string; today: string; list: St
   return (
     <section data-testid="hard-days" className="flex flex-col gap-3">
       <h3 className="text-base font-semibold">{t.hardTitle}</h3>
-      <p className="text-sm text-muted-foreground">{t.hardLine}</p>
+      <p className="text-sm text-muted-foreground">{todayOnCalendar(day1, today) ? t.hardLineToday : t.hardLine}</p>
       <div role="grid" aria-label={t.hardTitle} className="rounded-lg border border-border bg-card p-2">
         <div role="row" className="grid grid-cols-7 gap-1 pb-1 text-center text-xs text-muted-foreground">
           {t.weekdayShort.map((d) => (
@@ -775,8 +788,16 @@ function HardDays({ day1, today, list }: { day1: string; today: string; list: St
             </span>
           ))}
         </div>
-        {weeks.map((week, wi) => (
-          <div role="row" key={wi} className="grid grid-cols-7 gap-1 pb-1">
+        {weeks.map((week, wi) => {
+          const months = monthsAt(week, wi)
+          return (
+          <div key={wi} role="rowgroup">
+          {months.length > 0 && (
+            <p data-testid={`cal-month-${wi}`} className="px-1 pt-1 text-xs font-medium text-foreground">
+              {months.map((m) => t.months[m]).join(" – ")}
+            </p>
+          )}
+          <div role="row" className="grid grid-cols-7 gap-1 pb-1">
             {week.map((cell, ci) => {
               if (!cell) return <span key={ci} role="gridcell" aria-hidden="true" className="min-h-12" />
               const s = stretchAt(list, cell.dayNo)
@@ -798,7 +819,9 @@ function HardDays({ day1, today, list }: { day1: string; today: string; list: St
               )
             })}
           </div>
-        ))}
+          </div>
+          )
+        })}
       </div>
       <ul className="flex flex-col gap-2">
         {list.map((s) => (
