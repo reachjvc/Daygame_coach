@@ -11,7 +11,7 @@ import { useCarry } from "../hooks"
 import { usable } from "../common"
 import { BeliefBasis } from "./BeliefBasis"
 import { IMAGE_FILE, bandAction, changesSince, liesInSentence, resultTop, takenAt, toolFinished, type BeliefResult } from "./flow"
-import { bandFor, heldCount, partlyCount, seeThrough, shareUrl } from "./logic"
+import { bandFor, heldCount, partlyCount, seeThrough, shareUrl, showBandText } from "./logic"
 
 interface Props {
   addiction: string
@@ -147,7 +147,7 @@ export function BeliefsResult({ addiction, beliefs, facts, bands, needs, results
             {fill(t.beliefs.lastHeld, { n: lastHeld, total: beliefs.length })}
           </p>
         )}
-        {band && (
+        {band && showBandText(held, partly) && (
           <>
             <p data-testid="band-label" className="mt-1 text-xl font-semibold text-primary">
               {band.label}

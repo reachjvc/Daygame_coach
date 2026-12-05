@@ -233,7 +233,13 @@ function Page({ addiction, course, help, note, b3, nums, bb }: InnerProps & { bb
             <HelpItem testId="help-mood-move" text={moveForMood.text} evidence={moveForMood.evidence} refs={moveForMood.refs} basis={moveForMood.basis} />
             <HelpItem testId="help-fog" head={t.fogHead} text={t.fogHelp} evidence={fog.evidence} refs={fogRefs} basis={{ who: t.fogWho, n: "79 studies", where: "Several countries", design: t.fogDesign, when: "Published 2012", caveat: t.fogCaveat }} />
             <HelpRow testId="help-caffeine-mood">
-              <p>{t.coffeeSeeSleep}</p>
+              <p>
+                {t.coffeeSee}{" "}
+                <a href="#card-sleep" data-testid="coffee-sleep-link" className="inline-flex min-h-11 items-center font-medium text-primary underline">
+                  {t.coffeeSeeLink}
+                </a>
+                .
+              </p>
             </HelpRow>
           </HelpFold>
           <BasedOn testId="basis-mood" label={t.basedOnTiming} parts={moodParts} refs={moodAllRefs} evidence="moderate" />

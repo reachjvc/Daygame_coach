@@ -55,6 +55,9 @@ export function partlyCount(ratings: Record<string, number>, beliefs: Pick<QuitB
   return beliefs.filter((b) => rated(ratings, b.id) === 3).length
 }
 
+/** Whether the band's label and text are shown: not when nothing is held but some answers are "Somewhat" ("Mostly free" would not be true). */
+export const showBandText = (held: number, partly: number): boolean => !(held === 0 && partly > 0)
+
 export function bandFor(held: number, bands: QuitBand[]): QuitBand | null {
   return bands.find((b) => held >= b.min && held <= b.max) ?? null
 }

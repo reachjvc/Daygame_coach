@@ -66,6 +66,11 @@ describe("words", () => {
     expect(at(29)).toMatch(/past the 4 weeks/)
     expect(at(400)).toMatch(/a third still had some/)
   })
+  it("the mood card drops 'if yours has not settled' long after the weeks the studies give", () => {
+    expect(phaseWords("mood", 60)).toMatch(/has not settled/)
+    expect(phaseWords("mood", 400)).not.toMatch(/has not settled/)
+    expect(phaseWords("mood", 400)).toMatch(/^Past the 4 weeks/)
+  })
   it("the cue card words are fixed: 1-6, 7-35, after 35", () => {
     for (const d of [1, 6]) expect(phaseWords("cue", d)).toMatch(/^They come in sudden waves/)
     for (const d of [7, 20, 35]) expect(phaseWords("cue", d)).toMatch(/^In a lab study, these got stronger from day 7 to day 35/)

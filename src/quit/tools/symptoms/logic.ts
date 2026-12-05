@@ -94,6 +94,9 @@ export function isNow(card: CardId, day: number | null): boolean {
   return false
 }
 
+/** Up to this day the mood card still says "if yours has not settled, that happens too". */
+export const NOT_SETTLED_UNTIL = 90
+
 /** The plain words after "You are on day N." for one card. */
 export function phaseWords(card: CardId, day: number): string {
   if (card === "craving") {
@@ -121,7 +124,9 @@ export function phaseWords(card: CardId, day: number): string {
     case "in-range":
       return card === "sleep" ? "Inside the 2 to 4 weeks a review gives." : "Inside the days the studies give: day 10 to week 4."
     default:
-      return card === "sleep" ? "Past the 4 weeks the review gives." : "Past the 4 weeks most studies give. If yours has not settled, that happens too."
+      if (card === "sleep") return "Past the 4 weeks the review gives."
+      // The "not settled" comfort fits the weeks after the band; a year on it reads as stale.
+      return day <= NOT_SETTLED_UNTIL ? "Past the 4 weeks most studies give. If yours has not settled, that happens too." : "Past the 4 weeks most studies give."
   }
 }
 
