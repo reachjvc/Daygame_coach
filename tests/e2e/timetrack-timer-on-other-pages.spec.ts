@@ -41,10 +41,10 @@ test.describe('the running timer on the other pages @phone', () => {
     await tapStop(page)
     await savedToAccount(page)
 
+    // the chip's chance to appear is the account's answer: wait for it, then it must still be absent
+    const answered = page.waitForResponse((r) => r.url().includes('/api/timetrack/running'))
     await page.goto(ROUTES.dashboard, { waitUntil: 'domcontentloaded' })
-    await expect(page.getByRole('navigation').first()).toBeVisible()
-    // give the chip its chance to appear: it must not
-    await page.waitForTimeout(1500)
+    expect((await answered).status()).toBe(200)
     await expect(page.getByTestId('running-timer-pill')).toHaveCount(0)
   })
 })
