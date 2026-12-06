@@ -50,6 +50,8 @@ import {
   draftFromStartLink,
   draftOf,
   emptyDraft,
+  entrySeconds,
+  runningEntry,
   startTimer,
   stopTimer,
   toggleFavorite,
@@ -73,7 +75,7 @@ import { SettingsView, type SettingsTab } from "./SettingsView"
 import { FavoritesBar, RunningPill, TimerBar, type TimerMode } from "./TimerBar"
 import { Modal } from "./primitives"
 import { BACK_LINK_CLASS, TrackerLoading } from "./TrackerLoading"
-import type { OpeningProof } from "../openingProof"
+import { showAccountTimer, type OpeningProof } from "../openingProof"
 import { TimerUnsureContext } from "./timerUnsure"
 import { PhoneTracker } from "./phone/PhoneTracker"
 import { AlertsBell } from "./AlertsBell"
@@ -224,11 +226,11 @@ export function TogglLab({
   openingProof?: OpeningProof | null
 } = {}) {
   const controller = useTimetrack({ account })
-  const { state, setState, nowSec, running, runningSeconds, toasts, pushToast, dismissToast, idlePrompt, resolveIdle, pomodoro, actions, requestNotificationPermission, fromAnotherTab } =
-    controller
+  const { setState, nowSec, toasts, pushToast, dismissToast, idlePrompt, resolveIdle, pomodoro, actions, requestNotificationPermission, fromAnotherTab } = controller
+  const savedCopy = controller.state
 
   const sync = useTimetrackSync({
-    state,
+    state: savedCopy,
     setState,
     replaceState: actions.replaceState,
     pushToast,
@@ -236,6 +238,20 @@ export function TogglLab({
     fromAnotherTab,
     openingProof,
   })
+  /**
+   * WHAT THE SCREEN DRAWS: THE ACCOUNT'S TIMER WHEN THIS BROWSER'S COPY IS OLD.
+   *
+   * While the check is out and the page was opened with a fresh proof of the
+   * account's timer (`sync.accountTimer`), the screen shows that timer
+   * (`showAccountTimer`) instead of "Checking…". A picture only: every edit is an
+   * update applied to the saved copy (`setState`), never to this picture.
+   */
+  const state = useMemo(
+    () => (savedCopy && sync.accountTimer ? showAccountTimer(savedCopy, sync.accountTimer) : savedCopy),
+    [savedCopy, sync.accountTimer],
+  )
+  const running = sync.accountTimer && state ? runningEntry(state) : controller.running
+  const runningSeconds = sync.accountTimer ? (running ? entrySeconds(running, nowSec) : 0) : controller.runningSeconds
   /** the server runs a newer build: reloaded when safe, otherwise offered (Plans/time-log-phone.md 2.2) */
   const newBuild = useNewBuild(sync.pendingCount)
   /**
@@ -578,7 +594,7 @@ export function TogglLab({
    * (`CheckState.unsure`, `TimerUnsureContext`). Only where there is an account
    * to ask: a browser that keeps its time to itself has nothing to wait for.
    */
-  const timerUnsure = Boolean(sync.check.unsure) && sync.status !== "local-only" && sync.status !== "signed-out"
+  const timerUnsure = Boolean(sync.check.unsure) && !sync.accountTimer && sync.status !== "local-only" && sync.status !== "signed-out"
   useTabTitle(running, runningSeconds, timerUnsure)
   /**
    * Stop is for the entry on the screen when it was pressed, never for one the

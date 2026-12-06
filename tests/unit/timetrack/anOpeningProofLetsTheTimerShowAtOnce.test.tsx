@@ -6,8 +6,9 @@
  * time that has passed / the right activity", not on "Checking…". The page's
  * server step reads the account's running timer (the opening proof). When this
  * browser's saved copy is exactly that timer, the first picture shows it with
- * its clock. Anything else (a timer stopped elsewhere, a stale proof, no
- * proof) still says "Checking…" until the account answers.
+ * its clock. A proof that differs from the copy shows the account's timer
+ * instead (aReopenedPageShowsTheAccountsTimerAtOnce.test.tsx). A stale or
+ * missing proof still says "Checking…" until the account answers.
  */
 
 import { cleanup, render, screen, within } from "@testing-library/react"
@@ -89,17 +90,17 @@ test("a proof that matches the saved copy: the first picture shows the timer, no
   expect(bar().queryByText("Checking…")).toBeNull()
 })
 
-test("a proof that says nothing runs while the copy has a timer: Checking…", async () => {
+test("a proof that says nothing runs while the copy has a timer: the old timer is not drawn", async () => {
   await openWith({ readAt: NOON.getTime(), timer: null })
-  expect(bar().getByText("Checking…")).toBeInTheDocument()
   expect(bar().queryByText("Gym")).toBeNull()
+  expect(bar().queryByText("Checking…")).toBeNull()
 })
 
-test("a proof for a different start of the same entry: Checking…", async () => {
+test("a proof for a different start of the same entry: the account's start counts", async () => {
   const copy = phoneCopy()
   const proof = proofOfGym(copy)
   await openWith({ ...proof, timer: { ...proof.timer!, startedAt: new Date(2026, 7, 10, 10, 0).toISOString() } }, copy)
-  expect(bar().getByText("Checking…")).toBeInTheDocument()
+  expect(bar().getByText("2:00:00")).toBeInTheDocument()
 })
 
 test("a proof read too long ago (a stored page served with no signal): Checking…", async () => {

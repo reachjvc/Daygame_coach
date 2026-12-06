@@ -39,7 +39,7 @@ import {
 
 import { isSigningOut, ownerChangedUnderneath, startAgain, whenSigningOut } from "../browserOwner"
 import { OFFLINE_BASE_KEY, OFFLINE_OWN_ROWS_KEY, PENDING_BASES_KEY, PENDING_KEY, STATE_VERSION, STORAGE_KEY } from "../config"
-import { copyMatchesProof, type OpeningProof } from "../openingProof"
+import { copyMatchesProof, proofIsFresh, type OpeningProof } from "../openingProof"
 import { noteServerDate, serverNow, serverNowIso } from "../serverClock"
 import { stateToRows, rowsToState } from "../timetrackMapperService"
 import { reconcileRunningEntries } from "../timetrackService"
@@ -740,13 +740,31 @@ export function useTimetrackSync({
    * first frame is drawn. Later wakes ask the account as before.
    */
   const proofJudged = useRef(false)
+  /**
+   * THE ACCOUNT'S TIMER, TO DRAW IN PLACE OF A COPY THAT DIFFERS FROM IT.
+   *
+   * The owner (2026-12-06): after a change on the other device the copy never
+   * matches, so "Checking…" stayed until the full answer. A fresh proof that
+   * differs is drawn instead (`showAccountTimer`), unless this browser holds
+   * changes it has not sent: those may be newer than the account, and then
+   * only the full answer can say. A picture only, nothing is written; it
+   * counts only while the check is still out.
+   */
+  const [accountTimer, setAccountTimer] = useState<OpeningProof | null>(null)
   useLayoutEffect(() => {
     if (proofJudged.current || !state) return
     proofJudged.current = true
     if (!openingProof || sleptWhileHidden.current) return
-    if (!copyMatchesProof(state, openingProof, Date.now())) return
-    setCheck((current) => (current.unsure ? { ...current, unsure: false } : current))
+    if (copyMatchesProof(state, openingProof, Date.now())) {
+      setCheck((current) => (current.unsure ? { ...current, unsure: false } : current))
+      return
+    }
+    if (proofIsFresh(openingProof, Date.now()) && keysIn(readPending()).size === 0) setAccountTimer(openingProof)
   }, [state, openingProof])
+  // once the check has answered the real copy is the picture, and a later wake must not bring the opening's proof back
+  useEffect(() => {
+    if (!check.unsure) setAccountTimer(null)
+  }, [check.unsure])
   /** The 3-second limit on the current "Checking…" (D2) */
   const checkWait = useRef<ReturnType<typeof setTimeout> | null>(null)
   /**
@@ -2797,6 +2815,8 @@ export function useTimetrackSync({
     pendingCount: pendingCount > 0 || !unwatched ? pendingCount : 1,
     /** what this device knows about the account right now (D2, D6) */
     check,
+    /** the account's timer to draw instead of the copy's, while the check is out (`showAccountTimer`); null: draw the copy */
+    accountTimer: check.unsure ? accountTimer : null,
     /** check the account now, and send what is waiting: the badge's tap */
     checkNow,
     /** whether Start and Stop should wait, as of this moment rather than the last render (D2) */

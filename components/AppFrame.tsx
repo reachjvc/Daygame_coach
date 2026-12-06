@@ -10,6 +10,7 @@ import { MobileTabBar } from "@/components/MobileTabBar"
 import { Button } from "@/components/ui/button"
 import { HIDDEN_ROUTE_PREFIXES, PHONE_BAR_HIDDEN_PREFIXES, TABS, isActive } from "@/components/navTabs"
 import { ROUTES, isUnder } from "@/src/shared/routes"
+import { TimerOnOtherPages } from "@/src/timetrack/components/TimerOnOtherPages"
 
 /** The e2e helpers find these (tests/e2e/helpers/selectors.ts). Same IDs AppHeader used. */
 const TEST_IDS: Record<string, string> = {
@@ -60,6 +61,8 @@ export function AppFrame({ children }: { children: ReactNode }) {
           left for the laptop sidebar */}
       <div className={`${ownPhoneBar ? "" : "pb-tab-bar"} ${sidebarOffset(folded)}`}>{children}</div>
       {!ownPhoneBar && <MobileTabBar />}
+      {/* the running timer's name and clock from every page but the Time Log (`TimerOnOtherPages`) */}
+      <TimerOnOtherPages active={!isUnder(pathname, ROUTES.time)} />
     </>
   )
 }

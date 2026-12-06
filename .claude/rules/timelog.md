@@ -14,8 +14,11 @@ His goal: "the Time Log stops getting worse without him knowing".
 - 2026-11-14: the phone hides Week view, the money and team reports, Billable, the empty bell, the row ⋮ menu, Team and the footer.
 - 2026-11-28: "it just looks buggy when i reopen it, because it continues for a split second the previous running thing,
   even if it was closed on another browser/device". Fixed 2026-12-02: `/time` reads the account's running timer on the server
-  (`src/timetrack/openingProof.ts`); "Checking…" shows until the account answers unless this browser's copy matches exactly.
-  Stop is held either way.
+  (`src/timetrack/openingProof.ts`). 2026-12-06 ("i also want to see the time running on the browser page, if i am on
+  another page"; the page "takes longer to reload" and showed "Checking…" after every phone change): the first picture shows the
+  account's timer whenever that read is fresh and this browser holds no unsent changes (`showAccountTimer`, a picture only);
+  "Checking…" stays only when there is no fresh read or unsent changes. Stop is held either way. Every other app page shows the
+  running timer as a chip and in the tab title (`TimerOnOtherPages`, `/api/timetrack/running`).
 - Test lock (his yes 2026-11-28): a change to the guard tests needs an `Owner-approved:` line quoting his yes
   (`scripts/ci/timelog-lock.mjs`, run in CI).
 - Not planned, his rules or Toggl's: Undo of one delete; overlaps count twice; swipe right continues; the start sheet counts from
