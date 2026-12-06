@@ -8,7 +8,12 @@ import { lazy, Suspense, useEffect, useState } from "react"
  * show its first screen (a budget with a test, `role-models.spec.ts`).
  * Everything the chip needs arrives in its own file, once, after this wait.
  */
-const TimerOnOtherPages = lazy(() => import("./TimerOnOtherPages").then((m) => ({ default: m.TimerOnOtherPages })))
+const TimerOnOtherPages = lazy(() =>
+  import("./TimerOnOtherPages")
+    .then((m) => ({ default: m.TimerOnOtherPages }))
+    // No signal when it loads, or a build that is gone: no chip, and the page it sits on is none the wiser.
+    .catch(() => ({ default: () => null })),
+)
 
 /** Past the browser's own "nothing left to load" quiet, so the first screen is complete first */
 export const SHOW_AFTER_SETTLING_MS = 2000

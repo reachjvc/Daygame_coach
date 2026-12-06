@@ -42,6 +42,7 @@ import { OfflineShell } from "@/src/shared/components/OfflineShell"
 import { SendWaitingTimerStops } from "./RunningTimerSetting"
 import { ErrorBoundary } from "@/src/shared/components/ErrorBoundary"
 import { useTimetrack } from "../hooks/useTimetrack"
+import { useHeldEdits } from "../hooks/useHeldEdits"
 import { useTabTitle } from "../hooks/useTabTitle"
 import { defaultReportConfig, decodeReportConfig, followRounding, followWeekStart } from "../reportsService"
 import { dateKey, formatClock, formatWhen } from "../timetrackFormatService"
@@ -226,12 +227,12 @@ export function TogglLab({
   openingProof?: OpeningProof | null
 } = {}) {
   const controller = useTimetrack({ account })
-  const { setState, nowSec, toasts, pushToast, dismissToast, idlePrompt, resolveIdle, pomodoro, actions, requestNotificationPermission, fromAnotherTab } = controller
+  const { setState: setSavedState, nowSec, toasts, pushToast, dismissToast, idlePrompt, resolveIdle, pomodoro, actions, requestNotificationPermission, fromAnotherTab } = controller
   const savedCopy = controller.state
 
   const sync = useTimetrackSync({
     state: savedCopy,
-    setState,
+    setState: setSavedState,
     replaceState: actions.replaceState,
     pushToast,
     account,
@@ -250,6 +251,8 @@ export function TogglLab({
     () => (savedCopy && sync.accountTimer ? showAccountTimer(savedCopy, sync.accountTimer) : savedCopy),
     [savedCopy, sync.accountTimer],
   )
+  /** edits wait while the screen draws the account's timer, which the saved copy does not hold yet (`useHeldEdits`) */
+  const setState = useHeldEdits(setSavedState, Boolean(sync.accountTimer))
   const running = sync.accountTimer && state ? runningEntry(state) : controller.running
   const runningSeconds = sync.accountTimer ? (running ? entrySeconds(running, nowSec) : 0) : controller.runningSeconds
   /** the server runs a newer build: reloaded when safe, otherwise offered (Plans/time-log-phone.md 2.2) */
