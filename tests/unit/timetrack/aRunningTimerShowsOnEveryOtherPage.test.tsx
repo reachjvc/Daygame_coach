@@ -10,10 +10,11 @@
  */
 
 import { act, cleanup, render, screen } from "@testing-library/react"
-import { afterEach, beforeEach, expect, test, vi } from "vitest"
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest"
 
 import { AppFrame } from "@/components/AppFrame"
 import { ROUTES } from "@/src/shared/routes"
+import { SHOW_AFTER_SETTLING_MS } from "@/src/timetrack/components/TimerOnOtherPagesLater"
 
 let path: string = ROUTES.dashboard
 vi.mock("next/navigation", () => ({ usePathname: () => path, useRouter: () => ({ push: vi.fn() }) }))
@@ -30,9 +31,17 @@ const timerStarted = (minutesAgo: number, description = "Gym") => ({ readAt: Dat
 /** Let the page's first questions to the account be answered */
 async function settle() {
   await act(async () => {
+    // the chip's code loads once the page has settled, then it asks the account
+    await vi.advanceTimersByTimeAsync(SHOW_AFTER_SETTLING_MS + 50)
+    await vi.dynamicImportSettled()
     await vi.advanceTimersByTimeAsync(50)
   })
 }
+
+// the chip's code is loaded on demand; load it once up front so the first test is not waiting on the disk
+beforeAll(async () => {
+  await import("@/src/timetrack/components/TimerOnOtherPages")
+})
 
 beforeEach(() => {
   vi.useFakeTimers()
