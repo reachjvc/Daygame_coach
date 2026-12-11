@@ -13,9 +13,9 @@ import type { ModelName, WarningLevel } from "./types"
 /**
  * THE CLAUDE MODEL THE SITE'S API CALLS USE WHEN `AI_MODEL` IS NOT SET.
  *
- * Claude Haiku 5.5, the current small, fast model. The request settings in
- * src/api_ai/aiGuard.ts (thinking off, an effort level per call) are chosen
- * for it; a different model in `AI_MODEL` needs those settings checked first.
+ * Claude Haiku 5.5, the current small, fast model. How each model is asked
+ * for an answer is in CLAUDE_REQUEST_SETTINGS below; a model in `AI_MODEL`
+ * without a row there gets the conservative settings.
  * tests/unit/api_ai/noRetiredModel.test.ts fails if this names a retired model.
  */
 export const DEFAULT_CLAUDE_MODEL = "claude-haiku-5-5" satisfies ModelName
@@ -67,14 +67,46 @@ export const MODEL_PRICING: Record<ModelName, ModelPrice> = {
     cacheWrite: 1.25,
     cacheRead: 0.1,
   },
-  // The most expensive row: its prices also stand in for any model this
-  // table does not list (see `pricingFor`).
   "claude-opus-4-5-20251101": {
     input: 5.0,
     output: 25.0,
     cacheWrite: 6.25,
     cacheRead: 0.5,
   },
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Request settings per model (src/api_ai/aiGuard.ts)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * How a model is asked for a short answer without thinking.
+ * `effort`: send the call's effort level. Claude Haiku 4.5 and older models
+ * answer an effort level with an error.
+ * `thinking`: "send-disabled" sends `thinking: disabled`, for a model that
+ * thinks unless told not to; "omit" sends no thinking field, for a model that
+ * thinks only when asked. No model is ever sent a temperature.
+ */
+export type ClaudeRequestSettings = { effort: boolean; thinking: "send-disabled" | "omit" }
+
+/** Every model with a price row has settings its API accepts. */
+export const CLAUDE_REQUEST_SETTINGS: Record<ModelName, ClaudeRequestSettings> = {
+  "claude-haiku-5-5": { effort: true, thinking: "send-disabled" },
+  "claude-haiku-4-5-20251001": { effort: false, thinking: "omit" },
+  "claude-opus-4-5-20251101": { effort: false, thinking: "omit" },
+}
+
+/**
+ * The settings for a model with no row: no effort, no thinking field. Every
+ * Claude model Anthropic serves accepts this shape (Claude Sonnet 5.5 and
+ * Claude Opus 5.5 refuse `thinking: disabled`, so it is never sent to them).
+ * The newer models then think by default, which can use up a short output
+ * limit: give a model its own row before relying on it.
+ */
+export const CONSERVATIVE_REQUEST_SETTINGS: ClaudeRequestSettings = { effort: false, thinking: "omit" }
+
+export function requestSettingsFor(model: string): ClaudeRequestSettings {
+  return CLAUDE_REQUEST_SETTINGS[model as ModelName] ?? CONSERVATIVE_REQUEST_SETTINGS
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -109,6 +141,12 @@ export type CappedAIFeature = keyof typeof AI_SPEND_CAPS_CENTS
 export const AI_CAP_REACHED_MESSAGE =
   "You've used all your AI practice for now. Message us if you'd like more."
 
+/**
+ * What a person sees in the Scenarios chat (the one feature on the API) when
+ * Claude answered but gave nothing usable: refused, cut off, or empty.
+ */
+export const AI_NO_ANSWER_MESSAGE = "She didn't answer that one. Try again."
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Booking a call before it runs (src/api_ai/aiGuard.ts)
 //
@@ -117,8 +155,14 @@ export const AI_CAP_REACHED_MESSAGE =
 // the moment the call returns.
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** Prompt characters per token when guessing a call's cost. Real text runs about 4 in English. */
-export const ESTIMATE_CHARS_PER_TOKEN = 3
+/**
+ * Prompt characters per token when guessing a call's cost. On Claude Haiku 5.5
+ * real English text runs about 3 characters per token (its tokenizer counts
+ * about 30% more tokens than the older models' 4), and Danish runs fewer. 2
+ * keeps the guess above the real count for both; at these prices the extra
+ * booking is a fraction of a cent.
+ */
+export const ESTIMATE_CHARS_PER_TOKEN = 2
 
 /** The Claude program adds its own instructions to every prompt: tokens to add to the guess. */
 export const CLI_OVERHEAD_TOKENS = 30_000
@@ -127,24 +171,42 @@ export const CLI_OVERHEAD_TOKENS = 30_000
 export const CLI_OUTPUT_TOKENS_GUESS = 1_500
 
 /**
+ * Prices the guess for a Claude program call assumes (its model is not
+ * reported up front). Its real spend is the price the program reports, so
+ * this only sets how much each call books while it runs; at the unknown-model
+ * ceiling below, one call would book most of a 20-cent cap.
+ */
+export const CLI_PRICE_GUESS: ModelRates = {
+  input: 5.0,
+  output: 25.0,
+  cacheWrite: 6.25,
+  cacheRead: 0.5,
+}
+
+/**
+ * THE PRICES FOR A MODEL THE PRICE TABLE DOES NOT LIST: a ceiling at least as high
+ * as the dearest Claude model Anthropic serves, so a guess or a count is never
+ * too low. As of December 2026 that is Claude Fable 5.1 and Claude Fable 5
+ * ($10 in / $50 out per million tokens; cache reads up to $1). Raise it if a
+ * dearer model comes out.
+ */
+export const UNKNOWN_MODEL_PRICE_CEILING: ModelRates = {
+  input: 10.0,
+  output: 50.0,
+  cacheWrite: 12.5,
+  cacheRead: 1.0,
+}
+
+/**
  * The prices for one call: the model's card for a prompt of `promptTokens`
- * (its long-prompt card above that card's threshold). For a model this table
- * does not list (and for the Claude program, whose model is not reported up
- * front): the most expensive row, so a guess or a count is never too low.
+ * (its long-prompt card above that card's threshold), or the ceiling for a
+ * model the table does not list.
  */
 export function pricingFor(model: string, promptTokens = 0): ModelRates {
   const known = MODEL_PRICING[model as ModelName]
-  if (known) {
-    const card = known.longPrompt && promptTokens > known.longPrompt.aboveTokens ? known.longPrompt : known
-    return { input: card.input, output: card.output, cacheWrite: card.cacheWrite, cacheRead: card.cacheRead }
-  }
-  const rows = Object.values(MODEL_PRICING)
-  return {
-    input: Math.max(...rows.map((r) => r.input)),
-    output: Math.max(...rows.map((r) => r.output)),
-    cacheWrite: Math.max(...rows.map((r) => r.cacheWrite)),
-    cacheRead: Math.max(...rows.map((r) => r.cacheRead)),
-  }
+  if (!known) return UNKNOWN_MODEL_PRICE_CEILING
+  const card = known.longPrompt && promptTokens > known.longPrompt.aboveTokens ? known.longPrompt : known
+  return { input: card.input, output: card.output, cacheWrite: card.cacheWrite, cacheRead: card.cacheRead }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

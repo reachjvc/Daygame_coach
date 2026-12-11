@@ -3,7 +3,7 @@ import { NextResponse } from "next/server"
 import { requirePremium } from "@/src/db/auth"
 import { handleChatMessage, persistScenarioAttempt } from "@/src/scenarios"
 import { ChatRequestSchema } from "@/src/scenarios/schemas"
-import { aiCapReachedResponse } from "@/src/api_ai/capResponse"
+import { aiCapReachedResponse, aiNoAnswerResponse } from "@/src/api_ai/capResponse"
 
 export async function POST(req: Request) {
   const auth = await requirePremium()
@@ -27,6 +27,8 @@ export async function POST(req: Request) {
   } catch (e) {
     const capped = aiCapReachedResponse(e)
     if (capped) return capped
+    const unanswered = aiNoAnswerResponse(e)
+    if (unanswered) return unanswered
     throw e
   }
 

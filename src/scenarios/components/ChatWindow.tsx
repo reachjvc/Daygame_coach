@@ -9,6 +9,7 @@ import { Send, XCircle } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { ChatScenarioType } from "@/src/scenarios/types";
 import type { KeepItGoingContext } from "@/src/scenarios/keepitgoing/types";
+import { conversationHistoryFor } from "@/src/scenarios/chatHistory";
 
 interface ChatMessage {
   id: string;
@@ -54,11 +55,12 @@ export function VoiceChatWindow({ onClose, scenarioType, situationId }: VoiceCha
     sender: ChatMessage["sender"],
     text: string,
     options?: { archetype?: string; isIntroduction?: boolean; coachLevel?: ChatMessage["coachLevel"] }
-  ) => {
+  ): string => {
+    const id = String(messageIdRef.current++);
     setMessages((prevMessages) => [
       ...prevMessages,
       {
-        id: String(messageIdRef.current++),
+        id,
         sender,
         text,
         archetype: options?.archetype,
@@ -66,6 +68,7 @@ export function VoiceChatWindow({ onClose, scenarioType, situationId }: VoiceCha
         coachLevel: options?.coachLevel,
       },
     ]);
+    return id;
   };
 
   const handleSendMessage = async (e?: React.FormEvent) => {
@@ -74,17 +77,12 @@ export function VoiceChatWindow({ onClose, scenarioType, situationId }: VoiceCha
 
     const userMessage = inputMessage;
     setInputMessage("");
-    addMessage("user", userMessage);
+    const userMessageId = addMessage("user", userMessage);
     setIsLoading(true);
 
     try {
       // Build conversation history for context
-      const conversationHistory = messages
-        .filter((msg) => !msg.isIntroduction && msg.sender !== "coach")
-        .map((msg) => ({
-          role: msg.sender === "user" ? "user" : "assistant",
-          content: msg.text,
-        }));
+      const conversationHistory = conversationHistoryFor(messages);
 
       const response = await fetch("/api/scenarios/chat", {
         method: "POST",
@@ -106,6 +104,14 @@ export function VoiceChatWindow({ onClose, scenarioType, situationId }: VoiceCha
         // The AI spend cap: a short line from the coach, not an error.
         if (errorData.code === "AI_CAP_REACHED") {
           addMessage("coach", errorData.error, { coachLevel: "small" });
+          return;
+        }
+        // She gave no usable answer: a coach line (never sent as hers), and
+        // his line goes back into the box to send again.
+        if (errorData.code === "AI_NO_ANSWER") {
+          setMessages((prev) => prev.filter((msg) => msg.id !== userMessageId));
+          addMessage("coach", errorData.error, { coachLevel: "small" });
+          setInputMessage(userMessage);
           return;
         }
         console.error("API Error:", response.status, response.statusText);

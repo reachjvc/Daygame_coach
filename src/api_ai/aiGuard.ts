@@ -17,11 +17,12 @@
  *
  * HOW FAR OVER THE CAP A PERSON CAN GET: only by what a call really costs
  * above its booked guess, for the calls running at that moment. For the API
- * the guess counts a token per 3 characters (real text runs about 4) and the
- * full output limit, so the real price is almost always lower. For the Claude
- * program the guess prices its hidden instructions as cached; when they are
- * not (the first call after a pause), one call can cost up to about 20 cents
- * more than its guess. Those calls run on the Max subscription, not on money.
+ * the guess counts a token per 2 characters (real text runs about 3 on Claude
+ * Haiku 5.5, fewer in Danish) and the full output limit, so the real price is
+ * almost always lower. For the Claude program the guess prices its hidden
+ * instructions as cached (CLI_PRICE_GUESS); when they are not (the first call
+ * after a pause), one call can cost up to about 20 cents more than its guess.
+ * Those calls run on the Max subscription, not on money.
  *
  * Fail-closed: if the booking cannot be made (database down), the call is
  * refused with an error. If the settling write fails, the booking keeps its
@@ -39,8 +40,10 @@ import {
   AI_SPEND_CAPS_CENTS,
   CLI_OUTPUT_TOKENS_GUESS,
   CLI_OVERHEAD_TOKENS,
+  CLI_PRICE_GUESS,
   ESTIMATE_CHARS_PER_TOKEN,
   pricingFor,
+  requestSettingsFor,
   type CappedAIFeature,
 } from "./config"
 import { calculateCost } from "./apiAiService"
@@ -145,11 +148,24 @@ function apiAnsweredWithError(e: unknown): boolean {
 export type ClaudeMessage = { role: "user" | "assistant"; content: string }
 
 /**
- * How much care the model puts into one answer. Thinking is off on every API
- * call (see `askClaude`), and the model accepts thinking off only at these
- * three levels.
+ * How much care the model puts into one answer, on models that take an effort
+ * level. Thinking is turned off with it, which the models accept only at
+ * these three levels.
  */
 export type ClaudeEffort = "low" | "medium" | "high"
+
+/**
+ * The model-specific part of a request, from CLAUDE_REQUEST_SETTINGS
+ * (src/api_ai/config.ts): `thinking: disabled` and the effort level only for
+ * a model whose row says it takes them; nothing for any other model.
+ */
+function anthropicOptionsFor(model: string, effort: ClaudeEffort) {
+  const settings = requestSettingsFor(model)
+  return {
+    ...(settings.thinking === "send-disabled" ? { thinking: { type: "disabled" as const } } : {}),
+    ...(settings.effort ? { effort } : {}),
+  } satisfies AnthropicLanguageModelOptions
+}
 
 /** Thrown when the API answered but gave no usable text: refused, cut off, or empty. */
 export class ClaudeNoAnswerError extends Error {
@@ -173,11 +189,13 @@ function unusableAnswer(answer: { text: string; finishReason: string }): ClaudeN
 /**
  * One call to the Anthropic API. Returns the answer's text.
  *
- * Thinking is off: every output token is the answer, so a short reply can
- * never be used up by thinking and come back empty, and it comes back fast.
- * No temperature or other sampling setting is sent (the current models refuse
- * them). An answer that was refused, cut off at `maxOutputTokens`, or empty
- * throws `ClaudeNoAnswerError`; its tokens are still counted at their price.
+ * Thinking is off on every model with a row in CLAUDE_REQUEST_SETTINGS: every
+ * output token is the answer, so a short reply can never be used up by
+ * thinking and come back empty, and it comes back fast. `effort` is sent only
+ * to models that take it. No temperature or other sampling setting is sent
+ * (the current models refuse them). An answer that was refused, cut off at
+ * `maxOutputTokens`, or empty throws `ClaudeNoAnswerError`; its tokens are
+ * still counted at their price.
  */
 export async function askClaude(
   call: AiCall,
@@ -203,12 +221,7 @@ export async function askClaude(
         system: request.system,
         messages: request.messages,
         maxOutputTokens: request.maxOutputTokens,
-        providerOptions: {
-          anthropic: {
-            thinking: { type: "disabled" },
-            effort: request.effort,
-          } satisfies AnthropicLanguageModelOptions,
-        },
+        providerOptions: { anthropic: anthropicOptionsFor(request.model, request.effort) },
       })
       const value = { text: result.text, finishReason: result.finishReason }
       const problem = unusableAnswer(value)
@@ -267,7 +280,7 @@ export function settlementFromUsage(model: string, usage: Usage, estimateCents: 
  * allowance of output.
  */
 function cliEstimateCents(prompt: string): number {
-  const p = pricingFor(CLI_MODEL)
+  const p = CLI_PRICE_GUESS
   const dollars =
     estimateTokens(prompt.length) * p.input + CLI_OVERHEAD_TOKENS * p.cacheRead + CLI_OUTPUT_TOKENS_GUESS * p.output
   return (dollars / 1_000_000) * 100

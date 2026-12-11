@@ -28,7 +28,14 @@ const call = (userId: string, operation: string, context: KeepItGoingContext): A
 
 import type { Language, KeepItGoingContext, ResponseQuality, CloseOutcome, EvalResult, InterestBucket } from "./types"
 import { useClaudeCode } from "./claudeCode"
-import { askClaude, askClaudeJSON, askClaudeCli, askClaudeCliJSON, type AiCall } from "@/src/api_ai/aiGuard"
+import {
+  ClaudeNoAnswerError,
+  askClaude,
+  askClaudeJSON,
+  askClaudeCli,
+  askClaudeCliJSON,
+  type AiCall,
+} from "@/src/api_ai/aiGuard"
 import { claudeModel } from "@/src/api_ai/config"
 import { getInterestBucket, getBucketProfile, PROFILES, RUBRIC } from "./realisticProfiles"
 import { getPhase } from "./generator"
@@ -384,17 +391,28 @@ export async function generateAIResponse(options: GenerateResponseOptions): Prom
     return retryViolations.length ? clampWomanResponse(retry, bucket, profile) : retry
   }
 
-  const firstText = await askClaude(call(userId, "generate_response", context), {
-    model: chatModel(),
-    system: systemPrompt,
-    messages: messages.map((m) => ({ role: m.role, content: m.content })),
-    maxOutputTokens: REPLY_MAX_TOKENS,
-    effort: "low",
-  })
+  // A first answer that came back empty or cut off gets the retry below; a
+  // refusal is passed on (asking again the same way rarely changes it).
+  let first: string | null
+  let firstProblem = ""
+  try {
+    first = (
+      await askClaude(call(userId, "generate_response", context), {
+        model: chatModel(),
+        system: systemPrompt,
+        messages: messages.map((m) => ({ role: m.role, content: m.content })),
+        maxOutputTokens: REPLY_MAX_TOKENS,
+        effort: "low",
+      })
+    ).trim()
+  } catch (e) {
+    if (!(e instanceof ClaudeNoAnswerError) || e.reason === "refused") throw e
+    first = null
+    firstProblem = e.reason === "cut off" ? "response was too long and got cut off" : "empty response"
+  }
 
-  let text = firstText.trim()
-  const violations = validateWomanResponse(text, bucket, profile)
-  if (violations.length === 0) return text
+  const violations = first === null ? [firstProblem] : validateWomanResponse(first, bucket, profile)
+  if (first !== null && violations.length === 0) return first
 
   // One retry with an explicit constraint reminder.
   const retrySystemPrompt = `${systemPrompt}
@@ -404,17 +422,25 @@ IMPORTANT: Your previous response violated constraints:
 
 Rewrite your response to comply. Output only the corrected response (no quotes).`
 
-  text = (
-    await askClaude(call(userId, "generate_response_retry", context), {
-      model: chatModel(),
-      system: retrySystemPrompt,
-      messages: messages.map((m) => ({ role: m.role, content: m.content })),
-      maxOutputTokens: REPLY_MAX_TOKENS,
-      effort: "low",
-    })
-  ).trim()
-  const retryViolations = validateWomanResponse(text, bucket, profile)
-  return retryViolations.length ? clampWomanResponse(text, bucket, profile) : text
+  let retry: string
+  try {
+    retry = (
+      await askClaude(call(userId, "generate_response_retry", context), {
+        model: chatModel(),
+        system: retrySystemPrompt,
+        messages: messages.map((m) => ({ role: m.role, content: m.content })),
+        maxOutputTokens: REPLY_MAX_TOKENS,
+        effort: "low",
+      })
+    ).trim()
+  } catch (e) {
+    // The retry gave nothing usable: a first answer that only broke a length
+    // or style rule is still her line, trimmed to the rules.
+    if (e instanceof ClaudeNoAnswerError && first !== null) return clampWomanResponse(first, bucket, profile)
+    throw e
+  }
+  const retryViolations = validateWomanResponse(retry, bucket, profile)
+  return retryViolations.length ? clampWomanResponse(retry, bucket, profile) : retry
 }
 
 function buildSystemPrompt(context: KeepItGoingContext, quality: ResponseQuality): string {

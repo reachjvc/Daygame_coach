@@ -80,10 +80,10 @@ describe("askClaude, the guard around every Anthropic API call", () => {
   test("books a guess no lower than the call's real price for its prompt and output limit", async () => {
     await askClaude(call, request)
 
-    // 3005 characters are at most ~1002 tokens at the guess's 3 per token, and
-    // the output limit is 250: $1 x 1002 + $5 x 250 per million = 0.2252 cents.
+    // 3005 characters are at most ~1503 tokens at the guess's 2 per token, and
+    // the output limit is 250: $1 x 1503 + $5 x 250 per million = 0.2753 cents.
     const booked = repo.reserveAiSpend.mock.calls[0][0].estimateCents
-    expect(booked).toBeCloseTo(0.2252, 4)
+    expect(booked).toBeCloseTo(0.2753, 4)
   })
 
   test("settles at the price of the tokens the API reports, cached ones at their own rates", async () => {
@@ -139,12 +139,35 @@ describe("askClaude, the guard around every Anthropic API call", () => {
 })
 
 describe("askClaude, the request it sends and the answers it accepts", () => {
-  test("sends thinking off with the call's effort level, and no temperature", async () => {
-    await askClaude(call, { ...request, effort: "medium" })
+  const sentFor = async (model: string) => {
+    await askClaude(call, { ...request, model, effort: "medium" })
+    return ai.generateText.mock.calls[0][0]
+  }
 
-    const sent = ai.generateText.mock.calls[0][0]
+  test("Claude Haiku 5.5 is sent thinking off and the call's effort level", async () => {
+    const sent = await sentFor("claude-haiku-5-5")
+
     expect(sent.providerOptions.anthropic).toEqual({ thinking: { type: "disabled" }, effort: "medium" })
-    expect(sent.temperature).toBeUndefined()
+  })
+
+  test("Claude Haiku 4.5 is sent no effort level and no thinking field: it answers an effort level with an error", async () => {
+    const sent = await sentFor("claude-haiku-4-5-20251001")
+
+    expect(sent.providerOptions.anthropic).toEqual({})
+  })
+
+  test("a model without request settings is sent no effort level and no thinking field", async () => {
+    // Claude Sonnet 5.5 answers `thinking: disabled` with an error.
+    const sent = await sentFor("claude-sonnet-5-5")
+
+    expect(sent.providerOptions.anthropic).toEqual({})
+  })
+
+  test("no model is sent a temperature", async () => {
+    for (const model of ["claude-haiku-5-5", "claude-haiku-4-5-20251001", "claude-sonnet-5-5"]) {
+      ai.generateText.mockClear()
+      expect((await sentFor(model)).temperature, model).toBeUndefined()
+    }
   })
 
   test("refuses an answer the model declined to give", async () => {

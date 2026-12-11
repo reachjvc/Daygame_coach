@@ -11,6 +11,7 @@ import { describe, test, expect, vi } from "vitest"
 vi.mock("@/src/db/server", () => ({ createAdminSupabaseClient: vi.fn() }))
 
 import { calculateCost } from "@/src/api_ai/apiAiService"
+import { MODEL_PRICING, UNKNOWN_MODEL_PRICE_CEILING } from "@/src/api_ai/config"
 
 const HAIKU = "claude-haiku-5-5"
 
@@ -46,5 +47,29 @@ describe("Claude Haiku 5.5 prices", () => {
 
     expect(cost.cacheReadCostCents).toBeCloseTo((10_000 * 0.01 * 100) / 1_000_000, 9)
     expect(cost.cacheCreationCostCents).toBeCloseTo((10_000 * 0.125 * 100) / 1_000_000, 9)
+  })
+})
+
+describe("a model the price table does not list", () => {
+  test("is priced at the ceiling, never at a cheaper row", () => {
+    const cost = calculateCost("claude-sonnet-5-5", { inputTokens: 1_000_000, outputTokens: 1_000_000 })
+
+    expect(cost.totalCostCents).toBeCloseTo((UNKNOWN_MODEL_PRICE_CEILING.input + UNKNOWN_MODEL_PRICE_CEILING.output) * 100, 6)
+  })
+
+  test("the ceiling is no lower than the dearest Claude model served in Dec 2026 ($10 in, $50 out per million)", () => {
+    expect(UNKNOWN_MODEL_PRICE_CEILING.input).toBeGreaterThanOrEqual(10)
+    expect(UNKNOWN_MODEL_PRICE_CEILING.output).toBeGreaterThanOrEqual(50)
+  })
+
+  test("the ceiling is no lower than any row in the price table", () => {
+    for (const [model, row] of Object.entries(MODEL_PRICING)) {
+      for (const card of row.longPrompt ? [row, row.longPrompt] : [row]) {
+        expect(UNKNOWN_MODEL_PRICE_CEILING.input, model).toBeGreaterThanOrEqual(card.input)
+        expect(UNKNOWN_MODEL_PRICE_CEILING.output, model).toBeGreaterThanOrEqual(card.output)
+        expect(UNKNOWN_MODEL_PRICE_CEILING.cacheWrite, model).toBeGreaterThanOrEqual(card.cacheWrite)
+        expect(UNKNOWN_MODEL_PRICE_CEILING.cacheRead, model).toBeGreaterThanOrEqual(card.cacheRead)
+      }
+    }
   })
 })
