@@ -48,6 +48,7 @@ import { VOICE_LANGUAGES, DEFAULT_VOICE_LANGUAGE, getVoiceLanguageLabel } from "
 import { TrainingSettingsCard } from "./TrainingSettingsCard"
 import type { TrainingSettings } from "@/src/programs/trainingSettings"
 import { timeZoneLongName } from "@/src/shared/dateUtils"
+import { WEB_ONLY } from "@/src/native/appMode"
 
 interface SettingsPageClientProps extends SettingsPageProps {
   /** What this account trains with — see TrainingSettingsCard. */
@@ -253,7 +254,9 @@ export function SettingsPage({
           </LogOutButton>
         </div>
         <Tabs defaultValue="profile" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:grid-cols-4">
+          {/* In the phone app only Profile is offered: Scenarios and Dating are not in
+              the first app, and Billing sells (Plans/app.md). Profile opens first. */}
+          <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:grid-cols-4" {...WEB_ONLY}>
             <TabsTrigger value="profile" className="gap-2" data-testid="settings-tab-profile">
               <User className="h-4 w-4" />
               <span className="hidden sm:inline">Profile</span>

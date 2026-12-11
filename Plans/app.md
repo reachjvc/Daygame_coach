@@ -1,9 +1,10 @@
 # The app: plan
 
 **Status (2026-12-11, evening):** his go of 11 Dec: "begin working on this, with a goal of providing me with a real
-app at the end of th day". Built today: screen edges kept by the app (step 2), the switch and its guards (step 3,
-except the CI build check and the emulator test), the core-only app (step 4, on Claude's picks for Q2, Q4, Q5 until he
-answers), the no-internet retry, a signed release build (version 1.1). Next: his install (H4), then step 5.
+app at the end of th day". Built and checked on the emulator today: screen edges kept by the app (step 2); the switch
+and its guards (step 3, except the CI build check and the emulator test); the core-only app (step 4, on Claude's picks
+for Q2, Q4, Q5 until he answers; You shows Profile only); the no-internet retry; the lock-screen timer (step 7, Android;
+no Stop button yet); a signed release build. Next: his install (H4), then step 5.
 
 ## His ask (2026-12-11, chat)
 
@@ -45,6 +46,7 @@ feels slow.
 |---|---|---|
 | No-internet screen, retries every 4 s | `mobile/www/offline.html` | the site can't load without internet |
 | Screen edges: page between the clock and the gesture bar, light icons | `MainActivity.java` | a page can't paint the phone's bars |
+| Running timer on the lock screen (live clock, silent; name hidden on a locked phone) | `TimerNoticePlugin.java`, fed by `src/native/AppTimerNotice.tsx` | a page can't post a notification that counts by itself |
 | Site parts shown in only one of the two | `src/native/appDifferences.ts` (its own list, test-checked) | store rules (no selling) and the core-first app |
 
 ## Core first: what the first app holds (his ask; the exact list is Q4)
@@ -102,7 +104,9 @@ Android first: his phone is Android, and the build tools are on his PC.
 6. **Notifications when closed** (Claude, after his Firebase step H3). The phone's own notification service next to
    today's browser ones: `src/notifications/pushService.ts` sends to both; `push_devices` learns which kind each
    device is (tested on the test database first).
-7. **Timer on the lock screen, Android** (Claude). While a timer runs, a fixed notification shows a live clock and Stop.
+7. **Timer on the lock screen, Android** (Claude). Built 2026-12-11: while a timer runs, a silent notification shows a
+   live clock (the phone counts it). Still open: a Stop button in it, and a timer stopped on another device while the
+   app is closed keeps counting there until the app is opened.
 8. **Native extras** (Claude; also Apple's rule 4.2 against "just a website"): app lock with fingerprint (off by
    default; the app holds addiction and sex-life data), home-screen widget (days since quitting), links from email
    open the app, a small buzz on key taps.

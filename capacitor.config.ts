@@ -40,7 +40,8 @@ const config: CapacitorConfig = {
     SplashScreen: { launchShowDuration: 0, backgroundColor: "#121212" },
     // The screen edges are handled in MainActivity.java (the WebView sits
     // between the clock and the gesture bar), so Capacitor must not also do it.
-    SystemBars: { insetsHandling: "disable" },
+    // style "DARK": light icons, for the site's dark background.
+    SystemBars: { insetsHandling: "disable", style: "DARK" },
   },
 }
 

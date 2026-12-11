@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { AppFrame } from "@/components/AppFrame"
 import { ClaimThisDevice } from "@/src/notifications/components/ClaimThisDevice"
+import { AppTimerNotice } from "@/src/native/AppTimerNotice"
 
 /**
  * Every signed-in page sits under this route group, and the group's only job
@@ -19,6 +20,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     <>
       {/* this browser's push address belongs to whoever is signed in now: `claimThisDevice` */}
       <ClaimThisDevice />
+      {/* phone app only: the running timer on the lock screen (src/native/AppTimerNotice.tsx) */}
+      <AppTimerNotice />
       <AppFrame>{children}</AppFrame>
     </>
   )

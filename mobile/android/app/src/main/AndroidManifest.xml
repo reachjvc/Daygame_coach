@@ -32,4 +32,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The running timer's notification (TimerNoticePlugin); Android 13+ asks the user once. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 </manifest>

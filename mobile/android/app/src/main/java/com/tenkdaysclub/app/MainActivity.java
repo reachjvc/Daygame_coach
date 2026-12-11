@@ -33,12 +33,17 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // The app's own native part: the running timer on the lock screen.
+        registerPlugin(TimerNoticePlugin.class);
         super.onCreate(savedInstanceState);
         // dark() = light icons, for a dark background.
         EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT));
         getWindow().getDecorView().setBackgroundColor(SITE_BACKGROUND);
 
         View webView = getBridge().getWebView();
+        // The strips the WebView leaves free show its parent: paint it too, or
+        // the theme's light window colour shows behind the clock.
+        ((View) webView.getParent()).setBackgroundColor(SITE_BACKGROUND);
         ViewCompat.setOnApplyWindowInsetsListener(webView, (view, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             Insets keyboard = insets.getInsets(WindowInsetsCompat.Type.ime());

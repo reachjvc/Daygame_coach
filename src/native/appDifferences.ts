@@ -19,4 +19,5 @@ export const APP_DIFFERENCES: readonly { file: string; uses: number; what: strin
   { file: "src/home/components/HomePage.tsx", uses: 2, what: "Front page in the app: only the Quit door; a signed-in user goes straight to Home" },
   { file: "src/home/components/PublicShell.tsx", uses: 1, what: "No Prices link in the app's footer" },
   { file: "src/home/components/CheckoutButton.tsx", uses: 1, what: "No buy button anywhere in the app (store rules)" },
+  { file: "src/settings/components/SettingsPage.tsx", uses: 1, what: "You in the app: Profile only; no Scenarios, Dating or Billing tabs" },
 ]
