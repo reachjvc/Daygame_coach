@@ -12,6 +12,7 @@
 //     <page>/open-faults.json, and a change list (data-gate="changes") where every item names one of his note
 //     codes (or says "new piece"), and the notes ledger (data-gate="notes") for the piece; checks.json names the
 //     piece file, and every note in it has a status.
+//  A VerKit page is read through its newest version (the one he sees first).
 // Pages without sound or video and server-side copies of already published files pass. An asset upload of media, an update that
 // sends only page text naming media, and an "old" exemption with no earlier passing check are all judged (6 Dec 2026, attack round 8).
 // Any crash or unreadable input refuses the page (exit 2).
@@ -19,6 +20,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
+import zlib from "node:zlib";
 
 // A crash must refuse the page: Claude Code blocks on exit 2 only, and an uncaught error exits 1 (the page goes through).
 const crash = (e) => { process.stderr.write(`Reel gate: the gate itself failed (${e?.message || e}); refusing the page. Tell the owner.\n`); process.exit(2); };
@@ -93,7 +95,13 @@ if (!log.includes(sha256(cjBytes))) block("checks.json was not written by run_ch
 
 const html = (() => {
   const p = t.file_path && !isAsset ? path.resolve(cwd, t.file_path) : null;
-  try { return p ? fs.readFileSync(p, "utf8") : ""; } catch { return ""; }
+  let s = "";
+  try { s = p ? fs.readFileSync(p, "utf8") : ""; } catch { return ""; }
+  // A VerKit page (one page, every version, picker on top) keeps each version gzip+base64 in a
+  // <script data-vk> block, newest first. He sees the newest by default, so the boxes are read from it.
+  const vk = /<script[^>]*data-vk=["']v\d+["'][^>]*>([A-Za-z0-9+/=\s]+)<\/script>/.exec(s);
+  if (vk) { try { return zlib.gunzipSync(Buffer.from(vk[1], "base64")).toString("utf8"); } catch { return ""; } }
+  return s;
 })();
 // The inner text of the first element carrying data-gate="<name>" (up to its matching close is overkill: the
 // box runs to the next data-gate marker or the end, which is enough to find names inside it).

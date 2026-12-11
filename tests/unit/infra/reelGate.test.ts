@@ -17,6 +17,7 @@ import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
+import { gzipSync } from "node:zlib"
 
 const GATE = resolve(__dirname, "../../../scripts/content/reel-gate.mjs")
 let page: string
@@ -199,5 +200,17 @@ describe("reel gate", () => {
     html(GOOD_PAGE + '<video src="v/new.mp4"></video>')
     checks({ pass: true, piece: join(page, "piece.md"), open_faults: [], media: { "v/new.mp4": { status: "pass", sha1: sha1("new reel") } } })
     expect(gate({ tool_name: "Artifact", cwd: page, tool_input: { file_path: join(page, "index.html"), root: page } }).status).toBe(0)
+  })
+
+  it("reads a version-picker page through its newest version", () => {
+    passing({ open_faults: ["0:23 the swap does not work"] })
+    const pack = (s: string) => gzipSync(Buffer.from(s)).toString("base64")
+    const vk = (newest: string) =>
+      `<div id="vk-row"></div><script type="text/plain" data-vk="v2" data-label="v2">${pack(newest)}</script>` +
+      `<script type="text/plain" data-vk="v1" data-label="v1">${pack(GOOD_PAGE)}</script>`
+    html(vk(GOOD_PAGE.replace('data-gate="open-faults">', 'data-gate="open-faults">0:23 the swap does not work ')))
+    expect(publish([{ path: "v/new.mp4" }]).status).toBe(0)
+    html(vk(GOOD_PAGE))
+    expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/open fault not shown/)
   })
 })
