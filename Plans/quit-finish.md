@@ -179,6 +179,8 @@ see it ... swap to alternative views ... or explicitly say 'this is a test page 
 - XP (Claude's picks): 50 door, 25 by the campfire, 10 why, 10 how much, 5 the price, 40 per finished tool. Levels
   at 100, 220, 380, 580, so the price is level 2 and the 12 open tools end on level 5. Gear changes per level.
   Since 11 Dec the level-up banner says only "LEVEL N", no gear words (your ask); the look still changes.
+  11 Dec, your comments on v6: the "*" after each belief line is gone; "join in" is removed (same as "feel less
+  alone"), so nicotine now sees 4, 5 and 3 belief lines; a yellow box under the phone names what to judge per screen.
 - Menu: the treasure map. Five places, tap one, he walks there, its tools appear; "Show as a list" under it. Beliefs
   stays at the bottom with a "Start here" glow until the first tool is finished (his question top or bottom:
   Claude kept bottom, any place can be tapped first).

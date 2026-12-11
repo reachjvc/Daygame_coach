@@ -106,6 +106,9 @@ final message, never call Artifact `open` (main.md, "His screen"). He looks on h
    On a flow page, each screen shows right under the phone what there is to judge for it, with a link that lands on it:
    "it is not obvious to me when i am stepping through the flow, where the different things i need to look at are
    located" (2026-12-11).
+   Claude's open questions for him never sit inside the flow: the flow stays clean, and the questions go in one clearly
+   marked place, numbered: "next time, lets keep these things you want answers to, in a different place. Like, have the
+   flow, then make it obious that X Y Z here are open questions for me to answer" (2026-12-11).
 3. Back goes where expected; a reload never moves him; a visible "Start from the beginning".
 4. Nothing looks chosen before he chooses: "never anything preselected" (2026-12-02). Claude's draft or pick may be
    labelled as Claude's, never highlighted or ticked.
