@@ -43,6 +43,11 @@ said" (chg-0).
   Nov; no direct quote).
 - Tell him the risk of a project or part so he knows what he says yes to: "you should notice me about the risk of
   various projects" (RS-Q4).
+- Find the real cause before recommending. "the fact that i have to yell you your recommendation is bullshit, and
+  then you find a better reason, thats also a key takeaway that needs to be written down" (OVX-58/59, 6 Dec, Outvoted:
+  Claude first told him to re-record round 3's words; only after "this is a shit recommendation" did it open the
+  build files and find the real cause, a time-stretch shortcut). So: after a failed round, open the build files and
+  measure what went wrong first; the recommendation comes from that, never from a guess that puts the work on him.
 
 ## Asks, decisions, money
 - "Ask me first before: spending money (also through a token, key or account that can), deleting real data, or
@@ -109,6 +114,9 @@ said" (chg-0).
 - He names a source (a clip, a reference): find it fully and look at it before building. "Did you even look at the
   ... episode i had referenced?" (SG1-3); "it is not good enough that you could not find the clip." (2026-12-04).
   Search by meaning, read the transcript, quote the real lines beside his wording.
+- A mock says at its top which screens are copied from the real app and which are Claude's guesses. A small "it is a
+  mock-up" line is not enough: "i just dont get why you didnt highlight it to me ... it seemed like a thing you
+  should definitely tell me" (2026-12-04, North Star flow mock, whose next screen was invented).
 - Count finished work from files on disk, never from logs or "COMPLETE" lines; never say done without the check's
   output. If something live looks broken, keep the evidence and tell him; never work around it silently. (Claude,
   safety)
@@ -158,6 +166,21 @@ said" (chg-0).
 - Big review pages that are not one text: "One scroll" (ED1-7).
 - New docs must be linked into the main docs: "a new document that is not linked together with tje rest, will judt
   free float and not be used." (ED1-15)
+
+## Answers he gave on the checker (4 Dec, after the 10-attacker review of the Felix guide)
+- The checker is Felix's method: 10 attackers, then a judge, then the builder fixes. When: "every time you deliver a
+  larger project ... for all of these rounds of content creation, they definitely should run, for all of the
+  improvement of tools they definitely should run. Basically, all of the bigger things." Unsure if a prompt counts as
+  big: ask him in one line.
+- Models: "opus for the build and sonnet or haiku for the attacking". The judge runs on Opus (Claude's default; he
+  did not name one).
+- One ordered "waiting on you" list replaces the cap of 3 waiting pages ("yes").
+- Measured tests (for example "no cut lands mid-word") may be added without asking each time ("yes you can have
+  measure tests"); a taste note still never becomes a rule without his yes.
+- Focus now: cleaning up the content creation docs, so the workflow starts working.
+- His doubt, kept on record: "my intuition is still that youre totally off-base. I believe that some AI tools must be
+  available, that will make you cut and edit my raw recording appropriately. These you have to find." Improvement also
+  comes "from cleaning the documents, from having a history of things you can check against."
 
 ## Open question for him
 - How many options on a big decision that is not a name or wording? 4 Nov: "too many choices ... i need to see the

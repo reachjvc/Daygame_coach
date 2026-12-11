@@ -51,6 +51,28 @@ final message, never call Artifact `open` (main.md, "His screen"). He looks on h
   of things dropped or changed that wait for his OK; the page then opens with the thing itself (quit round plan,
   5 Dec, Claude's design). Dropped or changed things still show in place for his OK (`reading-his-notes.md`).
 
+## Only what needs him (his notes on Reel Superstars round 21, 6 Dec, reach all)
+- No "what the machine checked" section: "I cannot give notes on "what the machine checked" at all ... a bunch of
+  information that is just a waste of time for me" (R22-5). Checks run; their output stays off his page.
+- No list of what Claude decided: "everything is decided by you in a way. I dont need to see this stuff ... like yet
+  another summary". Bring to his attention only: "(1) i removed something you previously liked (2) be aware that
+  there's this particular weakness, such as copyright or whatever (3) XYZ" (R22-4).
+- No list of what Claude changed (weed round 5, WT5-1, 6 Dec, reach all): "i dont care to have the list of a bunch of
+  stuff you changed, it is like a subordinate reporting back all the steps he took to do the work i have explicitly
+  told you to do. Why would i need that? i need to know if something new came up, something i might have overlooked
+  etc." A few lines of key takeaways are fine.
+- Never ask him whether to do free work (research, a check, more versions); do it and show the result. Weed round 6
+  asked "Research gains up to day 365?" and he answered "well, you should have just done t hat research." (WT6-1).
+- A script he is not working on this round goes at the bottom of the page or in another tab, as one long text with
+  information left and right, no lines between the parts: "why am i seeing this as second thing, if we're not working
+  on it in this reel right now?" (R22-2). Script view below still holds.
+- The round's job comes first and whole: "i asked for us to work on the music in this round, but you gave me 3
+  variants of only the ending music" (R22-5).
+- One thing varies at a time: "First show me the design, then the words or something. Dont vary both at once"
+  (weed round 7, WT7-1, 7 Dec, reach all). Weed round 7 showed 4 colourings and 10 wordings per row on the same
+  page. So: when the design is open, every option has the same words; once he picks a design, it is locked and only
+  the words vary.
+
 ## He must be able to read everything from the page (his notes, 4 Dec, ED1-2..ED1-8)
 - "Why can i not read this?"; "I cannot read it from here."; "I need to be able to see everything, so i can comment
   on it". Everything he is asked about is on the page itself, in full: never only a link, never a private file he
@@ -83,21 +105,48 @@ final message, never call Artifact `open` (main.md, "His screen"). He looks on h
    labelled as Claude's, never highlighted or ticked.
 5. Claude walks it at phone size and looks at every screenshot, then a fresh agent with no source code uses it like
    him (phone and laptop, Back, reload, every choice). Fix every real finding, then send.
+- Never hold a finished page back, and never ask "do you want to see it?": publish when it is built and checked, even
+  if other pages are out. "I have not made a rule to not see everything at once" (2026-12-11; the "one page at a time"
+  rule of quit round 6 was Claude's, not his).
 - Let him see a tool as intended, start to finish: "make the changes, and let me see the tools as you've intended it
   from start to finish" (2026-12-01). Combined picks are shown as a user would see them, with a way to swap to the
   other views, or the page says plainly "this is a test page only" (2026-12-02).
 - Live screens: "make a page where i can look at it, as if it was both on browser and phone, swapping around"
   (2026-11-30).
 
-## Versions on one link
-- "all artifacts on the same thing, now progress in versions, where on the very top, i can pick between version XYZ -
-  so that i can go back." (2026-12-04). One artifact URL per job; each round is a new version on it.
+## Versions: a new artifact each round, older rounds as tabs (his change, 2026-12-05)
+- "a new artifact, that just has the older versions as tabs in the top, is a good idea, so it goes to the top of the pile."
+  So each round is a NEW artifact (it lands at the top of his list); the picker on its top holds the newest round plus
+  the last round's page as tabs; the new page links the older artifact for the rest. Replaces his 4 Dec "one URL per
+  job" ask ("all artifacts on the same thing, now progress in versions ... so that i can go back": the going back stays).
 - Each new round: his notes built into the version, then Claude's suggestions as variants (his 4 Dec ask: part 1 =
   the current flow, part 2 = variants of his new ideas).
 - Fact: kit `~/.cache/daygame-research/celeb-reels/code/verkit.py`. Freeze the version he marked (Artifact read →
-  saved full HTML) before rebuilding. One db for all versions, so his notes stay. The picker opens on the newest
-  (see Q6 in main.md on which version a round builds on). `--keep` adds his "Keep in mind" list (db `keep/<id>`);
-  Claude seeds it with ArtifactData after publishing, never in the HTML.
+  saved full HTML) before rebuilding; its files go in the new artifact too. Notes of the older artifact stay there
+  (db is per artifact): read them first (reading-his-notes.md) and carry them. `--keep` adds his "Keep in mind" list
+  (db `keep/<id>`); Claude seeds it with ArtifactData after publishing, never in the HTML.
+
+## Failure mode: Claude picks the base alone, then fixes the wrong thing (Outvoted, r5-r9, 2026-11-28 to 12-05)
+- He asked for "the version I liked" (OVX-32, OVX-39). Claude guessed which film that was (round 4, which he never
+  praised as a film), built on it, and showed it beside the new film. He answered: "did i also not say to have the
+  version from before my re-recording on the page next time?" (OVX-41). Four rounds were spent on the wrong base.
+- Rule: when he points at "the version I liked / from before X", find it in his own notes: the latest film he PRAISED,
+  by his words and date. Show the candidate films unchanged, side by side, with his quote under each, and ask him to
+  point at one before any build. A candidate he did not praise says so on its card. Never choose the base alone, and
+  never grow a "swap the voice" job into a new picture. Detail: `~/research/content/pieces/outvoted.md`, section 0.
+
+## Failure mode: a new round leaves the look we built, without showing it (weed timeline round 4, 2026-12-05)
+- Round 4 showed 8 new directions as cards, one at a time, with neither the last version nor the look he had liked.
+  His notes: "this does no longer resemble what i worked with before. thats a failure mode, because now youre
+  diverging just entirely from a look we had already somewhat established, without even showing me that look
+  (variance is fine, especially for parts, but i dont get the intention here)" (WT4-2); "always let me see the previous
+  versions, or at least the newest version first as i look at new directions" (WT4-1); "you did not follow proper
+  artifact rules, as per my notes" (WT4-6).
+- So: a page of new directions shows first the newest version and the look he liked, then the new ones. A direction
+  that leaves that look says why on its card. Rules it broke: "Usable before he sees it" 1-2 and RD1-6 above.
+- He came back to it on round 5 (WT5-2, 6 Dec, reach all): "yes so insane to me that i said that something is pretty
+  much good enough to be posted, and then you entirely removed the format in the next round. Is that not insane?" So:
+  a format he called good enough to post stays a contender in every later round until he lets it go.
 
 ## Kit facts (how the 👍 and notes work)
 - Kit: `noteskit.js` + `noteskit.css` in the same folder; blocks marked `data-nk="<key>"`. Test with a fake
