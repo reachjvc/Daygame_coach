@@ -12,11 +12,18 @@
 //     <page>/open-faults.json, and a change list (data-gate="changes") where every item names one of his note
 //     codes (or says "new piece"), and the notes ledger (data-gate="notes") for the piece; checks.json names the
 //     piece file, and every note in it has a status.
-// Pages without sound or video, asset uploads and server-side copies of already published files pass.
+// Pages without sound or video and server-side copies of already published files pass. An asset upload of media, an update that
+// sends only page text naming media, and an "old" exemption with no earlier passing check are all judged (6 Dec 2026, attack round 8).
+// Any crash or unreadable input refuses the page (exit 2).
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
+
+// A crash must refuse the page: Claude Code blocks on exit 2 only, and an uncaught error exits 1 (the page goes through).
+const crash = (e) => { process.stderr.write(`Reel gate: the gate itself failed (${e?.message || e}); refusing the page. Tell the owner.\n`); process.exit(2); };
+process.on("uncaughtException", crash);
+process.on("unhandledRejection", crash);
 
 const MEDIA = /\.(mp4|mov|webm|mp3|wav|ogg|m4a)$/i;
 const VIDEO = /\.(mp4|mov|webm)$/i;
@@ -29,16 +36,23 @@ const RUN_LOG = process.env.REEL_GATE_LOG || path.join(os.homedir(), ".cache/day
 let raw = "";
 for await (const c of process.stdin) raw += c;
 let inp;
-try { inp = JSON.parse(raw); } catch { process.exit(0); }
+try { inp = JSON.parse(raw); } catch { crash(new Error("its input was not readable")); }
 if (inp.tool_name !== "Artifact") process.exit(0);
 const t = inp.tool_input || {};
-if ((t.action || "publish") !== "publish" || t.asset) process.exit(0);
+if ((t.action || "publish") !== "publish") process.exit(0);
+const isAsset = !!t.asset;
 
 const cwd = inp.cwd || process.cwd();
 const base = t.root ? path.resolve(cwd, t.root) : cwd;
 const pairs = [];
 const f = t.files;
-if (Array.isArray(f)) {
+if (isAsset) {
+  // An asset upload carries the file itself (file_path, or file_paths). Copies from another artifact (from_url) were
+  // gated when first published. The checks.json sits in the folder of the uploaded file.
+  for (const p of [t.file_path, ...(Array.isArray(t.file_paths) ? t.file_paths : [])]) {
+    if (typeof p === "string" && MEDIA.test(p)) pairs.push([path.basename(p), path.resolve(cwd, p)]);
+  }
+} else if (Array.isArray(f)) {
   for (const e of f) { const p = typeof e === "string" ? e : e?.path; if (p) pairs.push([p, path.resolve(base, p)]); }
 } else if (f && typeof f === "object") {
   for (const [k, v] of Object.entries(f)) {
@@ -48,7 +62,15 @@ if (Array.isArray(f)) {
   }
 }
 const media = pairs.filter(([k]) => MEDIA.test(k));
-if (!media.length) process.exit(0);
+// An update that sends only the page text still shows media published earlier: when the page names a media file,
+// it is judged as a media page (checks.json, red box, change list, notes ledger), not waved through.
+const pageText = (() => {
+  if (isAsset || !t.file_path) return "";
+  try { return fs.readFileSync(path.resolve(cwd, t.file_path), "utf8"); } catch { return ""; }
+})();
+const namedMedia = [...pageText.matchAll(/(?:src|href|poster|data-src)=["']([^"']+?\.(?:mp4|mov|webm|mp3|wav|ogg|m4a))(?:[?#][^"']*)?["']/gi)].map((m) => m[1]);
+const htmlOnly = !media.length && namedMedia.length > 0;
+if (!media.length && !htmlOnly) process.exit(0);
 
 const block = (msg) => {
   process.stderr.write(`Reel gate: ${msg}\nRun python3 ~/.cache/daygame-research/content/kits/run_checks.py <page folder> ` +
@@ -56,7 +78,7 @@ const block = (msg) => {
     `root = that folder. Never edit checks.json by hand (~/research/private-docs/content/kits/checks.md).\n`);
   process.exit(2);
 };
-const pageDir = t.root ? base : t.file_path ? path.dirname(path.resolve(cwd, t.file_path)) : base;
+const pageDir = isAsset && t.file_path ? path.dirname(path.resolve(cwd, t.file_path)) : t.root ? base : t.file_path ? path.dirname(path.resolve(cwd, t.file_path)) : base;
 const cj = path.join(pageDir, "checks.json");
 if (!fs.existsSync(cj)) block(`no checks.json in ${pageDir}`);
 const cjBytes = fs.readFileSync(cj);
@@ -70,7 +92,7 @@ try { log = fs.readFileSync(RUN_LOG, "utf8"); } catch { /* no runs yet */ }
 if (!log.includes(sha256(cjBytes))) block("checks.json was not written by run_checks.py (edited by hand, or copied). Run the checks again.");
 
 const html = (() => {
-  const p = t.file_path ? path.resolve(cwd, t.file_path) : null;
+  const p = t.file_path && !isAsset ? path.resolve(cwd, t.file_path) : null;
   try { return p ? fs.readFileSync(p, "utf8") : ""; } catch { return ""; }
 })();
 // The inner text of the first element carrying data-gate="<name>" (up to its matching close is overkill: the
@@ -83,9 +105,22 @@ const box = (name) => {
   return j < 0 ? rest : rest.slice(0, j);
 };
 
+// Every run of run_checks.py is a line in the log; an "old" file is one that passed in an earlier run.
+const passedBefore = (hash) => log.split("\n").some((l) => {
+  try { return Object.values(JSON.parse(l).media || {}).some((m) => m.sha1 === hash && m.status === "pass"); } catch { return false; }
+});
 const sha1 = (p) => crypto.createHash("sha1").update(fs.readFileSync(p)).digest("hex");
 const bad = [];
 let newVideo = false;
+if (htmlOnly) {
+  for (const k of namedMedia) {
+    const r = c.media?.[k.replace(/^\.?\//, "")];
+    if (!r) { bad.push(`${k}: named on the page but not in checks.json`); continue; }
+    if (r.status === "exempt") { const ex = box("exempt"); if (ex === null || !ex.includes(path.basename(k))) bad.push(`${k}: exempt, but the page does not name it in its data-gate="exempt" box`); continue; }
+    if (VIDEO.test(k)) newVideo = true;
+    if (r.status !== "pass") bad.push(`${k}: ${r.why || r.status}`);
+  }
+}
 for (const [k, src] of media) {
   const r = c.media?.[k];
   if (!r) { bad.push(`${k}: not checked`); continue; }
@@ -93,6 +128,7 @@ for (const [k, src] of media) {
   try { h = sha1(src); } catch { bad.push(`${k}: file not found`); continue; }
   if (r.sha1 !== h) { bad.push(`${k}: changed after the checks ran`); continue; }
   if (r.status === "exempt") {
+    if (r.why === "old" && !passedBefore(r.sha1)) bad.push(`${k}: exempt as "old", but no earlier check of this exact file passed (an old version must have been checked and published before)`);
     if (!EXEMPT_OK.has(r.why)) bad.push(`${k}: exempt as "${r.why}"; only "old" (an earlier version) or "ref" (a reel we copy) may be exempt`);
     const ex = box("exempt");
     if (ex === null || !ex.includes(path.basename(k))) bad.push(`${k}: exempt, but the page does not name it in its data-gate="exempt" box`);
@@ -104,8 +140,8 @@ for (const [k, src] of media) {
 }
 if (c.pass !== true) bad.push("checks.json fails: " + (c.fail_reasons || []).slice(0, 6).join("; "));
 
-// Lock 5: what he must see on a page with a new video.
-if (newVideo) {
+// Lock 5: what he must see on a page with a new video (an asset upload has no page text to check).
+if (newVideo && !isAsset) {
   const faults = Array.isArray(c.open_faults) ? c.open_faults : null;
   const red = box("open-faults");
   if (faults === null) bad.push("checks.json has no open_faults list (run_checks.py too old)");
