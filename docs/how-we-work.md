@@ -161,8 +161,11 @@ said" (chg-0).
   pastable prompt only when he asks, at the very end; long background work ends with a push notification; "fresh
   eyes" = assume only what he said in that chat; his own daygame or mindset asks: ask what he wants first; plans:
   plain words first, open questions one line each with a recommendation and the cost if wrong.
-- Copying a source: decided once, in its own doc (open: `docs/copying.md` is to be researched; ED1-16): "find what
-  we'll do once and for all ... we always start out by researching, then try various things".
+- Copying a source: decided once, in its own doc (ED1-16): "find what we'll do once and for all ... we always start
+  out by researching, then try various things". Researched 11 Dec 2026: the report, a measuring check for rewritten
+  text and Claude's proposed rule per kind of copying are private (`~/research/copying/`); his choices wait on his page
+  "Copying Rules" (listed in the content pages list). Nothing is a rule until he picks; then the rules go into the
+  content docs (`~/research/private-docs/content/`), not into this public repo.
 - Big review pages that are not one text: "One scroll" (ED1-7).
 - New docs must be linked into the main docs: "a new document that is not linked together with tje rest, will judt
   free float and not be used." (ED1-15)
