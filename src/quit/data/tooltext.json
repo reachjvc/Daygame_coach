@@ -209,7 +209,10 @@
   "privacy": {
     "backToTools": "Free quit tools",
     "coachingLink": "30 days with a coach",
-    "askThroughCoaching": "Ask through the coaching page and we delete it within 30 days."
+    "askThroughCoaching": "Ask through the coaching page and we delete it within 30 days.",
+    "deleteHeading": "Delete your account",
+    "deleteLine": "You can delete your account and everything in it yourself.",
+    "deleteLink": "How to delete your account"
   },
   "coaching": {
     "whatHeading": "What the 30 days are",

@@ -64,6 +64,12 @@ test.describe("Home, signed in", { tag: ["@phone"] }, () => {
       }
     })
 
+    test("You shows no Dating section", async ({ page }) => {
+      await page.goto(ROUTES.settings)
+      await expect(page.getByTestId("delete-account")).toBeVisible()
+      await expect(page.getByTestId("you-dating")).toBeHidden()
+    })
+
     test("the signed-in front page sends you to Home", async ({ page }) => {
       await page.goto("/")
       await expect(page).toHaveURL(new RegExp(`${ROUTES.dashboard}$`))

@@ -49,6 +49,7 @@ import { TrainingSettingsCard } from "./TrainingSettingsCard"
 import type { TrainingSettings } from "@/src/programs/trainingSettings"
 import { timeZoneLongName } from "@/src/shared/dateUtils"
 import { WEB_ONLY } from "@/src/native/appMode"
+import { DeleteAccountCard } from "@/src/account/components/DeleteAccountCard"
 
 interface SettingsPageClientProps extends SettingsPageProps {
   /** What this account trains with — see TrainingSettingsCard. */
@@ -439,7 +440,8 @@ export function SettingsPage({
             {/* DATING, LAST (Plans/rebrand-10kdaysclub.md, Phase 6): the dating questions
                 and preferences opened this page; You is everyone's, so they come after
                 the account's own settings. */}
-            <section className="space-y-6" aria-labelledby="you-dating" data-testid="you-dating">
+            {/* Not in the phone app, which holds no dating yet (Plans/app.md, his Q4). */}
+            <section className="space-y-6" aria-labelledby="you-dating" data-testid="you-dating" {...WEB_ONLY}>
               <h2 id="you-dating" className="text-lg font-semibold">Dating</h2>
               {datingAnswers}
               {/* Preferences Summary */}
@@ -500,6 +502,8 @@ export function SettingsPage({
                 </CardContent>
               </Card>
             </section>
+            {/* Last on the Profile tab, so it is in the app too (Plans/app.md, step 5b). */}
+            <DeleteAccountCard paying={!!subscription && subscription.status !== "canceled"} />
           </TabsContent>
 
           {/* Sandbox Tab */}

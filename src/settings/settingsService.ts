@@ -300,6 +300,27 @@ export async function handleCancelSubscription(userId: string): Promise<void> {
 }
 
 /**
+ * END A SUBSCRIPTION NOW, for an account being deleted (Plans/app.md, step 5b
+ * and Q6). Unlike `handleCancelSubscription` (which keeps access to the end of
+ * the paid period), there is no account left to keep access with, so billing
+ * stops at once; no refund. Checks first that the subscription is this user's
+ * (`assertSubscriptionIsUsers`): a purchase row alone is not proof. A
+ * subscription Stripe already ended is left alone.
+ */
+export async function cancelSubscriptionNow(userId: string, subscriptionId: string): Promise<void> {
+  await assertSubscriptionIsUsers(userId, subscriptionId)
+  try {
+    const stripe = getStripe()
+    const subscription = await stripe.subscriptions.retrieve(subscriptionId)
+    if (subscription.status === "canceled" || subscription.status === "incomplete_expired") return
+    await stripe.subscriptions.cancel(subscriptionId)
+  } catch (err) {
+    console.error("Error ending subscription for a deleted account:", err)
+    throw createSettingsError("Failed to cancel subscription", "STRIPE_ERROR")
+  }
+}
+
+/**
  * Reactivate a canceled subscription.
  */
 export async function handleReactivateSubscription(userId: string): Promise<void> {

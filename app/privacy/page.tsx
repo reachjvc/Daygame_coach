@@ -35,6 +35,17 @@ export default function PrivacyPage() {
             </ul>
           </section>
         ))}
+        <section className="mt-6" aria-labelledby="p-delete">
+          <h2 id="p-delete" className="text-lg font-semibold">
+            {t.deleteHeading}
+          </h2>
+          <p className="mt-2 leading-relaxed">
+            {t.deleteLine}{" "}
+            <Link href="/delete-account" className="underline underline-offset-4">
+              {t.deleteLink}
+            </Link>
+          </p>
+        </section>
       </main>
     </div>
   )
