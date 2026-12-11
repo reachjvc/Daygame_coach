@@ -164,7 +164,7 @@ describe("reel gate", () => {
   })
 
   it("refuses when the gate cannot read its input", () => {
-    const r = spawnSync("node", [GATE], { input: "not json", encoding: "utf8", env: { PATH: process.env.PATH, HOME: process.env.HOME, REEL_GATE_LOG: log } })
+    const r = spawnSync("node", [GATE], { input: "not json", encoding: "utf8", env: { PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: "test", REEL_GATE_LOG: log } })
     expect(r.status).toBe(2)
   })
 
