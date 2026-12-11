@@ -7,7 +7,7 @@ import { TrainingCard } from "@/src/programs/components/TrainingCard"
 import { ROUTES } from "@/src/shared/routes"
 import { facetFor } from "@/src/shared/facets"
 import { APP_ONLY, WEB_ONLY } from "@/src/native/appMode"
-import { coreAttrs } from "@/src/native/appCore"
+import { APP_CORE_TOOLS, coreAttrs } from "@/src/native/appCore"
 import { tileAccess, type ToolViewer } from "../tileAccess"
 import { ToolTile } from "./ToolTile"
 import { CardPlaceholder, FieldCard, PlanCard, TimeCard } from "./HomeCards"
@@ -54,8 +54,9 @@ export async function HomePage() {
 
       <nav aria-label="Your tools" className="mb-6 grid grid-cols-4 gap-2 sm:grid-cols-8 sm:gap-3" data-testid="home-tiles">
         {/* In the phone app only the core tools show (src/native/appCore.ts);
-            the quit tools get a tile there, which the website keeps in All tools. */}
-        {TOOLS.filter((t) => t.tile || t.id === "quit-nicotine").map((t) => (
+            the quit tools and the 12 lies test get a tile there, which the
+            website keeps in All tools. */}
+        {TOOLS.filter((t) => t.tile || APP_CORE_TOOLS.includes(t.id)).map((t) => (
           <ToolTile key={t.id} id={t.id} label={t.short} icon={t.icon} access={tileAccess(t, viewer, ROUTES.dashboard)} href={t.href} where={t.tile ? coreAttrs(t.id) : APP_ONLY} />
         ))}
         <ToolTile id={DATING_TILE.id} label={DATING_TILE.label} icon={DATING_TILE.icon} access={{ state: "open", href: DATING_TILE.href }} href={DATING_TILE.href} where={WEB_ONLY} />

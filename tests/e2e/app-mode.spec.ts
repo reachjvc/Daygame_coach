@@ -24,33 +24,42 @@ test.describe("front page, signed out", { tag: ["@phone"] }, () => {
     await expect(page.getByTestId("door-dating")).toBeVisible()
   })
 
-  test.describe("in the app", () => {
+  test.describe("in the app, where an account comes first (his Q5)", () => {
     test.use({ userAgent: APP_UA })
 
-    test("it shows only the quit door", async ({ page }) => {
+    test("the front page sends you to sign-up", async ({ page }) => {
       await page.goto("/")
-      await expect(page.getByTestId("door-quit")).toBeVisible()
-      await expect(page.getByTestId("door-life")).toBeHidden()
-      await expect(page.getByTestId("door-dating")).toBeHidden()
+      await expect(page).toHaveURL(/\/auth\/sign-up$/)
+    })
+
+    test("a quit tool sends you to sign-up", async ({ page }) => {
+      await page.goto(ROUTES.quitNicotine)
+      await expect(page).toHaveURL(/\/auth\/sign-up$/)
+    })
+
+    test("the log-in page opens", async ({ page }) => {
+      await page.goto("/auth/login")
+      await expect(page).toHaveURL(/\/auth\/login$/)
     })
   })
 })
 
 test.describe("Home, signed in", { tag: ["@phone"] }, () => {
-  test("on the website the Dating tile shows and the app-only Quit tile does not", async ({ page }) => {
+  test("on the website the Dating tile shows and the app-only Quit and Beliefs tiles do not", async ({ page }) => {
     await page.goto(ROUTES.dashboard)
     await expect(page.getByTestId("home-tile-dating")).toBeVisible()
     await expect(page.getByTestId("home-tile-quit-nicotine")).toBeHidden()
+    await expect(page.getByTestId("home-tile-beliefs")).toBeHidden()
   })
 
   test.describe("in the app", () => {
     test.use({ userAgent: APP_UA })
 
-    test("only the core tiles show: quit, Black Box, Time Log", async ({ page }) => {
+    test("only the core tiles show: quit, beliefs, Time Log (his Q4)", async ({ page }) => {
       await page.goto(ROUTES.dashboard)
       const tiles = page.getByTestId("home-tiles").locator("a:visible")
       await expect(tiles).toHaveCount(3)
-      for (const id of ["quit-nicotine", "black-box", "time"]) {
+      for (const id of ["quit-nicotine", "beliefs", "time"]) {
         await expect(page.getByTestId(`home-tile-${id}`)).toBeVisible()
       }
     })

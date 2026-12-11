@@ -97,6 +97,8 @@ export const ROUTES = {
   quitVice: "/plan/quit-vice",
   /** The free nicotine quit tools' menu (Plans/quit-finish.md); each tool at `/quit/nicotine/<tool>`. */
   quitNicotine: "/quit/nicotine",
+  /** The 12 lies test, the nicotine quit tools' belief tool. A tile in the phone app (Plans/app.md, Q4). */
+  quitBeliefs: "/quit/nicotine/beliefs",
   /** The role model library (Plans/role-models.md); each person at `/plan/role-models/<id>`. */
   roleModels: "/plan/role-models",
   /**

@@ -9,8 +9,10 @@ import { APP_DIFFERENCES } from "@/src/native/appDifferences"
  * every use of the switch in the code and compares it with that list.
  */
 const ROOT = join(__dirname, "../../..")
-const SWITCH = /\b(WEB_ONLY|APP_ONLY|coreAttrs|isApp)\b/g
+const SWITCH = /\b(WEB_ONLY|APP_ONLY|coreAttrs|isApp|APP_CORE_TOOLS|appGate)\b/g
 const FOLDERS = ["app", "components", "src"]
+/** Files outside those folders that may use the switch: the proxy holds the app's account rule (src/native/appGate.ts). */
+const ROOT_FILES = ["proxy.ts"]
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -40,6 +42,10 @@ describe("the phone app differs from the website only where the list says", () =
       const n = uses(readFileSync(path, "utf8"))
       if (n > 0) found.set(file, n)
     }
+  }
+  for (const file of ROOT_FILES) {
+    const n = uses(readFileSync(join(ROOT, file), "utf8"))
+    if (n > 0) found.set(file, n)
   }
 
   it("every file that uses the switch is on the list, with its count", () => {

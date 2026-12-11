@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
 import { isPublicPage, legacyRedirect } from "@/src/shared/routes"
 import { checkSignIn, couldNotTellPage, refreshSafeFetch, withoutUnreadableSession } from "@/src/db/authResilience"
+import { appGate, appGateApplies } from "@/src/native/appGate"
 
 /**
  * Next 16 renamed middleware.ts to proxy.ts. This is the edge guard: it decides
@@ -51,7 +52,9 @@ export async function proxy(request: NextRequest) {
 
   // The home page, sign-in and the lab need no session, and asking the
   // identity provider about one would cost a network call for nothing.
-  if (isPublicPage(pathname)) return NextResponse.next()
+  // Except in the phone app, where every page needs an account (appGate).
+  const fromApp = !path.startsWith("/api/") && appGateApplies(request.headers.get("user-agent"))
+  if (isPublicPage(pathname) && !fromApp) return NextResponse.next()
 
   const response = NextResponse.next({
     request: {
@@ -143,6 +146,22 @@ export async function proxy(request: NextRequest) {
     return NextResponse.json({ error: "Authentication required" }, { status: 401 })
   }
   if (path.startsWith("/api/")) return response
+
+  /**
+   * THE PHONE APP: AN ACCOUNT FIRST (src/native/appGate.ts, his Q5). Carries
+   * the cookies this request wrote: if the check above refreshed the session,
+   * a redirect without them would leave the app holding a spent token, and
+   * its next request would be a sign-out.
+   */
+  if (fromApp) {
+    const to = appGate(pathname, user !== null)
+    if (to) {
+      const away = NextResponse.redirect(new URL(to, request.url))
+      for (const { name, value, options } of written) away.cookies.set(name, value, options)
+      return away
+    }
+    if (isPublicPage(pathname)) return response
+  }
 
   if (!user) {
     const redirectUrl = new URL("/auth/login", request.url)

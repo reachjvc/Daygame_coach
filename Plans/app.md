@@ -1,10 +1,10 @@
 # The app: plan
 
-**Status (2026-12-11, evening):** his go of 11 Dec: "begin working on this, with a goal of providing me with a real
-app at the end of th day". Built and checked on the emulator today: screen edges kept by the app (step 2); the switch
-and its guards (step 3, except the CI build check and the emulator test); the core-only app (step 4, on Claude's picks
-for Q2, Q4, Q5 until he answers; You shows Profile only); the no-internet retry; the lock-screen timer (step 7, Android;
-no Stop button yet); a signed release build. Next: his install (H4), then step 5.
+**Status (2026-12-11, late):** his answers to Q1-Q5 came the same evening (section "His answers" below) and are
+built: the app holds the quit tools, the 12 lies test ("beliefs"), the Time Log and Home; an account comes first.
+Earlier that day: screen edges (step 2); the switch and its guards (step 3, except the CI build check and the
+emulator test); the no-internet retry; the lock-screen timer (step 7, Android; no Stop button yet); a signed release
+build. Next: account deletion (step 5b, both stores demand it), then his install (H4) and step 5.
 
 ## His ask (2026-12-11, chat)
 
@@ -48,12 +48,14 @@ feels slow.
 | Screen edges: page between the clock and the gesture bar, light icons | `MainActivity.java` | a page can't paint the phone's bars |
 | Running timer on the lock screen (live clock, silent; name hidden on a locked phone) | `TimerNoticePlugin.java`, fed by `src/native/AppTimerNotice.tsx` | a page can't post a notification that counts by itself |
 | Site parts shown in only one of the two | `src/native/appDifferences.ts` (its own list, test-checked) | store rules (no selling) and the core-first app |
+| Account first: signed out, only sign-up, log in and privacy open | `src/native/appGate.ts`, applied in `proxy.ts` | his Q5 |
 
-## Core first: what the first app holds (his ask; the exact list is Q4)
+## Core first: what the first app holds (his Q4)
 
-In: the front page, the quit tools, the Time Log, login and sign-up, You (settings), and the Black Box (the quit
-tools' record of clean days and slips). Everything else stays on the website for now. Inside the app, Home and the
-tab bar show only the core; another page still opens if a link leads there.
+In: the quit tools, the 12 lies test (its own Home tile, "Beliefs"), the Time Log, Home, login and sign-up, You
+(settings). No front page: the app opens on sign-up or Home (Q5). The Black Box is not on his list, so it has no
+tile in the app. Everything else stays on the website for now. Inside the app, Home and the tab bar show only the
+core; another page still opens if a link leads there. List: `src/native/appCore.ts`.
 
 ## Things that don't work the same on a phone (the choices he foresaw)
 
@@ -99,6 +101,11 @@ Android first: his phone is Android, and the build tools are on his PC.
    guarded.
 4. **Core-only app** (Claude, after Q2 and Q4). Inside the app: Home and the tab bar show the core list; buy buttons
    hidden; the front page per Q5.
+5b. **Delete my account, inside the app** (Claude). Both stores refuse an app that lets people make an account
+   but not delete it from inside the app (Apple rule 5.1.1(v), self-serve, no "email us"; Google also wants a web
+   link that works without the app, entered in the Play data-safety form). Today the site has no way to delete an
+   account. Build: a "Delete account" button in You (website and app alike), which removes the account and all its
+   rows, plus a web page for the store link. Tested on the test database only; never run on a real account by Claude.
 5. **Before testers** (Claude). B1 (quit answers saved to the account) from the quit plan; Time Log batches 1-4 from
    `Plans/time-log-fixes.md`; the Time Log page stored for offline (today only the site's `public/sw.js` stores it).
 6. **Notifications when closed** (Claude, after his Firebase step H3). The phone's own notification service next to
@@ -121,27 +128,30 @@ steps 6-8 a few sessions; Play Store about 3 weeks mostly waiting (H5); iPhone a
 
 ## What he does, in order
 
-- H1. Answer Q1-Q5 below (10 min).
-- H2. **Costs money: Google Play account, $25 once.** Sign up and verify ID; only he can (30 min, then Google's wait).
+- H1. ~~Answer Q1-Q5~~ Done 2026-12-11.
+- H1b. **Free: D-U-N-S number for the company** (Q1). Both stores need it for a company account. Check first
+  whether the company already has one at dnb.com; else apply there, free (up to 30 days). Never pay a third party
+  for it. The company's legal name and address must match the Google payments profile exactly.
+- H2. **Costs money: Google Play account, $25 once.** As the company (Q1), after H1b. Only he can (30 min, then
+  Google's wait).
 - H3. Make a free Firebase project with his Google login; Claude gives click-by-click steps (10 min).
 - H4. Install the test app on his Android from a file Claude sends (5 min, once).
-- H5. Only if Q1 = personal account: 12 testers who keep the test app 14 days in a row (Google's rule for personal
-  accounts made after Nov 2023, checked 2026-12-11). The biggest time cost on his side.
+- H5. ~~12 testers for 14 days~~ Not needed: Q1 = company account (that rule is for personal accounts only).
 - H6. Approve the store page text and screenshots (on a review page).
-- H7. **Costs money: Apple developer account, $99 a year.** Sign up and verify ID.
+- H7. **Costs money: Apple developer account, $99 a year.** As the company, with the same D-U-N-S number.
 
-## Questions for him
+## His answers (2026-12-11, chat)
 
-1. **Q1. Store accounts as a company or as yourself?** Recommend: company, if 10K Days Club is registered (CVR). Then
-   the stores show "10K Days Club", not your name, next to an app about porn and addiction, and Google's 12-testers
-   rule does not apply. Needs a free D-U-N-S number (online, can take weeks). Cost if wrong: your name on the store page.
-2. **Q2. Sell inside the app?** Recommend: no. The first app sells nothing; buy buttons are hidden in the app, payments
-   stay on the website. Cost if wrong: store rejection, or Apple/Google take 15-30%.
-3. **Q3. Who tests on an iPhone?** Recommend: one friend with an iPhone, for step 10 only.
-4. **Q4. The first app's contents.** Recommend: front page, quit tools, Black Box, Time Log, login, You. The life plan
-   tab hides in the app until the life arm is ready. Cost if wrong: one line in one list.
-5. **Q5. What a logged-out user sees first in the app.** Recommend: the front page as today, but showing only the quit
-   door (Life and Dating lead to pages that aren't in the app yet). Cost if wrong: one line.
+"for the app, q1, company, q2, no need to sell inside, q3 doesnt matter, q4 quit tools, beliefs, time feature,
+dashboard, you can make placeholders. q5, if they install, they have to make an account, i guess."
+- Q1 store accounts: as the company. Needs the D-U-N-S number (H1b); removes Google's 12-testers rule (H5).
+- Q2 selling: none inside the app. Built: buy buttons and the Prices link hide in the app.
+- Q3 iPhone tester: open, no preference.
+- Q4 contents: quit tools, beliefs, Time Log, Home ("dashboard"). Built. "Placeholders" read by Claude as: where
+  a core part is not ready, a stand-in is fine. So "Beliefs" opens the 12 lies test until our own belief tool is
+  live, then the tile moves to it (one line in `components/navTabs.ts`).
+- Q5 first screen: an account first. Built: in the app the front page goes to sign-up (or Home when signed in),
+  and every page but sign-up, log in and privacy asks for one. This makes step 5b (delete account) required.
 
 ## Risks
 
@@ -149,4 +159,6 @@ steps 6-8 a few sessions; Play Store about 3 weeks mostly waiting (H5); iPhone a
   Our answer: real notifications, lock-screen timer, offline screen, app lock, widget. Fallback: store the screens
   inside the app (a big job, only if needed).
 - R2. **Google's 14-day test** sets the earliest Play Store date about 3 weeks after the first test build (H5).
+- R4. **Sign-up email opens the phone's browser** (until step 8). A new user signs up in the app, confirms in the
+  browser, then must come back and log in in the app. Expect some to drop off here; step 8 removes it.
 - R3. **A broken ship breaks site and app at once.** The CI gates already stop most of that; that is the price of no drift.
