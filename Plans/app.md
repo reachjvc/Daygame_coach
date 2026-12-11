@@ -2,7 +2,7 @@
 
 **Status (2026-12-11, afternoon):** step 1 done (the Android app opens the live site on the test phone). His ask of
 11 Dec reshaped the order: the core first (front page, quit tools, Time Log), and a hard guarantee that site and app
-never drift apart. Next: steps 2 and 3 (Claude, no money). Q1-Q5 open; nothing bought.
+never drift apart. Next: steps 2 and 3 (Claude, no money); step 2's list grew from the first emulator photos. Q1-Q5 open; nothing bought.
 
 ## His ask (2026-12-11, chat)
 
@@ -82,6 +82,12 @@ Android first: his phone is Android, and the build tools are on his PC.
 2. **Room for the phone's top bar** (Claude). The site asks for full screen (`viewportFit: "cover"`,
    `app/layout.tsx`), so pages draw under the clock. Every page top and sticky bar keeps `env(safe-area-inset-top)`
    free, as `app/quit/layout.tsx` does. Browsers see no change. Each core page checked on the emulator.
+   Found on the emulator 2026-12-11 (photos: front page, quit menu, quit nicotine, Craving now?, quit date, login,
+   no-internet): the quit pages' "10K Days Quit" bar overlaps the page title; scrolled text runs under the clock; the
+   clock and battery icons are dark on our dark background, so they are invisible (fix: light icons via the
+   status-bar plugin); cards and the "Craving now?" bar touch the gesture bar (keep `env(safe-area-inset-bottom)`);
+   the no-internet screen never reloads by itself, though its text says it will (the `online` event did not fire in
+   40 s; add a retry every few seconds in `mobile/www/offline.html`). Back button and login page work.
 3. **The drift guards** (Claude). `src/native/isApp.ts` (named in `capacitor.config.ts`, not written yet), the test that
    lists every place that asks it, the app-build check in CI, the emulator test. Built early, so every later step is
    guarded.
