@@ -27,8 +27,11 @@ const crash = (e) => { process.stderr.write(`Reel gate: the gate itself failed (
 process.on("uncaughtException", crash);
 process.on("unhandledRejection", crash);
 
-const MEDIA = /\.(mp4|mov|webm|mp3|wav|ogg|m4a)$/i;
-const VIDEO = /\.(mp4|mov|webm)$/i;
+// A file is media unless its extension is on the harmless list: a video renamed ".bin" or ".m4v" must not walk through.
+const SAFE = /\.(html?|css|[cm]?js|jsx?|tsx?|json|jsonl|txt|md|py|sh|ya?ml|log|tsv|png|jpe?g|svg|webp|avif|ico|woff2?|ttf|otf|csv|map)$/i;
+const AUDIO = /\.(mp3|wav|ogg|m4a|opus|flac|aac)$/i;
+const MEDIA = { test: (k) => !SAFE.test(k) };
+const VIDEO = { test: (k) => !SAFE.test(k) && !AUDIO.test(k) };
 const CLIP_MAX_S = 20;
 const EXEMPT_OK = new Set(["old", "ref"]);
 const STATUS = /\*\*(DONE|OPEN|DROPPED|SUPERSEDED|UNCLEAR|VERDICT)\b/;

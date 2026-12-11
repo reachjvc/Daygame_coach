@@ -225,4 +225,13 @@ describe("reel gate", () => {
     html("<p>" + "x".repeat(2 * 1024 * 1024 + 10) + "</p>")
     expect(publish([{ path: "v/new.mp4" }]).status).toBe(2)
   })
+
+  it("treats a video with an unusual extension as media", () => {
+    writeFileSync(join(page, "v", "sneaky.m4v"), "sneaky reel")
+    expect(publish([{ path: "v/sneaky.m4v" }]).stderr).toMatch(/no checks\.json/)
+  })
+
+  it("lets harmless files (page, style, script, image) through without checks", () => {
+    expect(publish([{ path: "index.html" }, { path: "app.js" }, { path: "a.png" }]).status).toBe(0)
+  })
 })
