@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>No connection</title>
+<!--
+  The phone app shows this page when the site cannot load (capacitor.config.ts,
+  server.errorPath). It is stored inside the app, so it needs no internet.
+  Colours copy app/globals.css: background #121212, text #e0e0e0, orange #ff6b35.
+-->
+<style>
+  html, body { margin: 0; height: 100%; background: #121212; color: #e0e0e0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { min-height: 100%; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 24px; box-sizing: border-box; text-align: center; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p { color: #9ca3af; margin: 0 0 24px; line-height: 1.5; max-width: 320px; }
+  button { background: #ff6b35; color: #121212; border: 0; border-radius: 10px;
+    font-size: 16px; font-weight: 600; padding: 12px 28px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>No connection</h1>
+  <p>The app needs the internet to open. It will load by itself when you are back online.</p>
+  <button id="retry" type="button">Try again</button>
+</main>
+<script>
+  // The live site's address, as in capacitor.config.ts (LIVE_APP_URL).
+  var SITE = "https://10kdaysclub.com/dashboard";
+  function retry() { window.location.href = SITE; }
+  document.getElementById("retry").addEventListener("click", retry);
+  window.addEventListener("online", retry);
+</script>
+</body>
+</html>

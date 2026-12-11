@@ -93,6 +93,11 @@ coverage/
 # a clean checkout without them means no "Add to Home Screen" on Chrome/Android.
 !public/icon-*.png
 !public/apple-icon.png
+# The phone app's icons and start screen must ship too (Plans/app.md): a clean
+# checkout without them builds an app with Capacitor's default blue icon.
+# Drawn by mobile/make-icons.mjs from the brand mark.
+!mobile/assets/*.png
+!mobile/android/app/src/main/res/**/*.png
 
 # Database backups — real data, never committed
 backups/

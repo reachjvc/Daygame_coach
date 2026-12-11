@@ -8,6 +8,9 @@ export default [
   {
     ignores: [
       "node_modules/**",
+      // The phone app's native projects (Plans/app.md): Gradle and Xcode output, not site code.
+      "mobile/android/**",
+      "mobile/ios/**",
       ".next/**",
       ".venv/**",
       "dist/**",
@@ -52,6 +55,8 @@ export default [
       // research boards' render checks: Node scripts that also run code inside a page
       "docs/research/**/board/*.{js,mjs,cjs}",
       "*.{js,mjs,cjs}",
+      // the phone app's Node helpers (Plans/app.md), e.g. mobile/make-icons.mjs
+      "mobile/*.{js,mjs,cjs}",
     ],
     languageOptions: {
       ecmaVersion: "latest",

@@ -1,6 +1,7 @@
 # The app: plan
 
-**Status (2026-12-11):** plan written, waiting for his yes and his answers to Q1-Q4. Nothing built yet.
+**Status (2026-12-11):** step 1 started. The Android app builds and opens the live site on the test phone (emulator),
+with our icon and a dark start screen. Next: step 1b (room for the phone's top bar). Q1-Q4 still open; nothing bought.
 
 ## What we build (plain words)
 
@@ -31,8 +32,15 @@ Android first: his phone is Android, and the Android build tools (SDK, emulator)
    to other sites open in the phone's browser; the top bar matches the site's dark colour. Needs a newer Java
    (free download, no account). Tested in the headless Pixel 7 emulator (`phone.sh`, private tech notes).
    Done when: the app opens, logs in, and the quit tools, timer and dashboard work as on the site.
-2. **No-internet screen** (Claude). A small page stored inside the app, shown when the phone is offline, instead of
-   a blank error. Later, the timer page stored too (today `public/sw.js` stores only that page for the site).
+   Done 2026-12-11: `capacitor.config.ts`, `mobile/android/`, icons from `mobile/make-icons.mjs`, test
+   `tests/unit/mobile/capacitorConfig.test.ts`. Build: `cd mobile/android && JAVA_HOME=~/.local/jdk-21 ./gradlew assembleDebug`.
+1b. **Room for the phone's top bar** (Claude). In the app the page draws under the clock and battery (the site
+   asks for full-screen, `viewportFit: "cover"` in `app/layout.tsx`). Fix in the site, not the app: every page top
+   and sticky bar keeps `env(safe-area-inset-top)` free, as `app/quit/layout.tsx` already does. Browsers show no
+   change; iPhones that saved the site to the home screen get the same fix. Each everyday page checked on the emulator.
+2. **No-internet screen** (Claude). First version done: `mobile/www/offline.html` shows "No connection" instead of
+   a blank error and retries by itself when back online. Still to do: the timer page stored too, so it opens offline
+   (today `public/sw.js` stores only that page, for the site).
 3. **Notifications when closed** (Claude, after his Firebase step H3). Phones' own notification service (Firebase,
    free) next to today's browser notifications. Server: `src/notifications/pushService.ts` sends to both; the
    `push_devices` table learns which kind each device is (database change tested on the test database first).
@@ -44,7 +52,12 @@ Android first: his phone is Android, and the Android build tools (SDK, emulator)
 6. **iPhone** (after Android is live and Q2 is answered). Same shell. Built on GitHub's Mac machines: free for public
    repos (GitHub docs, checked 2026-12-11), so no Mac to buy. Adds the iPhone lock-screen timer (a small part in
    Apple's own language, Swift). Test via Apple's TestFlight on a borrowed iPhone (Q3).
-7. **Guards** (Claude). A CI check that the app still builds on every ship; a test that the app opens the site, logs
+7. **Native extras that make it a real app, not a website in a frame** (Claude; also Apple's rule 4.2):
+   - App lock: fingerprint / face to open, off by default. The app holds addiction and sex-life data.
+   - Home-screen widget: days since quitting, one glance, no app open.
+   - Links to 10kdaysclub.com from email or chat open in the app, not the browser.
+   - Small phone buzz on key taps (a quit-tool tap, timer start and stop).
+8. **Guards** (Claude). A CI check that the app still builds on every ship; a test that the app opens the site, logs
    in and receives a test notification on the emulator.
 
 Rough effort (Claude's guess): steps 1-4 a few sessions; Play Store about 3 weeks of mostly waiting (H5);
