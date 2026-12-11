@@ -1,14 +1,52 @@
 package com.tenkdaysclub.app;
 
+import android.graphics.Color;
 import android.os.Bundle;
+import android.view.View;
+import android.view.ViewGroup;
 import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
 
+/**
+ * The app's one screen: the live site in a WebView (Plans/app.md).
+ *
+ * THE SCREEN EDGES ARE KEPT HERE, NOT IN THE PAGES. The site asks to draw
+ * under the clock and the gesture bar (`viewportFit: "cover"`, app/layout.tsx),
+ * and the first emulator photos (2026-12-11) showed page titles under the clock
+ * and buttons on the gesture bar. Rather than fix every page, the WebView is
+ * placed between the bars: every page, today's and future ones, stays clear of
+ * them, and the pages see zero insets. The bars are painted in the site's
+ * background colour with light icons (they were dark on dark, so invisible).
+ * The bottom also clears the keyboard, so a field being typed in stays in view.
+ *
+ * Needs `SystemBars.insetsHandling: "disable"` in capacitor.config.ts, so
+ * Capacitor does not handle the same insets a second time.
+ */
 public class MainActivity extends BridgeActivity {
+
+    /** The site's background, app/globals.css (`--background`). */
+    private static final int SITE_BACKGROUND = 0xFF121212;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        // dark() = light icons, for a dark background.
+        EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT));
+        getWindow().getDecorView().setBackgroundColor(SITE_BACKGROUND);
+
+        View webView = getBridge().getWebView();
+        ViewCompat.setOnApplyWindowInsetsListener(webView, (view, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            Insets keyboard = insets.getInsets(WindowInsetsCompat.Type.ime());
+            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) view.getLayoutParams();
+            params.setMargins(bars.left, bars.top, bars.right, Math.max(bars.bottom, keyboard.bottom));
+            view.setLayoutParams(params);
+            // Handled: the page inside sees no insets, so nothing is padded twice.
+            return WindowInsetsCompat.CONSUMED;
+        });
     }
 }

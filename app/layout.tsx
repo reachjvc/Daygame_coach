@@ -9,6 +9,7 @@ import { BRAND, LIVE_URL_UNTIL_DOMAIN } from "@/src/shared/brand"
 import { FacetScope } from "@/components/FacetScope"
 import { ErrorReporting } from "@/src/shared/components/ErrorReporting"
 import { StaleWorkerCleanup } from "@/src/shared/components/StaleWorkerCleanup"
+import { APP_FLAG_SCRIPT } from "@/src/native/appMode"
 
 const geistSans = Geist({
   subsets: ["latin"],
@@ -73,7 +74,15 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    // suppressHydrationWarning: the app-flag script below may add `data-app`
+    // to <html> before React hydrates (src/native/appMode.ts). Only <html>'s
+    // own attributes are exempt; everything inside is still checked.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Inside the phone app, marks <html data-app> before anything draws,
+            so the app-only and web-only parts never flash (src/native/appMode.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: APP_FLAG_SCRIPT }} />
+      </head>
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
         <ErrorReporting />
         {/* Development only: a worker left over from a production build on this

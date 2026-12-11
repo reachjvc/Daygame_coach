@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "com.tenkdaysclub.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "1.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,10 +22,33 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // The signing key lives outside the repo (the repo is public). A release
+    // build is signed only when APP_SIGNING_PROPS names a properties file with
+    // storeFile, storePassword, keyAlias and keyPassword; without it the
+    // release build comes out unsigned. Where the key is kept and backed up:
+    // Claude's private tech notes. Losing it means the app can't be updated.
+    def signingPropsPath = System.getenv("APP_SIGNING_PROPS")
+    def signingProps = new Properties()
+    if (signingPropsPath && file(signingPropsPath).exists()) {
+        file(signingPropsPath).withInputStream { signingProps.load(it) }
+    }
+    signingConfigs {
+        release {
+            if (signingProps.storeFile) {
+                storeFile file(signingProps.storeFile)
+                storePassword signingProps.storePassword
+                keyAlias signingProps.keyAlias
+                keyPassword signingProps.keyPassword
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (signingProps.storeFile) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }

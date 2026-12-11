@@ -441,3 +441,14 @@
     background-color: var(--card);
   }
 }
+
+/* THE SITE AND THE PHONE APP: the same pages, with a few parts shown in only one
+   of them. `data-app` is set on <html> inside the app before anything draws
+   (src/native/appMode.ts); every use is listed in src/native/appDifferences.ts.
+   Outside any layer, with !important, so no utility class can show them again. */
+html[data-app] [data-web-only] {
+  display: none !important;
+}
+html:not([data-app]) [data-app-only] {
+  display: none !important;
+}

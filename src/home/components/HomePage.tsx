@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card"
 import { PublicShell } from "@/src/home/components/PublicShell"
 import { facetFor } from "@/src/shared/facets"
 import { ROUTES } from "@/src/shared/routes"
+import { isApp, WEB_ONLY } from "@/src/native/appMode"
 
 interface HomePageProps {
   isLoggedIn?: boolean
@@ -64,6 +65,11 @@ export function HomePage({ isLoggedIn = false }: HomePageProps) {
     window.addEventListener("hashchange", go)
     return () => window.removeEventListener("hashchange", go)
   }, [router])
+  /* The phone app opens on this page. Signed in, the app's start is Home, as
+     an app's should be; the website keeps this page (Plans/app.md). */
+  useEffect(() => {
+    if (isLoggedIn && isApp()) router.replace(ROUTES.dashboard)
+  }, [isLoggedIn, router])
 
   return (
     <PublicShell isLoggedIn={isLoggedIn}>
@@ -100,6 +106,8 @@ export function HomePage({ isLoggedIn = false }: HomePageProps) {
                 className="flex flex-col gap-3 border-t-4 border-t-primary p-5 sm:p-6"
                 data-facet={facetFor(d.href)}
                 data-testid={`door-${d.id}`}
+                // The phone app holds the quit door only (Plans/app.md, Q5).
+                {...(d.href === QUIT_DOOR ? {} : WEB_ONLY)}
               >
                 <div className="flex items-center gap-3">
                   <d.icon className="size-7 text-primary" aria-hidden />

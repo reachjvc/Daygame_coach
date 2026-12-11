@@ -10,6 +10,7 @@ import { MobileTabBar } from "@/components/MobileTabBar"
 import { Button } from "@/components/ui/button"
 import { HIDDEN_ROUTE_PREFIXES, PHONE_BAR_HIDDEN_PREFIXES, TABS, isActive } from "@/components/navTabs"
 import { ROUTES, isUnder } from "@/src/shared/routes"
+import { WEB_ONLY } from "@/src/native/appMode"
 import { TimerOnOtherPagesLater } from "@/src/timetrack/components/TimerOnOtherPagesLater"
 
 /** The e2e helpers find these (tests/e2e/helpers/selectors.ts). Same IDs AppHeader used. */
@@ -122,6 +123,8 @@ export function SiteHeader({ folded = false }: { folded?: boolean } = {}) {
                 size="sm"
                 className={`shrink-0 px-2.5 hover:text-primary lg:h-10 lg:justify-start lg:gap-3 ${folded ? "lg:justify-center lg:px-0" : ""} ${active ? "text-primary lg:bg-primary/10" : "text-foreground"}`}
                 data-testid={TEST_IDS[item.href]}
+                // As in the phone bar: the life plan is not in the first phone app.
+                {...(item.href === ROUTES.plan ? WEB_ONLY : {})}
               >
                 <Link href={item.href} aria-current={active ? "page" : undefined} title={folded ? item.label : undefined}>
                   {/* The phone bar's icon for the same place: shown only on

@@ -6,6 +6,8 @@ import { ALL_TOOLS_TILE, DATING_TILE, TOOLS } from "@/components/navTabs"
 import { TrainingCard } from "@/src/programs/components/TrainingCard"
 import { ROUTES } from "@/src/shared/routes"
 import { facetFor } from "@/src/shared/facets"
+import { APP_ONLY, WEB_ONLY } from "@/src/native/appMode"
+import { coreAttrs } from "@/src/native/appCore"
 import { tileAccess, type ToolViewer } from "../tileAccess"
 import { ToolTile } from "./ToolTile"
 import { CardPlaceholder, FieldCard, PlanCard, TimeCard } from "./HomeCards"
@@ -51,15 +53,18 @@ export async function HomePage() {
       <p className="mb-5 text-sm text-muted-foreground">Your tools, then what is on today.</p>
 
       <nav aria-label="Your tools" className="mb-6 grid grid-cols-4 gap-2 sm:grid-cols-8 sm:gap-3" data-testid="home-tiles">
-        {TOOLS.filter((t) => t.tile).map((t) => (
-          <ToolTile key={t.id} id={t.id} label={t.short} icon={t.icon} access={tileAccess(t, viewer, ROUTES.dashboard)} href={t.href} />
+        {/* In the phone app only the core tools show (src/native/appCore.ts);
+            the quit tools get a tile there, which the website keeps in All tools. */}
+        {TOOLS.filter((t) => t.tile || t.id === "quit-nicotine").map((t) => (
+          <ToolTile key={t.id} id={t.id} label={t.short} icon={t.icon} access={tileAccess(t, viewer, ROUTES.dashboard)} href={t.href} where={t.tile ? coreAttrs(t.id) : APP_ONLY} />
         ))}
-        <ToolTile id={DATING_TILE.id} label={DATING_TILE.label} icon={DATING_TILE.icon} access={{ state: "open", href: DATING_TILE.href }} href={DATING_TILE.href} />
-        <ToolTile id="all" label={ALL_TOOLS_TILE.label} icon={ALL_TOOLS_TILE.icon} access={{ state: "open", href: ALL_TOOLS_TILE.href }} href={ALL_TOOLS_TILE.href} />
+        <ToolTile id={DATING_TILE.id} label={DATING_TILE.label} icon={DATING_TILE.icon} access={{ state: "open", href: DATING_TILE.href }} href={DATING_TILE.href} where={WEB_ONLY} />
+        <ToolTile id="all" label={ALL_TOOLS_TILE.label} icon={ALL_TOOLS_TILE.icon} access={{ state: "open", href: ALL_TOOLS_TILE.href }} href={ALL_TOOLS_TILE.href} where={WEB_ONLY} />
       </nav>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 [&>*]:min-w-0">
-        <div className="md:col-span-2 [&_[data-testid=season-band]]:mb-0" data-facet={facetFor(ROUTES.plan)}>
+        {/* Plan, Training and The Field are not in the first phone app; Time is. */}
+        <div className="md:col-span-2 [&_[data-testid=season-band]]:mb-0" data-facet={facetFor(ROUTES.plan)} {...WEB_ONLY}>
           <Suspense fallback={<CardPlaceholder testId="home-plan-card" />}>
             <PlanCard userId={user.id} />
           </Suspense>
@@ -68,12 +73,14 @@ export async function HomePage() {
             already holds its height while it loads. */}
         {/* Full width: its own layout puts the button beside the text, which a
             third of a laptop screen squeezed to a word per line. */}
-        <div className="md:col-span-2" data-facet={facetFor(ROUTES.training)}>
+        <div className="md:col-span-2" data-facet={facetFor(ROUTES.training)} {...WEB_ONLY}>
           <TrainingCard from={ROUTES.dashboard} />
         </div>
-        <Suspense fallback={<CardPlaceholder testId="home-field-card" />}>
-          <FieldCard userId={user.id} />
-        </Suspense>
+        <div className="min-w-0" {...WEB_ONLY}>
+          <Suspense fallback={<CardPlaceholder testId="home-field-card" />}>
+            <FieldCard userId={user.id} />
+          </Suspense>
+        </div>
         <Suspense fallback={<CardPlaceholder testId="home-time-card" />}>
           <TimeCard userId={user.id} timezone={timezone} />
         </Suspense>

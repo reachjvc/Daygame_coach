@@ -1,8 +1,9 @@
 # The app: plan
 
-**Status (2026-12-11, afternoon):** step 1 done (the Android app opens the live site on the test phone). His ask of
-11 Dec reshaped the order: the core first (front page, quit tools, Time Log), and a hard guarantee that site and app
-never drift apart. Next: steps 2 and 3 (Claude, no money); step 2's list grew from the first emulator photos. Q1-Q5 open; nothing bought.
+**Status (2026-12-11, evening):** his go of 11 Dec: "begin working on this, with a goal of providing me with a real
+app at the end of th day". Built today: screen edges kept by the app (step 2), the switch and its guards (step 3,
+except the CI build check and the emulator test), the core-only app (step 4, on Claude's picks for Q2, Q4, Q5 until he
+answers), the no-internet retry, a signed release build (version 1.1). Next: his install (H4), then step 5.
 
 ## His ask (2026-12-11, chat)
 
@@ -29,9 +30,10 @@ feels slow.
    fix to the app, the same minute. (Only the no-internet page lives inside the app.)
 2. **The app-only parts are few and listed.** Only things a website cannot do: notifications when closed, lock-screen
    timer, offline screen, app lock, widget, links that open the app. Each is in the table below; nothing else may differ.
-3. **One switch, one place.** Where the site must act differently inside the app (hide a buy button, use the phone's
-   notifications), it asks one helper, `isApp()` in `src/native/`. A test lists every place that asks; a new place fails
-   the test until it is added to the table below. So no quiet differences pile up.
+3. **One switch, one place.** The app adds a mark to its browser name; before a page draws, `<html data-app>` is set
+   (`src/native/appMode.ts`), and parts marked `WEB_ONLY` or `APP_ONLY` hide by CSS. No flicker, same page on the
+   server. `tests/unit/native/appDifferences.test.ts` counts every use against `src/native/appDifferences.ts`; an
+   unlisted one fails. `tests/e2e/app-mode.spec.ts` checks in a browser that the switch hides what it should.
 4. **Tests run both.** The core pages are already tested at phone width on every ship. Added: a check that the app
    still builds, and a test on the emulator that the app opens, logs in (test account, test database) and shows the
    core pages.
@@ -41,8 +43,9 @@ feels slow.
 
 | App-only part | Where | Why a website can't |
 |---|---|---|
-| No-internet screen | `mobile/www/offline.html` | the site can't load without internet |
-| (more join as steps 4-8 build them) | | |
+| No-internet screen, retries every 4 s | `mobile/www/offline.html` | the site can't load without internet |
+| Screen edges: page between the clock and the gesture bar, light icons | `MainActivity.java` | a page can't paint the phone's bars |
+| Site parts shown in only one of the two | `src/native/appDifferences.ts` (its own list, test-checked) | store rules (no selling) and the core-first app |
 
 ## Core first: what the first app holds (his ask; the exact list is Q4)
 
@@ -77,7 +80,8 @@ Android first: his phone is Android, and the build tools are on his PC.
 
 1. **App shell, Android.** Done 2026-12-11: `capacitor.config.ts`, `mobile/android/`, icons from
    `mobile/make-icons.mjs`, test `tests/unit/mobile/capacitorConfig.test.ts`, no-internet page `mobile/www/offline.html`.
-   Build: `cd mobile/android && JAVA_HOME=~/.local/jdk-21 ./gradlew assembleDebug`. Test phone: headless Pixel 7
+   Build: `cd mobile/android && JAVA_HOME=~/.local/jdk-21 ./gradlew assembleDebug`; signed release:
+   `APP_SIGNING_PROPS=<properties file> ./gradlew assembleRelease` (key and its backups: private tech notes). Test phone: headless Pixel 7
    emulator (`phone.sh`, private tech notes; always `phone.sh stop` after).
 2. **Room for the phone's top bar** (Claude). The site asks for full screen (`viewportFit: "cover"`,
    `app/layout.tsx`), so pages draw under the clock. Every page top and sticky bar keeps `env(safe-area-inset-top)`

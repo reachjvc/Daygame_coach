@@ -4,6 +4,7 @@ import { AppFrame } from "@/components/AppFrame"
 import { AppHeader } from "@/components/AppHeader"
 import { BRAND } from "@/src/shared/brand"
 import { ROUTES } from "@/src/shared/routes"
+import { WEB_ONLY } from "@/src/native/appMode"
 
 /**
  * THE FRAME OF THE PUBLIC PAGES: the front page, its three doors' own pages and
@@ -21,7 +22,8 @@ export function PublicShell({ isLoggedIn, children }: { isLoggedIn: boolean; chi
       <footer className="border-t border-border bg-card py-8" data-testid="public-footer">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-2 px-4 text-sm text-muted-foreground">
           <span>&copy; 2026 {BRAND.name}</span>
-          <Link href={ROUTES.pricing} className="inline-flex min-h-11 min-w-11 items-center justify-center text-foreground underline underline-offset-4">Prices</Link>
+          {/* The phone app sells nothing (Plans/app.md, Q2): no way to the prices. */}
+          <Link href={ROUTES.pricing} className="inline-flex min-h-11 min-w-11 items-center justify-center text-foreground underline underline-offset-4" {...WEB_ONLY}>Prices</Link>
           <Link href="/privacy" className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4">Privacy</Link>
         </div>
       </footer>

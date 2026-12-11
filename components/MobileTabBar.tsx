@@ -3,7 +3,8 @@
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { TABS, HIDDEN_ROUTE_PREFIXES, PHONE_BAR_HIDDEN_PREFIXES, isActive } from "@/components/navTabs"
-import { isUnder } from "@/src/shared/routes"
+import { isUnder, ROUTES } from "@/src/shared/routes"
+import { WEB_ONLY } from "@/src/native/appMode"
 
 /**
  * Every item in the bar, measured on an iPhone 14, used to be 43.75px tall with
@@ -55,6 +56,8 @@ export function MobileTabBar({ force = false }: { force?: boolean } = {}) {
                 aria-current={active ? "page" : undefined}
                 className={`${BAR_ITEM} ${active ? "text-primary" : "text-muted-foreground"}`}
                 data-testid={tab.testId}
+                // The life plan is not in the first phone app (src/native/appCore.ts).
+                {...(tab.href === ROUTES.plan ? WEB_ONLY : {})}
               >
                 <tab.icon className="size-5" />
                 <span className="text-xs leading-tight">{tab.label}</span>

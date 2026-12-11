@@ -1,5 +1,6 @@
 import type { CapacitorConfig } from "@capacitor/cli"
 import { BRAND } from "./src/shared/brand"
+import { APP_UA_MARK } from "./src/native/appMode"
 
 /**
  * The phone app (Plans/app.md). A native shell around the live site: the app
@@ -24,8 +25,8 @@ const config: CapacitorConfig = {
   appName: BRAND.name,
   // Only the offline page lives here; every other screen comes from the site.
   webDir: "mobile/www",
-  // Lets the site tell it runs inside the app (src/native/isApp.ts).
-  appendUserAgent: "10kDaysClubApp",
+  // Lets the site tell it runs inside the app (src/native/appMode.ts).
+  appendUserAgent: APP_UA_MARK,
   backgroundColor: "#121212",
   server: {
     url: process.env.CAP_SERVER_URL || LIVE_APP_URL,
@@ -37,6 +38,9 @@ const config: CapacitorConfig = {
   ios: { path: "mobile/ios" },
   plugins: {
     SplashScreen: { launchShowDuration: 0, backgroundColor: "#121212" },
+    // The screen edges are handled in MainActivity.java (the WebView sits
+    // between the clock and the gesture bar), so Capacitor must not also do it.
+    SystemBars: { insetsHandling: "disable" },
   },
 }
 

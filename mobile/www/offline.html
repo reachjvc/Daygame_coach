@@ -27,11 +27,24 @@
   <button id="retry" type="button">Try again</button>
 </main>
 <script>
-  // The live site's address, as in capacitor.config.ts (LIVE_APP_URL).
-  var SITE = "https://10kdaysclub.com/dashboard";
-  function retry() { window.location.href = SITE; }
-  document.getElementById("retry").addEventListener("click", retry);
-  window.addEventListener("online", retry);
+  // The live site, as in capacitor.config.ts (LIVE_APP_URL). Its front page
+  // sends a signed-in user on to Home inside the app.
+  var SITE = "https://10kdaysclub.com/";
+  function open() { window.location.href = SITE; }
+  document.getElementById("retry").addEventListener("click", open);
+  // Inside the app the browser's "online" signal never came (emulator,
+  // 2026-12-11: still "No connection" 40 s after the internet was back). So
+  // ask the site itself every few seconds; the first answer of any kind means
+  // the internet is back. no-cors: only "did it answer?" matters, not what.
+  var waiting = false;
+  setInterval(function () {
+    if (waiting) return;
+    waiting = true;
+    fetch(SITE, { mode: "no-cors", cache: "no-store" })
+      .then(open)
+      .catch(function () {})
+      .then(function () { waiting = false; });
+  }, 4000);
 </script>
 </body>
 </html>
