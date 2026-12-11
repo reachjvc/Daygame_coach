@@ -7,6 +7,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { NextRequest } from "next/server"
 import { proxy } from "../../../proxy"
+
+/** When true, the sign-in check answers "could not tell" (the sign-in service is down). */
+let serviceDown = false
+vi.mock("@/src/db/authResilience", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/src/db/authResilience")>()
+  return {
+    ...real,
+    checkSignIn: (...args: Parameters<typeof real.checkSignIn>) =>
+      serviceDown ? Promise.resolve({ state: "unknown" as const }) : real.checkSignIn(...args),
+  }
+})
 import { APP_UA_MARK } from "@/src/native/appMode"
 import { ROUTES } from "@/src/shared/routes"
 
@@ -42,5 +53,17 @@ describe("the proxy and the phone app's account gate", () => {
   it("leaves the website's front page and quit tools open to everyone", async () => {
     expect(redirectedTo(await proxy(req("/", WEB_UA)))).toBeNull()
     expect(redirectedTo(await proxy(req(ROUTES.quitNicotine, WEB_UA)))).toBeNull()
+  })
+  it("opens log in and privacy in the app even when the sign-in service cannot be reached", async () => {
+    serviceDown = true
+    try {
+      for (const page of ["/auth/login", "/privacy"]) {
+        const res = await proxy(req(page, APP_UA))
+        expect(res.status, page).toBe(200)
+        expect(redirectedTo(res), page).toBeNull()
+      }
+    } finally {
+      serviceDown = false
+    }
   })
 })

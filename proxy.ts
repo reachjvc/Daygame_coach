@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
 import { isPublicPage, legacyRedirect } from "@/src/shared/routes"
 import { checkSignIn, couldNotTellPage, refreshSafeFetch, withoutUnreadableSession } from "@/src/db/authResilience"
-import { appGate, appGateApplies } from "@/src/native/appGate"
+import { appGate, appGateApplies, appOpenToAll } from "@/src/native/appGate"
 
 /**
  * Next 16 renamed middleware.ts to proxy.ts. This is the edge guard: it decides
@@ -52,9 +52,10 @@ export async function proxy(request: NextRequest) {
 
   // The home page, sign-in and the lab need no session, and asking the
   // identity provider about one would cost a network call for nothing.
-  // Except in the phone app, where every page needs an account (appGate).
+  // Except in the phone app, where every page needs an account (appGate);
+  // there only sign-up, log in and privacy skip the check.
   const fromApp = !path.startsWith("/api/") && appGateApplies(request.headers.get("user-agent"))
-  if (isPublicPage(pathname) && !fromApp) return NextResponse.next()
+  if (isPublicPage(pathname) && (!fromApp || appOpenToAll(pathname))) return NextResponse.next()
 
   const response = NextResponse.next({
     request: {

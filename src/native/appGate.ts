@@ -25,10 +25,18 @@ export function appGateApplies(userAgent: string | null): boolean {
   return (userAgent ?? "").includes(APP_UA_MARK)
 }
 
+/**
+ * Pages the app opens signed in or not: sign-up, log in and their steps, and
+ * privacy. The proxy skips the sign-in check for them, so they still open when
+ * the sign-in service cannot be reached (else "log in again" would loop).
+ */
+export function appOpenToAll(pathname: string): boolean {
+  return isUnder(pathname, "/auth") || isUnder(pathname, "/privacy")
+}
+
 /** Where the app should go instead of `pathname`, or null to show it. Only for requests from the app. */
 export function appGate(pathname: string, signedIn: boolean): string | null {
   if (pathname === "/") return signedIn ? ROUTES.dashboard : APP_SIGN_UP
-  if (signedIn || !isPublicPage(pathname)) return null
-  if (isUnder(pathname, "/auth") || isUnder(pathname, "/privacy")) return null
+  if (signedIn || !isPublicPage(pathname) || appOpenToAll(pathname)) return null
   return APP_SIGN_UP
 }
