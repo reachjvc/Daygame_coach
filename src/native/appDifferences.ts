@@ -20,6 +20,6 @@ export const APP_DIFFERENCES: readonly { file: string; uses: number; what: strin
   { file: "components/AppFrame.tsx", uses: 1, what: "No Plan link in the app's wide-screen header (tablets)" },
   { file: "src/home/components/PublicShell.tsx", uses: 1, what: "No Prices link in the app's footer" },
   { file: "src/home/components/CheckoutButton.tsx", uses: 1, what: "No buy button anywhere in the app (store rules)" },
-  { file: "src/settings/components/SettingsPage.tsx", uses: 1, what: "You in the app: Profile only; no Scenarios, Dating or Billing tabs" },
+  { file: "src/settings/components/SettingsPage.tsx", uses: 2, what: "You in the app: Profile only, without its Dating section; no Scenarios, Dating or Billing tabs" },
   { file: "src/settings/components/AppLockRow.tsx", uses: 1, what: "App lock switch in You > Profile, app only, and only when the app says it can do it (the phone's fingerprint, face or PIN; step 8)" },
 ]

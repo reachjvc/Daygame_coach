@@ -170,6 +170,8 @@ export function isPublicPage(pathname: string): boolean {
     isUnder(pathname, "/test") ||
     isUnder(pathname, "/quit") ||
     isUnder(pathname, "/privacy") ||
+    // How to delete your account: Google Play links here, for people without the app (Plans/app.md, step 5b).
+    isUnder(pathname, "/delete-account") ||
     isUnder(pathname, ROUTES.life) ||
     isUnder(pathname, ROUTES.dating) ||
     isUnder(pathname, ROUTES.pricing)
