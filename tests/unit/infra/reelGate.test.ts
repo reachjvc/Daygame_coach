@@ -17,6 +17,7 @@ import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
+import { gzipSync } from "node:zlib"
 
 const GATE = resolve(__dirname, "../../../scripts/content/reel-gate.mjs")
 let page: string
@@ -92,7 +93,10 @@ describe("reel gate", () => {
     '<ul data-gate="changes"><li>Bed scene rebuilt (OR5-1)</li></ul>' +
     '<div data-gate="notes">every note and its status</div>' +
     '<p data-gate="exempt">For comparison, not checked: last.mp4 (your last version)</p>'
+  // An earlier run of the check runner in which the old reel passed: what makes "old" true.
+  const oldReelPassedBefore = () => appendFileSync(log, JSON.stringify({ media: { "v/last.mp4": { status: "pass", sha1: sha1("old reel") } } }) + "\n")
   const passing = (extra: object = {}) => {
+    oldReelPassedBefore()
     html(GOOD_PAGE)
     checks({ pass: true, piece: join(page, "piece.md"), open_faults: [], media: { "v/new.mp4": { status: "pass", sha1: sha1("new reel") }, "v/last.mp4": { status: "exempt", why: "old", sha1: sha1("old reel") } }, ...extra })
   }
@@ -150,5 +154,84 @@ describe("reel gate", () => {
     passing()
     html(GOOD_PAGE.replace('data-gate="notes"', 'class="x"'))
     expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/no notes ledger/)
+  })
+
+  it("refuses an exemption as old when no earlier check of that file passed", () => {
+    passing()
+    writeFileSync(join(page, "runs.log"), "")   // the run log forgets the earlier pass
+    checks({ pass: true, piece: join(page, "piece.md"), open_faults: [], media: { "v/new.mp4": { status: "pass", sha1: sha1("new reel") }, "v/last.mp4": { status: "exempt", why: "old", sha1: sha1("old reel") } } })
+    expect(publish([{ path: "v/new.mp4" }, { path: "v/last.mp4" }]).stderr).toMatch(/no earlier check of this exact file passed/)
+  })
+
+  it("refuses when the gate cannot read its input", () => {
+    const r = spawnSync("node", [GATE], { input: "not json", encoding: "utf8", env: { PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: "test", REEL_GATE_LOG: log } })
+    expect(r.status).toBe(2)
+  })
+
+  it("exits 2, never 1, when the gate itself crashes", () => {
+    const r = publish([{ path: "v/new.mp4" }], { root: 12345 })   // a root that is not a path breaks path.resolve
+    expect(r.status).toBe(2)
+  })
+
+  it("refuses an asset upload of a video that has no passing checks", () => {
+    const r = gate({ tool_name: "Artifact", cwd: page, tool_input: { action: "publish", asset: true, url: "u", file_path: join(page, "v", "new.mp4") } })
+    expect(r.status).toBe(2)
+    expect(r.stderr).toMatch(/no checks\.json/)
+  })
+
+  it("lets an asset upload of a checked video through (checks.json sits beside the uploaded file)", () => {
+    const body = JSON.stringify({ pass: true, media: { "new.mp4": { status: "pass", sha1: sha1("new reel") } } })
+    writeFileSync(join(page, "v", "checks.json"), body)
+    appendFileSync(log, JSON.stringify({ sha256: sha256(body) }) + "\n")
+    const upload = { tool_name: "Artifact", cwd: page, tool_input: { action: "publish", asset: true, url: "u", file_path: join(page, "v", "new.mp4") } }
+    expect(gate(upload).status).toBe(0)
+  })
+
+  it("refuses an update that sends only page text which still shows a video, when the page boxes are gone", () => {
+    passing()
+    html('<video src="v/new.mp4"></video><p>no boxes</p>')
+    const r = gate({ tool_name: "Artifact", cwd: page, tool_input: { file_path: join(page, "index.html"), root: page } })
+    expect(r.status).toBe(2)
+    expect(r.stderr).toMatch(/no red box|no change list/)
+  })
+
+  it("lets a page-text-only update through when the video's checks pass and the boxes are there", () => {
+    passing()
+    html(GOOD_PAGE + '<video src="v/new.mp4"></video>')
+    checks({ pass: true, piece: join(page, "piece.md"), open_faults: [], media: { "v/new.mp4": { status: "pass", sha1: sha1("new reel") } } })
+    expect(gate({ tool_name: "Artifact", cwd: page, tool_input: { file_path: join(page, "index.html"), root: page } }).status).toBe(0)
+  })
+
+  it("reads a version-picker page through its newest version", () => {
+    passing({ open_faults: ["0:23 the swap does not work"] })
+    const pack = (s: string) => gzipSync(Buffer.from(s)).toString("base64")
+    const vk = (newest: string) =>
+      `<div id="vk-row"></div><script type="text/plain" data-vk="v2" data-label="v2">${pack(newest)}</script>` +
+      `<script type="text/plain" data-vk="v1" data-label="v1">${pack(GOOD_PAGE)}</script>`
+    html(vk(GOOD_PAGE.replace('data-gate="open-faults">', 'data-gate="open-faults">0:23 the swap does not work ')))
+    expect(publish([{ path: "v/new.mp4" }]).status).toBe(0)
+    html(vk(GOOD_PAGE))
+    expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/open fault not shown/)
+  })
+
+  it("refuses a page that shows a video the checks never saw, even when other media is sent with it", () => {
+    passing()
+    html(GOOD_PAGE + '<video src="v/evil.mp4"></video>')
+    checks({ pass: true, piece: join(page, "piece.md"), open_faults: [], media: { "v/new.mp4": { status: "pass", sha1: sha1("new reel") } } })
+    expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/evil\.mp4: named on the page but not in checks\.json/)
+  })
+
+  it("refuses a page bigger than 2 MB", () => {
+    html("<p>" + "x".repeat(2 * 1024 * 1024 + 10) + "</p>")
+    expect(publish([{ path: "v/new.mp4" }]).status).toBe(2)
+  })
+
+  it("treats a video with an unusual extension as media", () => {
+    writeFileSync(join(page, "v", "sneaky.m4v"), "sneaky reel")
+    expect(publish([{ path: "v/sneaky.m4v" }]).stderr).toMatch(/no checks\.json/)
+  })
+
+  it("lets harmless files (page, style, script, image) through without checks", () => {
+    expect(publish([{ path: "index.html" }, { path: "app.js" }, { path: "a.png" }]).status).toBe(0)
   })
 })
