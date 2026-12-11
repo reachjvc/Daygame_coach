@@ -74,13 +74,20 @@ if (isAsset) {
 const media = pairs.filter(([k]) => MEDIA.test(k));
 // An update that sends only the page text still shows media published earlier: when the page names a media file,
 // it is judged as a media page (checks.json, red box, change list, notes ledger), not waved through.
-const MAX_PAGE = 2 * 1024 * 1024;   // a bigger page is refused (the box search is slow on huge pages, and a timeout would let it through)
+const MAX_PAGE = 2 * 1024 * 1024;   // the box search is slow on huge pages, and a timeout would let it through
+// A page over 2 MB is not searched in detail. A quick plain scan (no slow pattern) looks for any sign of sound or video:
+// none found = it is not a reel page and passes like any other page; any sign = refused, because it is too big to check.
+const MEDIA_SIGN = /\.(?:mp4|mov|webm|mp3|wav|ogg|m4a)\b|<video|<audio|data:(?:video|audio)\//i;
 const pageText = (() => {
   if (isAsset || !t.file_path) return "";
   try {
     const p = path.resolve(cwd, t.file_path);
-    if (fs.statSync(p).size > MAX_PAGE) crash(new Error("the page is bigger than 2 MB"));
-    return fs.readFileSync(p, "utf8");
+    const text = fs.readFileSync(p, "utf8");
+    if (text.length > MAX_PAGE) {
+      if (MEDIA_SIGN.test(text)) crash(new Error("the page is bigger than 2 MB and names sound or video, so it cannot be checked"));
+      return "";
+    }
+    return text;
   } catch (e) { if (/bigger than 2 MB/.test(String(e?.message))) throw e; return ""; }
 })();
 const namedMedia = [...pageText.matchAll(/(?:src|href|poster|data-src)=["']([^"']+?\.(?:mp4|mov|webm|mp3|wav|ogg|m4a))(?:[?#][^"']*)?["']/gi)].map((m) => m[1]);

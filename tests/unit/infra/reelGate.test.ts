@@ -60,6 +60,18 @@ describe("reel gate", () => {
     expect(publish([{ path: "style.css" }]).status).toBe(0)
   })
 
+  it("lets a page over 2 MB through when it names no sound or video", () => {
+    html("<p>quit tool</p>" + "x".repeat(2.5 * 1024 * 1024))
+    expect(publish([{ path: "style.css" }]).status).toBe(0)
+  })
+
+  it("refuses a page over 2 MB that names a video, because it is too big to check", () => {
+    html('<video src="v/new.mp4"></video>' + "x".repeat(2.5 * 1024 * 1024))
+    const r = publish([{ path: "style.css" }])
+    expect(r.status).toBe(2)
+    expect(r.stderr).toMatch(/bigger than 2 MB/)
+  })
+
   it("ignores other tools", () => {
     expect(gate({ tool_name: "Bash", tool_input: { command: "ls" } }).status).toBe(0)
   })
