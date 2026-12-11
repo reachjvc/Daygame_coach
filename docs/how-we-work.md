@@ -172,6 +172,8 @@ said" (chg-0).
   larger project ... for all of these rounds of content creation, they definitely should run, for all of the
   improvement of tools they definitely should run. Basically, all of the bigger things." Unsure if a prompt counts as
   big: ask him in one line.
+- Content rounds changed on 11 Dec 2026 (his yes to the content loop plan): one fresh checker (Sonnet) with the
+  known-mistake lists checks every content page instead of 10 attackers. Larger non-content work keeps the 10.
 - Models: "opus for the build and sonnet or haiku for the attacking". The judge runs on Opus (Claude's default; he
   did not name one).
 - One ordered "waiting on you" list replaces the cap of 3 waiting pages ("yes").

@@ -1,6 +1,9 @@
 #!/usr/bin/env node
-// Reel gate (content kits: ~/research/private-docs/content/kits/checks.md, private). A Claude Code PreToolUse hook on the Artifact tool.
-// It refuses a publish that carries sound or video unless all of these hold:
+// Content gate (private docs: ~/research/private-docs/content/README.md, "How work is checked"). A Claude Code PreToolUse hook on
+// the Artifact tool. It judges every content page: one whose folder is in a content folder (CONTENT_DIRS), one marked
+// <meta name="content-piece">, and any page that carries sound or video. Such a page is refused unless all of these hold:
+//  0. checks.json comes from the content loop's run_checks.py (kit 2 or newer: the "working on" line, the fresh checker,
+//     his notes filed under their parts and the weekly review are all checked there), and it saw this exact page file.
 //  1. <page folder>/checks.json, written by ~/.cache/daygame-research/content/kits/run_checks.py, passes and lists
 //     every media file being published with the same content hash (a file changed after the checks is caught).
 //  2. checks.json is the exact file run_checks.py wrote: its sha256 is in run_checks.py's run log, so a hand-edited
@@ -9,11 +12,10 @@
 //     data-gate="exempt", so an excuse is never hidden from him. Only the reasons "old" and "ref" are accepted.
 //  4. A file checked as a short option clip is at most 20 s long.
 //  5. The page shows a red box (data-gate="open-faults") naming every known fault left in, from
-//     <page>/open-faults.json, and a change list (data-gate="changes") where every item names one of his note
-//     codes (or says "new piece"), and the notes ledger (data-gate="notes") for the piece; checks.json names the
-//     piece file, and every note in it has a status.
+//     <page>/open-faults.json; checks.json names the piece file, and every note in it has a status. (The change list
+//     and notes ledger on the page were dropped 11 Dec 2026: he does not want lists of what Claude did on his page.)
 //  A VerKit page is read through its newest version (the one he sees first).
-// Pages without sound or video and server-side copies of already published files pass. An asset upload of media, an update that
+// Other pages without sound or video and server-side copies of already published files pass. An asset upload of media, an update that
 // sends only page text naming media, and an "old" exemption with no earlier passing check are all judged (6 Dec 2026, attack round 8).
 // Any crash or unreadable input refuses the page (exit 2).
 import fs from "node:fs";
@@ -35,7 +37,10 @@ const VIDEO = { test: (k) => !SAFE.test(k) && !AUDIO.test(k) };
 const CLIP_MAX_S = 20;
 const EXEMPT_OK = new Set(["old", "ref"]);
 const STATUS = /\*\*(DONE|OPEN|DROPPED|SUPERSEDED|UNCLEAR|VERDICT)\b/;
-const CODE = /\b[A-Z][A-Za-z]{0,5}\d*-[A-Za-z0-9]+\b/;
+const KIT_MIN = 2;
+const CONTENT_DIRS = (process.env.REEL_GATE_CONTENT_DIRS ??
+  [".cache/daygame-research/content", ".cache/daygame-research/celeb-reels"].map((d) => path.join(os.homedir(), d)).join(path.delimiter))
+  .split(path.delimiter).filter(Boolean).map((d) => path.resolve(d));
 const RUN_LOG = process.env.REEL_GATE_LOG || path.join(os.homedir(), ".cache/daygame-research/content/kits/runs.log");
 
 let raw = "";
@@ -82,15 +87,18 @@ const namedMedia = [...pageText.matchAll(/(?:src|href|poster|data-src)=["']([^"'
 const sentKeys = new Set(media.map(([k]) => k));
 const namedOnly = namedMedia.map((k) => k.replace(/^\.?\//, "")).filter((k) => !sentKeys.has(k));   // shown on the page, not sent now
 const htmlOnly = namedOnly.length > 0;
-if (!media.length && !htmlOnly) process.exit(0);
+const pageDir = isAsset && t.file_path ? path.dirname(path.resolve(cwd, t.file_path)) : t.root ? base : t.file_path ? path.dirname(path.resolve(cwd, t.file_path)) : base;
+const inContentDir = CONTENT_DIRS.some((d) => pageDir === d || pageDir.startsWith(d + path.sep));
+const marked = /<meta[^>]+name=["']content-piece["']/i.test(pageText);
+const contentPage = !isAsset && !!t.file_path && (inContentDir || marked);
+if (!media.length && !htmlOnly && !contentPage) process.exit(0);
 
 const block = (msg) => {
-  process.stderr.write(`Reel gate: ${msg}\nRun python3 ~/.cache/daygame-research/content/kits/run_checks.py <page folder> ` +
+  process.stderr.write(`Content gate: ${msg}\nRun python3 ~/.cache/daygame-research/content/kits/run_checks.py <page folder> ` +
     `--piece <piece file> [--exempt v/last.mp4:old] in the folder you publish, fix what fails, then publish with ` +
-    `root = that folder. Never edit checks.json by hand (~/research/private-docs/content/kits/checks.md).\n`);
+    `root = that folder. Never edit checks.json by hand (~/research/private-docs/content/README.md).\n`);
   process.exit(2);
 };
-const pageDir = isAsset && t.file_path ? path.dirname(path.resolve(cwd, t.file_path)) : t.root ? base : t.file_path ? path.dirname(path.resolve(cwd, t.file_path)) : base;
 const cj = path.join(pageDir, "checks.json");
 if (!fs.existsSync(cj)) block(`no checks.json in ${pageDir}`);
 const cjBytes = fs.readFileSync(cj);
@@ -158,6 +166,14 @@ for (const [k, src] of media) {
 }
 if (c.pass !== true) bad.push("checks.json fails: " + (c.fail_reasons || []).slice(0, 6).join("; "));
 
+// Lock 0: a content page went through the content loop's checks, and the checks saw this exact page file.
+if (!isAsset && t.file_path) {
+  if (!(typeof c.kit === "number" && c.kit >= KIT_MIN)) bad.push(`checks.json is from an older run_checks.py (kit ${c.kit ?? 1}); run it again`);
+  let ph = null;
+  try { ph = sha1(path.resolve(cwd, t.file_path)); } catch { /* unreadable page */ }
+  if (!ph || !Object.values(c.html || {}).includes(ph)) bad.push("the page file changed after the checks ran (or the checks never saw it); run the checks again");
+}
+
 // Lock 5: what he must see on a page with a new video (an asset upload has no page text to check).
 if (newVideo && !isAsset) {
   const faults = Array.isArray(c.open_faults) ? c.open_faults : null;
@@ -166,15 +182,6 @@ if (newVideo && !isAsset) {
   else if (red === null) bad.push('the page has no red box (data-gate="open-faults"); it must show every known fault left in, or say none');
   else for (const x of faults) if (!red.includes(String(x).slice(0, 40))) bad.push(`open fault not shown in the red box: ${String(x).slice(0, 80)}`);
 
-  const ch = box("changes");
-  if (ch === null) bad.push('the page has no change list (data-gate="changes")');
-  else {
-    const items = [...ch.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => m[1].replace(/<[^>]+>/g, " "));
-    if (!items.length) bad.push("the change list is empty");
-    for (const it of items) if (!CODE.test(it) && !/new piece/i.test(it)) bad.push(`a change names none of his notes: "${it.trim().slice(0, 80)}"`);
-  }
-
-  if (box("notes") === null) bad.push('the page has no notes ledger (data-gate="notes")');
   let piece = "";
   try { piece = c.piece ? fs.readFileSync(c.piece, "utf8") : ""; } catch { /* missing */ }
   if (!piece) bad.push("checks.json names no readable piece file (run_checks.py --piece <file>)");

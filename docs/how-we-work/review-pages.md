@@ -61,6 +61,9 @@ final message, never call Artifact `open` (main.md, "His screen"). He looks on h
   stuff you changed, it is like a subordinate reporting back all the steps he took to do the work i have explicitly
   told you to do. Why would i need that? i need to know if something new came up, something i might have overlooked
   etc." A few lines of key takeaways are fine.
+- Nothing that is always true goes on his page: "you dont need to tell me things that are always a certain way, such
+  as the sound is not heard by you. It would just be annoying to have that be in the document every time" (11 Dec).
+  Only what is new or specific to this round.
 - Never ask him whether to do free work (research, a check, more versions); do it and show the result. Weed round 6
   asked "Research gains up to day 365?" and he answered "well, you should have just done t hat research." (WT6-1).
 - A script he is not working on this round goes at the bottom of the page or in another tab, as one long text with
@@ -126,27 +129,10 @@ final message, never call Artifact `open` (main.md, "His screen"). He looks on h
   (db is per artifact): read them first (reading-his-notes.md) and carry them. `--keep` adds his "Keep in mind" list
   (db `keep/<id>`); Claude seeds it with ArtifactData after publishing, never in the HTML.
 
-## Failure mode: Claude picks the base alone, then fixes the wrong thing (Outvoted, r5-r9, 2026-11-28 to 12-05)
-- He asked for "the version I liked" (OVX-32, OVX-39). Claude guessed which film that was (round 4, which he never
-  praised as a film), built on it, and showed it beside the new film. He answered: "did i also not say to have the
-  version from before my re-recording on the page next time?" (OVX-41). Four rounds were spent on the wrong base.
-- Rule: when he points at "the version I liked / from before X", find it in his own notes: the latest film he PRAISED,
-  by his words and date. Show the candidate films unchanged, side by side, with his quote under each, and ask him to
-  point at one before any build. A candidate he did not praise says so on its card. Never choose the base alone, and
-  never grow a "swap the voice" job into a new picture. Detail: `~/research/content/pieces/outvoted.md`, section 0.
-
-## Failure mode: a new round leaves the look we built, without showing it (weed timeline round 4, 2026-12-05)
-- Round 4 showed 8 new directions as cards, one at a time, with neither the last version nor the look he had liked.
-  His notes: "this does no longer resemble what i worked with before. thats a failure mode, because now youre
-  diverging just entirely from a look we had already somewhat established, without even showing me that look
-  (variance is fine, especially for parts, but i dont get the intention here)" (WT4-2); "always let me see the previous
-  versions, or at least the newest version first as i look at new directions" (WT4-1); "you did not follow proper
-  artifact rules, as per my notes" (WT4-6).
-- So: a page of new directions shows first the newest version and the look he liked, then the new ones. A direction
-  that leaves that look says why on its card. Rules it broke: "Usable before he sees it" 1-2 and RD1-6 above.
-- He came back to it on round 5 (WT5-2, 6 Dec, reach all): "yes so insane to me that i said that something is pretty
-  much good enough to be posted, and then you entirely removed the format in the next round. Is that not insane?" So:
-  a format he called good enough to post stays a contender in every later round until he lets it go.
+## Known mistakes on content pages
+Each past mistake on his content pages, his note and how it is caught now: the private content docs,
+`~/research/private-docs/content/parts/review-pages.md` and `parts/starting-point.md` (moved there 11 Dec 2026 from
+this file). Before a content page goes out, a fresh checker checks it against those lists.
 
 ## Kit facts (how the 👍 and notes work)
 - Kit: `noteskit.js` + `noteskit.css` in the same folder; blocks marked `data-nk="<key>"`. Test with a fake
@@ -160,4 +146,5 @@ final message, never call Artifact `open` (main.md, "His screen"). He looks on h
 - Media: copy the page folder to the scratchpad and publish with `root` + the db capability; audio .mp3/.wav/.ogg
   (.m4a is refused); a db page gets no thumbnail; images as base64 inside the page (relative paths did not show for
   him); small side-by-side videos: no native controls, a 44 px Play button and a seconds counter.
-- A reel page with sound or video publishes only after `run_checks.py` passes (doc 7, content kits).
+- A content page (any page in a content folder, or with sound or video) publishes only after `run_checks.py` passes
+  (private content docs, README).

@@ -1,18 +1,19 @@
 // @vitest-environment node
 /**
- * THE REEL GATE: NO SOUND OR VIDEO REACHES HIS PAGE WITHOUT PASSING CHECKS.
+ * THE CONTENT GATE: NO CONTENT PAGE REACHES HIM WITHOUT PASSING CHECKS.
  *
  * scripts/content/reel-gate.mjs runs before every Artifact publish (a Claude Code hook; its
- * rules are in the private content docs, ~/research/private-docs/content/kits/checks.md).
- * It must let pages without media through, and refuse a page with media unless
- * the page folder's checks.json passes, still matches each file's content, is the file the
- * check runner wrote (its hash is in the run log), and the page shows him every excuse, every
- * fault left in, what changed (each change tied to one of his notes) and the notes ledger.
+ * rules are in the private content docs, ~/research/private-docs/content/README.md).
+ * It must let other pages through, and refuse a content page (in a content folder, marked
+ * as content, or carrying sound or video) unless the page folder's checks.json passes, comes
+ * from the content loop's check runner, saw this exact page file, still matches each media
+ * file, is the file the runner wrote (its hash is in the run log), and the page shows him
+ * every excuse and every fault left in.
  * Each test checks one of those answers.
  */
 
 import { describe, it, expect, beforeEach, afterEach } from "vitest"
-import { appendFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { spawnSync } from "node:child_process"
@@ -22,20 +23,22 @@ import { gzipSync } from "node:zlib"
 const GATE = resolve(__dirname, "../../../scripts/content/reel-gate.mjs")
 let page: string
 let log: string
+let contentDirs = ""
 
 const gate = (input: object) =>
   spawnSync("node", [GATE], {
     input: JSON.stringify(input),
     encoding: "utf8",
-    env: { PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: "test", REEL_GATE_LOG: log },
+    env: { PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: "test", REEL_GATE_LOG: log, REEL_GATE_CONTENT_DIRS: contentDirs },
   })
 const publish = (files: unknown, extra: object = {}) =>
   gate({ tool_name: "Artifact", cwd: page, tool_input: { file_path: join(page, "index.html"), root: page, files, ...extra } })
 const sha1 = (s: string) => createHash("sha1").update(s).digest("hex")
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex")
-// Writes checks.json the way run_checks.py does: the file, plus its hash in the run log.
+// Writes checks.json the way run_checks.py does: the file, plus its hash in the run log. Like the runner, it
+// records the page file as it is now, and the content loop's kit version.
 const checks = (c: object, logged = true) => {
-  const body = JSON.stringify(c)
+  const body = JSON.stringify({ kit: 2, html: { "index.html": sha1(readFileSync(join(page, "index.html"), "utf8")) }, ...c })
   writeFileSync(join(page, "checks.json"), body)
   if (logged) appendFileSync(log, JSON.stringify({ sha256: sha256(body) }) + "\n")
 }
@@ -50,7 +53,7 @@ beforeEach(() => {
   writeFileSync(join(page, "v", "new.mp4"), "new reel")
   writeFileSync(join(page, "v", "last.mp4"), "old reel")
 })
-afterEach(() => rmSync(page, { recursive: true, force: true }))
+afterEach(() => { rmSync(page, { recursive: true, force: true }); contentDirs = "" })
 
 describe("reel gate", () => {
   it("lets a page without sound or video through", () => {
@@ -90,8 +93,6 @@ describe("reel gate", () => {
 
   const GOOD_PAGE =
     '<div data-gate="open-faults">Known faults left in: none</div>' +
-    '<ul data-gate="changes"><li>Bed scene rebuilt (OR5-1)</li></ul>' +
-    '<div data-gate="notes">every note and its status</div>' +
     '<p data-gate="exempt">For comparison, not checked: last.mp4 (your last version)</p>'
   // An earlier run of the check runner in which the old reel passed: what makes "old" true.
   const oldReelPassedBefore = () => appendFileSync(log, JSON.stringify({ media: { "v/last.mp4": { status: "pass", sha1: sha1("old reel") } } }) + "\n")
@@ -138,22 +139,10 @@ describe("reel gate", () => {
     expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/open fault not shown/)
   })
 
-  it("refuses a change that names none of his notes", () => {
-    passing()
-    html(GOOD_PAGE.replace("Bed scene rebuilt (OR5-1)", "New music added"))
-    expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/names none of his notes/)
-  })
-
   it("refuses a new video when a note in the piece file has no status", () => {
     passing()
     writeFileSync(join(page, "piece.md"), "## 3. Every note\n- **OR5-1** a note with no status yet\n")
     expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/have no status/)
-  })
-
-  it("refuses a new video when the page has no notes ledger", () => {
-    passing()
-    html(GOOD_PAGE.replace('data-gate="notes"', 'class="x"'))
-    expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/no notes ledger/)
   })
 
   it("refuses an exemption as old when no earlier check of that file passed", () => {
@@ -192,7 +181,7 @@ describe("reel gate", () => {
     html('<video src="v/new.mp4"></video><p>no boxes</p>')
     const r = gate({ tool_name: "Artifact", cwd: page, tool_input: { file_path: join(page, "index.html"), root: page } })
     expect(r.status).toBe(2)
-    expect(r.stderr).toMatch(/no red box|no change list/)
+    expect(r.stderr).toMatch(/no red box/)
   })
 
   it("lets a page-text-only update through when the video's checks pass and the boxes are there", () => {
@@ -208,9 +197,12 @@ describe("reel gate", () => {
     const vk = (newest: string) =>
       `<div id="vk-row"></div><script type="text/plain" data-vk="v2" data-label="v2">${pack(newest)}</script>` +
       `<script type="text/plain" data-vk="v1" data-label="v1">${pack(GOOD_PAGE)}</script>`
+    const recheck = () => checks({ pass: true, piece: join(page, "piece.md"), open_faults: ["0:23 the swap does not work"], media: { "v/new.mp4": { status: "pass", sha1: sha1("new reel") }, "v/last.mp4": { status: "exempt", why: "old", sha1: sha1("old reel") } } })
     html(vk(GOOD_PAGE.replace('data-gate="open-faults">', 'data-gate="open-faults">0:23 the swap does not work ')))
+    recheck()
     expect(publish([{ path: "v/new.mp4" }]).status).toBe(0)
     html(vk(GOOD_PAGE))
+    recheck()
     expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/open fault not shown/)
   })
 
@@ -224,6 +216,42 @@ describe("reel gate", () => {
   it("refuses a page bigger than 2 MB", () => {
     html("<p>" + "x".repeat(2 * 1024 * 1024 + 10) + "</p>")
     expect(publish([{ path: "v/new.mp4" }]).status).toBe(2)
+  })
+
+  it("refuses a page with no media when its folder is a content folder and has no checks", () => {
+    contentDirs = page
+    const r = publish([{ path: "style.css" }])
+    expect(r.status).toBe(2)
+    expect(r.stderr).toMatch(/no checks\.json/)
+  })
+
+  it("refuses a page with no media that is marked as content and has no checks", () => {
+    html('<meta name="content-piece" content="outvoted"><p>script</p>')
+    expect(publish([{ path: "style.css" }]).stderr).toMatch(/no checks\.json/)
+  })
+
+  it("lets a checked content page with no media through", () => {
+    contentDirs = page
+    checks({ pass: true, media: {} })
+    expect(publish([{ path: "style.css" }]).status).toBe(0)
+  })
+
+  it("refuses a content page whose page file changed after the checks ran", () => {
+    contentDirs = page
+    checks({ pass: true, media: {} })
+    html("<p>edited after the checks</p>")
+    expect(publish([{ path: "style.css" }]).stderr).toMatch(/page file changed after the checks ran/)
+  })
+
+  it("refuses checks from the old runner that knows nothing of the content loop", () => {
+    contentDirs = page
+    checks({ pass: true, media: {}, kit: 1 })
+    expect(publish([{ path: "style.css" }]).stderr).toMatch(/older run_checks\.py/)
+  })
+
+  it("no longer asks for a change list or notes ledger on the page", () => {
+    passing()
+    expect(publish([{ path: "v/new.mp4" }]).status).toBe(0)
   })
 
   it("treats a video with an unusual extension as media", () => {
