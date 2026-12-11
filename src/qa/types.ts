@@ -235,7 +235,6 @@ export interface OllamaConfig {
 
 export interface ClaudeConfig {
   model: string
-  temperature: number
 }
 
 export interface RAGConfig {

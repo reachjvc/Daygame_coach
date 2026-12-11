@@ -5,7 +5,7 @@
  * API routes and scenarios should import from this service, not directly from apiAiRepo.
  */
 
-import { USER_BUDGET_CENTS, getWarningLevel, pricingFor } from "./config"
+import { DEFAULT_CLAUDE_MODEL, USER_BUDGET_CENTS, getWarningLevel, pricingFor } from "./config"
 import {
   logAIUsage as repoLogAIUsage,
   getUserAIUsage as repoGetUserAIUsage,
@@ -33,7 +33,9 @@ import type {
  * @returns Cost breakdown in cents
  */
 export function calculateCost(model: string, usage: TokenUsage): CostBreakdown {
-  const pricing = pricingFor(model)
+  // The prompt's full length picks the price card: every input token, cached ones included.
+  const promptTokens = usage.inputTokens + (usage.cacheCreationTokens || 0) + (usage.cacheReadTokens || 0)
+  const pricing = pricingFor(model, promptTokens)
 
   // Convert per-million-token pricing to per-token, then to cents
   const inputCostCents = (usage.inputTokens / 1_000_000) * pricing.input * 100
@@ -219,7 +221,7 @@ export async function testLogging(): Promise<{
         userId: testUserId,
         feature: "keep-it-going",
         scenarioId: "test-diagnostic",
-        model: "claude-3-5-haiku-20241022",
+        model: DEFAULT_CLAUDE_MODEL,
         operation: "evaluate",
         usage: {
           inputTokens: 100,
@@ -320,7 +322,7 @@ export async function testUserLogging(userId: string): Promise<{
         userId,
         feature: "keep-it-going",
         scenarioId: "test-diagnostic-real-user",
-        model: "claude-3-5-haiku-20241022",
+        model: DEFAULT_CLAUDE_MODEL,
         operation: "evaluate",
         usage: {
           inputTokens: 44000,

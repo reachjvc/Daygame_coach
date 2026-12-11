@@ -25,7 +25,7 @@ vi.mock("@/src/shared/claudeHeadless", async (importOriginal) => ({
   ...cli,
 }))
 
-import { askClaude, askClaudeCli, AiCapReachedError } from "@/src/api_ai/aiGuard"
+import { askClaude, askClaudeJSON, askClaudeCli, AiCapReachedError, ClaudeNoAnswerError } from "@/src/api_ai/aiGuard"
 import { AI_CAP_REACHED_MESSAGE, AI_SPEND_CAPS_CENTS } from "@/src/api_ai/config"
 
 const MODEL = "claude-haiku-4-5-20251001" // $1 in, $5 out, $1.25 cache write, $0.10 cache read per million
@@ -36,6 +36,7 @@ const request = {
   system: "x".repeat(3000),
   messages: [{ role: "user" as const, content: "hello" }],
   maxOutputTokens: 250,
+  effort: "low" as const,
 }
 
 const usage = (over: { noCache?: number; cacheRead?: number; cacheWrite?: number; output?: number } = {}) => {
@@ -55,7 +56,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   repo.reserveAiSpend.mockResolvedValue("booking-1")
   repo.settleAiSpend.mockResolvedValue(undefined)
-  ai.generateText.mockResolvedValue({ text: "her reply", totalUsage: usage() })
+  ai.generateText.mockResolvedValue({ text: "her reply", finishReason: "stop", totalUsage: usage() })
 })
 
 describe("askClaude, the guard around every Anthropic API call", () => {
@@ -88,6 +89,7 @@ describe("askClaude, the guard around every Anthropic API call", () => {
   test("settles at the price of the tokens the API reports, cached ones at their own rates", async () => {
     ai.generateText.mockResolvedValue({
       text: "her reply",
+      finishReason: "stop",
       totalUsage: usage({ noCache: 1000, cacheRead: 2000, cacheWrite: 400, output: 100 }),
     })
 
@@ -133,6 +135,48 @@ describe("askClaude, the guard around every Anthropic API call", () => {
     vi.spyOn(console, "error").mockImplementation(() => {})
 
     expect(await askClaude(call, request)).toBe("her reply")
+  })
+})
+
+describe("askClaude, the request it sends and the answers it accepts", () => {
+  test("sends thinking off with the call's effort level, and no temperature", async () => {
+    await askClaude(call, { ...request, effort: "medium" })
+
+    const sent = ai.generateText.mock.calls[0][0]
+    expect(sent.providerOptions.anthropic).toEqual({ thinking: { type: "disabled" }, effort: "medium" })
+    expect(sent.temperature).toBeUndefined()
+  })
+
+  test("refuses an answer the model declined to give", async () => {
+    ai.generateText.mockResolvedValue({ text: "", finishReason: "content-filter", totalUsage: usage() })
+
+    await expect(askClaude(call, request)).rejects.toThrow(ClaudeNoAnswerError)
+  })
+
+  test("refuses an answer cut off at the output limit, instead of returning half a line", async () => {
+    ai.generateText.mockResolvedValue({ text: "I was just going to", finishReason: "length", totalUsage: usage() })
+
+    await expect(askClaude(call, request)).rejects.toThrow("cut off")
+  })
+
+  test("refuses an answer with no text", async () => {
+    ai.generateText.mockResolvedValue({ text: "  ", finishReason: "stop", totalUsage: usage() })
+
+    await expect(askClaude(call, request)).rejects.toThrow("empty")
+  })
+
+  test("still counts an unusable answer's tokens at their price", async () => {
+    ai.generateText.mockResolvedValue({ text: "", finishReason: "content-filter", totalUsage: usage({ output: 100 }) })
+
+    await expect(askClaude(call, request)).rejects.toThrow(ClaudeNoAnswerError)
+    // 1000 x $1 + 100 x $5, per million, in cents.
+    expect(repo.settleAiSpend.mock.calls[0][1].totalCostCents).toBeCloseTo(0.15, 6)
+  })
+
+  test("askClaudeJSON reads a JSON answer wrapped in a code fence", async () => {
+    ai.generateText.mockResolvedValue({ text: '```json\n{"score": 7}\n```', finishReason: "stop", totalUsage: usage() })
+
+    expect(await askClaudeJSON(call, request)).toEqual({ score: 7 })
   })
 })
 

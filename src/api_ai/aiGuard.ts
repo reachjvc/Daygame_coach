@@ -30,7 +30,7 @@
  */
 
 import { APICallError, RetryError, generateText } from "ai"
-import { anthropic } from "@ai-sdk/anthropic"
+import { anthropic, type AnthropicLanguageModelOptions } from "@ai-sdk/anthropic"
 
 import { reserveAiSpend, settleAiSpend, type AiSpendSettlement } from "@/src/db/aiSpendRepo"
 import { parseClaudeJSON, queryClaudeHeadlessWithCost } from "@/src/shared/claudeHeadless"
@@ -69,7 +69,7 @@ const estimateTokens = (chars: number) => Math.ceil(chars / ESTIMATE_CHARS_PER_T
 
 /** Cents for input and output tokens at a model's uncached prices. */
 function centsFor(model: string, inputTokens: number, outputTokens: number): number {
-  const p = pricingFor(model)
+  const p = pricingFor(model, inputTokens)
   return ((inputTokens * p.input + outputTokens * p.output) / 1_000_000) * 100
 }
 
@@ -144,7 +144,41 @@ function apiAnsweredWithError(e: unknown): boolean {
 
 export type ClaudeMessage = { role: "user" | "assistant"; content: string }
 
-/** One call to the Anthropic API. Returns the answer's text. */
+/**
+ * How much care the model puts into one answer. Thinking is off on every API
+ * call (see `askClaude`), and the model accepts thinking off only at these
+ * three levels.
+ */
+export type ClaudeEffort = "low" | "medium" | "high"
+
+/** Thrown when the API answered but gave no usable text: refused, cut off, or empty. */
+export class ClaudeNoAnswerError extends Error {
+  readonly code = "AI_NO_ANSWER" as const
+  constructor(readonly reason: "refused" | "cut off" | "empty") {
+    super(`Claude gave no usable answer (${reason})`)
+    this.name = "ClaudeNoAnswerError"
+  }
+}
+
+/** Why an answer cannot be used, or null when it can. Checked before the text is read. */
+function unusableAnswer(answer: { text: string; finishReason: string }): ClaudeNoAnswerError["reason"] | null {
+  // The API's stop reasons as the AI SDK names them: "refusal" arrives as
+  // "content-filter"; "max_tokens" and a full context window as "length".
+  if (answer.finishReason === "content-filter") return "refused"
+  if (answer.finishReason === "length") return "cut off"
+  if (!answer.text.trim()) return "empty"
+  return null
+}
+
+/**
+ * One call to the Anthropic API. Returns the answer's text.
+ *
+ * Thinking is off: every output token is the answer, so a short reply can
+ * never be used up by thinking and come back empty, and it comes back fast.
+ * No temperature or other sampling setting is sent (the current models refuse
+ * them). An answer that was refused, cut off at `maxOutputTokens`, or empty
+ * throws `ClaudeNoAnswerError`; its tokens are still counted at their price.
+ */
 export async function askClaude(
   call: AiCall,
   request: {
@@ -152,14 +186,14 @@ export async function askClaude(
     system?: string
     messages: ClaudeMessage[]
     maxOutputTokens: number
-    temperature?: number
+    effort: ClaudeEffort
   }
 ): Promise<string> {
   const promptChars =
     (request.system?.length ?? 0) + request.messages.reduce((sum, m) => sum + m.content.length, 0)
   const estimateCents = centsFor(request.model, estimateTokens(promptChars), request.maxOutputTokens)
 
-  return guarded(
+  const answer = await guarded(
     call,
     request.model,
     estimateCents,
@@ -169,15 +203,34 @@ export async function askClaude(
         system: request.system,
         messages: request.messages,
         maxOutputTokens: request.maxOutputTokens,
-        temperature: request.temperature,
+        providerOptions: {
+          anthropic: {
+            thinking: { type: "disabled" },
+            effort: request.effort,
+          } satisfies AnthropicLanguageModelOptions,
+        },
       })
+      const value = { text: result.text, finishReason: result.finishReason }
+      const problem = unusableAnswer(value)
       return {
-        value: result.text,
-        settlement: (ms) => settlementFromUsage(request.model, result.totalUsage, estimateCents, ms),
+        value,
+        settlement: (ms) => ({
+          ...settlementFromUsage(request.model, result.totalUsage, estimateCents, ms),
+          ...(problem ? { error: `no usable answer: ${problem}` } : {}),
+        }),
       }
     },
     (e, guess) => (apiAnsweredWithError(e) ? 0 : guess)
   )
+
+  const problem = unusableAnswer(answer)
+  if (problem) throw new ClaudeNoAnswerError(problem)
+  return answer.text
+}
+
+/** `askClaude` for a prompt whose answer must be JSON (``` fences are stripped first). */
+export async function askClaudeJSON<T>(call: AiCall, request: Parameters<typeof askClaude>[1]): Promise<T> {
+  return parseClaudeJSON<T>(await askClaude(call, request))
 }
 
 type Usage = Awaited<ReturnType<typeof generateText>>["totalUsage"]

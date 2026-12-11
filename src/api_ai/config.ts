@@ -7,33 +7,59 @@
 import type { ModelName, WarningLevel } from "./types"
 
 // ─────────────────────────────────────────────────────────────────────────────
+// The model
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * THE CLAUDE MODEL THE SITE'S API CALLS USE WHEN `AI_MODEL` IS NOT SET.
+ *
+ * Claude Haiku 5.5, the current small, fast model. The request settings in
+ * src/api_ai/aiGuard.ts (thinking off, an effort level per call) are chosen
+ * for it; a different model in `AI_MODEL` needs those settings checked first.
+ * tests/unit/api_ai/noRetiredModel.test.ts fails if this names a retired model.
+ */
+export const DEFAULT_CLAUDE_MODEL = "claude-haiku-5-5" satisfies ModelName
+
+/** The model for the Scenarios chat and the Q&A: `AI_MODEL` when set, else the default. */
+export function claudeModel(): string {
+  return process.env.AI_MODEL || DEFAULT_CLAUDE_MODEL
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Model Pricing (USD per million tokens)
 // Source: https://www.anthropic.com/pricing
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const MODEL_PRICING: Record<
-  ModelName,
-  {
-    input: number // USD per 1M input tokens
-    output: number // USD per 1M output tokens
-    cacheWrite: number // USD per 1M cache write tokens
-    cacheRead: number // USD per 1M cache read tokens
-  }
-> = {
-  // Claude 3.5 Haiku's own prices. Until 2026-11-28 this row held Claude 3
-  // Haiku's ($0.25 / $1.25), which counted every call at under a third of its
-  // real price.
-  "claude-3-5-haiku-20241022": {
-    input: 0.8,
-    output: 4.0,
-    cacheWrite: 1.0,
-    cacheRead: 0.08,
-  },
-  "claude-3-5-sonnet-20241022": {
-    input: 3.0,
-    output: 15.0,
-    cacheWrite: 3.75,
-    cacheRead: 0.3,
+/** One price card, USD per million tokens. */
+export type ModelRates = {
+  input: number // USD per 1M input tokens
+  output: number // USD per 1M output tokens
+  cacheWrite: number // USD per 1M cache write tokens (5-minute cache)
+  cacheRead: number // USD per 1M cache read tokens
+}
+
+/**
+ * A model's prices. `longPrompt`: a second card for prompts longer than
+ * `aboveTokens` (every input token counts, cached ones included).
+ */
+export type ModelPrice = ModelRates & { longPrompt?: ModelRates & { aboveTokens: number } }
+
+export const MODEL_PRICING: Record<ModelName, ModelPrice> = {
+  // Claude Haiku 5.5: $0.10 / $0.50 for prompts up to 100K tokens, $0.50 /
+  // $2.50 above. Cache reads are 0.1x and 5-minute cache writes 1.25x the
+  // input rate of the card in use.
+  "claude-haiku-5-5": {
+    input: 0.1,
+    output: 0.5,
+    cacheWrite: 0.125,
+    cacheRead: 0.01,
+    longPrompt: {
+      aboveTokens: 100_000,
+      input: 0.5,
+      output: 2.5,
+      cacheWrite: 0.625,
+      cacheRead: 0.05,
+    },
   },
   "claude-haiku-4-5-20251001": {
     input: 1.0,
@@ -41,6 +67,8 @@ export const MODEL_PRICING: Record<
     cacheWrite: 1.25,
     cacheRead: 0.1,
   },
+  // The most expensive row: its prices also stand in for any model this
+  // table does not list (see `pricingFor`).
   "claude-opus-4-5-20251101": {
     input: 5.0,
     output: 25.0,
@@ -99,13 +127,17 @@ export const CLI_OVERHEAD_TOKENS = 30_000
 export const CLI_OUTPUT_TOKENS_GUESS = 1_500
 
 /**
- * Prices for a model this table does not list (and for the Claude program,
- * whose model is not reported up front): the most expensive row, so a guess
- * or a count is never too low.
+ * The prices for one call: the model's card for a prompt of `promptTokens`
+ * (its long-prompt card above that card's threshold). For a model this table
+ * does not list (and for the Claude program, whose model is not reported up
+ * front): the most expensive row, so a guess or a count is never too low.
  */
-export function pricingFor(model: string): (typeof MODEL_PRICING)[ModelName] {
+export function pricingFor(model: string, promptTokens = 0): ModelRates {
   const known = MODEL_PRICING[model as ModelName]
-  if (known) return known
+  if (known) {
+    const card = known.longPrompt && promptTokens > known.longPrompt.aboveTokens ? known.longPrompt : known
+    return { input: card.input, output: card.output, cacheWrite: card.cacheWrite, cacheRead: card.cacheRead }
+  }
   const rows = Object.values(MODEL_PRICING)
   return {
     input: Math.max(...rows.map((r) => r.input)),

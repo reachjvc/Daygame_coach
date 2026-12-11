@@ -16,9 +16,9 @@ export type AIOperation = "evaluate" | "generate_response" | "generate_close" | 
 // Model Types
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** The models with a row in the price table (src/api_ai/config.ts). */
 export type ModelName =
-  | "claude-3-5-haiku-20241022"
-  | "claude-3-5-sonnet-20241022"
+  | "claude-haiku-5-5"
   | "claude-haiku-4-5-20251001"
   | "claude-opus-4-5-20251101"
 

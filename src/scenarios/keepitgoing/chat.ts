@@ -7,8 +7,17 @@
  * person's spend cap first and throws AiCapReachedError when there is no room.
  */
 
-/** The model the API calls use. */
-const chatModel = () => process.env.AI_MODEL || "claude-3-5-haiku-20241022"
+/** The model the API calls use: `AI_MODEL`, else the default in src/api_ai/config.ts. */
+const chatModel = claudeModel
+
+/**
+ * Output limit for her lines (1-2 sentences, at most 25 words). Thinking is off
+ * (src/api_ai/aiGuard.ts), so all of it is her line: 200 tokens is several
+ * times the longest allowed line, in Danish too, and a line cut off at the
+ * limit is refused rather than shown. Effort is "low" on these calls: short
+ * chat lines need speed, not deliberation.
+ */
+const REPLY_MAX_TOKENS = 200
 
 const call = (userId: string, operation: string, context: KeepItGoingContext): AiCall => ({
   userId,
@@ -19,7 +28,8 @@ const call = (userId: string, operation: string, context: KeepItGoingContext): A
 
 import type { Language, KeepItGoingContext, ResponseQuality, CloseOutcome, EvalResult, InterestBucket } from "./types"
 import { useClaudeCode } from "./claudeCode"
-import { askClaude, askClaudeCli, askClaudeCliJSON, type AiCall } from "@/src/api_ai/aiGuard"
+import { askClaude, askClaudeJSON, askClaudeCli, askClaudeCliJSON, type AiCall } from "@/src/api_ai/aiGuard"
+import { claudeModel } from "@/src/api_ai/config"
 import { getInterestBucket, getBucketProfile, PROFILES, RUBRIC } from "./realisticProfiles"
 import { getPhase } from "./generator"
 
@@ -202,15 +212,20 @@ Evaluate in ${language === "da" ? "Danish" : "English"}. Score based on likely e
     }
   }
 
-  const text = await askClaude(call(userId, "evaluate", context), {
-    model: chatModel(),
-    system: getEvalSystemPrompt(),
-    messages: [{ role: "user", content: userPrompt }],
-    maxOutputTokens: 250,
-    temperature: 0.3,
-  })
-
-  const parsed = JSON.parse(text.trim())
+  // Effort "medium" (the model's default): the score must follow a long rubric
+  // and come back as exact JSON. 500 tokens leave room for a one-line JSON
+  // answer with feedback in Danish (the current models count the same text as
+  // about 30% more tokens than the older ones did).
+  const parsed = await askClaudeJSON<EvalResult & { line_score?: number; trajectory_score?: number; trajectory_signals?: string }>(
+    call(userId, "evaluate", context),
+    {
+      model: chatModel(),
+      system: getEvalSystemPrompt(),
+      messages: [{ role: "user", content: userPrompt }],
+      maxOutputTokens: 500,
+      effort: "medium",
+    }
+  )
   return {
     score: Math.max(1, Math.min(10, parsed.line_score ?? parsed.score)),
     feedback: parsed.feedback,
@@ -343,7 +358,9 @@ export async function generateAIResponse(options: GenerateResponseOptions): Prom
 
   // Build messages array with windowed conversation history (reduces token usage)
   const windowedHistory = applyHistoryWindow(conversationHistory)
+  // Starts with his opener: the API refuses a conversation whose first message is hers.
   const messages: ConversationMessage[] = [
+    { role: "user", content: situation.yourOpener[language] },
     { role: "assistant", content: situation.herFirstResponse[language] },
     ...windowedHistory,
     { role: "user", content: userMessage },
@@ -371,15 +388,15 @@ export async function generateAIResponse(options: GenerateResponseOptions): Prom
     model: chatModel(),
     system: systemPrompt,
     messages: messages.map((m) => ({ role: m.role, content: m.content })),
-    maxOutputTokens: 100,
-    temperature: 0.8,
+    maxOutputTokens: REPLY_MAX_TOKENS,
+    effort: "low",
   })
 
   let text = firstText.trim()
   const violations = validateWomanResponse(text, bucket, profile)
   if (violations.length === 0) return text
 
-  // One retry with lower temperature and explicit constraint reminder.
+  // One retry with an explicit constraint reminder.
   const retrySystemPrompt = `${systemPrompt}
 
 IMPORTANT: Your previous response violated constraints:
@@ -392,8 +409,8 @@ Rewrite your response to comply. Output only the corrected response (no quotes).
       model: chatModel(),
       system: retrySystemPrompt,
       messages: messages.map((m) => ({ role: m.role, content: m.content })),
-      maxOutputTokens: 100,
-      temperature: 0.3,
+      maxOutputTokens: REPLY_MAX_TOKENS,
+      effort: "low",
     })
   ).trim()
   const retryViolations = validateWomanResponse(text, bucket, profile)
@@ -622,8 +639,8 @@ ${outcomeInstructions[language][outcome]}`
     model: chatModel(),
     system: systemPrompt,
     messages: [{ role: "user", content: userCloseMessage }],
-    maxOutputTokens: 100,
-    temperature: 0.8,
+    maxOutputTokens: REPLY_MAX_TOKENS,
+    effort: "low",
   })
   return text.trim()
 }
@@ -675,8 +692,8 @@ ${exitInstructions[language]}`
     model: chatModel(),
     system: systemPrompt,
     messages: [{ role: "user", content: "Generate exit response" }],
-    maxOutputTokens: 50,
-    temperature: 0.8,
+    maxOutputTokens: REPLY_MAX_TOKENS,
+    effort: "low",
   })
   return text.trim()
 }

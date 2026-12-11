@@ -1,3 +1,4 @@
+import { claudeModel } from "@/src/api_ai/config"
 import { ollamaBaseUrl } from "@/src/shared/ollama"
 
 import type { QAConfig } from "./types"
@@ -19,9 +20,13 @@ export const QA_CONFIG: QAConfig = {
     topP: 0.95,
   },
 
+  // Not called today (the Q&A answers through Ollama only; src/qa/providers).
+  // A Claude call from here goes through src/api_ai/aiGuard.ts, which sets
+  // its own request settings: the current models refuse a temperature.
   claude: {
-    model: process.env.AI_MODEL || "claude-3-5-haiku-20241022",
-    temperature: 0.7,
+    get model() {
+      return claudeModel()
+    },
   },
 
   rag: {
