@@ -43,8 +43,7 @@ Old code comments: "docs/tech.md section 6" means `timelog.md`; "section 2" in a
 The Time Log guard files are locked, so their comments stay.
 
 ## Questions for him
-1. **Save quit answers to the account (B1).** Asked 2026-11-19, no answer. His XP rule (2 Dec, in Claude's summary in Plans/quit-finish.md): real users always keep their XP, saved with the account in that same table. Recommend yes: one new table. Cost if wrong: a user who changes phone loses his quit date and answers.
-2. **Did you buy Vercel Pro?** You said "As it looks now, i will buy vercel pro" (2026-11-28). No record says it happened. Cost if not: the free plan's terms forbid a site that sells.
-3. **Bot protection plan waits for your yes on O1-O3** (private notes). Recommend: read its one-page summary first. Cost if it waits: sign-up spam and AI cost from bots.
-4. **Time Log: your 10 everyday tasks.** The guard tests use Claude's list "until he checks it". Recommend: tick or fix the list once (5 min). Cost if wrong: the tests guard the wrong things.
-5-6. Two more are in the private `weak-spots.md` (they name live weak spots, so they stay out of the repo).
+1. **Did you buy Vercel Pro?** You said "As it looks now, i will buy vercel pro" (2026-11-28). No record says it happened. Cost if not: the free plan's terms forbid a site that sells.
+2. **Bot protection plan waits for your yes on O1-O3** (private notes). Recommend: read its one-page summary first. Cost if it waits: sign-up spam and AI cost from bots.
+3. **Time Log: your 10 everyday tasks.** The guard tests use Claude's list "until he checks it". Recommend: tick or fix the list once (5 min). Cost if wrong: the tests guard the wrong things.
+4-5. Two more are in the private `weak-spots.md` (they name live weak spots, so they stay out of the repo).

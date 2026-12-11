@@ -3,6 +3,14 @@
 Plans leave this folder when they are finished, replaced or parked. Code comments still name some of them.
 To read one: `git show <commit>:Plans/<file>` (or `docs/plans/<file>` for the oldest ones).
 
+## Cleanup of 2026-12-11 (with the app plan): read them at `77d466d3`
+
+- `big-cleanup.md`: finished (the 8 main documents exist since 2026-12-04). Left open: about 39 old worktrees
+  (list in `~/research/cleanup-2026-12-04/drafts/5-tech/ROWS.md`, appendix A).
+- `plan-new-from-real.md` (the `/plan/new` rebuild, life arm): **parked with work still open**. Waiting on him: which
+  order (Old, V1, V2, V3), which sorter (S1-S3), how many area questions (4, 3, 2). Next: Phase 8 (words), 8b
+  (routines), Phase 9 after the unmerged save-engine branch `plan-engine`. Code comments still name it.
+
 ## Old pipeline attempts, removed 2026-11-26: read them at `77e121f4`
 
 `new_new_clean_attempt/` (the March pipeline redesign, 115 files) and `scripts/voice_to_voice/` (a February
