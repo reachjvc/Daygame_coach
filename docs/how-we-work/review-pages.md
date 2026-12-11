@@ -103,6 +103,9 @@ final message, never call Artifact `open` (main.md, "His screen"). He looks on h
 1. One page, one job: a user-flow prototype is not also a review desk; choices sit in yellow "Your choice" boxes under
    their screen; never hidden modes, strips or card stacks.
 2. Everything he must judge is visible by scrolling; options side by side, not one at a time.
+   On a flow page, each screen shows right under the phone what there is to judge for it, with a link that lands on it:
+   "it is not obvious to me when i am stepping through the flow, where the different things i need to look at are
+   located" (2026-12-11).
 3. Back goes where expected; a reload never moves him; a visible "Start from the beginning".
 4. Nothing looks chosen before he chooses: "never anything preselected" (2026-12-02). Claude's draft or pick may be
    labelled as Claude's, never highlighted or ticked.
