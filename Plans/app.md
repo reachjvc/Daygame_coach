@@ -4,7 +4,8 @@
 built: the app holds the quit tools, the 12 lies test ("beliefs"), the Time Log and Home; an account comes first.
 Earlier that day: screen edges (step 2); the switch and its guards (step 3, except the CI build check and the
 emulator test); the no-internet retry; the lock-screen timer (step 7, Android; no Stop button yet); a signed release
-build. Next: account deletion (step 5b, both stores demand it), then his install (H4) and step 5.
+build. Live the same evening. Account deletion (step 5b) is built and tested on branch `app-delete-account`, not
+live: it waits for his Q6 and Q7. Then his install (H4) and step 5.
 
 ## His ask (2026-12-11, chat)
 
@@ -108,7 +109,10 @@ Android first: his phone is Android, and the build tools are on his PC.
    rows, plus a web page for the store link. Tested on the test database only; never run on a real account by Claude.
    Found 2026-12-11 (test-database schema): all 98 tables link back to the account with delete-together links
    (the life plan's through its plan), so removing the login removes every row; only error reports stay, without a
-   name. A test will prove it table by table. Open: a paying user's Stripe subscription would keep charging (Q6).
+   name (`userDataCascades.integration.test.ts` proves it table by table). Built 2026-12-11 on branch
+   `app-delete-account`: `src/account/`, `app/api/account/delete/route.ts`, the card at the bottom of You → Profile,
+   the public page `/delete-account` (the store's web link; linked from /privacy). Tests: unit, test database, and a
+   browser test on PC and phone sizes. Waits for Q6 and Q7 before it goes live.
 5. **Before testers** (Claude). B1 (quit answers saved to the account) from the quit plan; Time Log batches 1-4 from
    `Plans/time-log-fixes.md`; the Time Log page stored for offline (today only the site's `public/sw.js` stores it).
 6. **Notifications when closed** (Claude, after his Firebase step H3). The phone's own notification service next to
@@ -161,6 +165,12 @@ dashboard, you can make placeholders. q5, if they install, they have to make an 
 6. **Q6. Delete account while paying.** Recommend: deleting the account also cancels the Stripe subscription that
    same moment, no refund, and the screen says so before the last tap. Cost if wrong: a deleted user keeps being
    charged (complaints, chargebacks), or loses days he paid for.
+
+7. **Q7. Backups keep deleted accounts.** His backup rule is "delete nothing, keep every copy", so a deleted
+   user's data stays in the encrypted nightly copies forever, and restoring a whole copy would bring deleted
+   accounts back. Recommend: keep the rule, and after any restore, delete again the accounts deleted after that copy
+   (Claude keeps a list of deleted account ids, nothing else). The delete page says copies may still hold the data.
+   Cost if wrong: EU law gives people the right to have their data erased; a store or a user could object.
 
 ## Risks
 
