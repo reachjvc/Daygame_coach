@@ -106,6 +106,9 @@ Android first: his phone is Android, and the build tools are on his PC.
    link that works without the app, entered in the Play data-safety form). Today the site has no way to delete an
    account. Build: a "Delete account" button in You (website and app alike), which removes the account and all its
    rows, plus a web page for the store link. Tested on the test database only; never run on a real account by Claude.
+   Found 2026-12-11 (test-database schema): all 98 tables link back to the account with delete-together links
+   (the life plan's through its plan), so removing the login removes every row; only error reports stay, without a
+   name. A test will prove it table by table. Open: a paying user's Stripe subscription would keep charging (Q6).
 5. **Before testers** (Claude). B1 (quit answers saved to the account) from the quit plan; Time Log batches 1-4 from
    `Plans/time-log-fixes.md`; the Time Log page stored for offline (today only the site's `public/sw.js` stores it).
 6. **Notifications when closed** (Claude, after his Firebase step H3). The phone's own notification service next to
@@ -152,6 +155,12 @@ dashboard, you can make placeholders. q5, if they install, they have to make an 
   live, then the tile moves to it (one line in `components/navTabs.ts`).
 - Q5 first screen: an account first. Built: in the app the front page goes to sign-up (or Home when signed in),
   and every page but sign-up, log in and privacy asks for one. This makes step 5b (delete account) required.
+
+## Open questions
+
+6. **Q6. Delete account while paying.** Recommend: deleting the account also cancels the Stripe subscription that
+   same moment, no refund, and the screen says so before the last tap. Cost if wrong: a deleted user keeps being
+   charged (complaints, chargebacks), or loses days he paid for.
 
 ## Risks
 
