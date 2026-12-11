@@ -178,6 +178,7 @@ see it ... swap to alternative views ... or explicitly say 'this is a test page 
   counted". Porn, gaming and phone drop hourglasses and count days a year.
 - XP (Claude's picks): 50 door, 25 by the campfire, 10 why, 10 how much, 5 the price, 40 per finished tool. Levels
   at 100, 220, 380, 580, so the price is level 2 and the 12 open tools end on level 5. Gear changes per level.
+  Since 11 Dec the level-up banner says only "LEVEL N", no gear words (your ask); the look still changes.
 - Menu: the treasure map. Five places, tap one, he walks there, its tools appear; "Show as a list" under it. Beliefs
   stays at the bottom with a "Start here" glow until the first tool is finished (his question top or bottom:
   Claude kept bottom, any place can be tapped first).
