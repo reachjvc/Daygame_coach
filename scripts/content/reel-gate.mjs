@@ -66,12 +66,19 @@ if (isAsset) {
 const media = pairs.filter(([k]) => MEDIA.test(k));
 // An update that sends only the page text still shows media published earlier: when the page names a media file,
 // it is judged as a media page (checks.json, red box, change list, notes ledger), not waved through.
+const MAX_PAGE = 2 * 1024 * 1024;   // a bigger page is refused (the box search is slow on huge pages, and a timeout would let it through)
 const pageText = (() => {
   if (isAsset || !t.file_path) return "";
-  try { return fs.readFileSync(path.resolve(cwd, t.file_path), "utf8"); } catch { return ""; }
+  try {
+    const p = path.resolve(cwd, t.file_path);
+    if (fs.statSync(p).size > MAX_PAGE) crash(new Error("the page is bigger than 2 MB"));
+    return fs.readFileSync(p, "utf8");
+  } catch (e) { if (/bigger than 2 MB/.test(String(e?.message))) throw e; return ""; }
 })();
 const namedMedia = [...pageText.matchAll(/(?:src|href|poster|data-src)=["']([^"']+?\.(?:mp4|mov|webm|mp3|wav|ogg|m4a))(?:[?#][^"']*)?["']/gi)].map((m) => m[1]);
-const htmlOnly = !media.length && namedMedia.length > 0;
+const sentKeys = new Set(media.map(([k]) => k));
+const namedOnly = namedMedia.map((k) => k.replace(/^\.?\//, "")).filter((k) => !sentKeys.has(k));   // shown on the page, not sent now
+const htmlOnly = namedOnly.length > 0;
 if (!media.length && !htmlOnly) process.exit(0);
 
 const block = (msg) => {
@@ -121,8 +128,8 @@ const sha1 = (p) => crypto.createHash("sha1").update(fs.readFileSync(p)).digest(
 const bad = [];
 let newVideo = false;
 if (htmlOnly) {
-  for (const k of namedMedia) {
-    const r = c.media?.[k.replace(/^\.?\//, "")];
+  for (const k of namedOnly) {
+    const r = c.media?.[k];
     if (!r) { bad.push(`${k}: named on the page but not in checks.json`); continue; }
     if (r.status === "exempt") { const ex = box("exempt"); if (ex === null || !ex.includes(path.basename(k))) bad.push(`${k}: exempt, but the page does not name it in its data-gate="exempt" box`); continue; }
     if (VIDEO.test(k)) newVideo = true;

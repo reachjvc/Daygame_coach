@@ -213,4 +213,16 @@ describe("reel gate", () => {
     html(vk(GOOD_PAGE))
     expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/open fault not shown/)
   })
+
+  it("refuses a page that shows a video the checks never saw, even when other media is sent with it", () => {
+    passing()
+    html(GOOD_PAGE + '<video src="v/evil.mp4"></video>')
+    checks({ pass: true, piece: join(page, "piece.md"), open_faults: [], media: { "v/new.mp4": { status: "pass", sha1: sha1("new reel") } } })
+    expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/evil\.mp4: named on the page but not in checks\.json/)
+  })
+
+  it("refuses a page bigger than 2 MB", () => {
+    html("<p>" + "x".repeat(2 * 1024 * 1024 + 10) + "</p>")
+    expect(publish([{ path: "v/new.mp4" }]).status).toBe(2)
+  })
 })
