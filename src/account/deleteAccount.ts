@@ -1,5 +1,5 @@
 import { createAdminSupabaseClient } from "@/src/db/supabase"
-import { getActiveSubscriptionPurchase } from "@/src/db/settingsRepo"
+import { getAllSubscriptionIds } from "@/src/db/settingsRepo"
 import { cancelSubscriptionNow } from "@/src/settings/settingsService"
 
 export { DELETE_CONFIRM_WORD } from "./confirmWord"
@@ -17,13 +17,13 @@ export { DELETE_CONFIRM_WORD } from "./confirmWord"
  * table from the database's own catalog, so a new table is covered the day it
  * is made. Only crash reports stay, with the name cleared.
  *
- * ORDER. A running subscription is ended first. If that fails, nothing is
- * deleted: a deleted person must never go on being charged.
+ * ORDER. Every subscription on the person's purchases is ended first (one a
+ * Stripe already ended is skipped). If that fails, nothing is deleted: a
+ * deleted person must never go on being charged.
  */
 export async function deleteAccount(userId: string): Promise<void> {
-  const purchase = await getActiveSubscriptionPurchase(userId)
-  if (purchase?.stripe_subscription_id) {
-    await cancelSubscriptionNow(userId, purchase.stripe_subscription_id)
+  for (const subscriptionId of await getAllSubscriptionIds(userId)) {
+    await cancelSubscriptionNow(subscriptionId)
   }
   const { error } = await createAdminSupabaseClient().auth.admin.deleteUser(userId)
   if (error) throw new Error(`Could not delete the account: ${error.message}`)

@@ -26,12 +26,12 @@ export function appGateApplies(userAgent: string | null): boolean {
 }
 
 /**
- * Pages the app opens signed in or not: sign-up, log in and their steps, and
- * privacy. The proxy skips the sign-in check for them, so they still open when
+ * Pages the app opens signed in or not: sign-up, log in and their steps,
+ * privacy, and how to delete your account (linked from privacy). The proxy skips the sign-in check for them, so they still open when
  * the sign-in service cannot be reached (else "log in again" would loop).
  */
 export function appOpenToAll(pathname: string): boolean {
-  return isUnder(pathname, "/auth") || isUnder(pathname, "/privacy")
+  return isUnder(pathname, "/auth") || isUnder(pathname, "/privacy") || isUnder(pathname, "/delete-account")
 }
 
 /** Where the app should go instead of `pathname`, or null to show it. Only for requests from the app. */

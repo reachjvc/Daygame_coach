@@ -27,8 +27,8 @@ describe("the phone app's account gate", () => {
     expect(appGate(ROUTES.quitBeliefs, false)).toBe(APP_SIGN_UP)
   })
 
-  it("lets a signed-out user reach sign-up, log in and the privacy page", () => {
-    for (const page of [APP_SIGN_UP, "/auth/login", "/auth/forgot-password", "/privacy"]) {
+  it("lets a signed-out user reach sign-up, log in, privacy and how to delete", () => {
+    for (const page of [APP_SIGN_UP, "/auth/login", "/auth/forgot-password", "/privacy", "/delete-account"]) {
       expect(appGate(page, false)).toBeNull()
     }
   })

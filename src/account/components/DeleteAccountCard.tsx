@@ -30,8 +30,6 @@ export function DeleteAccountCard({ paying }: { paying: boolean }) {
   async function remove() {
     setBusy(true)
     setError(null)
-    // While still signed in: stop this phone's notifications and remove its address.
-    await forgetThisDevice().catch(() => undefined)
     let res: Response
     try {
       res = await fetch("/api/account/delete", {
@@ -50,6 +48,9 @@ export function DeleteAccountCard({ paying }: { paying: boolean }) {
       setError(body?.error ?? "Your account could not be deleted. Try again.")
       return
     }
+    // Only now, once the account is gone: a failed delete must leave notifications on.
+    // The server rows went with the account; this stops the browser's own subscription.
+    await forgetThisDevice().catch(() => undefined)
     await forgetOfflineCopies({ deviceForgotten: true }).catch(() => undefined)
     try {
       window.localStorage.clear()

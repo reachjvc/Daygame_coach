@@ -248,8 +248,10 @@ export async function getSubscriptionDetails(
 }
 
 /**
- * A purchase row is not proof the subscription is his: `purchases` lets a
- * signed-in user insert his own row with any `stripe_subscription_id`. Before
+ * Before changing a subscription the person keeps using, check it is his. (Since
+ * 20261120150000_purchases_no_client_insert.sql only the server writes
+ * `purchases`, so a forged row is no longer possible; the check stays as a
+ * second lock.) Before
  * changing a subscription at Stripe, check its customer is this user's. The
  * profile stores no Stripe customer id, so the link is the customer's email
  * against the profile email (case-insensitive). Refuses when either is missing.
@@ -303,12 +305,15 @@ export async function handleCancelSubscription(userId: string): Promise<void> {
  * END A SUBSCRIPTION NOW, for an account being deleted (Plans/app.md, step 5b
  * and Q6). Unlike `handleCancelSubscription` (which keeps access to the end of
  * the paid period), there is no account left to keep access with, so billing
- * stops at once; no refund. Checks first that the subscription is this user's
- * (`assertSubscriptionIsUsers`): a purchase row alone is not proof. A
- * subscription Stripe already ended is left alone.
+ * stops at once; no refund. A subscription Stripe already ended is left alone.
+ *
+ * NO EMAIL MATCH HERE, on purpose. The id comes from the person's own
+ * `purchases` row, which only the server writes (20261120150000), so it is
+ * theirs. The email match `assertSubscriptionIsUsers` does would refuse a
+ * payer who changed his email, and he could then never delete his account:
+ * the stores reject that, and he would go on being charged.
  */
-export async function cancelSubscriptionNow(userId: string, subscriptionId: string): Promise<void> {
-  await assertSubscriptionIsUsers(userId, subscriptionId)
+export async function cancelSubscriptionNow(subscriptionId: string): Promise<void> {
   try {
     const stripe = getStripe()
     const subscription = await stripe.subscriptions.retrieve(subscriptionId)
