@@ -21,7 +21,8 @@ Linked from `docs/tech.md`. Lines with a date in quotes are his; lines marked (C
 
 ## Claude Code setup (`.claude/settings.json`)
 On session start `scripts/ci/sync-checkout.sh` and `scripts/ci/main-status.mjs` (red workflows on main); before an Artifact
-publish `scripts/content/reel-gate.mjs`. Denied: `.env*`, `git reset --hard`, `git clean`, force push, `supabase db reset`.
+publish `scripts/content/reel-gate.mjs` (content pages only; a page with clips that is not content carries
+`<meta name="not-content">` and names each clip's source in `media-sources.json`). Denied: `.env*`, `git reset --hard`, `git clean`, force push, `supabase db reset`.
 
 ## Traps that cost real time before (Claude)
 - Vercel's deploy limit: about 60 pushes a day gave "retry in 24 hours". Batch commits. If it returns, `vercel ls daygame-coach`:

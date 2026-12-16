@@ -15,6 +15,12 @@
 //     <page>/open-faults.json; checks.json names the piece file, and every note in it has a status. (The change list
 //     and notes ledger on the page were dropped 11 Dec 2026: he does not want lists of what Claude did on his page.)
 //  A VerKit page is read through its newest version (the one he sees first).
+// Not content (his ask, 16 Dec 2026: "so it doesnt block other work where it is not applicable"): a page outside the content
+// folders, not marked content-piece, that carries <meta name="not-content" content="<what it is>">, passes without content
+// checks when <page folder>/media-sources.json names, for every sound or video file it sends or shows, the source it was cut
+// from ({"<published path>": {"src": <absolute path>, "t0": s, "t1": s}}): the source exists under a non-content source
+// folder (coach-video downloads, his field recordings; SOURCE_ROOTS) and each file sent is as long as t1 - t0. A reel is
+// edited from many pieces, so it cannot show one such source; a page marked both ways is judged as content.
 // Other pages without sound or video and server-side copies of already published files pass. An asset upload of media, an update that
 // sends only page text naming media, and an "old" exemption with no earlier passing check are all judged (6 Dec 2026, attack round 8).
 // Any crash or unreadable input refuses the page (exit 2).
@@ -23,6 +29,7 @@ import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import zlib from "node:zlib";
+import { spawnSync } from "node:child_process";
 
 // A crash must refuse the page: Claude Code blocks on exit 2 only, and an uncaught error exits 1 (the page goes through).
 const crash = (e) => { process.stderr.write(`Reel gate: the gate itself failed (${e?.message || e}); refusing the page. Tell the owner.\n`); process.exit(2); };
@@ -99,6 +106,45 @@ const inContentDir = CONTENT_DIRS.some((d) => pageDir === d || pageDir.startsWit
 const marked = /<meta[^>]+name=["']content-piece["']/i.test(pageText);
 const contentPage = !isAsset && !!t.file_path && (inContentDir || marked);
 if (!media.length && !htmlOnly && !contentPage) process.exit(0);
+
+// Not content: every sound or video file must come from a non-content source (see the top of this file).
+const notContent = /<meta[^>]+name=["']not-content["']/i.test(pageText);
+if (notContent && !contentPage && !isAsset && !inContentDir) {
+  const SOURCE_ROOTS = (process.env.REEL_GATE_SOURCE_ROOTS ??
+    [".cache/daygame-research/capture/src", "research/recordings-usb"].map((d) => path.join(os.homedir(), d)).join(path.delimiter))
+    .split(path.delimiter).filter(Boolean).map((d) => { try { return fs.realpathSync(d); } catch { return path.resolve(d); } });
+  const FFPROBE = process.env.REEL_GATE_FFPROBE || "ffprobe";
+  const refuse = (msg) => {
+    process.stderr.write(`Content gate (not-content page): ${msg}\nA page marked not-content needs <page folder>/media-sources.json: ` +
+      `{"<published path>": {"src": "<source file>", "t0": <s>, "t1": <s>}} for every sound or video file, each source under ` +
+      `${SOURCE_ROOTS.join(" or ")}. A content page drops the marker and runs the content checks instead.\n`);
+    process.exit(2);
+  };
+  let src;
+  try { src = JSON.parse(fs.readFileSync(path.join(pageDir, "media-sources.json"), "utf8")); } catch { refuse(`no readable media-sources.json in ${pageDir}`); }
+  const seconds = (p) => {
+    const r = spawnSync(FFPROBE, ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p], { encoding: "utf8" });
+    const d = parseFloat(r.stdout);
+    if (r.status !== 0 || !Number.isFinite(d)) throw new Error(`could not read the length of ${p}`);
+    return d;
+  };
+  const wrong = [];
+  for (const [k, file] of [...media, ...namedOnly.map((n) => [n, null])]) {
+    const e = src[k];
+    if (!e || typeof e.src !== "string") { wrong.push(`${k}: no source in media-sources.json`); continue; }
+    let real;
+    try { real = fs.realpathSync(e.src); } catch { wrong.push(`${k}: its source ${e.src} does not exist`); continue; }
+    if (!SOURCE_ROOTS.some((d) => real.startsWith(d + path.sep))) { wrong.push(`${k}: its source ${e.src} is not in a non-content source folder`); continue; }
+    if (file) {
+      const span = e.t1 - e.t0;
+      if (!(span > 0)) { wrong.push(`${k}: t0 and t1 are missing or out of order`); continue; }
+      const d = seconds(file);
+      if (Math.abs(d - span) > 1) wrong.push(`${k}: it is ${d.toFixed(1)} s long, but its source span is ${span.toFixed(1)} s`);
+    }
+  }
+  if (wrong.length) refuse(wrong.slice(0, 14).join("\n"));
+  process.exit(0);
+}
 
 const block = (msg) => {
   process.stderr.write(`Content gate: ${msg}\nRun python3 ~/.cache/daygame-research/content/kits/run_checks.py <page folder> ` +

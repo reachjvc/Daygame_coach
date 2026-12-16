@@ -8,7 +8,8 @@
  * as content, or carrying sound or video) unless the page folder's checks.json passes, comes
  * from the content loop's check runner, saw this exact page file, still matches each media
  * file, is the file the runner wrote (its hash is in the run log), and the page shows him
- * every excuse and every fault left in.
+ * every excuse and every fault left in. A page marked not-content passes only when every clip names
+ * its source in a coach-video or field-recording folder and is as long as its source span.
  * Each test checks one of those answers.
  */
 
@@ -24,12 +25,14 @@ const GATE = resolve(__dirname, "../../../scripts/content/reel-gate.mjs")
 let page: string
 let log: string
 let contentDirs = ""
+let sourceRoots = ""
+let ffprobe = ""
 
 const gate = (input: object) =>
   spawnSync("node", [GATE], {
     input: JSON.stringify(input),
     encoding: "utf8",
-    env: { PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: "test", REEL_GATE_LOG: log, REEL_GATE_CONTENT_DIRS: contentDirs },
+    env: { PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: "test", REEL_GATE_LOG: log, REEL_GATE_CONTENT_DIRS: contentDirs, REEL_GATE_SOURCE_ROOTS: sourceRoots, REEL_GATE_FFPROBE: ffprobe },
   })
 const publish = (files: unknown, extra: object = {}) =>
   gate({ tool_name: "Artifact", cwd: page, tool_input: { file_path: join(page, "index.html"), root: page, files, ...extra } })
@@ -52,6 +55,13 @@ beforeEach(() => {
   writeFileSync(join(page, "index.html"), "<p>x</p>")
   writeFileSync(join(page, "v", "new.mp4"), "new reel")
   writeFileSync(join(page, "v", "last.mp4"), "old reel")
+  // Not-content pages: a coach-video source folder, and a stand-in for ffprobe that prints the length in dur.txt.
+  mkdirSync(join(page, "src"))
+  writeFileSync(join(page, "src", "coach.mp4"), "coach video")
+  sourceRoots = join(page, "src")
+  ffprobe = join(page, "ffprobe.sh")
+  writeFileSync(ffprobe, `#!/bin/sh\ncat "${join(page, "dur.txt")}"\n`, { mode: 0o755 })
+  writeFileSync(join(page, "dur.txt"), "5.0")
 })
 afterEach(() => { rmSync(page, { recursive: true, force: true }); contentDirs = "" })
 
@@ -273,5 +283,60 @@ describe("reel gate", () => {
 
   it("lets harmless files (page, style, script, image) through without checks", () => {
     expect(publish([{ path: "index.html" }, { path: "app.js" }, { path: "a.png" }]).status).toBe(0)
+  })
+  describe("pages that are not content", () => {
+    const NOT_CONTENT = '<meta name="not-content" content="label check"><video src="v/new.mp4"></video>'
+    const sources = (m: object) => writeFileSync(join(page, "media-sources.json"), JSON.stringify(m))
+    const fromCoach = { src: "", t0: 10, t1: 15 }
+    beforeEach(() => { fromCoach.src = join(page, "src", "coach.mp4") })
+
+    it("lets a not-content page through when each clip names its coach-video source", () => {
+      html(NOT_CONTENT)
+      sources({ "v/new.mp4": fromCoach })
+      expect(publish([{ path: "v/new.mp4" }]).status).toBe(0)
+    })
+
+    it("refuses a not-content clip with no source", () => {
+      html(NOT_CONTENT)
+      sources({})
+      expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/v\/new\.mp4: no source/)
+    })
+
+    it("refuses a not-content page with no media-sources.json", () => {
+      html(NOT_CONTENT)
+      expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/no readable media-sources\.json/)
+    })
+
+    it("refuses a source outside the non-content source folders", () => {
+      html(NOT_CONTENT)
+      sources({ "v/new.mp4": { ...fromCoach, src: join(page, "v", "last.mp4") } })
+      expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/not in a non-content source folder/)
+    })
+
+    it("refuses a clip whose length does not match its source span", () => {
+      html(NOT_CONTENT)
+      sources({ "v/new.mp4": fromCoach })
+      writeFileSync(join(page, "dur.txt"), "30.0")
+      expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/source span is 5\.0 s/)
+    })
+
+    it("refuses a copied clip the page shows without a source", () => {
+      html('<meta name="not-content" content="label check"><video src="v/old.mp4"></video>')
+      sources({})
+      expect(publish([{ path: "style.css" }]).stderr).toMatch(/v\/old\.mp4: no source/)
+    })
+
+    it("judges a not-content page in a content folder as content", () => {
+      contentDirs = page
+      html(NOT_CONTENT)
+      sources({ "v/new.mp4": fromCoach })
+      expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/no checks\.json/)
+    })
+
+    it("judges a page marked both content-piece and not-content as content", () => {
+      html('<meta name="content-piece" content="x">' + NOT_CONTENT)
+      sources({ "v/new.mp4": fromCoach })
+      expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/no checks\.json/)
+    })
   })
 })
