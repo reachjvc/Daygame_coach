@@ -23,6 +23,15 @@ His notes are the spec. "it is dangerous if i like something, and then suddenly 
   artifact" (RV1-1); "i dont need to view ALL of my notes again ... You are welcome to ask me some things youre unsure
   about" (2026-12-03). Never send him back to an old page or a whole round.
 
+## A new round changes only what his notes asked
+- "what i dont like, is when you change a lot of stuff around, without it being obvious to me. I get some rewording to
+  match the test answers, but i feel like the entire structure of it was different, when i had made like 2 comments"
+  (16 Dec, belief test round 2). Round 8 also swapped the rating scale and every book answer, from another chat's
+  decisions, with no word on the page.
+- Everything beyond his notes (Claude's own fixes, another chat's changes, a 👍 on an option read as "use it
+  everywhere") goes in a "Changed without your note" box on top of the page, each with before/after, for his OK.
+  Nothing in that box: build only his notes.
+
 ## His words, word for word
 - Use his own words verbatim wherever he gave them. A stand-in for a missing line is only ever his own idea, never
   Claude's. Anything cut is said so, with why. (Claude, from the 3 Dec event above)
