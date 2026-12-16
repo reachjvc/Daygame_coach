@@ -26,7 +26,10 @@ His goal: "the Time Log stops getting worse without him knowing".
 
 ## What guards it (inside "E2E passed")
 - `tests/e2e/timelog-guard/`: `stories.spec.ts` (his 10 everyday tasks; Claude's list until he checks it),
-  `phone-pc-differences.spec.ts`, `reopen.spec.ts`, `audit-a1/a2/a3.spec.ts`. CI job `timelog-guard`.
+  `phone-pc-differences.spec.ts`, `reopen.spec.ts`, `audit-a1/a2/a3.spec.ts`. CI job `timelog-guard` (PC half in 3 shards).
+- The guard and the photos run only when a change reaches the Time Log, and every night (his ask 2026-12-16: "why would those
+  tests always be invoked if there was no changes to the time feature?"). `scripts/ci/timelog-affected.mjs` decides by following
+  imports from the Time Log's pages and routes. A new Time Log page or route outside its `ROUTE_DIRS`: add it there.
 - Screen photos in `tests/e2e/timelog-guard/photos/` (job `timelog-photos`; run with `bash scripts/timelog-photos.sh`).
 - Clock traps: `tests/unit/timetrack/clock-traps/`.
 - Open bugs are `test.fail` lines in those specs; delete the line when its bug is fixed.

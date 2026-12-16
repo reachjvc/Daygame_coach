@@ -7,6 +7,8 @@ Linked from `docs/tech.md`. Lines with a date in quotes are his; lines marked (C
   and waits for "CI passed" and "E2E passed". Both green: main moves to that commit and Vercel puts it live. Red: main stays.
 - GitHub refuses every other push to main, his account included.
 - Only a full run is named "E2E passed". A plain branch push is "E2E quick passed" and never stands in for it.
+- The Time Log's browser tests run only when the change reaches the Time Log (`scripts/ci/timelog-affected.mjs`; the job
+  summary says why), and every night. (Claude)
 - Before shipping: `node scripts/typecheck-ratchet.mjs` and `npm run lint:ratchet`. The pre-commit hook runs the related
   unit tests and lints staged files. The pre-push hook runs gitleaks and refuses the push if gitleaks is missing.
 - Commits keep the `Co-Authored-By` line. The old idea of dropping it (originality D11) only mattered for a private repo. (Claude)

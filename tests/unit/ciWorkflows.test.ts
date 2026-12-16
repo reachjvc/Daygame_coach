@@ -107,9 +107,13 @@ describe("the browser tests that CI actually runs", () => {
     // `github.ref == 'refs/heads/main'` is never true on a pull request, whose
     // ref is refs/pull/N/merge, and every lane would skip, green.
     expect(e2eJobs["e2e-fast"]).not.toMatch(/^ {4}if:/m)
-    // the Time Log guard and the screen photos run on every push, on every branch, like e2e-fast
-    expect(e2eJobs["timelog-guard"]).not.toMatch(/^ {4}if:/m)
-    expect(e2eJobs["timelog-photos"]).not.toMatch(/^ {4}if:/m)
+    // The Time Log guard and the screen photos run on every branch whenever the change reaches the
+    // Time Log; `changes` decides that on every run (scripts/ci/timelog-affected.mjs), with no condition of its own.
+    expect(e2eJobs["changes"]).not.toMatch(/^ {4}if:/m)
+    for (const job of ["timelog-guard", "timelog-photos"]) {
+      expect(e2eJobs[job]).toMatch(/^ {4}needs: changes$/m)
+      expect(e2eJobs[job]).toMatch(/^ {4}if: \$\{\{ needs\.changes\.outputs\.timelog == 'true' \}\}$/m)
+    }
     expect(e2eJobs["lanes"]).toMatch(
       /^ {4}if: \$\{\{ github\.event_name != 'push' \|\| github\.ref == 'refs\/heads\/main' \|\| github\.ref == 'refs\/heads\/beta' \|\| startsWith\(github\.ref, 'refs\/heads\/ship-'\) \}\}$/m,
     )
@@ -118,26 +122,49 @@ describe("the browser tests that CI actually runs", () => {
     )
   })
 
-  test("E2E passed needs the Time Log guard on every push, not only on main", () => {
+  /** The gate's shell lines that require the Time Log jobs: only an explicit "false" from `changes` skips them */
+  const timelogBlock = (gate: string) =>
+    gate.match(/^ {10}if \[ "\$TIMELOG" != false \]; then\n((?: {12}[^\n]*\n)+) {10}fi$/m)?.[1] ?? ""
+
+  test("E2E passed needs the Time Log guard on every branch whenever the change reaches the Time Log", () => {
     // The guard is outside `lanes`, which skips most branches. If the gate stopped waiting for it, or
-    // let it be skipped, a red Time Log story would reach main under a green "E2E passed".
+    // let it be skipped when the Time Log was reached, a red Time Log story would reach main under a green "E2E passed".
     const gate = e2eJobs["e2e-passed"] ?? ""
-    expect(gate).toMatch(/needs: \[e2e-fast, lanes, timelog-guard, timelog-photos\]/)
+    expect(gate).toMatch(/needs: \[changes, e2e-fast, lanes, timelog-guard, timelog-photos\]/)
     expect(gate).toContain("GUARD: ${{ needs.timelog-guard.result }}")
+    expect(gate).toContain("TIMELOG: ${{ needs.changes.outputs.timelog }}")
     // not inside the `if [ "$FULL" = true ]` branch: it is required whatever the branch
-    expect(gate).toMatch(/^ {10}\[ "\$GUARD" = success \] \|\| exit 1$/m)
-    // and the two projects are the ones it runs, each on its own runner
-    const guard = SHARDS.filter((s) => s.job === "timelog-guard").map((s) => s.lane).sort()
+    expect(timelogBlock(gate)).toMatch(/^ {12}\[ "\$GUARD" = success \] \|\| exit 1$/m)
+    // and the two projects are the ones it runs
+    const guard = [...new Set(SHARDS.filter((s) => s.job === "timelog-guard").map((s) => s.lane))].sort()
     expect(guard).toEqual(["timelog-guard-desktop", "timelog-guard-phone"])
   })
 
-  test("E2E passed needs the screen photos on every push too, and they are run by their own two projects", () => {
+  test("E2E passed needs the screen photos whenever the change reaches the Time Log, and they are run by their own two projects", () => {
     // Same reason as the guard: outside `lanes`, so only the gate makes a changed screen block main.
     const gate = e2eJobs["e2e-passed"] ?? ""
     expect(gate).toContain("PHOTOS: ${{ needs.timelog-photos.result }}")
-    expect(gate).toMatch(/^ {10}\[ "\$PHOTOS" = success \] \|\| exit 1$/m)
+    expect(timelogBlock(gate)).toMatch(/^ {12}\[ "\$PHOTOS" = success \] \|\| exit 1$/m)
     const photos = SHARDS.filter((s) => s.job === "timelog-photos").map((s) => s.lane).sort()
     expect(photos).toEqual(["timelog-photos-desktop", "timelog-photos-phone"])
+  })
+
+  test("E2E passed is red when the decision was never made", () => {
+    // A failed or skipped `changes` skips the guard and the photos; that must never read as "nothing to test".
+    const gate = e2eJobs["e2e-passed"] ?? ""
+    expect(gate).toContain("CHANGES: ${{ needs.changes.result }}")
+    expect(gate).toMatch(/^ {10}\[ "\$CHANGES" = success \] \|\| exit 1$/m)
+  })
+
+  test("the decision is made from this push's own changes, its inputs passed through env", () => {
+    const job = e2eJobs["changes"] ?? ""
+    expect(job).toContain("run: node scripts/ci/timelog-affected.mjs")
+    // the history to compare against: all commits, without old file contents
+    expect(job).toMatch(/fetch-depth: 0\n\s+filter: blob:none/)
+    for (const name of ["EVENT: ${{ github.event_name }}", "REF: ${{ github.ref }}", "BEFORE: ${{ github.event.before }}", "PR_BASE: ${{ github.event.pull_request.base.sha }}"]) {
+      expect(job).toContain(name)
+    }
+    expect(job).toContain("timelog: ${{ steps.decide.outputs.timelog }}")
   })
 
   test("every Playwright project is run by exactly one CI job", () => {
