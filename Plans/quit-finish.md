@@ -278,6 +278,11 @@ Start day 1 (record, check-in, lesson, slip count from the real day), What will 
 site keeps its cost tool (ship decision); "not yet / a break" answers still change nothing after the date screen.
 No independent review of this build (the reviewer agent hit the usage limit); only the prototype tests ran (211 and 53).
 
+**0j. Belief test, 8 screens (2026-12-16).** His ask: the 7 rating screens side by side to comment on, plus an 8th
+where users write and rate their own beliefs (Claude's draft: 4 starter buttons, up to 5, 1-5 rating, into the journal).
+Page https://claude.ai/artifact/PV2P89ugbyyeC346Frd7ZC (db `notes`, `thumbs`, keys `bs-s<n>`, `bs-s<n>-l<j>`, `bs-page`).
+Screens 1-7 are shots of round 7 (`~/.cache/daygame-research/quit-beliefs7/out`). Next: read his marks.
+
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
 - 2026-11-30, his ask: "make a page where i can look at it, as if it was both on browser and phone, swapping around.
