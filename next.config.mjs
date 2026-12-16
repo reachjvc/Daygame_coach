@@ -85,21 +85,34 @@ const nextConfig = {
    */
   devIndicators: false,
   /**
-   * THE QUIT TOOL REPLACES THE NICOTINE MENU (his ask, 2026-12-16).
+   * TOOLS FOR QUITTING (his asks, 2026-12-16).
    *
    * `/quit/nicotine` serves `public/quit-tool.html`: the whole quit flow
    * (pick what you quit, why, the price, the map of tools, the belief test),
    * a cleaned copy of the prototype he reviews. Built outside this repo by
-   * `build_public.py` (Plans/quit-finish.md, "Where things are"). The old menu
-   * and its 13 tools still answer: the tools at `/quit/nicotine/<tool>`, the
-   * menu at `/quit/nicotine?preview=1`, which is how the e2e specs open it.
+   * `build_public.py` (Plans/quit-finish.md, "Where things are").
    * `beforeFiles` runs after the proxy, so the app's sign-up gate still holds.
+   *
+   * The old menu, its 13 tools, the lab and the other addictions' pages are
+   * switched off ("the old tools should not work"): every old address lands
+   * on the new page. They can still be clicked through in the archive page
+   * named in Plans/quit-finish.md. Their code stays until the flow is rebuilt
+   * as real pages that save to the account; that job deletes it.
+   * `permanent: false` (307), so browsers do not remember the jump.
    */
+  async redirects() {
+    const to = "/quit/nicotine"
+    return [
+      { source: "/quit", destination: to, permanent: false },
+      { source: "/quit/nicotine/:rest+", destination: to, permanent: false },
+      { source: "/quit/:addiction(weed|porn|alcohol|scrolling|gambling)/:rest*", destination: to, permanent: false },
+      { source: "/quit/lab/:rest*", destination: to, permanent: false },
+      { source: "/quit/coaching", destination: to, permanent: false },
+    ]
+  },
   async rewrites() {
     return {
-      beforeFiles: [
-        { source: "/quit/nicotine", destination: "/quit-tool.html", missing: [{ type: "query", key: "preview" }] },
-      ],
+      beforeFiles: [{ source: "/quit/nicotine", destination: "/quit-tool.html" }],
     }
   },
   /**

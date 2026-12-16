@@ -1,7 +1,7 @@
 # Quit tools: finish them one by one
 
-**Status 2026-12-16:** the quit tool (the prototype flow, round 9) is live at /quit/nicotine; the 13 old tools still open
-at their own addresses. Before that (2026-12-03): 13 nicotine tools were live. None is "done" yet. Your notes up to 3 Dec are applied in a
+**Status 2026-12-16:** "Tools for quitting" (the prototype flow, round 9) is live at /quit/nicotine; every old quit
+address lands there, and the old tools live on only in the archive page. Before that (2026-12-03): 13 nicotine tools were live. None is "done" yet. Your notes up to 3 Dec are applied in a
 clickable prototype of the whole flow, "Quit Flow, Start to Finish" (see "Now"; newest: 0e, Beliefs on three screens
 with answers close to r1); nothing on the live site changed. The 28 Nov fix round still sits unshipped in
 `~/.cache/daygame-research/quit-fixes-1128`. Your next move: click through the prototype and mark it.
@@ -100,7 +100,7 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
   Then: "make it go live, as it is, it should be one simple click. Disregard the tests for it this time". Live since
   2026-12-16: round 9 of the prototype, cleaned (no review boxes, no other products' names or answers, no notes in the
   code), at /quit/nicotine. Answers stay in the visitor's browser only (breaks the data rule above until B1 is built).
-  All 8 addictions open as in the prototype; only nicotine has its own answers. The old menu: /quit/nicotine?preview=1.
+  All 8 addictions open as in the prototype; only nicotine has its own answers.
 - 2026-12-16, beliefs must fit the user (his note on the coffee belief, shown to a vape user): "these should all be
   flagged for me, so that in the future, i can make an easy choice on whether any beliefs do not really fit in the
   specific scenario, i.e. some things like that belief only works for cigarettes and roll ups etc., not for porn vape
@@ -109,6 +109,15 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
   his page with a pick per user type (fits, Claude's new words, hide or cut); Claude never hides or rewords it on its
   own. Run this check after every new belief, wording, answer or user type (`fit-check.cjs`, see 0l). The coffee
   belief: his call, hide for vape.
+- 2026-12-16, later: "it should just be called 'tools for quitting', and the old tools should not work. They should
+  only be viewable in an artifact that i can click through." Done the same night: the page, the Home door and the
+  menu row say "Tools for quitting"; /quit, the old menu (also ?preview=1), the 13 tools, the lab, coaching and the
+  other addictions' pages redirect (307) to /quit/nicotine; their browser tests are gone, one test checks the
+  redirects. The app's separate Beliefs tile left with them (the belief test is inside the flow). The old code
+  stays until the rebuild below deletes it. Also fixed: the first live copy carried his review notes in its data.
+  He asked "why are we not just automatically making it so that it saves to the database? is what we're doing
+  here what a good developer would do?" Answer: no. Next live job: rebuild the flow as real pages of the site that
+  save every answer to the account (B1), with tests, then delete the old tool code and `public/quit-tool.html`.
 
 ## Now
 
@@ -425,7 +434,8 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
 - Live quit tool (2026-12-16): `public/quit-tool.html`, served at /quit/nicotine by a rewrite in `next.config.mjs`.
   Update it: `python3 build_public.py` in `~/.cache/daygame-research/quit-tool-live/` (reads the prototype's built page,
   `quit-beliefs9/out/index.html`; prints LEFT: with any private name still in it), copy `out/quit-tool.html` to
-  `public/`, ship. Checks: `node walk2.cjs` (door to the last belief screen, phone and computer).
+  `public/`, ship. Checks: `node walk2.cjs` (door to the last belief screen, phone and computer). The build blanks the
+  prototype's `review` data (his notes per screen) since 2026-12-16. Stopgap until the rebuild (see 2026-12-16 above).
 - Quit tools archive (2026-12-16, his ask before the belief tool takes /quit/nicotine): the live menu and all 13 tools,
   clickable, frozen at 854703fa, https://claude.ai/artifact/2YSQccLoWSTC7Z53hTjVTV. Source and rebuild steps:
   `~/.cache/daygame-research/quit-archive-2026-12-16/build/` (build.mjs, test.cjs).

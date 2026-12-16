@@ -45,21 +45,20 @@ test.describe("front page, signed out", { tag: ["@phone"] }, () => {
 })
 
 test.describe("Home, signed in", { tag: ["@phone"] }, () => {
-  test("on the website the Dating tile shows and the app-only Quit and Beliefs tiles do not", async ({ page }) => {
+  test("on the website the Dating tile shows and the app-only Quit tile does not", async ({ page }) => {
     await page.goto(ROUTES.dashboard)
     await expect(page.getByTestId("home-tile-dating")).toBeVisible()
     await expect(page.getByTestId("home-tile-quit-nicotine")).toBeHidden()
-    await expect(page.getByTestId("home-tile-beliefs")).toBeHidden()
   })
 
   test.describe("in the app", () => {
     test.use({ userAgent: APP_UA })
 
-    test("only the core tiles show: quit, beliefs, Time Log (his Q4)", async ({ page }) => {
+    test("only the core tiles show: Tools for quitting and Time Log (his Q4; beliefs moved inside the quit tools 2026-12-16)", async ({ page }) => {
       await page.goto(ROUTES.dashboard)
       const tiles = page.getByTestId("home-tiles").locator("a:visible")
-      await expect(tiles).toHaveCount(3)
-      for (const id of ["quit-nicotine", "beliefs", "time"]) {
+      await expect(tiles).toHaveCount(2)
+      for (const id of ["quit-nicotine", "time"]) {
         await expect(page.getByTestId(`home-tile-${id}`)).toBeVisible()
       }
     })

@@ -15,7 +15,6 @@ interface HomePageProps {
   isLoggedIn?: boolean
 }
 
-const QUIT_DOOR = "/quit"
 const SIGN_UP = "/auth/sign-up"
 const LOG_IN = "/auth/login"
 
@@ -33,8 +32,8 @@ const DOORS: { id: string; title: string; text: string; button: string; href: st
     id: "quit",
     title: "Quit",
     text: "Free tools for the hard moments of quitting, and a private record of every try.",
-    button: "Quit something",
-    href: QUIT_DOOR,
+    button: "Tools for quitting",
+    href: ROUTES.quitNicotine,
     icon: Unlink,
   },
   {

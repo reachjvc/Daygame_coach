@@ -17,12 +17,12 @@ test.describe("backstage", () => {
     await page.getByTestId("tools-backstage").click()
     await expect(page).toHaveURL(new RegExp(`${ROUTES.backstage}$`))
     await expect(page.getByTestId("backstage-page")).toBeVisible()
-    for (const id of ["plan-new", "plan-sandbox", "quit-lab", "ai-usage"]) await expect(page.getByTestId(`backstage-link-${id}`)).toBeVisible()
+    for (const id of ["plan-new", "plan-sandbox", "ai-usage"]) await expect(page.getByTestId(`backstage-link-${id}`)).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
     await page.screenshot({ path: test.info().outputPath("backstage-390.png"), fullPage: true })
 
-    await page.getByTestId("backstage-link-quit-lab").click()
-    await expect(page).toHaveURL(/\/quit\/lab\?preview=1/, { timeout: 60_000 })
+    await page.getByTestId("backstage-link-plan-new").click()
+    await expect(page).toHaveURL(new RegExp(`${ROUTES.planNew}$`), { timeout: 60_000 })
     await expect(page.getByRole("heading").first()).toBeVisible()
 
     await page.goto(ROUTES.settings)
