@@ -293,6 +293,12 @@ every other belief list follows (the book session re-matches the book); "I like 
 use moderately." on Harmless; every rating is the 5-stop slider (his 👍 on scale option 4, round 7 page). His round-7
 "recheck: no" = no "how much now?" after answers; "habit" = already two beliefs. Next: read his marks.
 
+**0k. The belief book (book chat, private `~/research/quit-round6/`).** The nicotine answers as a book in script view,
+phone/browser frame. v6 (16 Dec morning) https://claude.ai/artifact/J4348Hx4xqzPrkeAsnmBY8; v7 (16 Dec evening, every
+belief in round 8's exact words) https://claude.ai/artifact/VwUrdXBQ7tc5U97NNRbRNQ (db `hl`, `choice`): 11 new answers
+and 2 new lines wait for his OK, 2 answers taken out. Answers `~/research/quit-round6/s1/book/answers-r8.json` (the tool
+reads the same file); build `~/.cache/daygame-research/quit-copy/beliefs/tool/book7/build7.py`. Next: read his marks.
+
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
 - 2026-11-30, his ask: "make a page where i can look at it, as if it was both on browser and phone, swapping around.
