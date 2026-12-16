@@ -288,7 +288,10 @@ his rewordings; no "Why beliefs matter", no "Something else" box, no starter but
 real in the prototype. The book opens with a picture of the answers: 5 options built (wall, bars, web, bubbles,
 piles; Claude's pick: wall). Page "Belief test, round 2" https://claude.ai/artifact/JfDwuSY6umQYkTnKAoh2CN (round 1
 as a tab, his round-1 notes copied in; db `notes`, `thumbs`, keys `b2-*`). Waits for his OK: "Quitting will be too
-hard" (his 11 Dec pick) left the test with his rewording. Next: read his marks.
+hard" (his 11 Dec pick) left the test with his rewording. His yes (16 Dec, same evening): round 8 is the master list
+every other belief list follows (the book session re-matches the book); "I like it." on Fun and company and "I want to
+use moderately." on Harmless; every rating is the 5-stop slider (his 👍 on scale option 4, round 7 page). His round-7
+"recheck: no" = no "how much now?" after answers; "habit" = already two beliefs. Next: read his marks.
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
