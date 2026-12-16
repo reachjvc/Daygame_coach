@@ -27,6 +27,7 @@ describe("R2: the part of every address", () => {
     [ROUTES.liveWorkout, "life"],
     [ROUTES.time, "life"],
     [ROUTES.audit, "life"],
+    [ROUTES.procrastination, "life"],
     [ROUTES.trackingDaily, "life"],
     [ROUTES.quitVice, "quit"],
     [`${ROUTES.quitVice}/anything`, "quit"],

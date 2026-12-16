@@ -39,6 +39,7 @@ const MAP: readonly (readonly [string, Facet])[] = [
   [ROUTES.training, "life"],
   [ROUTES.time, "life"],
   [ROUTES.audit, "life"],
+  [ROUTES.procrastination, "life"],
   [ROUTES.dating, "dating"],
   [ROUTES.datingTools, "dating"],
   [ROUTES.scenarios, "dating"],

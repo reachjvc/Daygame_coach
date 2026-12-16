@@ -32,6 +32,8 @@ export const ROUTES = {
   time: "/time",
   /** The time & energy audit (Plans/energy-audit.md, D-NAME). Took Thoughts' place in the More sheet. */
   audit: "/audit",
+  /** Procrastination exploration: mark each time you want to stop working, with a reason (2026-12-16). */
+  procrastination: "/procrastination",
   coach: "/coach",
   articles: "/articles",
   innerGame: "/inner-game",

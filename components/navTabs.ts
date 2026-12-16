@@ -1,4 +1,4 @@
-import { LayoutDashboard, Dumbbell, Swords, HelpCircle, Timer, ScrollText, BatteryCharging, Brain, Box, CigaretteOff, Footprints, Grid2x2, Heart, MessageSquareQuote, NotebookPen, UserRound, type LucideIcon } from "lucide-react"
+import { LayoutDashboard, Dumbbell, Swords, HelpCircle, Timer, ScrollText, BatteryCharging, Brain, Box, CigaretteOff, Footprints, Grid2x2, Heart, Hourglass, MessageSquareQuote, NotebookPen, UserRound, type LucideIcon } from "lucide-react"
 import { ROUTES, isUnder } from "@/src/shared/routes"
 
 /**
@@ -117,6 +117,7 @@ export const TAB_ROUTES: string[] = [
   ROUTES.scenarios,
   ROUTES.time,
   ROUTES.audit,
+  ROUTES.procrastination,
   ROUTES.coach,
   ROUTES.innerGame,
 ]
@@ -165,13 +166,15 @@ export interface Tool {
  * keeps the same order inside each group.
  *
  * Icons: each one already means this tool in the navigation or in
- * `src/shared/iconRoles.ts`, except `Box` (the Black Box) and `Grid2x2` (All
- * tools), which nothing else in the app uses.
+ * `src/shared/iconRoles.ts`, except `Box` (the Black Box), `Grid2x2` (All
+ * tools) and `Hourglass` (Procrastination exploration), which nothing else in
+ * the app uses.
  */
 export const TOOLS: readonly Tool[] = [
   { id: "training", label: "Training", short: "Training", icon: Dumbbell, href: ROUTES.training, group: "life", access: "open", tile: true },
   { id: "time", label: "Time Log", short: "Time Log", icon: Timer, href: ROUTES.time, group: "life", access: "open", tile: true },
   { id: "audit", label: "Time & energy audit", short: "Audit", icon: BatteryCharging, href: ROUTES.audit, group: "life", access: "open", tile: true },
+  { id: "procrastination", label: "Procrastination exploration", short: "Procrastination", icon: Hourglass, href: ROUTES.procrastination, group: "life", access: "open", tile: false },
   { id: "daily", label: "Daily reflection", short: "Reflect", icon: NotebookPen, href: ROUTES.trackingDaily, group: "life", access: "open", tile: false },
   { id: "black-box", label: "Black Box", short: "Black Box", icon: Box, href: ROUTES.quitVice, group: "quit", access: "open", tile: true },
   // The quit tools went live 2026-11-19 (Plans/quit-finish.md) but had no row here; added 2026-11-20.

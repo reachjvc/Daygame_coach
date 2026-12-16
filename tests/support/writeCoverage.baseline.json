@@ -72,6 +72,8 @@
   "src/db/notificationsRepo.ts:removeDevice": "mentioned",
   "src/db/notificationsRepo.ts:setDeviceEnabled": "mentioned",
   "src/db/notificationsRepo.ts:setDeviceTimer": "asserted",
+  "src/db/procrastinationRepo.ts:addMark": "asserted",
+  "src/db/procrastinationRepo.ts:deleteMark": "asserted",
   "src/db/profilesRepo.ts:updateProfile": "mentioned",
   "src/db/profilesRepo.ts:updateUserProgress": "unasserted",
   "src/db/programDraftRepo.ts:createDraft": "asserted",
