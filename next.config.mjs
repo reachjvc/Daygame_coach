@@ -2,6 +2,7 @@
 // This file runs in Node at build time, not in a browser, so `process` is real
 // here. Declared explicitly because the lint config assumes a browser by default.
 import { buildId } from "./scripts/build-id.mjs"
+import { STATIC_PAGES } from "./src/shared/staticPages.mjs"
 
 /**
  * SELF-HOSTED BUILDS ONLY, so Vercel's build stays exactly as it is while it is
@@ -112,7 +113,7 @@ const nextConfig = {
   },
   async rewrites() {
     return {
-      beforeFiles: [{ source: "/quit/nicotine", destination: "/quit-tool.html" }],
+      beforeFiles: Object.entries(STATIC_PAGES).map(([source, destination]) => ({ source, destination })),
     }
   },
   /**

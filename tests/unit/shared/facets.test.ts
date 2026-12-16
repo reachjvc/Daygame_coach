@@ -32,7 +32,7 @@ describe("R2: the part of every address", () => {
     [ROUTES.quitVice, "quit"],
     [`${ROUTES.quitVice}/anything`, "quit"],
     ["/quit", "quit"],
-    ["/quit/coaching", "quit"],
+    ["/quit/nicotine", "quit"],
     ["/dating", "dating"],
     [ROUTES.scenarios, "dating"],
     [ROUTES.coach, "dating"],

@@ -47,12 +47,6 @@ export const NOT_SWEPT: Record<string, string> = {
   "/plan/new/role-models":
     "under the same copy-space gate as /plan/new, so it answers 404 to this account by design; " +
     "plan-new-sequence.spec.ts opens it on an account that has a copy space",
-  "/quit/coaching":
-    "answers 404 in a production build without ?preview=1 (previewAllowed), and CI sweeps a production build; " +
-    "tests/e2e/quit/privacy-coaching.spec.ts opens it with the flag",
-  "/quit/lab":
-    "the owner's hidden review lab: answers 404 without ?preview=1 by design; " +
-    "tests/e2e/quit/lab.spec.ts opens it with the flag and checks the 404 without it",
 }
 
 /**

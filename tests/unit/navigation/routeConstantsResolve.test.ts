@@ -3,6 +3,7 @@ import { describe, it, expect } from "vitest"
 import { existsSync, readdirSync } from "fs"
 import { join } from "path"
 import * as routes from "@/src/shared/routes"
+import { STATIC_PAGES } from "@/src/shared/staticPages.mjs"
 
 /**
  * A NAMED ROUTE CONSTANT READS AS "BUILT" WHEN IT IS NOT.
@@ -43,6 +44,9 @@ function servesHere(dir: string): boolean {
  * never appears in the address.
  */
 function isServed(path: string): boolean {
+  // An address served by a file in public/ (src/shared/staticPages.mjs) counts when that file exists.
+  const file = (STATIC_PAGES as Record<string, string>)[`/${path}`]
+  if (file !== undefined && existsSync(join("public", file))) return true
   return reaches(APP, path.split("/").filter(Boolean))
 }
 

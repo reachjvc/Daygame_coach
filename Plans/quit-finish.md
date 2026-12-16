@@ -113,8 +113,11 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
   only be viewable in an artifact that i can click through." Done the same night: the page, the Home door and the
   menu row say "Tools for quitting"; /quit, the old menu (also ?preview=1), the 13 tools, the lab, coaching and the
   other addictions' pages redirect (307) to /quit/nicotine; their browser tests are gone, one test checks the
-  redirects. The app's separate Beliefs tile left with them (the belief test is inside the flow). The old code
-  stays until the rebuild below deletes it. Also fixed: the first live copy carried his review notes in its data.
+  redirects. The app's separate Beliefs tile left with them (the belief test is inside the flow). The old pages
+  (`app/quit`) and the lab (`src/quit/lab`) are deleted; the old tools' parts in `src/quit/tools` and
+  `src/quit/components` stay until the rebuild below deletes them. Addresses served by a file in `public/` are listed
+  in `src/shared/staticPages.mjs`. Known flaw of the stopgap page: the back and restart buttons and one link are
+  40px tall, under the 44px phone minimum; the rebuild fixes it. Also fixed: the first live copy carried his review notes in its data.
   He asked "why are we not just automatically making it so that it saves to the database? is what we're doing
   here what a good developer would do?" Answer: no. Next live job: rebuild the flow as real pages of the site that
   save every answer to the account (B1), with tests, then delete the old tool code and `public/quit-tool.html`.

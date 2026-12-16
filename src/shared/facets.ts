@@ -26,7 +26,7 @@ export const FACET_LABEL: Record<Exclude<Facet, "brand">, string> = {
   dating: "Dating",
 }
 
-/** The quit tools' front page is not in `ROUTES`: it lives with those tools, `app/quit`. */
+/** Everything under `/quit` is quit: "Tools for quitting" (`ROUTES.quitNicotine`) and the old addresses that redirect to it. */
 const QUIT_DOOR = "/quit"
 
 /** Order matters: the exceptions (quit-vice under plan, daily under tracking) come first. */

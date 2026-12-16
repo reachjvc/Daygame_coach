@@ -3,7 +3,7 @@ import path from "node:path"
 import ts from "typescript"
 import { describe, expect, it } from "vitest"
 
-const ROOTS = ["src/quit", "app/quit", "app/privacy"]
+const ROOTS = ["src/quit", "app/privacy"]
 const PROPS = ["aria-label", "placeholder", "title", "alt"]
 
 function tsxFiles(dir: string): string[] {

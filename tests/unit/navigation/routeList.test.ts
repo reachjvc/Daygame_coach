@@ -23,6 +23,7 @@ import * as path from "path"
 import { ROUTES } from "../../../src/shared/routes"
 import { QUIT_VICE_ARCHIVE } from "../../../app/test/archive/quit-vice/routes"
 import { code, productRoutes, writesPath } from "../../support/appRoutes"
+import { STATIC_PAGES } from "../../../src/shared/staticPages.mjs"
 
 const root = path.resolve(__dirname, "../../..")
 const ROUTE_LIST = path.join(root, "src/shared/routes.ts")
@@ -76,7 +77,12 @@ describe("the route list", () => {
           .join("/")}$`,
       )
     const served = productRoutes().map((r) => pattern(r.route))
-    const missing = ADDRESSES.filter(([, address]) => !served.some((re) => re.test(address))).map(([name]) => `ROUTES.${name}`)
+    // An address served by a file in public/ (src/shared/staticPages.mjs) counts when that file exists.
+    const isStatic = (address: string) => {
+      const file = (STATIC_PAGES as Record<string, string>)[address]
+      return file !== undefined && fs.existsSync(path.join("public", file))
+    }
+    const missing = ADDRESSES.filter(([, address]) => !isStatic(address) && !served.some((re) => re.test(address))).map(([name]) => `ROUTES.${name}`)
     expect(missing).toEqual([])
   })
 

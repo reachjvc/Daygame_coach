@@ -1,24 +1,12 @@
-import { existsSync, readFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { addictionFromParam, catchText, formatUsd, priceText, stepsText, yearlyCost } from "@/src/quit/coaching"
 import { getAddiction } from "@/src/quit/data"
-import { canBuy } from "@/src/quit/offer"
-import { isAddictionId } from "@/src/quit/menu"
 import { visibleItems, privacyDoc } from "@/src/quit/privacyText"
-import { QUIT_ADDICTION_IDS } from "@/src/quit/types"
 
 afterEach(() => vi.resetModules())
 
 describe("offer and page rules", () => {
-  it("no payment link: no buy button, and the page source only links Stripe through canBuy", () => {
-    expect(canBuy()).toBe(false)
-    const page = readFileSync("app/quit/coaching/page.tsx", "utf8")
-    expect(page).toContain("canBuy() ?")
-  })
-  it("donation line shows only when non-null (page guards it)", () => {
-    const page = readFileSync("app/quit/coaching/page.tsx", "utf8")
-    expect(page).toContain("offer.donationLine !== null &&")
-  })
   it("formats price from the offer and fills the days", () => {
     expect(priceText()).toBe("$200")
     expect(stepsText()[1]).toContain("30 days")
@@ -50,11 +38,6 @@ describe("catch paragraph", () => {
 })
 
 describe("route", () => {
-  it("coaching is a static segment and not an addiction id", () => {
-    expect(existsSync("app/quit/coaching/page.tsx")).toBe(true)
-    expect(isAddictionId("coaching")).toBe(false)
-    expect(QUIT_ADDICTION_IDS as readonly string[]).not.toContain("coaching")
-  })
   it("?a= falls back to nicotine", () => {
     expect(addictionFromParam(undefined)).toBe("nicotine")
     expect(addictionFromParam("coaching")).toBe("nicotine")
