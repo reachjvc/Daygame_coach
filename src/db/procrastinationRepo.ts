@@ -38,6 +38,12 @@ function toMark(r: MarkRow): ProcrastinationMark {
   }
 }
 
+/** At most `max` characters, never splitting an emoji in half (which the database would refuse). */
+function cut(text: string, max: number): string {
+  const chars = Array.from(text)
+  return chars.length <= max ? text : chars.slice(0, max).join("")
+}
+
 /** Every mark of this person. Paged by id, so more than 1,000 are not cut off. */
 export async function readMarks(userId: string): Promise<ProcrastinationMark[]> {
   const supabase = await createServerSupabaseClient()
@@ -63,8 +69,8 @@ export async function addMark(
       user_id: userId,
       reason: input.reason,
       time_entry_id: input.task?.entryId ?? null,
-      task: input.task ? input.task.description.slice(0, 2000) : null,
-      project: input.task?.project ? input.task.project.slice(0, 200) : null,
+      task: input.task ? cut(input.task.description, 2000) : null,
+      project: input.task?.project ? cut(input.task.project, 200) : null,
     })
     .select(COLUMNS)
     .single()

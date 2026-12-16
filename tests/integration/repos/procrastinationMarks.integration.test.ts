@@ -43,6 +43,15 @@ describe("procrastination marks", () => {
     expect((await readMarks(a.id)).map((m) => m.id)).toEqual([keep])
   })
 
+  it("a very long task with an emoji at the cut is still saved, shortened to 2000 characters", async () => {
+    const a = await newUser("procrastination-long-task")
+    actAs(a)
+    const description = "a".repeat(1999) + "😀" + "b".repeat(50)
+    const saved = await addMark(a.id, { id: randomUUID(), reason: "Phone", task: { ...task, description } })
+    expect(Array.from(saved.task!.description)).toHaveLength(2000)
+    expect(saved.task!.description.endsWith("😀")).toBe(true)
+  })
+
   it("the database refuses an empty reason", async () => {
     const a = await newUser("procrastination-empty")
     actAs(a)

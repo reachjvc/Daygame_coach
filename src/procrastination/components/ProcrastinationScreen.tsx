@@ -14,6 +14,11 @@ import { cleanReason, dayIn, newestFirst, REASON_MAX, tallyReasons, type Procras
 
 /** How many of the latest marks the list under the reasons shows */
 const RECENT = 20
+/** Waits before sending a mark again when no answer came back (it may have been saved: the same id saves once) */
+const RETRY_AFTER_MS = [1_000, 3_000]
+
+/** No answer from the server at all (no signal, the answer lost on the way) */
+class NoAnswer extends Error {}
 
 type Shown = ProcrastinationMark & { pending?: boolean }
 
@@ -37,11 +42,16 @@ export function ProcrastinationScreen({ account }: { account: string }) {
 
   const call = useCallback(
     async (url: string, init?: RequestInit) => {
-      const res = await fetch(url, {
-        ...init,
-        headers: { ...(init?.body ? { "Content-Type": "application/json" } : {}), [PAGE_ACCOUNT_HEADER]: account },
-        cache: "no-store",
-      })
+      let res: Response
+      try {
+        res = await fetch(url, {
+          ...init,
+          headers: { ...(init?.body ? { "Content-Type": "application/json" } : {}), [PAGE_ACCOUNT_HEADER]: account },
+          cache: "no-store",
+        })
+      } catch {
+        throw new NoAnswer("No connection")
+      }
       const body = (await res.json().catch(() => ({}))) as Record<string, unknown>
       if (!res.ok) throw new Error(typeof body.error === "string" ? body.error : "Something went wrong")
       return body
@@ -63,18 +73,35 @@ export function ProcrastinationScreen({ account }: { account: string }) {
     void load()
   }, [load])
 
-  async function mark(rawReason: string) {
+  // "Today" moves on at midnight even while the page stays open
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const tick = setInterval(() => setNow(new Date()), 60_000)
+    return () => clearInterval(tick)
+  }, [])
+
+  /** Save one mark. True when the server has it. */
+  async function mark(rawReason: string): Promise<boolean> {
     const cleaned = cleanReason(rawReason)
     if ("error" in cleaned) {
       setMessage(cleaned.error)
-      return
+      return false
     }
     const id = crypto.randomUUID()
     const optimistic: Shown = { id, reason: cleaned.reason, markedAt: new Date().toISOString(), task: null, pending: true }
     setMarks((all) => [...(all ?? []), optimistic])
     setMessage(null)
+    const send = () => call("/api/procrastination", { method: "POST", body: JSON.stringify({ id, reason: cleaned.reason }) })
     try {
-      const body = await call("/api/procrastination", { method: "POST", body: JSON.stringify({ id, reason: cleaned.reason }) })
+      let body: Record<string, unknown> | undefined
+      for (let attempt = 0; body === undefined; attempt++) {
+        try {
+          body = await send()
+        } catch (error) {
+          if (!(error instanceof NoAnswer) || attempt >= RETRY_AFTER_MS.length) throw error
+          await new Promise((resolve) => setTimeout(resolve, RETRY_AFTER_MS[attempt]))
+        }
+      }
       const saved = body.mark as ProcrastinationMark
       setMarks((all) => (all ?? []).map((m) => (m.id === id ? saved : m)))
       return true
@@ -89,7 +116,7 @@ export function ProcrastinationScreen({ account }: { account: string }) {
     event.preventDefault()
     const typed = draft
     setDraft("")
-    if ((await mark(typed)) === false) setDraft(typed)
+    if (!(await mark(typed))) setDraft(typed)
   }
 
   async function undo(target: Shown) {
@@ -103,7 +130,6 @@ export function ProcrastinationScreen({ account }: { account: string }) {
     }
   }
 
-  const now = new Date()
   const tallies = marks ? tallyReasons(marks, now, timeZone) : []
   const recent = marks ? newestFirst(marks).slice(0, RECENT) : []
   const todayTotal = tallies.reduce((sum, t) => sum + t.today, 0)
