@@ -85,6 +85,24 @@ const nextConfig = {
    */
   devIndicators: false,
   /**
+   * THE QUIT TOOL REPLACES THE NICOTINE MENU (his ask, 2026-12-16).
+   *
+   * `/quit/nicotine` serves `public/quit-tool.html`: the whole quit flow
+   * (pick what you quit, why, the price, the map of tools, the belief test),
+   * a cleaned copy of the prototype he reviews. Built outside this repo by
+   * `build_public.py` (Plans/quit-finish.md, "Where things are"). The old menu
+   * and its 13 tools still answer: the tools at `/quit/nicotine/<tool>`, the
+   * menu at `/quit/nicotine?preview=1`, which is how the e2e specs open it.
+   * `beforeFiles` runs after the proxy, so the app's sign-up gate still holds.
+   */
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/quit/nicotine", destination: "/quit-tool.html", missing: [{ type: "query", key: "preview" }] },
+      ],
+    }
+  },
+  /**
    * NO AGENTS.md. `next dev` otherwise writes (and re-writes) an AGENTS.md
    * holding the same "read node_modules/next/dist/docs" note that CLAUDE.md
    * already carries. Claude Code reads CLAUDE.md, so the second copy was noise.
