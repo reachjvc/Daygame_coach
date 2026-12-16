@@ -390,6 +390,9 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
   Rebuild: `python3 build.py`, `node test.cjs`, copy `out/index.html` to the scratchpad and publish to the same URL.
   Research behind it (private): `~/research/quit-flow-2026-12-01/` (craving and quit date in real apps, what quitters
   say each addiction gives them plus 248 alternatives, the stats rewrite, the part-2 answers).
+- Quit tools archive (2026-12-16, his ask before the belief tool takes /quit/nicotine): the live menu and all 13 tools,
+  clickable, frozen at 854703fa, https://claude.ai/artifact/2YSQccLoWSTC7Z53hTjVTV. Source and rebuild steps:
+  `~/.cache/daygame-research/quit-archive-2026-12-16/build/` (build.mjs, test.cjs).
 - Quit Tools Look page (his look notes): source `~/.cache/daygame-research/quit-look/` (BRIEF.md, `capture.mjs`,
   one flow per tool in `flows/`, `build.py`, `test.cjs`). Re-shoot a tool: `flock browser.lock node capture.mjs <id>`,
   then `python3 build.py`, `node test.cjs`, copy `page/` to the scratchpad and publish to the same URL.
