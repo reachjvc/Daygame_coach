@@ -101,6 +101,14 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
   2026-12-16: round 9 of the prototype, cleaned (no review boxes, no other products' names or answers, no notes in the
   code), at /quit/nicotine. Answers stay in the visitor's browser only (breaks the data rule above until B1 is built).
   All 8 addictions open as in the prototype; only nicotine has its own answers. The old menu: /quit/nicotine?preview=1.
+- 2026-12-16, beliefs must fit the user (his note on the coffee belief, shown to a vape user): "these should all be
+  flagged for me, so that in the future, i can make an easy choice on whether any beliefs do not really fit in the
+  specific scenario, i.e. some things like that belief only works for cigarettes and roll ups etc., not for porn vape
+  gambling and the like". So every belief and answer line is checked against each user type (the addiction and the
+  way of taking it: cigarettes, roll-ups, vape, pouches, cigars, each weed form, ...). A line that may not fit goes on
+  his page with a pick per user type (fits, Claude's new words, hide or cut); Claude never hides or rewords it on its
+  own. Run this check after every new belief, wording, answer or user type (`fit-check.cjs`, see 0l). The coffee
+  belief: his call, hide for vape.
 
 ## Now
 
@@ -307,6 +315,15 @@ phone/browser frame. v6 (16 Dec morning) https://claude.ai/artifact/J4348Hx4xqzP
 belief in round 8's exact words) https://claude.ai/artifact/VwUrdXBQ7tc5U97NNRbRNQ (db `hl`, `choice`): 11 new answers
 and 2 new lines wait for his OK, 2 answers taken out. Answers `~/research/quit-round6/s1/book/answers-r8.json` (the tool
 reads the same file); build `~/.cache/daygame-research/quit-copy/beliefs/tool/book7/build7.py`. Next: read his marks.
+
+**0l. Beliefs that may not fit (16 Dec).** Round 9, which is also the live /quit/nicotine (same lines, checked), for every user type: 11 checks, 24 lines (coffee for
+pouches, cigars and "Something else"; "weekends or when I drink" for alcohol, porn, gaming, phone, gambling; "stay
+thin" and "focus" for some addictions; "Snus" as the word for pouch users; answers that name cigarettes for vape and
+pouch users). Page https://claude.ai/artifact/1SvCux9drWG4cygkkLmnVP (db `choice/fit-<check>-<user>`, `notes`,
+`thumbs`). The tool can hide a belief per addiction, not yet per way of taking it (vape vs cigarettes): that is the
+first build once his picks are in. Check script and saved page: private `~/.cache/daygame-research/quit-belief-fit/`
+(`node fit-check.cjs <round folder or public/quit-tool.html>` lists every line per user type and marks words to judge).
+Next: read his picks, then fix the prototype and the live page together.
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
