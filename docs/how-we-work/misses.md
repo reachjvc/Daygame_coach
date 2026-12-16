@@ -22,6 +22,7 @@ Checks live in the private research folder (`quit-round6/checks/`): 1 liked list
 | 9 | 5 Dec | "I could see you being more creative though" (v4-sw) | Research how others solve it, then ideas from at least 4 different families | no check yet (an attacker asks "one idea in different clothes?") | - |
 | 10 | 5 Dec | "show me the competitors again, on the next page we make, until i say i have looked at them" (page-whole) | Competitors on each next page until he 👍s that section | no check yet | - |
 | 11 | 28 Nov - 5 Dec | "why not have a new prompt fix all of these" (5 Dec, on finding it): the 28 Nov fix round of the live quit tools sat unsaved and unraised for 7 days | "You are to always just push and commit stuff as you go" (2 Dec) | no check yet (Claude's idea: a daily scan for worktrees with unsaved work older than a day) | - |
+| 12 | 16 Dec | "i feel like the entire structure of it was different, when i had made like 2 comments" (belief test round 2: new scale, all book answers swapped, none flagged) | A new round changes only what his notes asked (`reading-his-notes.md`) | no check yet | - |
 
 ## How we measure the checks
 - (a) Recurrences: each time one of these classes comes back after its check shipped, add a line above with the date
