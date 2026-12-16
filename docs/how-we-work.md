@@ -90,6 +90,10 @@ said" (chg-0).
   documents that claude ever looks at"; "i dont really want to work in a limited way" (2026-12-04).
 - In daily work, add your own lines to a doc other chats edit; never rewrite their lines. A clean-up he asked for is
   the exception. (Claude, safety: several chats edit at once)
+- One job, one chat. When several chats touch the same tool or page, one owns its files and the others only read. A note
+  of his is built only by the chat he gave it to; another chat that finds it asks him, with the option shown, never
+  a yes/no in words. (16 Dec: five chats worked on the belief test at once; an 11 Dec 👍 on one scale option was
+  passed between them and built as "the scale everywhere"; his "yes to everything" was to a question in words.)
 - Undo Claude's own inventions on his first complaint, no new yes needed: "you're the one who invented these, so can
   you not uninvent them?" (2026-12-02).
 

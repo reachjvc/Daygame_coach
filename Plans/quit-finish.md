@@ -290,14 +290,28 @@ piles; Claude's pick: wall). Page "Belief test, round 2" https://claude.ai/artif
 as a tab, his round-1 notes copied in; db `notes`, `thumbs`, keys `b2-*`). Waits for his OK: "Quitting will be too
 hard" (his 11 Dec pick) left the test with his rewording. His yes (16 Dec, same evening): round 8 is the master list
 every other belief list follows (the book session re-matches the book); "I like it." on Fun and company and "I want to
-use moderately." on Harmless; every rating is the 5-stop slider (his 👍 on scale option 4, round 7 page). His round-7
+use moderately." on Harmless; every rating is the 5-stop slider (his 👍 on scale option 4, round 7 page; undone in round 9, see 0l). His round-7
 "recheck: no" = no "how much now?" after answers; "habit" = already two beliefs. Next: read his marks.
 
 **0k. The belief book (book chat, private `~/research/quit-round6/`).** The nicotine answers as a book in script view,
 phone/browser frame. v6 (16 Dec morning) https://claude.ai/artifact/J4348Hx4xqzPrkeAsnmBY8; v7 (16 Dec evening, every
 belief in round 8's exact words) https://claude.ai/artifact/VwUrdXBQ7tc5U97NNRbRNQ (db `hl`, `choice`): 11 new answers
 and 2 new lines wait for his OK, 2 answers taken out. Answers `~/research/quit-round6/s1/book/answers-r8.json` (the tool
-reads the same file); build `~/.cache/daygame-research/quit-copy/beliefs/tool/book7/build7.py`. Next: read his marks.
+reads the same file); build `~/.cache/daygame-research/quit-copy/beliefs/tool/book7/build7.py`. Since round 9 (0l) its
+answers are proposals, picked one by one on the round 3 page; the tool shows round 7's texts until he picks.
+
+**0l. Belief test round 3, prototype round 9 (2026-12-16, night).** His 4 open things: (1) choosing all correct beliefs,
+(2) wordings for the belief book, (3) finding the right look (small), (4) fixing Claude's mistakes. "The quit tool" =
+all addictions, with the animation, including beliefs (his words). (4): round 8 had changed the scale and swapped 19
+book answers without his ask (five chats on beliefs that evening passed his old notes between them). Round 9
+(`~/.cache/daygame-research/quit-beliefs9`, master; prototype https://claude.ai/artifact/UYEFVHFQdFkD87xUQGXZxF):
+round 7's 1-5 scale back; his answers: keep "It is not that bad. It doesn't really count.", only "Life will be boring
+without it.", drop "beat boredom" (all addictions), "Quitting will be too hard" stays gone; book = round 7's texts
+except escape (his note), "I like it.", moderate, own words, and "feel good" (flagged). Page "Belief test, round 3"
+https://claude.ai/artifact/FaDHUwFXtsYtqbmGn9X6H5 (round 2 as a tab; db `notes`, `thumbs`, `choice/b9-<id>` keep|new,
+`hl`): 19 book answers wait for his pick, 2 changes without his note wait for his OK. Open for (3): 10 more tries at
+the book's opening picture (his round 2 note: "none of these 5 i really like, but i prefer [bars]. I think 10 more
+attempts are in order"). Next: read his marks.
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
