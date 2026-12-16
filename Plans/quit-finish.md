@@ -281,7 +281,14 @@ No independent review of this build (the reviewer agent hit the usage limit); on
 **0j. Belief test, 8 screens (2026-12-16).** His ask: the 7 rating screens side by side to comment on, plus an 8th
 where users write and rate their own beliefs (Claude's draft: 4 starter buttons, up to 5, 1-5 rating, into the journal).
 Page https://claude.ai/artifact/PV2P89ugbyyeC346Frd7ZC (db `notes`, `thumbs`, keys `bs-s<n>`, `bs-s<n>-l<j>`, `bs-page`).
-Screens 1-7 are shots of round 7 (`~/.cache/daygame-research/quit-beliefs7/out`). Next: read his marks.
+Screens 1-7 are shots of round 7 (`~/.cache/daygame-research/quit-beliefs7/out`).
+His 8 notes (16 Dec) built into round 8 (`~/.cache/daygame-research/quit-beliefs8`, his notes quoted in `beliefs8.js`):
+6 screens (Feelings + "Life will be boring", Fun, Body, Harmless, Too hard + "I will quit when…", In your own words);
+his rewordings; no "Why beliefs matter", no "Something else" box, no starter buttons; the own-words screen is now
+real in the prototype. The book opens with a picture of the answers: 5 options built (wall, bars, web, bubbles,
+piles; Claude's pick: wall). Page "Belief test, round 2" https://claude.ai/artifact/JfDwuSY6umQYkTnKAoh2CN (round 1
+as a tab, his round-1 notes copied in; db `notes`, `thumbs`, keys `b2-*`). Waits for his OK: "Quitting will be too
+hard" (his 11 Dec pick) left the test with his rewording. Next: read his marks.
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
