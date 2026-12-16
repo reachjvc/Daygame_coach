@@ -92,6 +92,7 @@ interface Seeds {
   templateId: string
   auditRunId: string
   auditSlotId: string
+  procrastinationMarkId: string
   enrollmentId: string
   draftId: string
 }
@@ -209,6 +210,10 @@ const PLAN: Record<string, RoutePlan> = {
     cases: one("slot", (s) => ({ id: s.auditSlotId })),
     body: {},
   },
+  "/api/procrastination/[id]": {
+    cases: one("mark", (s) => ({ id: s.procrastinationMarkId })),
+    body: {},
+  },
   "/api/audit/runs/[id]": {
     cases: one("run", (s) => ({ id: s.auditRunId })),
     body: { PATCH: { end: true } },
@@ -308,6 +313,10 @@ async function seed(a: APIRequestContext, page: Parameters<typeof createTestSess
   )
   if ((saved.refused ?? []).length > 0) throw new Error(`could not seed audit answer: ${JSON.stringify(saved)}`)
 
+  // procrastination: one mark
+  const procrastinationMarkId = randomUUID()
+  await must("procrastination mark", await a.post("/api/procrastination", { data: { id: procrastinationMarkId, reason: "Other-account reason" } }))
+
   // draft (runnable: one day, one lift)
   const draft = await must<{ id: string }>(
     "draft",
@@ -355,6 +364,7 @@ async function seed(a: APIRequestContext, page: Parameters<typeof createTestSess
     templateId: template.id,
     auditRunId,
     auditSlotId,
+    procrastinationMarkId,
     enrollmentId: enrollment.id,
     draftId: draft.id,
   }
@@ -376,6 +386,7 @@ function readUrls(s: Seeds): string[] {
     `/api/tracking/field-report/${s.fieldReportId}`,
     `/api/tracking/templates/custom/${s.templateId}`,
     `/api/audit?run=${s.auditRunId}`,
+    "/api/procrastination",
     `/api/programs/enrollments/${s.enrollmentId}`,
     `/api/programs/drafts/${s.draftId}`,
   ]
@@ -391,6 +402,12 @@ async function snapshot(a: APIRequestContext, s: Seeds): Promise<Record<string, 
       const body = JSON.parse(text) as Record<string, unknown>
       delete body.now
       delete body.timeEntries
+      text = JSON.stringify(body)
+    }
+    if (url === "/api/procrastination") {
+      const body = JSON.parse(text) as Record<string, unknown>
+      delete body.now
+      delete body.running
       text = JSON.stringify(body)
     }
     out[url] = `${res.status()} ${text}`

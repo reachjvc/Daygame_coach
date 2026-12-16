@@ -1,4 +1,8 @@
-/** UNDO ONE PROCRASTINATION MARK. DELETE, no body. Gone already counts as undone. */
+/**
+ * UNDO ONE PROCRASTINATION MARK. DELETE, no body. 404 when this account has no
+ * such mark (gone already, or someone else's: the same answer, so a stranger
+ * learns nothing); the page counts a 404 as undone.
+ */
 
 import { NextResponse } from "next/server"
 import { requireAuth } from "@/src/db/auth"
@@ -15,6 +19,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   if (!isUuid(id)) return NextResponse.json({ error: "No such mark" }, { status: 400 })
   try {
     const removed = await deleteMark(auth.userId, id)
+    if (!removed) return NextResponse.json({ error: "No such mark" }, { status: 404 })
     return NextResponse.json({ removed })
   } catch (error) {
     console.error("[procrastination] undo failed", error instanceof Error ? error.message : "unknown")

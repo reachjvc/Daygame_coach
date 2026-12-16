@@ -20,6 +20,16 @@ const RETRY_AFTER_MS = [1_000, 3_000]
 /** No answer from the server at all (no signal, the answer lost on the way) */
 class NoAnswer extends Error {}
 
+/** The server answered with a refusal; its sentence is written for a person */
+class Refused extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message)
+  }
+}
+
 type Shown = ProcrastinationMark & { pending?: boolean }
 
 /**
@@ -53,7 +63,7 @@ export function ProcrastinationScreen({ account }: { account: string }) {
         throw new NoAnswer("No connection")
       }
       const body = (await res.json().catch(() => ({}))) as Record<string, unknown>
-      if (!res.ok) throw new Error(typeof body.error === "string" ? body.error : "Something went wrong")
+      if (!res.ok) throw new Refused(typeof body.error === "string" ? body.error : "Something went wrong", res.status)
       return body
     },
     [account],
@@ -125,10 +135,13 @@ export function ProcrastinationScreen({ account }: { account: string }) {
       await call(`/api/procrastination/${target.id}`, { method: "DELETE" })
       setMessage(null)
     } catch (error) {
+      // 404: the mark is gone already (undone on another device): what was asked for is true
+      if (error instanceof Refused && error.status === 404) return
       setMarks((all) => [...(all ?? []), target])
       setMessage(`Not undone: ${error instanceof Error ? error.message : "try again"}`)
     }
   }
+
 
   const tallies = marks ? tallyReasons(marks, now, timeZone) : []
   const recent = marks ? newestFirst(marks).slice(0, RECENT) : []
