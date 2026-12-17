@@ -10,6 +10,11 @@ final message, never call Artifact `open` (main.md, "His screen"). He looks on h
   the individual pieces" (2026-12-03). A group gets a note box, and so does each line in it.
 - Every line Claude wrote gets a 👍 and a note box too, framing lines included: "i am not allowed to make a note on the
   'what the viewer gets', which is your wording and incorrect to me" (2026-12-02).
+- A note on anything, anywhere on the page: "As for all artifacts, allow me to add notes to any part that i want to add
+  notes to, as in, i saw something else in the answer on the second step, that i wanted to change, and i might as well
+  change it immediately" (2026-12-17; the answer was inside a screenshot). So every page carries the AnyNote kit: he
+  selects any words and taps "✎ Note on this", or taps any spot on a picture and the note pins there with a crop of
+  it. Saved marks stay visible (yellow underline, numbered dot). One short line under the title says so.
 - He writes, he does not speak: "i cannot do script desks where i speak it out, but i can write things" (2026-12-04).
   Pages take typed notes, 👍 and picks; never ask for a spoken or recorded take. Filming for reels is separate.
 - Useless, not long, tires him: "it is just too much for me to read all that stuff, if it feels uselss. This does not
@@ -148,6 +153,9 @@ this file). Before a content page goes out, a fresh checker checks it against th
 ## Kit facts (how the 👍 and notes work)
 - Kit: `noteskit.js` + `noteskit.css` in the same folder; blocks marked `data-nk="<key>"`. Test with a fake
   `window.claude.use` store, including a failed save, before publishing.
+- AnyNote kit (notes on any words or picture spot): `~/.cache/daygame-research/kits/anynote/` (`anynote.js`,
+  `anynote.css`; inline both, then `AnyNote.init(db)` next to `NotesKit.init`). Saves to db `hl/<id>` (type `words`
+  with quote and the text around it, or `spot` with picture, x, y and a crop). Read `hl/` with the notes.
 - 👍: one tap, toggles, filled green "Liked", saved at once. Note box saves itself while he types (~1 s), no Save
   button; notes append `[{text, at}]`, never overwrite; badge: "Not saved yet" / "Saving…" / "✓ Saved <time> · N
   notes" / red error that keeps his text; earlier notes listed under the box, newest first. On a video, a note is
