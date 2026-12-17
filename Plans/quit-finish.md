@@ -1,7 +1,8 @@
 # Quit tools: finish them one by one
 
-**Status 2026-12-16:** "Tools for quitting" (the prototype flow, round 9) is live at /quit/nicotine; every old quit
-address lands there, and the old tools live on only in the archive page. Before that (2026-12-03): 13 nicotine tools were live. None is "done" yet. Your notes up to 3 Dec are applied in a
+**Status 2026-12-17:** "Tools for quitting" (the prototype flow) is live at /quit and saves every answer to the
+database as you go, with or without an account; /quit/nicotine and every old quit address answer "not found"; the old
+tools live on only in the archive page. Before that (2026-12-03): 13 nicotine tools were live. None is "done" yet. Your notes up to 3 Dec are applied in a
 clickable prototype of the whole flow, "Quit Flow, Start to Finish" (see "Now"; newest: 0e, Beliefs on three screens
 with answers close to r1); nothing on the live site changed. The 28 Nov fix round still sits unshipped in
 `~/.cache/daygame-research/quit-fixes-1128`. Your next move: click through the prototype and mark it.
@@ -121,6 +122,14 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
   He asked "why are we not just automatically making it so that it saves to the database? is what we're doing
   here what a good developer would do?" Answer: no. Next live job: rebuild the flow as real pages of the site that
   save every answer to the account (B1), with tests, then delete the old tool code and `public/quit-tool.html`.
+- 2026-12-17, his ask: "change the URL, delete the old URL, take your recommendation to save immediately for the
+  user, and on signup save for the account." Done: the page is at /quit, old addresses 404. `public/quit-save.js`
+  (first in the page's head) sends the page's `qf*` storage to `/api/quit/answers` about a second after each change;
+  table `quit_answers` (live since 17 Dec), one row per visitor (signed http-only cookie) or account. Sign-up
+  (`/auth/confirm`) or the next call while signed in moves a visitor's row into the account; an account that already
+  has answers keeps them. A save based on an older copy is refused and the page takes the newer one. Visitor rows
+  unused for 400 days are deleted nightly. The rebuild as real pages (above) is still the long-term step; it reuses
+  this table and route.
 
 ## Now
 
@@ -389,8 +398,7 @@ under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no
 - Built and open: list the id in `src/quit/data/liveTools.json`. Done: also in `finished.json`, only on your word.
   A menu row not in `liveTools.json` is grey "Soon" and its page is "not found".
 - Data: clean runs and slips live in the Black Box (`src/vice/blackbox/`, `/api/black-box`) and reach your
-  account when signed in. Quit date, unit and price (`src/quit/record.ts`) and most other answers stay in the
-  browser until B1.
+  account when signed in. The live page's answers save to `quit_answers` (17 Dec, see above).
 - Every data file is checked by `src/quit/validate.ts` against the RULEBOOK rules. Every number shows who was
   counted, how many, and what it does not mean.
 
@@ -427,7 +435,7 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
 
 ## Where things are
 
-- Live: https://10kdaysclub.com/quit/nicotine (menu).
+- Live: https://10kdaysclub.com/quit (Tools for quitting).
 - Code: `src/quit/` (tools in `src/quit/tools/<id>/`, data in `src/quit/data/`), pages in `app/quit/`, Black Box in
   `src/vice/blackbox/`, tests in `tests/unit/quit/` and `tests/e2e/quit/`.
 - Content rules: `docs/research/addiction-one-pagers/RULEBOOK.md`; private appendix
@@ -436,7 +444,7 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
   Rebuild: `python3 build.py`, `node test.cjs`, copy `out/index.html` to the scratchpad and publish to the same URL.
   Research behind it (private): `~/research/quit-flow-2026-12-01/` (craving and quit date in real apps, what quitters
   say each addiction gives them plus 248 alternatives, the stats rewrite, the part-2 answers).
-- Live quit tool (2026-12-16): `public/quit-tool.html`, served at /quit/nicotine by a rewrite in `next.config.mjs`.
+- Live quit tool (2026-12-16): `public/quit-tool.html`, served at /quit by a rewrite in `next.config.mjs`; it loads `public/quit-save.js` (saving).
   Update it: `python3 build_public.py` in `~/.cache/daygame-research/quit-tool-live/` (reads the prototype's built page,
   `quit-beliefs9/out/index.html`; prints LEFT: with any private name still in it), copy `out/quit-tool.html` to
   `public/`, ship. Checks: `node walk2.cjs` (door to the last belief screen, phone and computer). The build blanks the
