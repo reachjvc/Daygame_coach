@@ -117,6 +117,11 @@ final message, never call Artifact `open` (main.md, "His screen"). He looks on h
 - Never hold a finished page back, and never ask "do you want to see it?": publish when it is built and checked, even
   if other pages are out. "I have not made a rule to not see everything at once" (2026-12-11; the "one page at a time"
   rule of quit round 6 was Claude's, not his).
+- A built page always reaches him: "you need to be able to publish pages ... fix this for the future and publish it, so
+  i can always easily access them" (2026-12-17; a reel's round page was held back a whole night by its own checks, and
+  he got a path on his computer instead). So a session that built a page ends with its link. A content page gets at
+  most three fresh checks; what is still wrong after the third is fixed or told to him in the red box in plain words,
+  and the page goes out the same session. The checks count this themselves (private content docs, the checker part).
 - Let him see a tool as intended, start to finish: "make the changes, and let me see the tools as you've intended it
   from start to finish" (2026-12-01). Combined picks are shown as a user would see them, with a way to swap to the
   other views, or the page says plainly "this is a test page only" (2026-12-02).
