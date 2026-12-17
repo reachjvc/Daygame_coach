@@ -48,12 +48,12 @@ vi.mock("@/src/db", () => ({
 
 afterEach(cleanup)
 
-/** Every input the form renders, keyed by id, with its autocomplete value. */
+/** Every typed-in input the form renders (not tick boxes), keyed by id, with its autocomplete value. */
 function autocompleteById(container: HTMLElement): Record<string, string | null> {
   const form = container.querySelector("form")
   expect(form, "the page rendered no form").not.toBeNull()
   return Object.fromEntries(
-    Array.from(form!.querySelectorAll("input")).map((input) => [
+    Array.from(form!.querySelectorAll("input:not([type=checkbox])")).map((input) => [
       input.id,
       input.getAttribute("autocomplete"),
     ]),

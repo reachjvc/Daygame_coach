@@ -10,7 +10,9 @@ All lines are Claude's engineering safety rules unless marked his.
 
 - All database access goes through `src/db/*Repo.ts`.
 - What a person enters is kept on the server, never only in the browser (Claude's summary of his 2026-11-18 ask, after a plan
-  was lost to browser-only storage).
+  was lost to browser-only storage). Exception: health answers (Tools for quitting) reach the server only after the
+  person ticks the yes box (GDPR Art. 9); before that they live in the open tab. Each yes is a row in `consents`
+  with the exact wording id; `save_quit_answers` refuses without one.
 - A new table people write to calls `public.attach_storage_count('<table>', 'user_id')` in its migration (storage
   allowance; `storageAllowanceCatalog.integration.test.ts` fails until it does).
 - Tables holding earned or computed data are system-only. Ask him before adding any INSERT/UPDATE/DELETE RLS policy.

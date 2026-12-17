@@ -22,6 +22,8 @@ let path: string = ROUTES.dashboard
 vi.mock("next/navigation", () => ({ usePathname: () => path, useRouter: () => ({ push: vi.fn() }) }))
 // The real action talks to Supabase on the server. Rendering only needs it to exist.
 vi.mock("@/src/db/signOutRequest", () => ({ signOut: vi.fn() }))
+// The consent ask reads the database on the server; here the account has said yes.
+vi.mock("@/src/profile/components/ConsentGate", () => ({ ConsentGate: ({ children }: { children: React.ReactNode }) => children }))
 
 afterEach(() => cleanup())
 

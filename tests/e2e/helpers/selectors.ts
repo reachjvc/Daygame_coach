@@ -113,6 +113,7 @@ export const SELECTORS = {
     passwordInput: 'signup-password-input',
     repeatPasswordInput: 'signup-repeat-password-input',
     submitButton: 'signup-submit-button',
+    consentTick: 'consent-tick-input',
     errorMessage: 'signup-error-message',
   },
 

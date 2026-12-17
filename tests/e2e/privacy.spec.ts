@@ -33,10 +33,10 @@ test("@phone /privacy loads with its seven sections, the phone app one among the
   await shot(page, "privacy")
 })
 
-test("@phone /privacy says Tools for quitting answers are saved on our server", async ({ page }) => {
+test("@phone /privacy says Tools for quitting answers stay in the tab until you choose", async ({ page }) => {
   await page.goto("/privacy")
   await expect(page.getByRole("heading", { level: 2, name: "What Tools for quitting saves" })).toBeVisible()
-  await expect(page.getByText(/saves a copy on our server as you go/)).toBeVisible()
+  await expect(page.getByText(/only in this open tab until you choose/)).toBeVisible()
 })
 
 test("@phone sign-up shows the privacy link", async ({ page }) => {
