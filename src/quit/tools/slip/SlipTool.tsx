@@ -39,6 +39,7 @@ import {
   type SlipState,
 } from "./logic"
 import { Result } from "./Result"
+import { ROUTES } from "@/src/shared/routes"
 
 const t = tooltext.slip
 
@@ -159,7 +160,7 @@ function Screens({ addiction, beliefs, moments, swaps, needs, signedIn, bb }: In
     return (
       <div className="flex flex-col gap-4">
         <p data-testid="slip-undone">{tooltext.blackbox.undone}</p>
-        <Link href={carry(`/quit/${addiction}`)} data-testid="to-menu" className="inline-flex min-h-11 items-center text-primary underline">
+        <Link href={carry(`${ROUTES.quit}/${addiction}`)} data-testid="to-menu" className="inline-flex min-h-11 items-center text-primary underline">
           {t.toMenu}
         </Link>
       </div>

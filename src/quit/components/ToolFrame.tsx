@@ -2,6 +2,7 @@ import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import { frame, isLiveTool, previewAllowed, previewSuffix, withPreview } from "../menu"
 import type { QuitAddictionId } from "../types"
+import { ROUTES } from "@/src/shared/routes"
 
 interface ToolFrameProps {
   addiction: QuitAddictionId
@@ -26,7 +27,7 @@ export function ToolFrame({ addiction, title, step, of, present = false, preview
     <div data-present={present ? "true" : undefined} style={present ? { zoom: 1.4 } : undefined} className="pb-8">
       <header className="mb-4">
         <Link
-          href={`/quit/${addiction}${back}`}
+          href={`${ROUTES.quit}/${addiction}${back}`}
           className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="size-4" aria-hidden />
@@ -52,19 +53,19 @@ export function ToolFrame({ addiction, title, step, of, present = false, preview
           <ul className="flex flex-col">
             {!hideCraving && isLiveTool("sos") && (
               <li>
-                <Link href={`/quit/${addiction}/sos${q}`} className="flex min-h-11 items-center font-medium text-primary">
+                <Link href={`${ROUTES.quit}/${addiction}/sos${q}`} className="flex min-h-11 items-center font-medium text-primary">
                   {frame.cravingNow}
                 </Link>
               </li>
             )}
             <li>
-              <Link href={`/quit/${addiction}${q}`} className="flex min-h-11 items-center">
+              <Link href={`${ROUTES.quit}/${addiction}${q}`} className="flex min-h-11 items-center">
                 {frame.freeTools}
               </Link>
             </li>
             {previewAllowed(preview) && (
               <li>
-                <Link href={withPreview("/quit/coaching", preview)} className="flex min-h-11 items-center">
+                <Link href={withPreview(`${ROUTES.quit}/coaching`, preview)} className="flex min-h-11 items-center">
                   {frame.coaching}
                 </Link>
               </li>

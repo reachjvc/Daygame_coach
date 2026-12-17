@@ -33,6 +33,7 @@ import {
 } from "./logic"
 import { EMPTY_DATE, breakBase, firstUnanswered, parseDateState, screensFor, type DateState } from "./state"
 import { dateText as t } from "./text"
+import { ROUTES } from "@/src/shared/routes"
 
 const fmt = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })
 const fmtLong = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })
@@ -512,7 +513,7 @@ function Linked({ text, carry, addiction }: { text: string; carry: (p: string) =
     return (
       <>
         {text.slice(0, at)}
-        <Link href={carry(`/quit/${addiction}/${tool}`)} className="text-primary underline">
+        <Link href={carry(`${ROUTES.quit}/${addiction}/${tool}`)} className="text-primary underline">
           {name}
         </Link>
         {text.slice(at + name.length)}
@@ -619,7 +620,7 @@ function Result({ today, record, course, courseNote, bb, carry, addiction, acked
           <p data-testid="after-slip" className="mt-1 text-sm">
             {t.noRunSlipPick}
             {slipLive ? (
-              <Link href={carry(`/quit/${addiction}/slip`)} className="-my-3 inline-block py-3 text-primary underline">
+              <Link href={carry(`${ROUTES.quit}/${addiction}/slip`)} className="-my-3 inline-block py-3 text-primary underline">
                 {t.runSlipName}
               </Link>
             ) : (
@@ -690,7 +691,7 @@ function Result({ today, record, course, courseNote, bb, carry, addiction, acked
           {slipLive ? (
             <>
               {t.runSlipPre}{" "}
-              <Link href={carry(`/quit/${addiction}/slip`)} className="-my-3 inline-block py-3 text-primary underline">
+              <Link href={carry(`${ROUTES.quit}/${addiction}/slip`)} className="-my-3 inline-block py-3 text-primary underline">
                 {t.runSlipName}
               </Link>
               {t.runSlipPost}
@@ -704,7 +705,7 @@ function Result({ today, record, course, courseNote, bb, carry, addiction, acked
           {t.change}
         </button>
       )}
-      <Link href={carry(`/quit/${addiction}`)} data-testid="to-menu" className="inline-flex min-h-11 items-center self-start text-primary underline">
+      <Link href={carry(`${ROUTES.quit}/${addiction}`)} data-testid="to-menu" className="inline-flex min-h-11 items-center self-start text-primary underline">
         {t.toMenu}
       </Link>
     </section>

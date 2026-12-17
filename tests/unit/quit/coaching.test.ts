@@ -59,8 +59,8 @@ describe("privacy text", () => {
     expect(withMail.some((i) => i.text.includes("a@b.co"))).toBe(true)
     expect(withMail.some((i) => i.isAsk)).toBe(false)
   })
-  it("has the five sections and the draft line", () => {
-    expect(privacyDoc.sections.map((s) => s.id)).toEqual(["phone", "account", "never", "processors", "delete"])
+  it("has the six sections and the draft line", () => {
+    expect(privacyDoc.sections.map((s) => s.id)).toEqual(["quit", "phone", "account", "never", "processors", "delete"])
     expect(privacyDoc.draftLine).toBe("Draft, 2026-11-18. Not legal advice.")
   })
 })

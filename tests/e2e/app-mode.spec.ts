@@ -33,7 +33,7 @@ test.describe("front page, signed out", { tag: ["@phone"] }, () => {
     })
 
     test("a quit tool sends you to sign-up", async ({ page }) => {
-      await page.goto(ROUTES.quitNicotine)
+      await page.goto(ROUTES.quit)
       await expect(page).toHaveURL(/\/auth\/sign-up$/)
     })
 

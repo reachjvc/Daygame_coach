@@ -53,6 +53,7 @@ import {
   type Try,
 } from "./logic"
 import { pastText as t } from "./text"
+import { ROUTES } from "@/src/shared/routes"
 
 const section = "flex flex-col gap-2 rounded-lg border border-border bg-card p-3"
 const field = "min-h-11 min-w-0 rounded-md border border-border bg-background px-2 text-base"
@@ -213,7 +214,7 @@ function Inner({ addiction, endings, helped, belief, number }: InnerProps) {
             {isLiveTool("date") ? (
               <>
                 {t.noTriesPre}
-                <Link href={carry(`/quit/${addiction}/date`)} className="inline-flex min-h-11 items-center text-primary underline">
+                <Link href={carry(`${ROUTES.quit}/${addiction}/date`)} className="inline-flex min-h-11 items-center text-primary underline">
                   {t.noTriesName}
                 </Link>
                 {t.noTriesPost}
@@ -409,7 +410,7 @@ function AfterSlipBlock({ addiction, value, onChange, belief, carry }: { addicti
   const lies = (
     <>
       {isLiveTool("beliefs") ? (
-        <Link href={carry(`/quit/${addiction}/beliefs`)} className="inline-flex min-h-11 items-center text-primary underline">
+        <Link href={carry(`${ROUTES.quit}/${addiction}/beliefs`)} className="inline-flex min-h-11 items-center text-primary underline">
           {t.slipJustOnceName}
         </Link>
       ) : (
@@ -428,7 +429,7 @@ function AfterSlipBlock({ addiction, value, onChange, belief, carry }: { addicti
             <>
               <p>{t.slipGaveUp}</p>
               {isLiveTool("slip") ? (
-                <Link href={carry(`/quit/${addiction}/slip`)} data-testid="slip-link" className="inline-flex min-h-11 items-center self-start text-primary underline">
+                <Link href={carry(`${ROUTES.quit}/${addiction}/slip`)} data-testid="slip-link" className="inline-flex min-h-11 items-center self-start text-primary underline">
                   {t.slipGaveUpLink}
                 </Link>
               ) : (
@@ -440,7 +441,7 @@ function AfterSlipBlock({ addiction, value, onChange, belief, carry }: { addicti
             <p>
               {t.slipRestartedPre}
               {isLiveTool("date") ? (
-                <Link href={carry(`/quit/${addiction}/date`)} className="inline-flex min-h-11 items-center text-primary underline">
+                <Link href={carry(`${ROUTES.quit}/${addiction}/date`)} className="inline-flex min-h-11 items-center text-primary underline">
                   {t.slipRestartedName}
                 </Link>
               ) : (
@@ -533,7 +534,7 @@ function Chart({ tries }: { tries: Try[] }) {
 function Next({ addiction, carry, hasEnding }: { addiction: string; carry: (p: string) => string; hasEnding: boolean }) {
   const link = (tool: string, label: string) => (
     <li key={tool}>
-      <Link href={carry(`/quit/${addiction}/${tool}`)} data-testid={`next-${tool}`} className="inline-flex min-h-11 items-center text-primary underline">
+      <Link href={carry(`${ROUTES.quit}/${addiction}/${tool}`)} data-testid={`next-${tool}`} className="inline-flex min-h-11 items-center text-primary underline">
         {label}
       </Link>
     </li>

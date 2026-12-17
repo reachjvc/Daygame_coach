@@ -9,6 +9,7 @@ import type { QuitBelief, QuitMomentSwap, QuitNeed, QuitOption } from "../../typ
 import { realRefs, usable } from "../common"
 import { SwapBasis } from "../gives/SwapBasis"
 import { dayWords, daysWord, type DaysCard, type Day1 } from "./logic"
+import { ROUTES } from "@/src/shared/routes"
 
 const t = tooltext.slip
 const tt = tooltext
@@ -50,7 +51,7 @@ const H = "mt-4 text-lg font-semibold"
 
 /** What a slip leads to: the days that stay, a new day 1, then back through steps 1 to 3. */
 export function Result(p: ResultProps) {
-  const toolHref = (tool: string) => p.href(`/quit/${p.addiction}/${tool}`)
+  const toolHref = (tool: string) => p.href(`${ROUTES.quit}/${p.addiction}/${tool}`)
   const oneLie = (p.lie ? 1 : 0) + p.top.length === 1
   return (
     <div data-testid="result" className="flex flex-col gap-4">
@@ -270,7 +271,7 @@ export function Result(p: ResultProps) {
         )}
       </section>
 
-      <Link href={p.href(`/quit/${p.addiction}`)} data-testid="to-menu" className="inline-flex min-h-11 items-center text-primary underline">
+      <Link href={p.href(`${ROUTES.quit}/${p.addiction}`)} data-testid="to-menu" className="inline-flex min-h-11 items-center text-primary underline">
         {t.toMenu}
       </Link>
     </div>

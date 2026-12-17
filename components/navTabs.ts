@@ -180,7 +180,7 @@ export const TOOLS: readonly Tool[] = [
   // The quit tools went live 2026-11-19 (Plans/quit-finish.md) but had no row here; added 2026-11-20.
   // Named "Tools for quitting" (his ask, 2026-12-16). The belief test lives inside it, so the separate
   // "12 lies" row (here 2026-12-11 to 2026-12-16) is gone with the old tools.
-  { id: "quit-nicotine", label: "Tools for quitting", short: "Quitting", icon: CigaretteOff, href: ROUTES.quitNicotine, group: "quit", access: "open", tile: false },
+  { id: "quit-nicotine", label: "Tools for quitting", short: "Quitting", icon: CigaretteOff, href: ROUTES.quit, group: "quit", access: "open", tile: false },
   // Scenarios, Ask Coach and Inner Game left Home for the one Dating tile (DATING_TILE below).
   { id: "scenarios", label: "Scenarios", short: "Scenarios", icon: Swords, href: ROUTES.scenarios, group: "dating", access: "preview", tile: false },
   { id: "coach", label: "Ask Coach", short: "Coach", icon: HelpCircle, href: ROUTES.coach, group: "dating", access: "paid", tile: false },

@@ -48,6 +48,7 @@ import {
 import { Choices, LineCard, PlanCard, PrintView } from "./Parts"
 import { tooltext } from "../../tooltext"
 import { ifthenText as t } from "./text"
+import { ROUTES } from "@/src/shared/routes"
 
 const btn = "inline-flex min-h-11 items-center justify-center rounded-md border border-border px-3 text-sm"
 /** Responses that are not something to do at the moment (they need his numbers or point back at the SOS tool). */
@@ -577,7 +578,7 @@ function Screens({ addiction, moments, swaps, ideas, bb }: InnerProps & { bb: Qu
         <p>
           {t.usedIn}{" "}
           {isLiveTool("sos") ? (
-            <Link href={carry(`/quit/${addiction}/sos`)} className="text-primary underline underline-offset-4 [padding-block:0.875rem]">
+            <Link href={carry(`${ROUTES.quit}/${addiction}/sos`)} className="text-primary underline underline-offset-4 [padding-block:0.875rem]">
               {t.usedInSos}
             </Link>
           ) : (
@@ -586,7 +587,7 @@ function Screens({ addiction, moments, swaps, ideas, bb }: InnerProps & { bb: Qu
           {t.usedInEnd}
         </p>
       </div>
-      <Link href={carry(`/quit/${addiction}`)} data-testid="to-menu" className="inline-flex min-h-11 items-center self-start text-sm text-muted-foreground underline">
+      <Link href={carry(`${ROUTES.quit}/${addiction}`)} data-testid="to-menu" className="inline-flex min-h-11 items-center self-start text-sm text-muted-foreground underline">
         {t.toMenu}
       </Link>
     </section>

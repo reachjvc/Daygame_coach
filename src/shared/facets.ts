@@ -26,8 +26,8 @@ export const FACET_LABEL: Record<Exclude<Facet, "brand">, string> = {
   dating: "Dating",
 }
 
-/** Everything under `/quit` is quit: "Tools for quitting" (`ROUTES.quitNicotine`) and the old addresses that redirect to it. */
-const QUIT_DOOR = "/quit"
+/** Everything under `/quit` is quit: "Tools for quitting" (`ROUTES.quit`). */
+const QUIT_DOOR = ROUTES.quit
 
 /** Order matters: the exceptions (quit-vice under plan, daily under tracking) come first. */
 const MAP: readonly (readonly [string, Facet])[] = [

@@ -33,7 +33,7 @@ const DOORS: { id: string; title: string; text: string; button: string; href: st
     title: "Quit",
     text: "Free tools for the hard moments of quitting, and a private record of every try.",
     button: "Tools for quitting",
-    href: ROUTES.quitNicotine,
+    href: ROUTES.quit,
     icon: Unlink,
   },
   {

@@ -43,7 +43,7 @@ describe("the proxy and the phone app's account gate", () => {
   })
 
   it("sends the app's signed-out quit tools to sign-up", async () => {
-    expect(redirectedTo(await proxy(req(ROUTES.quitNicotine, APP_UA)))).toBe("/auth/sign-up")
+    expect(redirectedTo(await proxy(req(ROUTES.quit, APP_UA)))).toBe("/auth/sign-up")
   })
 
   it("opens the log-in page in the app", async () => {
@@ -52,7 +52,7 @@ describe("the proxy and the phone app's account gate", () => {
 
   it("leaves the website's front page and quit tools open to everyone", async () => {
     expect(redirectedTo(await proxy(req("/", WEB_UA)))).toBeNull()
-    expect(redirectedTo(await proxy(req(ROUTES.quitNicotine, WEB_UA)))).toBeNull()
+    expect(redirectedTo(await proxy(req(ROUTES.quit, WEB_UA)))).toBeNull()
   })
   it("opens log in and privacy in the app even when the sign-in service cannot be reached", async () => {
     serviceDown = true

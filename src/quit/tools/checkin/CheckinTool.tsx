@@ -69,6 +69,7 @@ import {
   TabRow,
   type TabId,
 } from "./Views";
+import { ROUTES } from "@/src/shared/routes"
 
 /** Daily check-in: a morning pledge and forecast, an evening result, his month, a forecast pattern, reminders. Nicotine only. */
 export function CheckinTool({ addiction }: ToolProps) {
@@ -585,7 +586,7 @@ function Screens({
     <>
       {slipLive ? (
         <Link
-          href={carry(`/quit/${addiction}/slip`)}
+          href={carry(`${ROUTES.quit}/${addiction}/slip`)}
           data-testid="slip-link"
           className={outlineLink}
         >
@@ -847,7 +848,7 @@ function Screens({
                           </p>
                           {noSlipKind === "never" && isLiveTool("date") && (
                             <Link
-                              href={carry(`/quit/${addiction}/date`)}
+                              href={carry(`${ROUTES.quit}/${addiction}/date`)}
                               data-testid="none-date-link"
                               className="inline-flex min-h-11 items-center self-start text-primary underline"
                             >

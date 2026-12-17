@@ -23,6 +23,7 @@ import { MoneyTab } from "./MoneyTab"
 import { EMPTY_RECORD_TOOL, parseRecordTool, type RecordToolState } from "./state"
 import { RECORD_TABS, parseTab, type RecordTab } from "./tabs"
 import { recordText as t } from "./text"
+import { ROUTES } from "@/src/shared/routes"
 
 const TAB_ICON = { home: House, money: Wallet, milestones: Flag, calendar: CalendarDays } as const
 
@@ -230,7 +231,7 @@ function Screens({ addiction, units, box }: { addiction: string; units: QuitUnit
         </p>
       )}
       {dateLive ? (
-        <Link href={carry(`/quit/${addiction}/date`)} data-testid="to-date" className="inline-flex min-h-12 items-center justify-center rounded-md bg-primary px-4 font-medium text-primary-foreground">
+        <Link href={carry(`${ROUTES.quit}/${addiction}/date`)} data-testid="to-date" className="inline-flex min-h-12 items-center justify-center rounded-md bg-primary px-4 font-medium text-primary-foreground">
           {rec.record.quitDate ? t.changeDate : t.toDate}
         </Link>
       ) : (

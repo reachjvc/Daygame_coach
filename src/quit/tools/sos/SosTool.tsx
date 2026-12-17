@@ -354,7 +354,7 @@ function Screens({ addiction, beliefs, moments, swaps, evidence, refs, signedIn,
               {t.yesTitle}
             </p>
             {isFinished("slip") ? (
-              <Link href={carry(`/quit/${addiction}/slip`)} data-testid="slip-link" className="inline-flex min-h-12 items-center justify-center rounded-md bg-primary px-4 font-medium text-primary-foreground">
+              <Link href={carry(`${ROUTES.quit}/${addiction}/slip`)} data-testid="slip-link" className="inline-flex min-h-12 items-center justify-center rounded-md bg-primary px-4 font-medium text-primary-foreground">
                 {t.slipLink}
               </Link>
             ) : (
@@ -395,7 +395,7 @@ function Screens({ addiction, beliefs, moments, swaps, evidence, refs, signedIn,
             {tt.blackbox.keepRecord}
           </Link>
         )}
-        <Link href={carry(`/quit/${addiction}`)} data-testid="to-menu" className="inline-flex min-h-11 items-center text-primary underline">
+        <Link href={carry(`${ROUTES.quit}/${addiction}`)} data-testid="to-menu" className="inline-flex min-h-11 items-center text-primary underline">
           {t.toMenu}
         </Link>
       </section>

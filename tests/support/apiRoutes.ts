@@ -105,4 +105,16 @@ export const PUBLIC_API: PublicApi[] = [
     reason: "Anonymous step counter of the quit tools: stores nothing, takes only a small valid JSON body, so `{}` is a 400 by design.",
     answers: [400],
   },
+  {
+    route: "/api/quit/answers",
+    method: "GET",
+    reason: "Tools for quitting saves answers without an account (his ask, 2026-12-17). A stranger with no visitor cookie owns nothing, so gets an empty answer.",
+    answers: [200],
+  },
+  {
+    route: "/api/quit/answers",
+    method: "PUT",
+    reason: "Tools for quitting saves answers without an account under an http-only visitor cookie; `{}` is not an answer set, so a 400 by design.",
+    answers: [400],
+  },
 ]

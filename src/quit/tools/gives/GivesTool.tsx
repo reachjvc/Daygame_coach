@@ -42,6 +42,7 @@ import {
   tidy,
   type GivesState,
 } from "./logic"
+import { ROUTES } from "@/src/shared/routes"
 
 const fmt = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })
 
@@ -594,13 +595,13 @@ function ResultScreen(props: {
         <section className="flex flex-col gap-2">
           <h3 className="text-base font-semibold">{t.gives.nextHeading}</h3>
           {isLiveTool("sos") && (
-            <Link data-testid="next-sos" href={carry(`/quit/${addiction}/sos`)} className="flex min-h-12 flex-col justify-center rounded-lg border border-border bg-card px-3 py-2">
+            <Link data-testid="next-sos" href={carry(`${ROUTES.quit}/${addiction}/sos`)} className="flex min-h-12 flex-col justify-center rounded-lg border border-border bg-card px-3 py-2">
               <span className="font-medium">{t.gives.nextSos}</span>
               <span className="text-sm text-muted-foreground">{t.gives.nextSosLine}</span>
             </Link>
           )}
           {isLiveTool("date") && (
-            <Link data-testid="next-date" href={carry(`/quit/${addiction}/date`)} className="flex min-h-12 flex-col justify-center rounded-lg border border-border bg-card px-3 py-2">
+            <Link data-testid="next-date" href={carry(`${ROUTES.quit}/${addiction}/date`)} className="flex min-h-12 flex-col justify-center rounded-lg border border-border bg-card px-3 py-2">
               <span className="font-medium">{t.gives.nextDate}</span>
               <span className="text-sm text-muted-foreground">{t.gives.nextDateLine}</span>
             </Link>
@@ -612,7 +613,7 @@ function ResultScreen(props: {
         <button type="button" data-testid="change-needs" onClick={props.onChange} className="inline-flex min-h-12 w-full items-center justify-center rounded-md border border-primary px-4 font-medium text-primary">
           {t.gives.change}
         </button>
-        <Link data-testid="to-menu" href={carry(`/quit/${addiction}`)} className="inline-flex min-h-12 w-full items-center justify-center rounded-md bg-primary px-4 font-medium text-primary-foreground">
+        <Link data-testid="to-menu" href={carry(`${ROUTES.quit}/${addiction}`)} className="inline-flex min-h-12 w-full items-center justify-center rounded-md bg-primary px-4 font-medium text-primary-foreground">
           {t.gives.toMenu}
         </Link>
       </div>

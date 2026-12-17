@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
+import { ROUTES } from "@/src/shared/routes"
 
 /**
  * TELLS THE ACCOUNT WHAT ZONE THE BROWSER IS IN — ONCE, AND ONLY IF NOBODY HAS SAID.
@@ -67,7 +68,7 @@ function browserZone(): string | null {
 /** Quit pages are open to signed-out visitors; there the zone call is skipped unless a sign-in cookie exists. */
 function skipOnQuitPage(): boolean {
   try {
-    if (!window.location.pathname.startsWith("/quit")) return false
+    if (!window.location.pathname.startsWith(ROUTES.quit)) return false
     return !/(?:^|;\s*)sb-[^=]*auth-token/.test(document.cookie)
   } catch {
     return false

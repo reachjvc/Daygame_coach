@@ -11,6 +11,7 @@ import { PriceBasis } from "./Bits"
 import { fmtDay, fmtShort } from "./fmt"
 import { daysText, elapsedSince, fmtCount, moneyFor, moneyRuns, nextDayStep, ringFill, splitElapsed } from "./logic"
 import { recordText as t } from "./text"
+import { ROUTES } from "@/src/shared/routes"
 
 const R = 88
 const CIRC = 2 * Math.PI * R
@@ -186,11 +187,11 @@ export function HomeTab({ ctx }: { ctx: RecordCtx }) {
           <div data-testid="no-run" className="flex flex-col items-center gap-1 break-words rounded-lg border border-border bg-card p-3 text-center text-base">
             <p>{t.noRun(view.total)}</p>
             {slipOpen ? (
-              <Link href={ctx.carry(`/quit/${ctx.addiction}/slip`)} data-testid="slip-link" className="inline-flex min-h-11 items-center text-primary underline">
+              <Link href={ctx.carry(`${ROUTES.quit}/${ctx.addiction}/slip`)} data-testid="slip-link" className="inline-flex min-h-11 items-center text-primary underline">
                 {t.noRunSlip}
               </Link>
             ) : dateOpen ? (
-              <Link href={ctx.carry(`/quit/${ctx.addiction}/date`)} data-testid="date-link" className="inline-flex min-h-11 items-center text-primary underline">
+              <Link href={ctx.carry(`${ROUTES.quit}/${ctx.addiction}/date`)} data-testid="date-link" className="inline-flex min-h-11 items-center text-primary underline">
                 {t.noRunDate}
               </Link>
             ) : (
@@ -208,7 +209,7 @@ export function HomeTab({ ctx }: { ctx: RecordCtx }) {
             <p data-testid="break-line" className="text-center text-sm text-muted-foreground">
               {t.breakEnded(fmtDay(breakEnd, today))}{" "}
               {dateOpen && (
-                <Link href={ctx.carry(`/quit/${ctx.addiction}/date`)} className="inline-flex min-h-11 items-center text-primary underline">
+                <Link href={ctx.carry(`${ROUTES.quit}/${ctx.addiction}/date`)} className="inline-flex min-h-11 items-center text-primary underline">
                   {t.breakToDate}
                 </Link>
               )}

@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { frame, menu, previewSuffix } from "../menu"
 import type { QuitAddictionId } from "../types"
+import { ROUTES } from "@/src/shared/routes"
 
 interface ComingSoonProps {
   addiction: QuitAddictionId
@@ -18,7 +19,7 @@ export function ComingSoon({ addiction, name, line, wave, preview }: ComingSoonP
       <h2 className="text-lg font-semibold">{name}</h2>
       <p className="mt-1 text-muted-foreground">{line}</p>
       <p className="mt-3 font-medium text-primary">{when}</p>
-      <Link href={`/quit/${addiction}${previewSuffix(preview)}`} className="mt-4 flex min-h-11 items-center underline">
+      <Link href={`${ROUTES.quit}/${addiction}${previewSuffix(preview)}`} className="mt-4 flex min-h-11 items-center underline">
         {frame.backToMenu}
       </Link>
     </div>

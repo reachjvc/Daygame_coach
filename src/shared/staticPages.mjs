@@ -8,5 +8,5 @@
  * a stopgap until the flow is rebuilt as real pages that save to the account.
  */
 export const STATIC_PAGES = {
-  "/quit/nicotine": "/quit-tool.html",
+  "/quit": "/quit-tool.html",
 }

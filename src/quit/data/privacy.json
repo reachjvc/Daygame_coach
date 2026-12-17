@@ -3,13 +3,23 @@
   "draftLine": "Draft, 2026-11-18. Not legal advice.",
   "sections": [
     {
+      "id": "quit",
+      "heading": "What Tools for quitting saves",
+      "items": [
+        {
+          "text": "Tools for quitting keeps your answers in this browser and saves a copy on our server as you go, so they are still there when you come back or switch devices.",
+          "factRef": "public/quit-save.js sends every qf* localStorage key to /api/quit/answers, table quit_answers (20261217100000_quit_answers.sql)"
+        },
+        {
+          "text": "Without an account, that copy is kept under a random code in a cookie in this browser, not under your name or email. When you sign up or log in in this browser, it moves into your account.",
+          "factRef": "src/quit/answersVisitor.ts: http-only cookie quit_visitor (random id), claim_quit_answers on /auth/confirm and on the next /api/quit/answers call"
+        }
+      ]
+    },
+    {
       "id": "phone",
       "heading": "What stays on your phone",
       "items": [
-        {
-          "text": "The quit tools keep your answers in this browser only, under the name quit-v1. They are not sent to us.",
-          "factRef": "4. Browser storage keys: quit-v1 (localStorage), src/quit/store.ts 'kept in this browser only'"
-        },
         {
           "text": "If you tap Save the image, the number of beliefs you rated high (0 to 12) is part of the image's web address.",
           "factRef": "Card route app/quit/[addiction]/card/route.tsx: ?held=N in the request URL"
@@ -27,7 +37,7 @@
           "factRef": "4. Browser storage keys: vice-blackbox-v1 (whole Black Box record incl. typed thoughts)"
         },
         {
-          "text": "To remove all of this, clear this site's data in your browser settings.",
+          "text": "To remove what is kept on your device, clear this site's data in your browser settings.",
           "factRef": "12. Local-only data (signed out): removed by clearing site data"
         }
       ]
@@ -61,8 +71,8 @@
           "factRef": "6. Error reporting: fields, scrub in src/shared/errorScrubService.ts, userId if signed in"
         },
         {
-          "text": "The only cookies we set are the ones that keep you signed in.",
-          "factRef": "2. Cookies: only Supabase auth session cookies"
+          "text": "The only cookies we set keep you signed in, and hold the random code your Tools for quitting answers are saved under.",
+          "factRef": "2. Cookies: Supabase auth session cookies, plus quit_visitor (src/quit/answersVisitor.ts)"
         }
       ]
     },
@@ -125,6 +135,10 @@
         {
           "text": "Data in your browser: clear this site's data in your browser settings.",
           "factRef": "12. Local-only data (signed out): removed by clearing site data"
+        },
+        {
+          "text": "Your saved Tools for quitting answers: they go when your account is deleted. Without an account, ask us and we delete them.",
+          "factRef": "quit_answers.user_id on delete cascade; visitor rows deleted by hand on request"
         },
         {
           "text": "Your account: there is no delete button yet. Email {email} and we delete your account and everything in it within 30 days. Crash reports are kept without your account id.",

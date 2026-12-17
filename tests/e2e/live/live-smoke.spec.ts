@@ -16,7 +16,7 @@ const LIVE_URL = process.env.LIVE_URL
 const ORIGIN = LIVE_URL ? new URL(LIVE_URL).origin : ""
 
 /** The public pages a stranger can reach. */
-const PAGES = ["/", "/life", "/dating", "/quit/nicotine", "/pricing", "/auth/login", "/privacy"]
+const PAGES = ["/", "/life", "/dating", "/quit", "/pricing", "/auth/login", "/privacy"]
 
 /**
  * Non-GET requests to the live site that are allowed to go out (and are still

@@ -72,7 +72,7 @@ describe("who is sent where", () => {
     db.profile = { id: "u1", has_purchased: false }
     render(await ToolsPage())
     const row = screen.getByTestId("tools-row-quit-nicotine")
-    expect(row.getAttribute("href")?.split("?")[0]).toBe(ROUTES.quitNicotine)
+    expect(row.getAttribute("href")?.split("?")[0]).toBe(ROUTES.quit)
     expect(row).toHaveAttribute("data-access", "open")
     expect(row).toHaveTextContent("Tools for quitting")
   })

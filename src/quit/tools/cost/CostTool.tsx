@@ -39,6 +39,7 @@ import {
   type PriceMode,
 } from "./logic"
 import { costText as t } from "./text"
+import { ROUTES } from "@/src/shared/routes"
 
 const fmtDay = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })
 
@@ -559,7 +560,7 @@ function DateLine({ unitRec, record, figures, carry, addiction }: { unitRec: Rec
   const today = todayIso()
   const link = (tool: string, name: string) =>
     isLiveTool(tool) ? (
-      <Link href={carry(`/quit/${addiction}/${tool}`)} className="-my-3 inline-block py-3 text-primary underline">
+      <Link href={carry(`${ROUTES.quit}/${addiction}/${tool}`)} className="-my-3 inline-block py-3 text-primary underline">
         {name}
       </Link>
     ) : (

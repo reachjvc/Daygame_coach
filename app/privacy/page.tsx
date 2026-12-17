@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { privacyDoc, privacyEmail, tooltextDoc, visibleItems } from "@/src/quit/privacyText"
+import { ROUTES } from "@/src/shared/routes"
 
 export const metadata = { title: privacyDoc.title }
 
@@ -8,7 +9,7 @@ export default function PrivacyPage() {
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <main className="mx-auto max-w-[640px] px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
-        <Link href="/quit" className="flex min-h-11 items-center text-sm text-muted-foreground">
+        <Link href={ROUTES.quit} className="flex min-h-11 items-center text-sm text-muted-foreground">
           {t.backToTools}
         </Link>
         <h1 className="mt-1 text-2xl font-semibold leading-tight">{privacyDoc.title}</h1>
@@ -22,14 +23,6 @@ export default function PrivacyPage() {
               {visibleItems(s.items, privacyEmail).map((i) => (
                 <li key={i.text} className="leading-relaxed">
                   {i.text}
-                  {i.isAsk && (
-                    <>
-                      {" "}
-                      <Link href="/quit/coaching" className="underline underline-offset-4">
-                        {t.coachingLink}
-                      </Link>
-                    </>
-                  )}
                 </li>
               ))}
             </ul>

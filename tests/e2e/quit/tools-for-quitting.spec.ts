@@ -1,41 +1,78 @@
 /**
- * TOOLS FOR QUITTING: ONE PAGE, AND EVERY OLD QUIT ADDRESS LANDS ON IT.
+ * TOOLS FOR QUITTING: ONE PAGE AT /quit, ITS ANSWERS SAVED AS YOU GO.
  *
- * His asks, 2026-12-16: the quit flow is called "Tools for quitting", and "the
- * old tools should not work" (they live on only in an archive page, see
- * Plans/quit-finish.md). `/quit/nicotine` serves `public/quit-tool.html`
- * (next.config.mjs rewrites); the old menu, the 13 tools, the lab, the
- * coaching page and the other addictions' pages redirect there.
- * Signed out, phone width. Read-only.
+ * His asks: the quit flow is called "Tools for quitting" and "the old tools
+ * should not work" (2026-12-16); "change the URL, delete the old URL, ... save
+ * immediately for the user, and on signup save for the account" (2026-12-17).
+ * `/quit` serves `public/quit-tool.html` (next.config.mjs rewrites); every old
+ * quit address answers "not found". `public/quit-save.js` sends the page's
+ * answers (its `qf*` storage keys) to `/api/quit/answers`.
+ *
+ * The save tests write a key of their own (`qfe2e`) the way the page writes
+ * its answers, so they check the saving and not the flow's screens.
  */
-import { test, expect, SIGNED_OUT } from "../fixtures/test"
+import type { Browser, BrowserContext, Page } from "@playwright/test"
+import { test, expect, SIGNED_OUT, signIn } from "../fixtures/test"
 
 test.use({ storageState: SIGNED_OUT, viewport: { width: 390, height: 844 } })
 
-const NEW = /\/quit\/nicotine(\?|$)/
-
-test("@phone /quit/nicotine opens Tools for quitting", async ({ page }) => {
-  const res = await page.goto("/quit/nicotine")
+test("@phone /quit opens Tools for quitting", async ({ page }) => {
+  const res = await page.goto("/quit")
   expect(res?.status()).toBe(200)
   await expect(page).toHaveTitle(/^Tools for quitting/)
 })
 
-const OLD = [
-  "/quit",
-  "/quit/nicotine?preview=1",
-  "/quit/nicotine/beliefs",
-  "/quit/nicotine/date?preview=1",
-  "/quit/lab",
-  "/quit/lab/sos/a",
-  "/quit/coaching",
-  "/quit/weed",
-  "/quit/porn/sos",
-]
+const OLD = ["/quit/nicotine", "/quit/nicotine/beliefs", "/quit/lab", "/quit/coaching", "/quit/weed"]
 
 for (const old of OLD) {
-  test(`@phone old address ${old} lands on Tools for quitting`, async ({ page }) => {
-    await page.goto(old)
-    await expect(page).toHaveURL(NEW)
-    await expect(page).toHaveTitle(/^Tools for quitting/)
+  test(`@phone old address ${old} is not found`, async ({ page }) => {
+    const res = await page.goto(old)
+    expect(res?.status()).toBe(404)
   })
 }
+
+/** Write an answer the way the page does, and wait until the server has it. */
+async function answerAndWaitForSave(page: Page, value: string): Promise<void> {
+  const saved = page.waitForResponse(
+    (r) => r.url().endsWith("/api/quit/answers") && r.request().method() === "PUT" && r.ok(),
+  )
+  await page.evaluate((v) => localStorage.setItem("qfe2e", v), value)
+  await saved
+}
+
+/** The answer this page holds, once its saved copy has been read (it may reload once to show it). */
+async function answerOn(page: Page): Promise<string | null> {
+  return page.evaluate(() => localStorage.getItem("qfe2e")).catch(() => null)
+}
+
+/** A fresh browser with nothing in its storage, optionally carrying some cookies or signed in. */
+async function freshPage(browser: Browser, cookies: Awaited<ReturnType<BrowserContext["cookies"]>> = []): Promise<Page> {
+  const context = await browser.newContext({ storageState: { cookies, origins: [] }, viewport: { width: 390, height: 844 } })
+  return context.newPage()
+}
+
+test("@phone without an account, an answer is saved and comes back in a browser that lost it", async ({ page, browser }) => {
+  await page.goto("/quit")
+  await answerAndWaitForSave(page, "saved-as-visitor")
+
+  // Same visitor cookie, empty storage: what a browser that cleared its storage sees.
+  const again = await freshPage(browser, await page.context().cookies())
+  await again.goto("/quit")
+  await expect.poll(() => answerOn(again)).toBe("saved-as-visitor")
+})
+
+test("@phone answers given before logging in move into the account", async ({ page, browser, throwawayAccount }) => {
+  await page.goto("/quit")
+  await answerAndWaitForSave(page, "moved-into-account")
+
+  await signIn(page, throwawayAccount)
+  const read = page.waitForResponse((r) => r.url().endsWith("/api/quit/answers") && r.request().method() === "GET" && r.ok())
+  await page.goto("/quit")
+  await read
+
+  // Another device: signed in to the same account, nothing in its storage.
+  const other = await freshPage(browser)
+  await signIn(other, throwawayAccount)
+  await other.goto("/quit")
+  await expect.poll(() => answerOn(other)).toBe("moved-into-account")
+})

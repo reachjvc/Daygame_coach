@@ -12,6 +12,7 @@ import { usable } from "../common"
 import { BeliefBasis } from "./BeliefBasis"
 import { IMAGE_FILE, bandAction, changesSince, liesInSentence, resultTop, takenAt, toolFinished, type BeliefResult } from "./flow"
 import { bandFor, heldCount, seeThrough, shareUrl } from "./logic"
+import { ROUTES } from "@/src/shared/routes"
 
 interface Props {
   addiction: string
@@ -54,7 +55,7 @@ export function BeliefsResult({ addiction, beliefs, facts, bands, needs, results
   const lastHeld = previous ? heldCount(previous.ratings, beliefs) : null
   const [confirmClear, setConfirmClear] = useState(false)
 
-  const cardHref = carry(`/quit/${addiction}/card`, { held: String(held), v: "2" })
+  const cardHref = carry(`${ROUTES.quit}/${addiction}/card`, { held: String(held), v: "2" })
   const [copied, setCopied] = useState(false)
   // The card is fetched ahead, so a share sheet opens straight from the tap (a phone wants the tap to start it).
   const file = useRef<File | null>(null)
@@ -120,7 +121,7 @@ export function BeliefsResult({ addiction, beliefs, facts, bands, needs, results
     const need = needs.find((n) => n.id === usable<string>(b.need))
     if (!givesOpen || !need) return null
     return (
-      <Link href={`${carry(`/quit/${addiction}/gives`)}#need=${encodeURIComponent(need.id)}`} data-testid="need-link" className="mt-3 inline-flex min-h-11 items-center text-primary underline">
+      <Link href={`${carry(`${ROUTES.quit}/${addiction}/gives`)}#need=${encodeURIComponent(need.id)}`} data-testid="need-link" className="mt-3 inline-flex min-h-11 items-center text-primary underline">
         {t.beliefs.swapsLink}
       </Link>
     )
@@ -312,14 +313,14 @@ export function BeliefsResult({ addiction, beliefs, facts, bands, needs, results
 
       {givesOpen && (
         <Link
-          href={carry(`/quit/${addiction}/gives`)}
+          href={carry(`${ROUTES.quit}/${addiction}/gives`)}
           data-testid="next-gives"
           className="inline-flex min-h-12 items-center justify-center rounded-md border border-border bg-card px-4 font-medium"
         >
           {t.beliefs.next}
         </Link>
       )}
-      <Link href={carry(`/quit/${addiction}`)} data-testid="to-menu" className="inline-flex min-h-11 items-center justify-center text-primary underline">
+      <Link href={carry(`${ROUTES.quit}/${addiction}`)} data-testid="to-menu" className="inline-flex min-h-11 items-center justify-center text-primary underline">
         {t.beliefs.toMenu}
       </Link>
     </div>

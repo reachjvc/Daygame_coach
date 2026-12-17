@@ -45,7 +45,9 @@
     ".next-e2e/types/**/*.ts",
     ".next-e2e/dev/types/**/*.ts",
     ".next-appday/types/**/*.ts",
-    ".next-appday/dev/types/**/*.ts"
+    ".next-appday/dev/types/**/*.ts",
+    ".next-qs/types/**/*.ts",
+    ".next-qs/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

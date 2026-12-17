@@ -23,7 +23,7 @@ describe("the phone app's account gate", () => {
   })
 
   it("sends a signed-out user from the quit tools to sign-up", () => {
-    expect(appGate(ROUTES.quitNicotine, false)).toBe(APP_SIGN_UP)
+    expect(appGate(ROUTES.quit, false)).toBe(APP_SIGN_UP)
   })
 
   it("lets a signed-out user reach sign-up, log in and the privacy page", () => {
@@ -37,6 +37,6 @@ describe("the phone app's account gate", () => {
   })
 
   it("lets a signed-in user open the quit tools", () => {
-    expect(appGate(ROUTES.quitNicotine, true)).toBeNull()
+    expect(appGate(ROUTES.quit, true)).toBeNull()
   })
 })

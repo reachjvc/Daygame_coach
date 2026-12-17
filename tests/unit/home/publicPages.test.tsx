@@ -30,7 +30,7 @@ describe("the front page", () => {
     render(<HomePage />)
     const doors: [string, string, string][] = [
       ["life", ROUTES.life, "See the life tools"],
-      ["quit", ROUTES.quitNicotine, "Tools for quitting"],
+      ["quit", ROUTES.quit, "Tools for quitting"],
       ["dating", ROUTES.dating, "See the dating tools"],
     ]
     for (const [id, href, label] of doors) {

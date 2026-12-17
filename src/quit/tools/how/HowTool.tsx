@@ -12,6 +12,7 @@ import { realRefs, uniqueRefs, usable } from "../common"
 import { useCarry } from "../hooks"
 import { NotReady } from "../NotReady"
 import { buildSections, headlineAfterBig, outsideHelp, type HowSection } from "./logic"
+import { ROUTES } from "@/src/shared/routes"
 
 const BASIS_KEYS = ["design", "who", "n", "where", "when", "measured"] as const
 const capital = (x: string) => (x ? x[0].toUpperCase() + x.slice(1) : x)
@@ -326,7 +327,7 @@ export function HowTool({ addiction, data }: ToolProps) {
               {s.section === "helps" && sosLive && (
                 <p className="text-sm">
                   {t.how.cravingLine}{" "}
-                  <Link data-testid="sos-line" href={carry(`/quit/${addiction}/sos`)} className="inline-flex min-h-11 items-center text-primary underline">
+                  <Link data-testid="sos-line" href={carry(`${ROUTES.quit}/${addiction}/sos`)} className="inline-flex min-h-11 items-center text-primary underline">
                     {t.how.cravingTool}
                   </Link>{" "}
                   {t.how.cravingAfter}
@@ -351,7 +352,7 @@ export function HowTool({ addiction, data }: ToolProps) {
           {feelTool && feelId && (
             <p data-testid="feel-line" className="text-sm">
               {t.how.feelLine}{" "}
-              <Link data-testid="feel-link" href={carry(`/quit/${addiction}/${feelId}`)} className="-my-3 inline-block py-3 text-primary underline">
+              <Link data-testid="feel-link" href={carry(`${ROUTES.quit}/${addiction}/${feelId}`)} className="-my-3 inline-block py-3 text-primary underline">
                 {toolName(feelTool, addiction)}
               </Link>
             </p>

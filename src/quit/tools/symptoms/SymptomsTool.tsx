@@ -18,6 +18,7 @@ import { alsoPossible, better, betterOrder, caffeine, cravings, cueBasis, hunger
 import { dayState, daysToGo, fmtDay, fmtSlip, isNow, latestSlipDay, markDay, phaseWords, rightNow, type CardId, type DayState } from "./logic"
 import { useBlackBoxView, type BlackBoxView } from "./readBlackBox"
 import { symptomsText as t } from "./text"
+import { ROUTES } from "@/src/shared/routes"
 
 const HUGHES = "17365764"
 const HAASOVA = "22861822"
@@ -105,7 +106,7 @@ function Page({ addiction, course, help, note, b3, nums, bb }: InnerProps & { bb
     today,
   })
   const day = markDay(state)
-  const link = (id: string) => carry(`/quit/${addiction}/${id}`)
+  const link = (id: string) => carry(`${ROUTES.quit}/${addiction}/${id}`)
   const live = (id: string) => isLiveTool(id)
 
   const stretch = stretches(course, note)

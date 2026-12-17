@@ -98,7 +98,7 @@ export const ROUTES = {
    */
   quitVice: "/plan/quit-vice",
   /** "Tools for quitting": the whole quit flow, `public/quit-tool.html` (next.config.mjs, Plans/quit-finish.md). */
-  quitNicotine: "/quit/nicotine",
+  quit: "/quit",
   /** The role model library (Plans/role-models.md); each person at `/plan/role-models/<id>`. */
   roleModels: "/plan/role-models",
   /**

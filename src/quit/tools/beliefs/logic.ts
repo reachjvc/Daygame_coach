@@ -1,5 +1,6 @@
 import type { QuitBand, QuitBelief } from "../../types"
 import { pickRecord } from "../common"
+import { ROUTES } from "@/src/shared/routes"
 
 export interface BeliefsState {
   /** beliefId -> 1..5 */
@@ -67,7 +68,7 @@ export function shareUrl(origin: string, addiction: string): string {
 }
 
 export function cardPath(addiction: string, held: number): string {
-  return `/quit/${addiction}/card?held=${held}`
+  return `${ROUTES.quit}/${addiction}/card?held=${held}`
 }
 
 /** The `held` query of the share card: an integer 0 to 12, else null. */
