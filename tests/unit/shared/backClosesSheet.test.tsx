@@ -26,7 +26,32 @@ async function back() {
     await new Promise((r) => setTimeout(r, 0))
   })
 }
-const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 20)) })
+/**
+ * Wait until the history has stopped moving. NOT a fixed 20 ms: jsdom lands a
+ * traversal two timer hops after history.back()/forward()/go() (a queued task
+ * that queues another), and a machine busy enough to stall the event loop for
+ * 20 ms runs the expired 20 ms timer in the same pass as the traversal's FIRST
+ * hop, before its second. The test then read the page under a step that was
+ * still on its way (`expected undefined to be 'b'`, seen 3 of 24 runs under
+ * CPU load). Turns of the event loop are counted instead of milliseconds, so a
+ * stall changes nothing: four turns in a row with no popstate means no
+ * traversal is on its way, and a traversal that was starts the count again.
+ */
+async function quiet() {
+  let popped = 0
+  const count = () => { popped++ }
+  window.addEventListener('popstate', count)
+  try {
+    for (;;) {
+      const before = popped
+      for (let turn = 0; turn < 4; turn++) await new Promise((r) => setTimeout(r, 0))
+      if (popped === before) return
+    }
+  } finally {
+    window.removeEventListener('popstate', count)
+  }
+}
+const settle = () => act(quiet)
 
 beforeEach(async () => {
   // two pages of history, so a stray "back a page" shows up as page "a"
@@ -167,9 +192,8 @@ describe('a link in a sheet', () => {
 
     await act(async () => {
       window.history.forward()
-      await new Promise((r) => setTimeout(r, 20))
+      await quiet()
     })
-    await settle()
     expect(at().page).toBe('elsewhere')
 
     // and Back from there still goes to page b
@@ -252,9 +276,9 @@ describe.each([
     fireEvent.click(screen.getByRole('button', { name: 'Open' }))
     await settle()
     fireEvent.click(screen.getByRole('button', { name: 'Go' }))
+    // the router writes the page on its own 10 ms timer, after the sheets' step is back
+    await waitFor(() => expect(at().page).toBe('/next'))
     await settle()
-    await settle()
-    expect(at().page).toBe('/next')
     expect(screen.queryByTestId('sheet')).not.toBeInTheDocument()
 
     // Back: replace took page b's place, so it goes to a; push goes to b
@@ -319,9 +343,8 @@ describe.each([
   async function forward() {
     await act(async () => {
       window.history.forward()
-      await new Promise((r) => setTimeout(r, 20))
+      await quiet()
     })
-    await settle()
   }
 
   test.each(['Back', 'X'])('closed by %s, Forward reopens nothing and leaves no dead Back press', async (how) => {
