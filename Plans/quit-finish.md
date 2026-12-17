@@ -130,6 +130,13 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
   has answers keeps them. A save based on an older copy is refused and the page takes the newer one. Visitor rows
   unused for 400 days are deleted nightly. The rebuild as real pages (above) is still the long-term step; it reuses
   this table and route.
+- 2026-12-17, evening, his ask: "a user should see a button, that will have them make an account and then save the
+  data, and we shouldnt save it unless they want. I do not want a note that they can see all the time." The silent
+  save above breaks GDPR Art. 9 (addiction answers are health data; porn also sex life: explicit consent needed).
+  `quit_answers` had 0 rows when checked. Claude's proposal (Save top right; sheet with email, password and one
+  unticked box; answers only in the open tab before that; real delete; same tick at sign-up site-wide; DPIA; 18+),
+  4 button looks and 3 questions: page "Quit tool saving" https://claude.ai/artifact/DrYRTwYVtp7fiYavpj1Xzw
+  (db `notes/`, `thumbs/`, `picks/`). Build after his marks; turning the silent save off waits for his go.
 
 ## Now
 
