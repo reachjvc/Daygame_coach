@@ -30,8 +30,9 @@ create table if not exists public.quit_answers (
   updated_at timestamptz not null default now(),
   constraint quit_answers_one_owner check ((visitor_id is null) <> (user_id is null)),
   constraint quit_answers_is_object check (jsonb_typeof(answers) = 'object'),
-  -- The route refuses more than 256 KB; this holds even for a write that skips it.
-  constraint quit_answers_size check (octet_length(answers::text) <= 262144)
+  -- The route refuses a body over 256 KB; this holds even for a write that
+  -- skips it, with room for the spaces the stored form adds.
+  constraint quit_answers_size check (octet_length(answers::text) <= 1048576)
 );
 
 alter table public.quit_answers enable row level security;

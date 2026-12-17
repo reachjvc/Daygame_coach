@@ -11,7 +11,7 @@
           "factRef": "public/quit-save.js sends every qf* localStorage key to /api/quit/answers, table quit_answers (20261217100000_quit_answers.sql)"
         },
         {
-          "text": "Without an account, that copy is kept under a random code in a cookie in this browser, not under your name or email. When you sign up or log in in this browser, it moves into your account.",
+          "text": "Without an account, that copy is kept under a random code in a cookie in this browser, not under your name or email. When you sign up in this browser, it moves into your account. If you log in to an account that already has answers, the account's answers are kept and the copy is deleted.",
           "factRef": "src/quit/answersVisitor.ts: http-only cookie quit_visitor (random id), claim_quit_answers on /auth/confirm and on the next /api/quit/answers call"
         }
       ]

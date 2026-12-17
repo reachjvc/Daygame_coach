@@ -22,7 +22,8 @@ import { checkRateLimit } from "@/src/timetrack/rateLimitService"
  * (src/quit/answersVisitor.ts).
  *
  * GET  -> { account, answers, savedAt }  (account: the account id, or null for a visitor)
- * PUT  { answers, account } -> { account, savedAt }
+ * PUT  { answers, account, base } -> { account, savedAt }, or 409 when the
+ *      saved copy changed since `base` (another device saved first)
  *
  * A PUT whose `account` is not who the server sees is refused (409): the page
  * was loaded for someone else (signed in or out since), so it must read again
@@ -155,7 +156,12 @@ export async function PUT(request: NextRequest) {
   try {
     const visitorId = visitorIdOf(request, overHttps)
     const claimed = caller.kind === "account" && visitorId ? await claimVisitorAnswers(visitorId, caller.userId) : false
-    const savedAt = await saveQuitAnswers(owner, save.answers)
+    const savedAt = await saveQuitAnswers(owner, save.answers, save.base)
+    if (savedAt === "conflict") {
+      const answer = json({ error: "Your answers were saved from somewhere else since. Reading them again.", conflict: true }, 409)
+      if (claimed) dropVisitorCookie(answer, overHttps)
+      return answer
+    }
     const answer = json({ account, savedAt })
     if (claimed) dropVisitorCookie(answer, overHttps)
     if (caller.kind === "visitor") setVisitorCookie(answer, newVisitor ?? caller.visitorId!, overHttps)

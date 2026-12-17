@@ -68,7 +68,14 @@ export function visitorIdOf(
   request: { cookies: { get(name: string): { value: string } | undefined } },
   overHttps: boolean,
 ): string | null {
-  return verifyVisitorCookie(request.cookies.get(visitorCookieName(overHttps))?.value)
+  try {
+    return verifyVisitorCookie(request.cookies.get(visitorCookieName(overHttps))?.value)
+  } catch (error) {
+    // No signing key on this server: treat the request as carrying no visitor
+    // rather than failing a sign-up confirmation over it.
+    console.error("Could not check the quit visitor cookie:", error instanceof Error ? error.message : "unknown")
+    return null
+  }
 }
 
 /** Put (or renew) the visitor cookie on `response`. */

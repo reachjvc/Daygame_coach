@@ -52,14 +52,13 @@
       if (server.answers) return "pull"
       return hasLocal ? "push" : "none"
     }
-    // A visitor who just signed in to an account that already had answers: the
-    // account's answers win (this browser may have been someone else's), and
-    // the server has already dropped the visitor's copy.
-    if (meta.owner === null && server.account !== null && server.answers && server.savedAt !== meta.savedAt) return "pull"
-    // Same owner, or a visitor who just signed up (the server has moved the
-    // visitor's answers into the account).
-    if (meta.dirty && hasLocal) return "push"
+    // Same owner, or a visitor who just signed in.
+    // The server's copy changed since this browser last saw it (another device,
+    // or an account that already had answers when this visitor logged in): it
+    // wins, so a stale browser never overwrites newer answers.
     if (server.answers && server.savedAt !== meta.savedAt) return "pull"
+    // Edits this browser has not sent yet, deleting everything included.
+    if (meta.dirty) return "push"
     if (!server.answers && hasLocal) return "push"
     return "none"
   }
@@ -121,6 +120,9 @@
   var timer = null
   var sending = false
   var failures = 0
+  var base = null // the server's save time this browser last saw; a save says it, and is refused if the server moved on
+  var stopped = false // the server's copy is in storage but the page still shows the old one: send nothing until a reload
+  var checkedAt = 0
 
   function changed() {
     edits++
@@ -154,22 +156,30 @@
   }
 
   function body() {
-    return JSON.stringify({ answers: snapshot(), account: account })
+    return JSON.stringify({ answers: snapshot(), account: account, base: base })
+  }
+
+  /** A refusal that sending again cannot change (bad request, too big): stop until the next visit. */
+  function hopeless(status) {
+    return status >= 400 && status < 500 && status !== 408 && status !== 409 && status !== 429
   }
 
   function push() {
     timer = null
-    if (!ready) return
+    if (!ready || stopped) return
     if (sending) return later(WAIT_MS)
     sending = true
     var sentAt = edits
     fetch(API, { method: "PUT", headers: { "content-type": "application/json" }, body: body(), credentials: "same-origin" })
       .then(function (res) {
         sending = false
-        if (res.status === 409) return start() // signed in or out since this page loaded: read again
+        // Signed in or out since, or the server's copy is newer: read it again.
+        if (res.status === 409) return start()
+        if (hopeless(res.status)) return
         if (!res.ok) throw new Error(String(res.status))
         return res.json().then(function (r) {
           failures = 0
+          base = r.savedAt
           writeMeta({ owner: r.account, savedAt: r.savedAt, dirty: edits !== sentAt })
           if (edits !== sentAt) later(WAIT_MS)
         })
@@ -182,19 +192,23 @@
 
   // Leaving the page: send what the server has not got, if it is small enough to go with the page closing.
   function flush() {
-    if (!ready || sending || !readMeta().dirty) return
+    if (!ready || stopped || sending || !readMeta().dirty) return
     var b = body()
-    if (b.length > 60000) return
+    if (new Blob([b]).size > 60000) return // the most a request may carry while the page closes
     if (timer) clearTimeout(timer)
     timer = null
     try {
-      fetch(API, { method: "PUT", headers: { "content-type": "application/json" }, body: b, keepalive: true, credentials: "same-origin" })
+      fetch(API, { method: "PUT", headers: { "content-type": "application/json" }, body: b, keepalive: true, credentials: "same-origin" }).catch(function () {
+        // the page is closing; the next visit sends what is left
+      })
     } catch {
       // the page is closing; the next visit sends what is left
     }
   }
   document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "hidden") flush()
+    if (document.visibilityState === "hidden") return flush()
+    // Back to a tab that sat open a while: another device may have saved since.
+    if (ready && !sending && Date.now() - checkedAt > 30000) start()
   })
   window.addEventListener("pagehide", flush)
 
@@ -204,16 +218,22 @@
     for (var k in answers) if (owned(k)) setItem.call(store, k, answers[k])
   }
 
-  // Once per 10 seconds at most, so a server that keeps changing cannot reload the page in a loop.
+  // Once per 10 seconds at most, so a server that keeps changing cannot reload
+  // the page in a loop. When it may not reload, the page still shows the old
+  // answers while storage holds the new ones: nothing is sent until it reloads,
+  // so the old answers on screen cannot be saved over the newer ones.
   function reload() {
     try {
       var last = Number(sessionStorage.getItem(RELOAD_GUARD) || 0)
-      if (Date.now() - last < 10000) return
-      sessionStorage.setItem(RELOAD_GUARD, String(Date.now()))
+      if (Date.now() - last >= 10000) {
+        sessionStorage.setItem(RELOAD_GUARD, String(Date.now()))
+        location.reload()
+        return
+      }
     } catch {
-      return
+      // no session storage: same as a reload that may not happen
     }
-    location.reload()
+    stopped = true
   }
 
   function start() {
@@ -224,7 +244,9 @@
         return res.json()
       })
       .then(function (server) {
+        checkedAt = Date.now()
         account = server.account
+        base = server.savedAt
         var before = snapshot()
         var hasLocal = Object.keys(before).length > 0
         var meta = metaAtLoad || readMeta()
@@ -232,6 +254,7 @@
         var todo = decide(meta, hasLocal, server)
         if (todo === "pull" || todo === "clear") {
           apply(todo === "pull" ? server.answers : {})
+          if (todo === "clear") base = null
           writeMeta({ owner: server.account, savedAt: todo === "pull" ? server.savedAt : null, dirty: false })
           if (!sameAnswers(before, snapshot())) reload()
         } else if (todo === "none") {

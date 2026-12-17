@@ -69,6 +69,8 @@ test("@phone answers given before logging in move into the account", async ({ pa
   const read = page.waitForResponse((r) => r.url().endsWith("/api/quit/answers") && r.request().method() === "GET" && r.ok())
   await page.goto("/quit")
   await read
+  // The server moved the visitor's answers and dropped the visitor cookie.
+  expect((await page.context().cookies()).map((c) => c.name)).not.toContain("quit_visitor")
 
   // Another device: signed in to the same account, nothing in its storage.
   const other = await freshPage(browser)

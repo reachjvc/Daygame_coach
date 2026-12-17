@@ -47,6 +47,14 @@ describe("decide", () => {
     expect(decide({ owner: null, savedAt: T1, dirty: false }, true, some(A, T1))).toBe("none")
   })
 
+  it("deleting every answer is sent too", () => {
+    expect(decide({ owner: A, savedAt: T1, dirty: true }, false, some(A, T1))).toBe("push")
+  })
+
+  it("a stale browser with unsent edits takes the newer copy saved from another device", () => {
+    expect(decide({ owner: A, savedAt: T1, dirty: true }, true, some(A, T2))).toBe("pull")
+  })
+
   it("a visitor's unsent edits go to the account they just signed up for", () => {
     expect(decide({ owner: null, savedAt: T1, dirty: true }, true, some(A, T1))).toBe("push")
   })

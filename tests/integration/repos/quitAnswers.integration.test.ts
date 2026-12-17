@@ -19,22 +19,31 @@ const second = { qf4: '{"add":"nicotine","why":["money"]}' }
 describe("quit answers", () => {
   it("a visitor's answers read back for that visitor only", async () => {
     const visitorId = randomUUID()
-    await saveQuitAnswers({ visitorId }, first)
+    await saveQuitAnswers({ visitorId }, first, null)
     expect((await readQuitAnswers({ visitorId }))?.answers).toEqual(first)
     expect(await readQuitAnswers({ visitorId: randomUUID() })).toBeNull()
   })
 
   it("a second save replaces the first", async () => {
     const visitorId = randomUUID()
-    await saveQuitAnswers({ visitorId }, first)
-    await saveQuitAnswers({ visitorId }, second)
+    const firstAt = await saveQuitAnswers({ visitorId }, first, null)
+    expect(await saveQuitAnswers({ visitorId }, second, firstAt)).not.toBe("conflict")
+    expect((await readQuitAnswers({ visitorId }))?.answers).toEqual(second)
+  })
+
+  it("a save from a browser that has not seen the newest copy is refused, and the newest copy stays", async () => {
+    const visitorId = randomUUID()
+    const firstAt = await saveQuitAnswers({ visitorId }, first, null)
+    await saveQuitAnswers({ visitorId }, second, firstAt)
+    expect(await saveQuitAnswers({ visitorId }, first, firstAt)).toBe("conflict")
+    expect(await saveQuitAnswers({ visitorId }, first, null)).toBe("conflict")
     expect((await readQuitAnswers({ visitorId }))?.answers).toEqual(second)
   })
 
   it("on sign-up the visitor's answers become the account's", async () => {
     const user = await newUser("quit-answers-moved")
     const visitorId = randomUUID()
-    await saveQuitAnswers({ visitorId }, first)
+    await saveQuitAnswers({ visitorId }, first, null)
     expect(await claimQuitAnswers(visitorId, user.id)).toBe("moved")
     expect((await readQuitAnswers({ userId: user.id }))?.answers).toEqual(first)
     expect(await readQuitAnswers({ visitorId })).toBeNull()
@@ -43,8 +52,8 @@ describe("quit answers", () => {
   it("logging in to an account that already has answers keeps the account's and drops the visitor's", async () => {
     const user = await newUser("quit-answers-account-kept")
     const visitorId = randomUUID()
-    await saveQuitAnswers({ userId: user.id }, first)
-    await saveQuitAnswers({ visitorId }, second)
+    await saveQuitAnswers({ userId: user.id }, first, null)
+    await saveQuitAnswers({ visitorId }, second, null)
     expect(await claimQuitAnswers(visitorId, user.id)).toBe("kept")
     expect((await readQuitAnswers({ userId: user.id }))?.answers).toEqual(first)
     expect(await readQuitAnswers({ visitorId })).toBeNull()

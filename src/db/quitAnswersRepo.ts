@@ -40,16 +40,23 @@ export async function readQuitAnswers(owner: QuitOwner): Promise<SavedQuitAnswer
   return { answers: data.answers as QuitAnswers, savedAt: new Date(data.updated_at).toISOString() }
 }
 
-/** Replace the owner's answers with `answers` (a first save makes the row). Returns the server's save time. */
-export async function saveQuitAnswers(owner: QuitOwner, answers: QuitAnswers): Promise<string> {
+/**
+ * Replace the owner's answers with `answers`, but only if the saved copy is
+ * still the one the browser last saw: `base` is its save time, null when the
+ * browser saw none. Returns the new save time, or "conflict" when the server's
+ * copy changed since (the browser then reads it again).
+ */
+export async function saveQuitAnswers(owner: QuitOwner, answers: QuitAnswers, base: string | null): Promise<string | "conflict"> {
   const [column, id] = ownerColumn(owner)
-  const { data, error } = await createAdminSupabaseClient()
-    .from("quit_answers")
-    .upsert({ [column]: id, answers, updated_at: new Date().toISOString() }, { onConflict: column })
-    .select("updated_at")
-    .single()
+  const row = { [column]: id, answers, updated_at: new Date().toISOString() }
+  const table = createAdminSupabaseClient().from("quit_answers")
+  const { data, error } =
+    base === null
+      ? await table.upsert(row, { onConflict: column, ignoreDuplicates: true }).select("updated_at")
+      : await table.update({ answers: row.answers, updated_at: row.updated_at }).eq(column, id).eq("updated_at", base).select("updated_at")
   if (error) throw new Error(`quit answers save failed: ${error.code ?? "unknown"}`)
-  return new Date(data.updated_at).toISOString()
+  if (!data || data.length === 0) return "conflict"
+  return new Date(data[0]!.updated_at).toISOString()
 }
 
 /**
