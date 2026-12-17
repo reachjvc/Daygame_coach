@@ -20,7 +20,8 @@ His goal: "the Time Log stops getting worse without him knowing".
   "Checking…" stays only when there is no fresh read or unsent changes. Stop is held either way. Every other app page shows the
   running timer as a chip and in the tab title (`TimerOnOtherPages`, `/api/timetrack/running`).
 - Test lock (his yes 2026-11-28): a change to the guard tests needs an `Owner-approved:` line quoting his yes
-  (`scripts/ci/timelog-lock.mjs`, run in CI).
+  (`scripts/ci/timelog-lock.mjs`, run in CI). Since 2026-12-17 (his yes) the lock also covers `scripts/ci/timelog-affected.mjs`
+  and its tests, which decide when the guard runs.
 - Not planned, his rules or Toggl's: Undo of one delete; overlaps count twice; swipe right continues; the start sheet counts from
   opening; 5-minute gaps unmarked; Toggl's wording kept.
 
@@ -29,7 +30,8 @@ His goal: "the Time Log stops getting worse without him knowing".
   `phone-pc-differences.spec.ts`, `reopen.spec.ts`, `audit-a1/a2/a3.spec.ts`. CI job `timelog-guard` (PC half in 3 shards).
 - The guard and the photos run only when a change reaches the Time Log, and every night (his ask 2026-12-16: "why would those
   tests always be invoked if there was no changes to the time feature?"). `scripts/ci/timelog-affected.mjs` decides by following
-  imports from the Time Log's pages and routes. A new Time Log page or route outside its `ROUTE_DIRS`: add it there.
+  imports from the Time Log's pages and routes. A new Time Log page or route outside its `ROUTE_DIRS`: add it there, with his yes
+  (the file is locked).
 - Screen photos in `tests/e2e/timelog-guard/photos/` (job `timelog-photos`; run with `bash scripts/timelog-photos.sh`).
 - Clock traps: `tests/unit/timetrack/clock-traps/`.
 - Open bugs are `test.fail` lines in those specs; delete the line when its bug is fixed.

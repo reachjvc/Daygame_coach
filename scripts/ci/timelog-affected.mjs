@@ -8,6 +8,11 @@
  * they ran on every push, and the PC half alone took 8-11 minutes, the slowest
  * job of every ship.
  *
+ * LOCKED, like the guard tests (scripts/ci/timelog-lock.mjs; his yes,
+ * 2026-12-17): a change to this file or its tests needs an `Owner-approved:`
+ * line quoting his yes. A new Time Log page or route in ROUTE_DIRS is such a
+ * change: ask him, it is a one-line yes.
+ *
  * HOW IT DECIDES. It draws a map of every file the Time Log is built from,
  * starting at the Time Log's own pages and server routes (ROUTE_DIRS), the
  * layouts above them, the config files every page passes through (ENTRY_FILES)

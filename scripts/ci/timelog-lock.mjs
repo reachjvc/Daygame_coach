@@ -27,13 +27,20 @@ import { spawnSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { pathToFileURL } from "node:url"
 
-/** What is locked: the guard tests, their photos, the clock traps, and this lock itself */
+/**
+ * What is locked: the guard tests, their photos, the clock traps, this lock itself, and (his yes,
+ * 2026-12-17: "i want you to implement all your recommendations") the check that decides when
+ * e2e.yml runs the guard tests at all, with its tests: a quiet "no" there skips them as surely as
+ * deleting them would.
+ */
 export const LOCKED = [
   "tests/e2e/timelog-guard/",
   "tests/unit/timetrack/clock-traps/",
   "scripts/ci/timelog-lock.mjs",
   "tests/unit/infra/timelogLock.test.ts",
   ".husky/commit-msg",
+  "scripts/ci/timelog-affected.mjs",
+  "tests/unit/ci/timelogAffected.test.ts",
 ]
 
 export const isLocked = (path) => LOCKED.some((p) => (p.endsWith("/") ? path.startsWith(p) : path === p))

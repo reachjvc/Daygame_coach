@@ -31,12 +31,14 @@ describe("the judge", () => {
     expect(judgeCommit({ message: "Time Log: fix\n", files: [changed("src/timetrack/components/TimerBar.tsx")] }).ok).toBe(true)
   })
 
-  test("a photo, a clock trap and the lock itself are locked too", () => {
+  test("a photo, a clock trap, the lock itself and the check that decides when the guard runs are locked too", () => {
     for (const path of [
       "tests/e2e/timelog-guard/photos/__screens__/timelog-photos-phone/timer.png",
       "tests/unit/timetrack/clock-traps/clockTraps.ts",
       "scripts/ci/timelog-lock.mjs",
       ".husky/commit-msg",
+      "scripts/ci/timelog-affected.mjs",
+      "tests/unit/ci/timelogAffected.test.ts",
     ]) {
       expect(judgeCommit({ message: "x\n", files: [{ path, status: "M", diff: "" }] }).ok, path).toBe(false)
     }
