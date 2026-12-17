@@ -1,106 +1,270 @@
 /*
- * "Tools for quitting": saves the page's answers on the server as you go, and
- * brings them back on another device or after signing in (his ask, 2026-12-17:
- * "save immediately for the user, and on signup save for the account").
+ * "Tools for quitting": where the page's answers are kept, and saving them only
+ * when the person asks (his ask, 2026-12-17: "a user should see a button, that
+ * will have them make an account and then save the data, and we shouldnt save
+ * it unless they want. I do not want a note that they can see all the time."
+ * Plan: Plans/save-with-consent.md).
  *
  * The quit page (public/quit-tool.html, built outside this repo) keeps its
  * answers in localStorage under keys that start with "qf". This script loads
- * first, in the page's <head>, and does not touch the page itself:
- *   1. It asks /api/quit/answers for the saved copy (the visitor's, or the
- *      account's when signed in), then decides with `decide` below whether to
- *      send this browser's answers, take the server's (and reload once), or
- *      do nothing.
- *   2. It notices every write the page makes to a "qf" key and sends all of
- *      them about a second later, and once more when the page is hidden.
- * Its own bookkeeping lives under "qfsync": who the answers in this browser
- * belong to (an account id, null for a visitor), the server's time of the last
- * save, and whether there are changes the server has not got yet.
- * Rules for what is accepted: src/quit/answers.ts. Tests: tests/unit/quit/quitSave.test.ts.
+ * first, in the page's <head>, and decides where those keys really live:
+ *   - Until the person chooses (mode "tab"): in this tab only (sessionStorage).
+ *     Reloading keeps them; closing the tab ends them. Nothing reaches us.
+ *   - "phone": they asked to keep them on this phone (localStorage). Nothing
+ *     reaches us.
+ *   - "account": they made an account and ticked the box. A copy stays on the
+ *     phone, and the server keeps the account's copy (/api/quit/answers), which
+ *     comes back on any device.
+ * It adds a small "Save" button to the page's header, and shows the same sheet
+ * once when the belief tool hands over the journal ("the book"). The sheet
+ * offers all three ways, free either way.
+ *
+ * Its own keys: "qfmode" (localStorage: "phone" or "account"; absent = tab),
+ * "qfsync" (beside the answers: who they belong to, the server's last save
+ * time, unsent changes). Keys in sessionStorage without the "qf" prefix
+ * ("quit-offer", "quit-want", "quit-reloaded") are never answers.
+ * Rules for what the server accepts: src/quit/answers.ts. Tests:
+ * tests/unit/quit/quitSave.test.ts (decide), tests/e2e/quit/tools-for-quitting.spec.ts.
  */
 ;(function () {
   "use strict"
 
+  var MODE = "qfmode"
   var SYNC = "qfsync"
   var OWN = /^qf[a-z0-9_-]{0,30}$/i
   var API = "/api/quit/answers"
+  var OFFERED = "quit-offer"
+  var WANTS = "quit-want"
+  var RELOAD_GUARD = "quit-reloaded"
   var WAIT_MS = 800
   var RETRY_MS = [3000, 10000, 30000, 60000]
-  var RELOAD_GUARD = "qfsync-reloaded"
 
+  /** The words next to the box. Same text as QUIT_WORDING in src/shared/consentWordings.ts (a test checks). */
+  var QUIT_WORDING_ID = "quit-v1"
+  var QUIT_WORDING =
+    "Save my answers in Tools for quitting to my account. They are health information. They stay private to me, and I can delete them any time."
+  var AGE_LINE = "You must be 18 or older to make an account."
+
+  /** A key holding the page's answers (sent to the server once saving is on). */
   function owned(key) {
-    return typeof key === "string" && OWN.test(key) && key !== SYNC
+    return typeof key === "string" && OWN.test(key) && key !== SYNC && key !== MODE
+  }
+  /** A key that moves with the answers between tab, phone and account. */
+  function travels(key) {
+    return owned(key) || key === SYNC
   }
 
   /**
-   * What to do once the server's copy is known.
-   *   meta:     this browser's bookkeeping. meta.owner is undefined when this
-   *             browser never saved (answers from before saving existed).
+   * What to do once the server has answered.
+   *   meta:     this browser's bookkeeping: owner (the account the answers were
+   *             last saved for; absent when never saved), pending + pendingEmail
+   *             (a sign-up sent from this page, email not confirmed yet), savedAt, dirty.
    *   hasLocal: this browser holds answers.
-   *   server:   { account, answers, savedAt } from GET /api/quit/answers.
+   *   server:   { account, email, consent, answers, savedAt } from GET /api/quit/answers.
    * Returns "push" (send ours), "pull" (take the server's), "clear" (drop
-   * ours, they are another person's), or "none".
+   * ours: they belong to an account that is no longer here, or whose saving
+   * was turned off), "none" (in step), or "off" (no saving for this person).
    */
   function decide(meta, hasLocal, server) {
-    // The answers here belong to an account that is not the one asking now
-    // (signed out, or someone else signed in): never send them, never keep showing them.
-    if (typeof meta.owner === "string" && meta.owner !== server.account) {
-      if (server.answers) return "pull"
-      return hasLocal ? "clear" : "none"
+    var synced = typeof meta.owner === "string"
+    if (!server.account || !server.consent) return synced ? "clear" : "off"
+    if (synced && meta.owner !== server.account) return server.answers ? "pull" : hasLocal ? "clear" : "none"
+    if (!synced) {
+      // Signed up from this page: what this tab added since the tap is newer than the copy the sign-up kept.
+      if (signedUpHere(meta, server) && meta.dirty && hasLocal) return "push"
+      // Answers made here before this account had them: the account's saved copy wins if it has one.
+      return holds(server.answers) ? "pull" : hasLocal ? "push" : "none"
     }
-    // Never saved from this browser: the server's copy wins if there is one.
-    if (meta.owner === undefined) {
-      if (server.answers) return "pull"
-      return hasLocal ? "push" : "none"
-    }
-    // Same owner, or a visitor who just signed in.
-    // The server's copy changed since this browser last saw it (another device,
-    // or an account that already had answers when this visitor logged in): it
-    // wins, so a stale browser never overwrites newer answers.
+    // The server's copy changed since this browser last saw it (another device): it wins.
     if (server.answers && server.savedAt !== meta.savedAt) return "pull"
-    // Edits this browser has not sent yet, deleting everything included.
     if (meta.dirty) return "push"
     if (!server.answers && hasLocal) return "push"
     return "none"
   }
 
+  /** True when a saved copy holds at least one answer (an emptied copy does not wipe a phone's answers). */
+  function holds(answers) {
+    return !!answers && typeof answers === "object" && Object.keys(answers).length > 0
+  }
+
+  /** True when this page sent the sign-up for the account now logged in (same email). */
+  function signedUpHere(meta, server) {
+    return (
+      meta.pending === true &&
+      typeof meta.pendingEmail === "string" &&
+      typeof server.email === "string" &&
+      meta.pendingEmail.trim().toLowerCase() === server.email.trim().toLowerCase()
+    )
+  }
+
+  /** True once the quit page's answers say the belief tool has handed over the journal. */
+  function journalReached(stored) {
+    try {
+      var s = JSON.parse(stored)
+      return !!s && typeof s === "object" && (s.at === "bgot" || s.bookReady === true)
+    } catch {
+      return false
+    }
+  }
+
   if (typeof module === "object" && module.exports) {
-    module.exports = { decide: decide, owned: owned }
+    module.exports = { decide: decide, signedUpHere: signedUpHere, owned: owned, journalReached: journalReached, QUIT_WORDING: QUIT_WORDING, AGE_LINE: AGE_LINE }
     return
   }
 
-  var store
+  // ---- where the keys live ---------------------------------------------------
+
+  var P = Storage.prototype
+  var get0 = P.getItem
+  var set0 = P.setItem
+  var rem0 = P.removeItem
+  var key0 = P.key
+  var clear0 = P.clear
+  var len0 = Object.getOwnPropertyDescriptor(P, "length").get
+
+  var real
   try {
-    store = window.localStorage
-    store.getItem(SYNC)
+    real = window.localStorage
+    get0.call(real, MODE)
   } catch {
-    return // storage blocked: the page keeps answers in memory only, nothing to save
+    return // storage blocked: the page keeps answers in memory only, nothing to keep or save
   }
 
-  var setItem = Storage.prototype.setItem
-  var removeItem = Storage.prototype.removeItem
-  var clear = Storage.prototype.clear
+  /** This tab's store; a plain map if the browser offers none. */
+  var tab = (function () {
+    try {
+      var s = window.sessionStorage
+      get0.call(s, RELOAD_GUARD)
+      return s
+    } catch {
+      var m = {}
+      return {
+        getItem: function (k) {
+          return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null
+        },
+        setItem: function (k, v) {
+          m[k] = String(v)
+        },
+        removeItem: function (k) {
+          delete m[k]
+        },
+        keys: function () {
+          return Object.keys(m)
+        },
+      }
+    }
+  })()
+  var isStorage = function (s) {
+    return s instanceof Storage
+  }
+  function sGet(s, k) {
+    return isStorage(s) ? get0.call(s, k) : s.getItem(k)
+  }
+  function sSet(s, k, v) {
+    try {
+      if (isStorage(s)) set0.call(s, k, v)
+      else s.setItem(k, v)
+    } catch {
+      // storage full: the next write tries again
+    }
+  }
+  function sRem(s, k) {
+    if (isStorage(s)) rem0.call(s, k)
+    else s.removeItem(k)
+  }
+  function sKeys(s) {
+    if (!isStorage(s)) return s.keys()
+    var out = []
+    for (var i = 0; i < len0.call(s); i++) out.push(key0.call(s, i))
+    return out
+  }
+
+  var mode = get0.call(real, MODE)
+  if (mode !== "phone" && mode !== "account") mode = "tab"
+
+  /** Where the answers live now. */
+  function here() {
+    return mode === "tab" ? tab : real
+  }
+
+  /** Move the answers (and their bookkeeping) from one store to another. */
+  function move(from, to) {
+    if (from === to) return
+    sKeys(from)
+      .filter(travels)
+      .forEach(function (k) {
+        sSet(to, k, sGet(from, k))
+        sRem(from, k)
+      })
+  }
+
+  function setMode(next) {
+    var from = here()
+    mode = next
+    move(from, here())
+    if (next === "tab") rem0.call(real, MODE)
+    else sSet(real, MODE, next)
+    paint()
+  }
+
+  // Answers left on this phone before it asked (16-17 Dec 2026) stay for this tab only.
+  if (mode === "tab") move(real, tab)
+
+  // The page's own reads and writes of its keys (on localStorage) go where the
+  // answers live now, and every change to an answer is noticed.
+  function ours(store, key) {
+    return store === real && travels(key)
+  }
+  var edits = 0
+  P.getItem = function (k) {
+    var key = String(k)
+    return ours(this, key) ? sGet(here(), key) : get0.call(this, k)
+  }
+  P.setItem = function (k, v) {
+    var key = String(k)
+    if (!ours(this, key)) return set0.call(this, k, v)
+    var val = String(v)
+    var same = sGet(here(), key) === val
+    sSet(here(), key, val)
+    if (owned(key) && !same) changed(key, val)
+  }
+  P.removeItem = function (k) {
+    var key = String(k)
+    if (!ours(this, key)) return rem0.call(this, k)
+    var had = sGet(here(), key) !== null
+    sRem(here(), key)
+    if (owned(key) && had) changed(key, null)
+  }
+  P.clear = function () {
+    if (this !== real) return clear0.call(this)
+    sKeys(here()).filter(travels).forEach(function (k) {
+      sRem(here(), k)
+    })
+    clear0.call(this)
+    if (mode !== "tab") sSet(real, MODE, mode)
+    changed("", null)
+  }
+
+  // ---- bookkeeping and the server copy ------------------------------------------
 
   function readMeta() {
     try {
-      var m = JSON.parse(store.getItem(SYNC) || "{}")
+      var m = JSON.parse(sGet(here(), SYNC) || "{}")
       return m && typeof m === "object" ? m : {}
     } catch {
       return {}
     }
   }
   function writeMeta(m) {
-    try {
-      setItem.call(store, SYNC, JSON.stringify(m))
-    } catch {
-      // storage full: the next save tries again
-    }
+    sSet(here(), SYNC, JSON.stringify(m))
   }
   function snapshot() {
     var out = {}
-    for (var i = 0; i < store.length; i++) {
-      var k = store.key(i)
-      if (owned(k)) out[k] = store.getItem(k)
-    }
+    sKeys(here())
+      .filter(owned)
+      .forEach(function (k) {
+        out[k] = sGet(here(), k)
+      })
     return out
   }
   function sameAnswers(a, b) {
@@ -111,43 +275,28 @@
     return true
   }
 
-  // The bookkeeping as this page found it, before the page's own start-up
-  // writes: only edits left unsent by an earlier visit count as "ours is newer".
   var metaAtLoad = readMeta()
-  var ready = false // the server's copy has been read and acted on
-  var account = null // who the server says is asking (null: a visitor)
-  var edits = 0 // counts the page's writes, so a save knows whether more came in while it was on its way
+  var server = { account: null, consent: false } // what the server last said
+  var syncing = false // the account's yes stands and the server's copy has been read
   var timer = null
   var sending = false
   var failures = 0
-  var base = null // the server's save time this browser last saw; a save says it, and is refused if the server moved on
-  var stopped = false // the server's copy is in storage but the page still shows the old one: send nothing until a reload
+  var base = null
+  var stopped = false
   var checkedAt = 0
+  var refused = false // the server turned down a save for good (too big, or not answers): the button says so
+  var reading = false // a read of the server's copy is on its way
+  var retryTimer = null
 
-  function changed() {
+  function changed(key, value) {
     edits++
     var m = readMeta()
     if (!m.dirty) {
       m.dirty = true
       writeMeta(m)
     }
-    if (ready) later(WAIT_MS)
-  }
-
-  Storage.prototype.setItem = function (key, value) {
-    var mine = this === store && owned(String(key))
-    var same = mine && store.getItem(key) === String(value)
-    setItem.call(this, key, value)
-    if (mine && !same) changed()
-  }
-  Storage.prototype.removeItem = function (key) {
-    var had = this === store && owned(String(key)) && store.getItem(key) !== null
-    removeItem.call(this, key)
-    if (had) changed()
-  }
-  Storage.prototype.clear = function () {
-    clear.call(this)
-    if (this === store) changed()
+    if (syncing) later(WAIT_MS)
+    if (key && value && /^qf\d*$/.test(key) && journalReached(value)) offerOnce()
   }
 
   function later(ms) {
@@ -156,119 +305,578 @@
   }
 
   function body() {
-    return JSON.stringify({ answers: snapshot(), account: account, base: base })
+    return JSON.stringify({ answers: snapshot(), account: server.account, base: base })
   }
 
-  /** A refusal that sending again cannot change (bad request, too big): stop until the next visit. */
   function hopeless(status) {
     return status >= 400 && status < 500 && status !== 408 && status !== 409 && status !== 429
   }
 
   function push() {
     timer = null
-    if (!ready || stopped) return
+    if (!syncing || stopped) return
     if (sending) return later(WAIT_MS)
+    send(body(), false)
+  }
+
+  /**
+   * One save. `closing`: the page is being hidden or closed, so the request must
+   * outlive it; if the page stays, its answer is read like any other save, so
+   * the next save starts from the copy the server now holds.
+   */
+  function send(b, closing) {
     sending = true
     var sentAt = edits
-    fetch(API, { method: "PUT", headers: { "content-type": "application/json" }, body: body(), credentials: "same-origin" })
+    var request = fetch(API, {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: b,
+      keepalive: closing,
+      credentials: "same-origin",
+    })
+    request
       .then(function (res) {
         sending = false
-        // Signed in or out since, or the server's copy is newer: read it again.
-        if (res.status === 409) return start()
-        if (hopeless(res.status)) return
+        // Saving was switched off here (deleted) while this save was on its way: its answer changes nothing.
+        if (!syncing || stopped) return
+        // Signed in or out since, saving turned off elsewhere, or a newer copy: read again.
+        if (res.status === 409 || res.status === 401 || res.status === 403) return start()
+        if (hopeless(res.status)) {
+          refused = true
+          return paint()
+        }
         if (!res.ok) throw new Error(String(res.status))
         return res.json().then(function (r) {
+          if (!syncing || stopped) return
           failures = 0
+          refused = false
           base = r.savedAt
           writeMeta({ owner: r.account, savedAt: r.savedAt, dirty: edits !== sentAt })
           if (edits !== sentAt) later(WAIT_MS)
+          paint()
         })
       })
       .catch(function () {
         sending = false
+        if (!syncing || stopped) return
         later(RETRY_MS[Math.min(failures++, RETRY_MS.length - 1)])
       })
   }
 
-  // Leaving the page: send what the server has not got, if it is small enough to go with the page closing.
   function flush() {
-    if (!ready || stopped || sending || !readMeta().dirty) return
+    if (!syncing || stopped || sending || !readMeta().dirty) return
     var b = body()
-    if (new Blob([b]).size > 60000) return // the most a request may carry while the page closes
+    if (new Blob([b]).size > 60000) return
     if (timer) clearTimeout(timer)
     timer = null
     try {
-      fetch(API, { method: "PUT", headers: { "content-type": "application/json" }, body: b, keepalive: true, credentials: "same-origin" }).catch(function () {
-        // the page is closing; the next visit sends what is left
-      })
+      send(b, true)
     } catch {
-      // the page is closing; the next visit sends what is left
+      sending = false // the page is closing; the next visit sends what is left
     }
   }
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "hidden") return flush()
-    // Back to a tab that sat open a while: another device may have saved since.
-    if (ready && !sending && Date.now() - checkedAt > 30000) start()
+    // Back to a tab that sat open a while: another device may have saved, or the email link was tapped.
+    if (!sending && !reading && Date.now() - checkedAt > 30000) start()
+  })
+  // Another tab of this site chose where the answers live: show that copy here too.
+  window.addEventListener("storage", function (e) {
+    if (e.storageArea !== real || e.key !== MODE) return
+    var next = e.newValue === "phone" || e.newValue === "account" ? e.newValue : "tab"
+    if (next !== mode) reload()
   })
   window.addEventListener("pagehide", flush)
 
   function apply(answers) {
-    var keys = Object.keys(snapshot())
-    for (var i = 0; i < keys.length; i++) if (!(keys[i] in answers)) removeItem.call(store, keys[i])
-    for (var k in answers) if (owned(k)) setItem.call(store, k, answers[k])
+    var s = here()
+    sKeys(s)
+      .filter(owned)
+      .forEach(function (k) {
+        if (!(k in answers)) sRem(s, k)
+      })
+    for (var k in answers) if (owned(k)) sSet(s, k, answers[k])
   }
 
-  // Once per 10 seconds at most, so a server that keeps changing cannot reload
-  // the page in a loop. When it may not reload, the page still shows the old
-  // answers while storage holds the new ones: nothing is sent until it reloads,
-  // so the old answers on screen cannot be saved over the newer ones.
   function reload() {
     try {
-      var last = Number(sessionStorage.getItem(RELOAD_GUARD) || 0)
+      var last = Number(sGet(tab, RELOAD_GUARD) || 0)
       if (Date.now() - last >= 10000) {
-        sessionStorage.setItem(RELOAD_GUARD, String(Date.now()))
+        sSet(tab, RELOAD_GUARD, String(Date.now()))
         location.reload()
         return
       }
     } catch {
-      // no session storage: same as a reload that may not happen
+      // no reload possible: same as one that may not happen
     }
     stopped = true
   }
 
   function start() {
-    ready = false
+    if (retryTimer) clearTimeout(retryTimer)
+    retryTimer = null
+    syncing = false
+    reading = true
     fetch(API, { credentials: "same-origin", cache: "no-store" })
       .then(function (res) {
         if (!res.ok) throw new Error(String(res.status))
         return res.json()
       })
-      .then(function (server) {
+      .then(function (s) {
+        reading = false
         checkedAt = Date.now()
-        account = server.account
-        base = server.savedAt
+        server = s
+        base = s.savedAt
         var before = snapshot()
-        var hasLocal = Object.keys(before).length > 0
         var meta = metaAtLoad || readMeta()
         metaAtLoad = null
-        var todo = decide(meta, hasLocal, server)
-        if (todo === "pull" || todo === "clear") {
-          apply(todo === "pull" ? server.answers : {})
-          if (todo === "clear") base = null
-          writeMeta({ owner: server.account, savedAt: todo === "pull" ? server.savedAt : null, dirty: false })
+        var todo = decide(meta, Object.keys(before).length > 0, s)
+        failures = 0
+        if (todo === "off") {
+          if (s.account && !s.consent && sGet(tab, WANTS)) {
+            sRem(tab, WANTS)
+            openSheet()
+          }
+          return paint()
+        }
+        if (todo === "clear") {
+          apply({})
+          sRem(here(), SYNC)
+          setMode("tab")
+          if (!sameAnswers(before, snapshot())) reload()
+          return paint()
+        }
+        // The account's yes stands: its answers live on this phone and on the server.
+        sRem(tab, WANTS)
+        if (mode !== "account") setMode("account")
+        if (todo === "pull") {
+          apply(s.answers)
+          writeMeta({ owner: s.account, savedAt: s.savedAt, dirty: false })
           if (!sameAnswers(before, snapshot())) reload()
         } else if (todo === "none") {
-          writeMeta({ owner: server.account, savedAt: server.savedAt, dirty: edits > 0 })
+          writeMeta({ owner: s.account, savedAt: s.savedAt, dirty: false })
+        } else {
+          var m = readMeta()
+          if (m.pending) writeMeta({ owner: s.account, savedAt: m.savedAt || null, dirty: true })
         }
-        ready = true
-        failures = 0
-        // Ours goes up, and so do edits made while the server was being asked.
-        if (todo === "push" || (todo === "none" && edits > 0)) push()
+        // What was read is now the starting point: only edits made from here on still need sending.
+        if (todo === "pull" || todo === "none") edits = 0
+        syncing = true
+        if (todo === "push" || edits > 0) push()
+        paint()
       })
       .catch(function () {
-        setTimeout(start, RETRY_MS[Math.min(failures++, RETRY_MS.length - 1)])
+        reading = false
+        retryTimer = setTimeout(start, RETRY_MS[Math.min(failures++, RETRY_MS.length - 1)])
       })
   }
+
+  // ---- the Save button and its sheet ---------------------------------------------
+
+  var CLOUD =
+    '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z"/></svg>'
+  var TICK =
+    '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+
+  var CSS =
+    ".qs-btn{position:relative;margin-left:auto;display:inline-flex;align-items:center;gap:5px;font:700 13px var(--f,system-ui);color:var(--ink,#e8e8e8);background:transparent;border:1px solid #4a5262;border-radius:999px;padding:5px 11px;cursor:pointer;white-space:nowrap;flex:none}" +
+    ".qs-btn::before{content:'';position:absolute;inset:-7px -4px}" +
+    ".qs-btn.qs-on{color:var(--ok,#4ade80);border-color:#2f6b45}" +
+    ".qs-btn:focus-visible,.qs-sheet button:focus-visible,.qs-sheet input:focus-visible,.qs-sheet a:focus-visible{outline:2px solid var(--accent,#ff6b35);outline-offset:2px}" +
+    ".qs-dim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2147483000}" +
+    ".qs-sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:92dvh;overflow:auto;background:var(--card2,#171b22);color:var(--ink,#e8e8e8);border:1px solid var(--line,#323a46);border-bottom:0;border-radius:20px 20px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));z-index:2147483001;font:15px/1.45 var(--f,system-ui);box-sizing:border-box}" +
+    ".qs-sheet *{box-sizing:border-box}" +
+    ".qs-grab{width:36px;height:4px;border-radius:4px;background:#3a414d;margin:0 auto 12px}" +
+    ".qs-sheet h2{font-size:20px;line-height:1.2;margin:0 0 4px}" +
+    ".qs-sub{color:var(--muted,#a3abb8);font-size:14px;margin:0 0 14px}" +
+    ".qs-free{color:var(--ok,#4ade80);font-weight:700}" +
+    ".qs-opt{display:block;width:100%;text-align:left;background:var(--card,#1d222b);color:inherit;border:1px solid var(--line,#323a46);border-radius:14px;padding:12px 14px;margin:0 0 10px;font:inherit;cursor:pointer;min-height:56px}" +
+    ".qs-opt b{display:block;font-size:16px}.qs-opt span{display:block;color:var(--muted,#a3abb8);font-size:13.5px;margin-top:2px}" +
+    ".qs-main{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:0;border-radius:13px;background:var(--accent,#ff6b35);color:var(--accent-ink,#121212);font:700 16px var(--f,system-ui);cursor:pointer;margin-top:12px}" +
+    ".qs-main[disabled]{opacity:.45;cursor:default}" +
+    ".qs-quiet{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border:0;background:transparent;color:var(--muted,#a3abb8);font:600 14px var(--f,system-ui);cursor:pointer;margin-top:4px;text-decoration:none}" +
+    ".qs-link{color:var(--accent,#ff6b35)}" +
+    ".qs-red{color:#f87171}" +
+    ".qs-sheet label.qs-field{display:block;font-size:13px;color:var(--muted,#a3abb8);margin-top:10px}" +
+    ".qs-sheet input[type=email],.qs-sheet input[type=password]{display:block;width:100%;margin-top:4px;min-height:44px;font:16px var(--f,system-ui);color:var(--ink,#e8e8e8);background:var(--app,#121212);border:1px solid var(--line,#323a46);border-radius:10px;padding:10px 12px}" +
+    ".qs-tick{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;line-height:1.45;cursor:pointer}" +
+    ".qs-tick input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--accent,#ff6b35)}" +
+    ".qs-small{font-size:12.5px;color:var(--muted,#a3abb8);margin:8px 0 0;text-align:center}" +
+    ".qs-err{color:#fca5a5;font-size:14px;margin:10px 0 0}" +
+    ".qs-row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line,#323a46);padding:12px 2px;font-size:14.5px}"
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag)
+    if (cls) e.className = cls
+    if (text != null) e.textContent = text
+    return e
+  }
+
+  /** The XP the page shows ("40 / 100 XP"), or 0. */
+  function xp() {
+    var n = document.querySelector(".w-num")
+    var m = n && /(\d+)\s*\/\s*\d+\s*XP/.exec(n.textContent || "")
+    return m ? Number(m[1]) : 0
+  }
+
+  function pendingEmail() {
+    return readMeta().pendingEmail || null
+  }
+
+  function buttonLabel() {
+    if (mode === "account" && syncing && refused) return { on: false, text: "Not saved" }
+    if (mode === "account" && syncing) return { on: true, text: "Saved" }
+    if (readMeta().pending) return { on: false, text: "Check email" }
+    if (mode === "phone") return { on: true, text: "On this phone" }
+    return { on: false, text: "Save" }
+  }
+
+  function paint() {
+    var row = document.querySelector("#app .ahead .arow")
+    if (!row) return
+    var b = row.querySelector(".qs-btn")
+    if (!b) {
+      b = el("button", "qs-btn")
+      b.type = "button"
+      b.setAttribute("data-testid", "save-button")
+      b.addEventListener("click", function () {
+        openSheet()
+      })
+      row.appendChild(b)
+    }
+    var l = buttonLabel()
+    var html = (l.on ? TICK : CLOUD) + "<span></span>"
+    if (b.getAttribute("data-label") !== l.text) {
+      b.innerHTML = html
+      b.lastChild.textContent = l.text
+      b.setAttribute("data-label", l.text)
+      b.classList.toggle("qs-on", l.on)
+    }
+  }
+
+  var sheet = null
+  var lastFocus = null
+
+  function closeSheet() {
+    if (!sheet) return
+    sheet.dim.remove()
+    sheet.box.remove()
+    document.removeEventListener("keydown", onKey, true)
+    sheet = null
+    if (lastFocus && lastFocus.focus) lastFocus.focus()
+  }
+  function onKey(e) {
+    if (e.key === "Escape") closeSheet()
+  }
+
+  /** The sheet; `why` is "offer" when the journal has just been handed over. */
+  function openSheet(why) {
+    closeSheet()
+    lastFocus = document.activeElement
+    var dim = el("div", "qs-dim")
+    var box = el("div", "qs-sheet")
+    box.setAttribute("role", "dialog")
+    box.setAttribute("aria-modal", "true")
+    box.setAttribute("data-testid", "save-sheet")
+    dim.addEventListener("click", closeSheet)
+    sheet = { dim: dim, box: box }
+    document.body.append(dim, box)
+    document.addEventListener("keydown", onKey, true)
+    render(why)
+  }
+
+  function head(title, sub) {
+    var box = sheet.box
+    box.textContent = ""
+    box.append(el("div", "qs-grab"))
+    var h = el("h2", "", title)
+    h.id = "qs-title"
+    box.setAttribute("aria-labelledby", "qs-title")
+    box.append(h)
+    if (sub) box.append(sub)
+    return box
+  }
+
+  function freeLine(text) {
+    var p = el("p", "qs-sub")
+    p.append(el("span", "qs-free", "Free"), document.createTextNode(" " + text))
+    return p
+  }
+
+  function render(why) {
+    if (!sheet) return
+    if (mode === "account" && syncing) return renderSaved()
+    if (readMeta().pending) return renderPending()
+    if (server.account && !server.consent) return renderAgree()
+    renderChoices(why)
+  }
+
+  function titleFor(why) {
+    var n = xp()
+    if (why === "offer") return "Keep your journal?"
+    return n > 0 ? "Save your " + n + " XP and answers" : "Save your answers"
+  }
+
+  function renderChoices(why) {
+    var box = head(
+      titleFor(why),
+      freeLine(why === "offer" ? "either way. Without saving, your answers are gone when you close this tab." : "either way. Pick how."),
+    )
+    var acct = el("button", "qs-opt")
+    acct.type = "button"
+    acct.append(el("b", "", "Make a free account"), el("span", "", "Your answers and XP on any phone or computer."))
+    acct.addEventListener("click", renderSignup)
+    var phone = el("button", "qs-opt")
+    phone.type = "button"
+    if (mode === "phone") {
+      phone.append(el("b", "", "Kept on this phone"), el("span", "", "Tap to keep them in this tab only again."))
+      phone.addEventListener("click", function () {
+        setMode("tab")
+        render()
+      })
+    } else {
+      phone.append(el("b", "", "Keep on this phone only"), el("span", "", "Nothing is sent to us. Gone if you clear your browser."))
+      phone.addEventListener("click", function () {
+        setMode("phone")
+        closeSheet()
+      })
+    }
+    var later = el("button", "qs-quiet", why === "offer" ? "Continue without saving" : "Not now")
+    later.type = "button"
+    later.addEventListener("click", closeSheet)
+    box.append(acct, phone, later)
+    acct.focus()
+  }
+
+  function tickBox(onChange) {
+    var lab = el("label", "qs-tick")
+    var box = el("input")
+    box.type = "checkbox"
+    box.id = "qs-agree"
+    box.setAttribute("data-testid", "save-agree")
+    box.addEventListener("change", onChange)
+    lab.append(box, el("span", "", QUIT_WORDING))
+    return { label: lab, input: box }
+  }
+
+  function renderSignup() {
+    var box = head(titleFor(), freeLine("account. Your answers come back on any phone you log in on."))
+    var form = el("form")
+    form.noValidate = true
+    var l1 = el("label", "qs-field", "Email")
+    var email = el("input")
+    email.type = "email"
+    email.autocomplete = "email"
+    email.id = "qs-email"
+    l1.append(email)
+    var l2 = el("label", "qs-field", "Password")
+    var pass = el("input")
+    pass.type = "password"
+    pass.autocomplete = "new-password"
+    pass.id = "qs-pass"
+    l2.append(pass)
+    var go = el("button", "qs-main", "Create free account and save")
+    go.type = "submit"
+    var tick = tickBox(sync)
+    function sync() {
+      go.disabled = !tick.input.checked
+    }
+    sync()
+    var err = el("p", "qs-err")
+    err.setAttribute("role", "alert")
+    err.hidden = true
+    var age = el("p", "qs-small", AGE_LINE)
+    var login = el("a", "qs-quiet qs-link", "I have an account · Log in")
+    login.href = "/auth/login?next=" + encodeURIComponent("/quit")
+    login.addEventListener("click", function () {
+      sSet(tab, WANTS, "1")
+    })
+    form.append(l1, l2, tick.label, go, err, age)
+    form.addEventListener("submit", function (e) {
+      e.preventDefault()
+      if (!tick.input.checked) return
+      err.hidden = true
+      go.disabled = true
+      go.textContent = "Making your account…"
+      var tz = null
+      try {
+        tz = Intl.DateTimeFormat().resolvedOptions().timeZone || null
+      } catch {
+        tz = null
+      }
+      fetch("/api/quit/signup", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ email: email.value.trim(), password: pass.value, answers: snapshot(), timezone: tz, consent: QUIT_WORDING_ID }),
+      })
+        .then(function (res) {
+          return res.json().then(
+            function (r) {
+              return { ok: res.ok, r: r }
+            },
+            function () {
+              return { ok: false, r: {} }
+            },
+          )
+        })
+        .then(function (x) {
+          if (x.ok && x.r.pending) {
+            writeMeta({ pending: true, pendingEmail: email.value.trim(), savedAt: null, dirty: false })
+            paint()
+            return renderPending()
+          }
+          err.textContent = x.r.error || "Could not make your account. Try again."
+          err.hidden = false
+          go.textContent = "Create free account and save"
+          sync()
+        })
+        .catch(function () {
+          err.textContent = "No connection. Try again."
+          err.hidden = false
+          go.textContent = "Create free account and save"
+          sync()
+        })
+    })
+    box.append(form, login)
+    email.focus()
+  }
+
+  function renderAgree() {
+    var box = head(titleFor(), freeLine("to save. Your answers come back on any phone you log in on."))
+    var go = el("button", "qs-main", "Save")
+    go.type = "button"
+    var tick = tickBox(function () {
+      go.disabled = !tick.input.checked
+    })
+    go.disabled = true
+    var err = el("p", "qs-err")
+    err.setAttribute("role", "alert")
+    err.hidden = true
+    go.addEventListener("click", function () {
+      go.disabled = true
+      fetch("/api/consent", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ wording: QUIT_WORDING_ID }),
+      })
+        .then(function (res) {
+          if (!res.ok) throw new Error(String(res.status))
+          closeSheet()
+          start()
+        })
+        .catch(function () {
+          err.textContent = "Could not save your choice. Try again."
+          err.hidden = false
+          go.disabled = false
+        })
+    })
+    var later = el("button", "qs-quiet", "Not now")
+    later.type = "button"
+    later.addEventListener("click", closeSheet)
+    box.append(tick.label, go, err, later)
+    tick.input.focus()
+  }
+
+  function renderPending() {
+    var mail = pendingEmail()
+    var box = head("One tap left", null)
+    box.append(
+      el(
+        "p",
+        "qs-sub",
+        "We sent a link to " + (mail || "your email") + ". Tap it and you are saved. Your answers so far are kept for 7 days until you do.",
+      ),
+    )
+    var ok = el("button", "qs-main", "Keep going")
+    ok.type = "button"
+    ok.addEventListener("click", closeSheet)
+    // The same message shows when the email already had an account (nobody can test which emails do).
+    var login = el("a", "qs-quiet qs-link", "Already have an account? Log in")
+    login.href = "/auth/login?next=" + encodeURIComponent("/quit")
+    login.addEventListener("click", function () {
+      sSet(tab, WANTS, "1")
+    })
+    box.append(ok, login)
+    ok.focus()
+  }
+
+  function renderSaved() {
+    var box = head("Your saved answers", null)
+    var r1 = el("div", "qs-row")
+    r1.append(el("span", "", "Saving"), el("span", "qs-free", "On"))
+    box.append(r1, el("p", "qs-sub", "New answers save by themselves, on any phone you log in on."))
+    var del = el("button", "qs-quiet qs-red", "Delete my saved answers")
+    del.type = "button"
+    del.setAttribute("data-testid", "save-delete")
+    del.addEventListener("click", function () {
+      var b2 = head("Delete your saved answers?", el("p", "qs-sub", "They are erased for good and saving stops. What is on this screen stays until you close this tab."))
+      var yes = el("button", "qs-main", "Delete for good")
+      yes.type = "button"
+      yes.setAttribute("data-testid", "save-delete-confirm")
+      var no = el("button", "qs-quiet", "Keep them")
+      no.type = "button"
+      no.addEventListener("click", function () {
+        render()
+      })
+      var err = el("p", "qs-err")
+      err.setAttribute("role", "alert")
+      err.hidden = true
+      yes.addEventListener("click", function () {
+        yes.disabled = true
+        fetch(API, { method: "DELETE", credentials: "same-origin" })
+          .then(function (res) {
+            if (!res.ok) throw new Error(String(res.status))
+            syncing = false
+            server.consent = false
+            sRem(here(), SYNC)
+            setMode("tab")
+            var done = head("Deleted", el("p", "qs-sub", "Your saved answers are erased, and saving is off. You can save again any time."))
+            var ok = el("button", "qs-main", "OK")
+            ok.type = "button"
+            ok.addEventListener("click", closeSheet)
+            done.append(ok)
+            ok.focus()
+          })
+          .catch(function () {
+            err.textContent = "Could not delete. Try again."
+            err.hidden = false
+            yes.disabled = false
+          })
+      })
+      b2.append(yes, err, no)
+      no.focus()
+    })
+    var ok = el("button", "qs-main", "Done")
+    ok.type = "button"
+    ok.addEventListener("click", closeSheet)
+    box.append(ok, del)
+    ok.focus()
+  }
+
+  /** The journal was just handed over: offer saving once per tab, unless it is already chosen. */
+  function offerOnce() {
+    if (mode !== "tab" || readMeta().pending || sGet(tab, OFFERED)) return
+    sSet(tab, OFFERED, "1")
+    // Let the page draw the journal first.
+    setTimeout(function () {
+      if (!sheet) openSheet("offer")
+    }, 900)
+  }
+
+  function boot() {
+    var style = el("style")
+    style.textContent = CSS
+    document.head.appendChild(style)
+    paint()
+    // The page redraws its header often; put the button back each time.
+    new MutationObserver(function () {
+      if (!document.querySelector("#app .ahead .arow .qs-btn")) paint()
+    }).observe(document.body, { childList: true, subtree: true })
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot)
+  else boot()
 
   start()
 })()

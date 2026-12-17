@@ -1,18 +1,21 @@
 /**
- * TOOLS FOR QUITTING: ONE PAGE AT /quit, ITS ANSWERS SAVED AS YOU GO.
+ * TOOLS FOR QUITTING: ONE PAGE AT /quit, ITS ANSWERS SAVED ONLY WHEN ASKED.
  *
  * His asks: the quit flow is called "Tools for quitting" and "the old tools
- * should not work" (2026-12-16); "change the URL, delete the old URL, ... save
- * immediately for the user, and on signup save for the account" (2026-12-17).
- * `/quit` serves `public/quit-tool.html` (next.config.mjs rewrites); every old
- * quit address answers "not found". `public/quit-save.js` sends the page's
- * answers (its `qf*` storage keys) to `/api/quit/answers`.
+ * should not work" (2026-12-16); "a user should see a button, that will have
+ * them make an account and then save the data, and we shouldnt save it unless
+ * they want" (2026-12-17; Plans/save-with-consent.md). `/quit` serves
+ * `public/quit-tool.html` (next.config.mjs rewrites); every old quit address
+ * answers "not found". `public/quit-save.js` keeps the page's answers (its
+ * `qf*` storage keys) in the tab, on the phone, or on the account.
  *
  * The save tests write a key of their own (`qfe2e`) the way the page writes
- * its answers, so they check the saving and not the flow's screens.
+ * its answers, so they check the keeping and saving, not the flow's screens.
  */
-import type { Browser, BrowserContext, Page } from "@playwright/test"
+import type { Browser, Page } from "@playwright/test"
 import { test, expect, SIGNED_OUT, signIn } from "../fixtures/test"
+import { emailedAuthLink, freshAddress, openEmailedLink, strongPassword } from "../helpers/authEmail"
+import { fillSecret } from "../helpers/secret"
 
 test.use({ storageState: SIGNED_OUT, viewport: { width: 390, height: 844 } })
 
@@ -39,13 +42,9 @@ for (const old of OLD) {
   })
 }
 
-/** Write an answer the way the page does, and wait until the server has it. */
-async function answerAndWaitForSave(page: Page, value: string): Promise<void> {
-  const saved = page.waitForResponse(
-    (r) => r.url().endsWith("/api/quit/answers") && r.request().method() === "PUT" && r.ok(),
-  )
+/** Write an answer the way the page does. */
+async function answer(page: Page, value: string): Promise<void> {
   await page.evaluate((v) => localStorage.setItem("qfe2e", v), value)
-  await saved
 }
 
 /** The answer this page holds, once its saved copy has been read (it may reload once to show it). */
@@ -53,38 +52,161 @@ async function answerOn(page: Page): Promise<string | null> {
   return page.evaluate(() => localStorage.getItem("qfe2e")).catch(() => null)
 }
 
-/** A fresh browser with nothing in its storage, optionally carrying some cookies or signed in. */
-async function freshPage(browser: Browser, cookies: Awaited<ReturnType<BrowserContext["cookies"]>> = []): Promise<Page> {
-  const context = await browser.newContext({ storageState: { cookies, origins: [] }, viewport: { width: 390, height: 844 } })
+/** A fresh browser with nothing in its storage (another phone). */
+async function otherPhone(browser: Browser): Promise<Page> {
+  const context = await browser.newContext({ storageState: SIGNED_OUT, viewport: { width: 390, height: 844 } })
   return context.newPage()
 }
 
-test("@phone without an account, an answer is saved and comes back in a browser that lost it", async ({ page, browser }) => {
-  await page.goto("/quit")
-  await answerAndWaitForSave(page, "saved-as-visitor")
+/** Every write to the answers route this page makes, from now on. */
+function savesFrom(page: Page): string[] {
+  const seen: string[] = []
+  page.on("request", (r) => {
+    if (r.url().includes("/api/quit/") && r.method() !== "GET") seen.push(`${r.method()} ${new URL(r.url()).pathname}`)
+  })
+  return seen
+}
 
-  // Same visitor cookie, empty storage: what a browser that cleared its storage sees.
-  const again = await freshPage(browser, await page.context().cookies())
-  await again.goto("/quit")
-  await expect.poll(() => answerOn(again)).toBe("saved-as-visitor")
+async function openSaveSheet(page: Page) {
+  await page.getByTestId("save-button").click()
+  return page.getByTestId("save-sheet")
+}
+
+test("@phone before any choice, an answer stays in this tab: not sent, not on the phone", async ({ page }) => {
+  const saves = savesFrom(page)
+  await page.goto("/quit")
+  await expect(page.getByTestId("save-button")).toHaveText("Save")
+  await answer(page, "tab-only")
+  await page.reload()
+  expect(await answerOn(page)).toBe("tab-only")
+
+  const newTab = await page.context().newPage()
+  await newTab.goto("/quit")
+  expect(await answerOn(newTab)).toBeNull()
+  expect(saves).toEqual([])
 })
 
-test("@phone answers given before logging in move into the account", async ({ page, browser, throwawayAccount }) => {
+test("@phone keep on this phone: the answer is there in a new tab, and nothing is sent", async ({ page }) => {
+  const saves = savesFrom(page)
   await page.goto("/quit")
-  await answerAndWaitForSave(page, "moved-into-account")
+  await answer(page, "on-this-phone")
+  const sheet = await openSaveSheet(page)
+  await sheet.getByRole("button", { name: /Keep on this phone only/ }).click()
+  await expect(page.getByTestId("save-button")).toHaveText("On this phone")
 
-  await signIn(page, throwawayAccount)
-  const read = page.waitForResponse((r) => r.url().endsWith("/api/quit/answers") && r.request().method() === "GET" && r.ok())
+  const newTab = await page.context().newPage()
+  await newTab.goto("/quit")
+  expect(await answerOn(newTab)).toBe("on-this-phone")
+  expect(saves).toEqual([])
+})
+
+test("@phone the account button stays off until the box is ticked", async ({ page }) => {
+  await page.goto("/quit")
+  const sheet = await openSaveSheet(page)
+  await sheet.getByRole("button", { name: /Make a free account/ }).click()
+  const go = sheet.getByRole("button", { name: "Create free account and save" })
+  await expect(go).toBeDisabled()
+  await sheet.getByTestId("save-agree").check()
+  await expect(go).toBeEnabled()
+})
+
+test("@phone a sign-up from the sheet keeps the answers; after the email link they are on any phone", async ({ page, browser }) => {
+  test.slow() // a sign-up, an email and two log-ins
+  const email = freshAddress("quit-sheet")
+  const password = strongPassword()
+  await page.goto("/quit")
+  await answer(page, "kept-at-sign-up")
+  const sheet = await openSaveSheet(page)
+  await sheet.getByRole("button", { name: /Make a free account/ }).click()
+  await sheet.getByLabel("Email").fill(email)
+  await fillSecret(sheet.getByLabel("Password"), password)
+  await sheet.getByTestId("save-agree").check()
+  await sheet.getByRole("button", { name: "Create free account and save" }).click()
+  await expect(sheet.getByRole("heading", { name: "One tap left" })).toBeVisible({ timeout: 15000 })
+
+  // The link opens in a new tab, where this tab's answers are out of reach:
+  // they come from the account. (The link must open in the browser that signed
+  // up: the login service checks a code kept there.)
+  const newTab = await page.context().newPage()
+  expect(await openEmailedLink(newTab, await emailedAuthLink(email, "signup"))).toBe("/quit")
+  await expect.poll(() => answerOn(newTab)).toBe("kept-at-sign-up")
+  await expect(newTab.getByTestId("save-button")).toHaveText("Saved")
+
+  // And on another phone, once logged in.
+  const other = await otherPhone(browser)
+  await signIn(other, { id: "", email, password })
+  await other.goto("/quit")
+  await expect.poll(() => answerOn(other)).toBe("kept-at-sign-up")
+})
+
+test("@phone signed in without the quit yes: nothing is sent until the box is ticked, then the answer saves", async ({ page, browser, accountWithoutYes }) => {
+  await signIn(page, accountWithoutYes)
+  const saves = savesFrom(page)
+  await page.clock.install()
+  const read = page.waitForResponse((r) => r.url().endsWith("/api/quit/answers") && r.request().method() === "GET")
   await page.goto("/quit")
   await read
-  // The server moved the visitor's answers and dropped the visitor cookie.
-  expect((await page.context().cookies()).map((c) => c.name)).not.toContain("quit_visitor")
+  await answer(page, "after-the-tick")
+  await page.clock.runFor(5000) // runs every waiting timer now: a save would have gone out
+  await page.evaluate(() => 0)
+  expect(saves).toEqual([])
 
-  // Another device: signed in to the same account, nothing in its storage.
-  const other = await freshPage(browser)
-  await signIn(other, throwawayAccount)
+  const sheet = await openSaveSheet(page)
+  const saved = page.waitForResponse((r) => r.url().endsWith("/api/quit/answers") && r.request().method() === "PUT" && r.ok())
+  await sheet.getByTestId("save-agree").check()
+  await sheet.getByRole("button", { name: "Save", exact: true }).click()
+  await saved
+  await expect(page.getByTestId("save-button")).toHaveText("Saved")
+
+  const other = await otherPhone(browser)
+  await signIn(other, accountWithoutYes)
   await other.goto("/quit")
-  await expect.poll(() => answerOn(other)).toBe("moved-into-account")
+  await expect.poll(() => answerOn(other)).toBe("after-the-tick")
+})
+
+test("@phone an account that said yes at sign-up saves without asking again", async ({ page, throwawayAccount }) => {
+  await signIn(page, throwawayAccount)
+  const saved = page.waitForResponse((r) => r.url().endsWith("/api/quit/answers") && r.request().method() === "PUT" && r.ok())
+  await page.goto("/quit")
+  await answer(page, "said-yes-at-sign-up")
+  await saved
+  await expect(page.getByTestId("save-button")).toHaveText("Saved")
+})
+
+test("@phone deleting the saved answers erases them: another phone gets nothing", async ({ page, browser, throwawayAccount }) => {
+  await signIn(page, throwawayAccount)
+  const saved = page.waitForResponse((r) => r.url().endsWith("/api/quit/answers") && r.request().method() === "PUT" && r.ok())
+  await page.goto("/quit")
+  await answer(page, "to-be-deleted")
+  await saved
+
+  const sheet = await openSaveSheet(page)
+  await sheet.getByTestId("save-delete").click()
+  await sheet.getByTestId("save-delete-confirm").click()
+  await expect(sheet.getByRole("heading", { name: "Deleted" })).toBeVisible()
+  await expect(page.getByTestId("save-button")).toHaveText("Save")
+
+  const other = await otherPhone(browser)
+  await signIn(other, throwawayAccount)
+  const read = other.waitForResponse((r) => r.url().endsWith("/api/quit/answers") && r.request().method() === "GET" && r.ok())
+  await other.goto("/quit")
+  await read
+  expect(await answerOn(other)).toBeNull()
+})
+
+test("@phone the sheet offers saving once, when the belief tool hands over the journal", async ({ page }) => {
+  await page.clock.install()
+  await page.goto("/quit")
+  await page.evaluate(() => localStorage.setItem("qf4", JSON.stringify({ at: "bgot" })))
+  await page.clock.runFor(1000) // the offer waits 0.9 s for the page to draw the journal
+  const sheet = page.getByTestId("save-sheet")
+  await expect(sheet.getByRole("heading", { name: "Keep your journal?" })).toBeVisible()
+  await expect(sheet.getByText("Free", { exact: true })).toBeVisible()
+  await sheet.getByRole("button", { name: "Continue without saving" }).click()
+
+  await page.evaluate(() => localStorage.setItem("qf4", JSON.stringify({ at: "bgot", again: 1 })))
+  await page.clock.runFor(1000)
+  await expect(sheet).toHaveCount(0)
 })
 
 // His note (2026-12-18): the "In your own words" screen "and beyond" showed only its header. "Start over" built a

@@ -1,8 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server"
 
-import { requestIsHttps } from "@/src/db/authCookies"
 import { createCallbackSupabaseClient } from "@/src/db/supabase"
-import { claimVisitorAnswers, dropVisitorCookie, visitorIdOf } from "@/src/quit/answersVisitor"
 import { safeNextPath } from "@/src/shared/safeRedirect"
 
 /** If the session cookies have not been written by now, something is wrong. */
@@ -31,17 +29,10 @@ export async function GET(request: NextRequest) {
   const response = NextResponse.redirect(new URL(next, url.origin))
   const { supabase, cookiesWritten } = createCallbackSupabaseClient(request, response)
 
-  const { data, error } = await supabase.auth.exchangeCodeForSession(code)
+  const { error } = await supabase.auth.exchangeCodeForSession(code)
   if (error) {
     return NextResponse.redirect(new URL("/auth/login?error=confirm_failed", url.origin))
   }
-
-  // Answers this browser gave "Tools for quitting" before it had an account
-  // move into the account now (src/quit/answersVisitor.ts). A failed move keeps
-  // the cookie, and the quit page's next request moves them instead.
-  const overHttps = requestIsHttps(request.headers)
-  const visitorId = visitorIdOf(request, overHttps)
-  if (visitorId && data.user && (await claimVisitorAnswers(visitorId, data.user.id))) dropVisitorCookie(response, overHttps)
 
   // The timeout is a backstop against hanging, not an accepted outcome: if it
   // fires, the user lands logged out, which is the bug this route exists to fix.
