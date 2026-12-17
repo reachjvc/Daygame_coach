@@ -1,6 +1,6 @@
 /** WHAT /api/quit/answers ACCEPTS AS A SAVE (src/quit/answers.ts). */
 import { describe, expect, it } from "vitest"
-import { ANSWERS_MAX_KEYS, parseSaveRequest } from "@/src/quit/answers"
+import { ANSWERS_MAX_KEYS, parseSaveRequest, parseSignupRequest } from "@/src/quit/answers"
 
 describe("parseSaveRequest", () => {
   it("accepts the page's keys with their stored strings, for a visitor or an account", () => {
@@ -14,8 +14,10 @@ describe("parseSaveRequest", () => {
     expect(parseSaveRequest({ answers: { "vice-blackbox-v1": "{}" }, account: null, base: null })).toBeNull()
   })
 
-  it("refuses the save script's own bookkeeping", () => {
-    expect(parseSaveRequest({ answers: { qfsync: "{}" }, account: null, base: null })).toBeNull()
+  it("refuses the save script's own keys", () => {
+    for (const key of ["qfsync", "qfmode"]) {
+      expect(parseSaveRequest({ answers: { [key]: "{}" }, account: null, base: null })).toBeNull()
+    }
   })
 
   it("refuses a value that is not a string", () => {
@@ -39,5 +41,26 @@ describe("parseSaveRequest", () => {
   it("refuses more keys than the page could hold", () => {
     const answers = Object.fromEntries(Array.from({ length: ANSWERS_MAX_KEYS + 1 }, (_, i) => [`qf${i}`, ""]))
     expect(parseSaveRequest({ answers, account: null, base: null })).toBeNull()
+  })
+})
+
+describe("parseSignupRequest", () => {
+  const good = { email: "a@example.com", password: "Abcdefg1", answers: { qf4: "{}" }, timezone: "Europe/Copenhagen", consent: "quit-v1" }
+
+  it("accepts the quit sheet's sign-up", () => {
+    expect(parseSignupRequest(good)).toEqual({ email: "a@example.com", password: "Abcdefg1", answers: { qf4: "{}" }, timezone: "Europe/Copenhagen" })
+  })
+
+  it("refuses a sign-up without the ticked box's wording", () => {
+    expect(parseSignupRequest({ ...good, consent: undefined })).toBeNull()
+    expect(parseSignupRequest({ ...good, consent: "site-v1" })).toBeNull()
+  })
+
+  it("refuses an address that is not an email", () => {
+    expect(parseSignupRequest({ ...good, email: "not an email" })).toBeNull()
+  })
+
+  it("refuses answers the save would refuse", () => {
+    expect(parseSignupRequest({ ...good, answers: { qfsync: "{}" } })).toBeNull()
   })
 })

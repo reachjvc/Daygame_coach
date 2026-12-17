@@ -27,6 +27,7 @@ async function signUp(page: Page, fields: { name: string; email: string; passwor
   await page.getByTestId(SELECTORS.signup.emailInput).fill(fields.email, { timeout: ACTION_TIMEOUT })
   await fillSecret(page.getByTestId(SELECTORS.signup.passwordInput), fields.password, { timeout: ACTION_TIMEOUT })
   await fillSecret(page.getByTestId(SELECTORS.signup.repeatPasswordInput), fields.password, { timeout: ACTION_TIMEOUT })
+  await page.getByTestId(SELECTORS.signup.consentTick).check({ timeout: ACTION_TIMEOUT })
   await page.getByTestId(SELECTORS.signup.submitButton).click({ timeout: ACTION_TIMEOUT })
 }
 
@@ -45,11 +46,24 @@ test.describe('Signup Flow', { tag: '@phone' }, () => {
     await page.getByTestId(SELECTORS.signup.emailInput).fill('test@example.com', { timeout: ACTION_TIMEOUT })
     await page.getByTestId(SELECTORS.signup.passwordInput).fill('password123', { timeout: ACTION_TIMEOUT })
     await page.getByTestId(SELECTORS.signup.repeatPasswordInput).fill('password456', { timeout: ACTION_TIMEOUT })
+    await page.getByTestId(SELECTORS.signup.consentTick).check({ timeout: ACTION_TIMEOUT })
     await page.getByTestId(SELECTORS.signup.submitButton).click({ timeout: ACTION_TIMEOUT })
 
     // Assert: Error message should appear
     await expect(page.getByTestId(SELECTORS.signup.errorMessage)).toBeVisible({ timeout: AUTH_TIMEOUT })
     await expect(page.getByTestId(SELECTORS.signup.errorMessage)).toContainText('Passwords do not match', { timeout: AUTH_TIMEOUT })
+  })
+
+  test('the sign-up button stays off until the box is ticked', async ({ page }) => {
+    // Plans/save-with-consent.md: the site keeps health, habit and dating
+    // answers only with an explicit yes, and a box ticked for you is none.
+    await page.goto('/auth/sign-up', { timeout: AUTH_TIMEOUT })
+    await waitForHydration(page)
+    const box = page.getByTestId(SELECTORS.signup.consentTick)
+    await expect(box).not.toBeChecked()
+    await expect(page.getByTestId(SELECTORS.signup.submitButton)).toBeDisabled()
+    await box.check()
+    await expect(page.getByTestId(SELECTORS.signup.submitButton)).toBeEnabled()
   })
 
   test('should have link to login page', async ({ page }) => {
@@ -84,9 +98,11 @@ test.describe('Signup Flow', { tag: '@phone' }, () => {
 
     expect(await openEmailedLink(page, link), 'where the link left the browser').not.toMatch(/^\/auth\//)
 
-    // Signed in, and as the new account rather than anyone else.
+    // Signed in, and as the new account rather than anyone else. The box it
+    // ticked was recorded: no one-time ask stands in front of the page.
     await page.goto(ROUTES.settings, { timeout: AUTH_TIMEOUT })
     await expect(page.getByTestId(SELECTORS.settings.userEmail)).toHaveText(email, { timeout: AUTH_TIMEOUT })
+    await expect(page.getByTestId('consent-ask')).toHaveCount(0)
   })
 
   test('offers a way forward when the email already has an account', async ({ page, throwawayAccount }) => {

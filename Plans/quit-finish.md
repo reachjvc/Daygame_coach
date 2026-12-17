@@ -51,7 +51,7 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
   open to everyone at once.
 - 2026-11-26: Claude builds the site and the app. The plan for you to rebuild it yourself is off.
 - Your data rule: what a person enters is kept on the server, never only in the browser (2026-11-18, Claude's
-  summary, after a plan was lost to browser-only storage). Today the tools break this; see B1.
+  summary, after a plan was lost to browser-only storage). Health answers wait for the person's tick first (18 Dec).
 - 2026-11-18: the tools are free, at most a free account; only 1:1 coaching is paid; money in USD. On prices:
   "not sure about the prices". On the founder's voice in the tools: "not sure we need my voice" (check with him).
 - 2026-11-18: no "men" in tool names (Claude's summary of your menu notes).
@@ -136,7 +136,17 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
   `quit_answers` had 0 rows when checked. Claude's proposal (Save top right; sheet with email, password and one
   unticked box; answers only in the open tab before that; real delete; same tick at sign-up site-wide; DPIA; 18+),
   4 button looks and 3 questions: page "Quit tool saving" https://claude.ai/artifact/DrYRTwYVtp7fiYavpj1Xzw
-  (db `notes/`, `thumbs/`, `picks/`). Build after his marks; turning the silent save off waits for his go.
+  (db `notes/`, `thumbs/`, `picks/`). His marks: look 1 (outline pill, cloud, "Save"); XP in the sheet title; and
+  "perhaps after the first belief tool, when you get the book, there should be a popup asking users to sign in, to
+  save, or continue. It should be obvious that it is free either way". His go: "You can go ahead and do these things".
+- 2026-12-18, built: answers live in the open tab until a choice;
+  "Keep on this phone only"; or a free account with an unticked box (wording `quit-v1`), recorded in `consents`.
+  The sheet also opens once when the journal is handed over. Delete erases for good and takes back the yes. Visitor
+  rows, the cookie and the 400-day job are gone; unconfirmed accounts' answers go after 7 days. Site sign-up has the
+  same tick (`site-v1`); signed-in accounts without it are asked once. 18+ accounts.
+  Claude's picks (his to reverse): no choice = open tab only; two kinds of yes ("quit", "tools"); sign-up from the
+  sheet runs on our server so answers are kept at the tap; the account's saved answers win on login; the button keeps
+  the word "Save". Risk check and data list (private): `~/research/private-docs/business/data-protection.md`.
 
 ## Now
 
@@ -413,7 +423,7 @@ under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no
 - Built and open: list the id in `src/quit/data/liveTools.json`. Done: also in `finished.json`, only on your word.
   A menu row not in `liveTools.json` is grey "Soon" and its page is "not found".
 - Data: clean runs and slips live in the Black Box (`src/vice/blackbox/`, `/api/black-box`) and reach your
-  account when signed in. The live page's answers save to `quit_answers` (17 Dec, see above).
+  account when signed in. The live page's answers save to `quit_answers` only after the tick (18 Dec, see above).
 - Every data file is checked by `src/quit/validate.ts` against the RULEBOOK rules. Every number shows who was
   counted, how many, and what it does not mean.
 

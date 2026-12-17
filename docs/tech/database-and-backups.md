@@ -14,6 +14,8 @@ data under EU law (GDPR Article 9).
 - Never add `net` or `extensions` to the exposed schemas in the Supabase dashboard.
 - No password, passphrase or private key passes through a Claude session. Never take his passwords.
 - RLS is on for all 98 public tables in the production schema copy and in every newer migration that makes a table (checked 2026-11-26).
+- Consent (GDPR Art. 9): `consent_wordings` holds each exact wording (`quit-v1`, `site-v1`); `consents` holds who said yes
+  to which, when, and when they took it back. Only server functions write them. A new wording is a new id, never an edit.
 - Known weak spots: Claude's private notes only, never this repo. (Claude)
 
 ## Backups
