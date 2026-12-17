@@ -17,6 +17,8 @@ data under EU law (GDPR Article 9).
 - Storage allowance: 10 MB per person, kept by the database itself (`user_storage`; recount nightly 03:40). A save past
   it is refused with SQLSTATE 54000; deleting always works. `/api/healthz/storage` says "ok" or not; a daily job in the
   private `daygame-backups` repo opens an issue assigned to him when it does not (database past 400 MB, or a person past 8 MB).
+- Consent (GDPR Art. 9): `consent_wordings` holds each exact wording (`quit-v1`, `site-v1`); `consents` holds who said yes
+  to which, when, and when they took it back. Only server functions write them. A new wording is a new id, never an edit.
 - Known weak spots: Claude's private notes only, never this repo. (Claude)
 
 ## Backups

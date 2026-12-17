@@ -31,6 +31,8 @@ import { claimThisDevice } from "@/src/notifications/pushClient"
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/dashboard", useRouter: () => ({ push: vi.fn() }) }))
 vi.mock("@/src/db/signOutRequest", () => ({ signOut: vi.fn() }))
+// The consent ask reads the database on the server; here the account has said yes.
+vi.mock("@/src/profile/components/ConsentGate", () => ({ ConsentGate: ({ children }: { children: React.ReactNode }) => children }))
 
 const ENDPOINT = "https://fcm.googleapis.com/fcm/send/abc123"
 

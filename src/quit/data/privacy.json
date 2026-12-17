@@ -7,12 +7,24 @@
       "heading": "What Tools for quitting saves",
       "items": [
         {
-          "text": "Tools for quitting keeps your answers in this browser and saves a copy on our server as you go, so they are still there when you come back or switch devices.",
-          "factRef": "public/quit-save.js sends every qf* localStorage key to /api/quit/answers, table quit_answers (20261217100000_quit_answers.sql)"
+          "text": "Tools for quitting keeps your answers only in this open tab until you choose. Close the tab and they are gone. Nothing is sent to us.",
+          "factRef": "public/quit-save.js: qf* keys go to sessionStorage until a choice (no qfmode in localStorage)"
         },
         {
-          "text": "Without an account, that copy is kept under a random code in a cookie in this browser, not under your name or email. When you sign up in this browser, it moves into your account. If you log in to an account that already has answers, the account's answers are kept and the copy is deleted.",
-          "factRef": "src/quit/answersVisitor.ts: http-only cookie quit_visitor (random id), claim_quit_answers on /auth/confirm and on the next /api/quit/answers call"
+          "text": "If you tap Keep on this phone only, your answers stay in this browser and are never sent to us.",
+          "factRef": "public/quit-save.js: qfmode=phone, qf* keys in localStorage, no network call"
+        },
+        {
+          "text": "If you make a free account and tick the box to save, we keep your answers in your account so they are there on any device. We also keep the exact words you agreed to and when.",
+          "factRef": "table quit_answers (user_id), consents + consent_wordings, save_quit_answers refuses without a standing quit consent (20261218100000_save_with_consent.sql)"
+        },
+        {
+          "text": "Tap Delete my saved answers to erase them from our server for good. That also takes back your yes, so nothing is saved again until you tick it again.",
+          "factRef": "forget_quit_answers deletes the row and sets consents.withdrawn_at (20261218100000_save_with_consent.sql)"
+        },
+        {
+          "text": "If you make an account but never click the link in the email, the answers you saved are deleted after 7 days.",
+          "factRef": "cron quit-answers-forget-unconfirmed (20261218100000_save_with_consent.sql)"
         }
       ]
     },
@@ -97,8 +109,8 @@
           "factRef": "6. Error reporting: fields, scrub in src/shared/errorScrubService.ts, userId if signed in"
         },
         {
-          "text": "The only cookies we set keep you signed in, and hold the random code your Tools for quitting answers are saved under.",
-          "factRef": "2. Cookies: Supabase auth session cookies, plus quit_visitor (src/quit/answersVisitor.ts)"
+          "text": "The only cookies we set keep you signed in.",
+          "factRef": "2. Cookies: Supabase auth session cookies only"
         }
       ]
     },
@@ -163,8 +175,8 @@
           "factRef": "12. Local-only data (signed out): removed by clearing site data"
         },
         {
-          "text": "Your saved Tools for quitting answers: they go when your account is deleted. Without an account, clear this site's cookies and nobody can reach that copy any more; we delete copies nobody has saved to for 400 days.",
-          "factRef": "quit_answers.user_id on delete cascade; nightly cron quit-answers-forget-visitors deletes visitor rows older than 400 days (20261217100000_quit_answers.sql)"
+          "text": "Your saved Tools for quitting answers: delete them any time from the Save button, and they go when your account is deleted.",
+          "factRef": "forget_quit_answers; quit_answers.user_id on delete cascade (20261218100000_save_with_consent.sql)"
         },
         {
           "text": "Your account: there is no delete button yet. Email {email} and we delete your account and everything in it within 30 days. Crash reports are kept without your account id.",

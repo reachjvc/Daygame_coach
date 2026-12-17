@@ -11,7 +11,9 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 
 import { checkPassword, isWeakPasswordError } from "@/src/shared/passwordRules"
+import { AGE_LINE, SITE_WORDING } from "@/src/shared/consentWordings"
 import { AuthShell } from "@/components/AuthShell"
+import { ConsentTick } from "@/components/ConsentTick"
 
 export default function SignUpPage() {
   const [email, setEmail] = useState("")
@@ -20,11 +22,14 @@ export default function SignUpPage() {
   const [repeatPassword, setRepeatPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [existingAccount, setExistingAccount] = useState(false)
+  // Starts empty: the person ticks it themselves (Plans/save-with-consent.md).
+  const [agreed, setAgreed] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!agreed) return
     const supabase = createBrowserSupabaseClient()
     setIsLoading(true)
     setError(null)
@@ -67,6 +72,12 @@ export default function SignUpPage() {
              * client sent.
              */
             timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            /**
+             * THE TICKED BOX. `handle_new_user` records a yes to these exact
+             * words (consent_wordings) for the new account; an unknown id is
+             * ignored, and the account is asked again on its first page.
+             */
+            consent: SITE_WORDING.id,
           },
         },
       })
@@ -186,11 +197,13 @@ export default function SignUpPage() {
               </div>
             </div>
           )}
+          <ConsentTick checked={agreed} onChange={setAgreed} />
           {error && <p className="text-sm text-red-500" data-testid="signup-error-message">{error}</p>}
-          <Button type="submit" className="w-full" disabled={isLoading} data-testid="signup-submit-button">
+          <Button type="submit" className="w-full" disabled={isLoading || !agreed} data-testid="signup-submit-button">
             {isLoading ? "Creating account..." : "Sign up"}
           </Button>
           <p className="-mt-3 text-center text-xs text-muted-foreground">
+            {AGE_LINE}{" "}
             <Link href="/privacy" className="underline underline-offset-4" data-testid="signup-privacy-link">
               What we keep about you
             </Link>

@@ -74,13 +74,26 @@ export interface SignedInAccount extends Credentials {
   storageState: string
 }
 
-/** A confirmed account in the test backend, its profile row made by the real trigger. */
-async function createAccount(label: string): Promise<Credentials> {
+/**
+ * A confirmed account in the test backend, its profile row made by the real
+ * trigger. It has said yes on the sign-up page (`site-v1`), as every new
+ * account does, so the one-time ask (src/profile/components/ConsentGate.tsx)
+ * does not stand in front of its pages; `withYes: false` makes one from before
+ * the box existed.
+ */
+async function createAccount(label: string, withYes = true): Promise<Credentials> {
   const email = `e2e-${label}-${randomUUID()}@test.local`
   const password = randomUUID()
   const { data, error } = await stackAdmin().auth.admin.createUser({ email, password, email_confirm: true })
   if (error || !data.user) throw new Error(`could not create the test account ${email}: ${error?.message}`)
+  if (withYes) await sayYes(data.user.id)
   return { id: data.user.id, email, password }
+}
+
+/** Records the sign-up box's yes for the account, the way the sign-up trigger does. */
+async function sayYes(userId: string): Promise<void> {
+  const { error } = await stackAdmin().rpc('give_consent', { p_user: userId, p_wording: 'site-v1' })
+  if (error) throw new Error(`could not record the test account's yes: ${error.message}`)
 }
 
 /**
@@ -92,9 +105,9 @@ async function theSharedAccount(): Promise<Credentials> {
   const email = 'e2e-shared-account@test.local'
   const password = 'e2e-shared-account-password'
   const created = await stackAdmin().auth.admin.createUser({ email, password, email_confirm: true })
-  if (created.data.user) return { id: created.data.user.id, email, password }
-  const id = await findUserId(email)
+  const id = created.data.user?.id ?? (await findUserId(email))
   if (!id) throw new Error(`could not create ${email} (${created.error?.message}), and it does not exist`)
+  await sayYes(id)
   return { id, email, password }
 }
 
@@ -191,6 +204,8 @@ interface WorkerFixtures {
 interface TestFixtures {
   /** An account made for this test alone, not signed in. Log it out, break it: nobody else is on it. */
   throwawayAccount: Credentials
+  /** Like `throwawayAccount`, but made before the sign-up box existed: it has said yes to nothing. */
+  accountWithoutYes: Credentials
 }
 
 // The second argument is Playwright's `use`, named `provide` here: the React
@@ -235,6 +250,11 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   // eslint-disable-next-line no-empty-pattern
   throwawayAccount: async ({}, provide, testInfo) => {
     await provide(await createAccount(`t${testInfo.workerIndex}`))
+  },
+
+  // eslint-disable-next-line no-empty-pattern
+  accountWithoutYes: async ({}, provide, testInfo) => {
+    await provide(await createAccount(`n${testInfo.workerIndex}`, false))
   },
 })
 
