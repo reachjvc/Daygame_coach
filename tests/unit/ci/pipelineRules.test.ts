@@ -237,6 +237,13 @@ describe("the staging image job", () => {
     expect(String(build.if)).toContain("steps.wait.outputs.superseded != 'true'")
   })
 
+  it("builds with Docker's own builder, so no build tool is pulled from Docker Hub", () => {
+    // The default container driver pulls moby/buildkit from Docker Hub every run; Docker Hub refused
+    // it once ("too many failed login attempts", CI 49905089880) and main went red for it.
+    const buildx = publish.runs.steps.find((st) => !!st.uses?.startsWith("docker/setup-buildx-action@"))!
+    expect(buildx.with?.driver).toBe("docker")
+  })
+
   it("never creates the package itself: from this public repository it would come out public", () => {
     const privacy = publish.runs.steps.find((st) => st.name === "The package is private")!
     expect(privacy.run).not.toMatch(/docker push/)
