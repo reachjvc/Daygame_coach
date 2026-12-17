@@ -328,14 +328,16 @@ belief in round 8's exact words) https://claude.ai/artifact/VwUrdXBQ7tc5U97NNRbR
 and 2 new lines wait for his OK, 2 answers taken out. Answers `~/research/quit-round6/s1/book/answers-r8.json` (the tool
 reads the same file); build `~/.cache/daygame-research/quit-copy/beliefs/tool/book7/build7.py`. Next: read his marks.
 
-**0l. Beliefs that may not fit (16 Dec).** Round 9, which is also the live /quit/nicotine (same lines, checked), for every user type: 11 checks, 24 lines (coffee for
-pouches, cigars and "Something else"; "weekends or when I drink" for alcohol, porn, gaming, phone, gambling; "stay
-thin" and "focus" for some addictions; "Snus" as the word for pouch users; answers that name cigarettes for vape and
-pouch users). Page https://claude.ai/artifact/1SvCux9drWG4cygkkLmnVP (db `choice/fit-<check>-<user>`, `notes`,
-`thumbs`). The tool can hide a belief per addiction, not yet per way of taking it (vape vs cigarettes): that is the
-first build once his picks are in. Check script and saved page: private `~/.cache/daygame-research/quit-belief-fit/`
-(`node fit-check.cjs <round folder or public/quit-tool.html>` lists every line per user type and marks words to judge).
-Next: read his picks, then fix the prototype and the live page together.
+**0l. Beliefs that may not fit.** Round 1 (16 Dec) https://claude.ai/artifact/1SvCux9drWG4cygkkLmnVP: his 23 picks and
+6 notes (17 Dec) are built in and live: the coffee belief only for cigarettes and roll-ups (hidden per way of taking it,
+`hideProd`); focus, thin and the weekends line hidden where they don't fit; "Something else" sees only the beliefs every
+addiction shares; "Nicotine pouches help me ..." in place of "Snus helps me ..."; no cough line for pouch users. All in
+`quit-beliefs9/fit10.js` (picks as data, read through `fitText`) plus `hiddenHere` in `app.js`. The answer lines he
+reworded sit on answer screens the flow does not open today. Round 2 (17 Dec) https://claude.ai/artifact/GuwrXdTkb6AQsbQpBzA9fF
+(db `choice/fit2-*`): his "I only do it a little" (words, place, every screen per user, a draft answer) and 5 new checks
+from a fresh read of every line (alcohol withdrawal safety, "a smoke", "overweight smoker", "Such a belief" openings,
+the "Snus & pouches" button). Check: private `~/.cache/daygame-research/quit-belief-fit/see.cjs` (every line as each
+user type sees it, from the real page) and `verify.py` (his picks hold). Next: read his round 2 marks.
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
