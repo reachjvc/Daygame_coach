@@ -17,6 +17,11 @@ name: E2E Tests
 #                       Safari, the iPhone (WebKit), and the route sweep on Safari.
 #                       The per-push phone is Android (Pixel 7, Chromium).
 #
+# MAIN TESTS NOTHING TWICE. scripts/ship.mjs moves main only to a commit whose
+# ship-* run already passed every job above. On a push to main `proven` finds
+# that run, every browser job is skipped, and the gate passes naming it. Only a
+# main commit without such a run (none should exist) runs everything here.
+#
 # Until 2026-10-13 a full pass was 1,169 browser tests, one at a time, on three
 # shared accounts in the live database: 3h45m, and red. Every test now signs in
 # as an account of its own, made in a throwaway backend that each job starts
@@ -78,14 +83,57 @@ env:
 # finishes, so ci.yml's staging job still gets a verdict for any commit that
 # began; for a commit whose run was cancelled while pending because main moved
 # on, scripts/ci/await-workflow.mjs ends staging successfully without
-# publishing ("superseded"). Any other non-success still fails it.
+# publishing ("superseded"). Any other non-success still fails it. Since
+# 2026-12-17 a main run whose commit `proven` proves takes about a minute, so
+# this queue is short.
 concurrency:
   group: e2e-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ (github.event_name == 'push' || github.event_name == 'pull_request') && github.ref != 'refs/heads/main' }}
 
 jobs:
   # ===========================================================================
-  # DOES THIS CHANGE REACH THE TIME LOG? Every run.
+  # ALREADY PROVEN? Pushes to main only; skipped (instantly) everywhere else.
+  #
+  # Until 2026-12-17 every ship ran the whole browser suite twice on the same
+  # commit: on its ship-* branch, then again on main. That is about 21 jobs a
+  # ship, on a free plan that runs 20 at once, so ships queued 2-11 minutes
+  # behind each other's repeat runs. The owner's yes, 2026-12-17: "i want you
+  # to implement all your recommendations" (drop the repeat run on main).
+  #
+  # scripts/ci/e2e-proven.mjs answers `proven=true` only when this exact commit
+  # carries a green "E2E passed" from a push run of this workflow on a ship-*
+  # branch, where every lane runs. Any doubt or error answers false, and then
+  # every job below runs on main as before. ci.yml's staging image still waits
+  # for this run, and a skipped run is green only because of that proof.
+  # ===========================================================================
+  proven:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+    outputs:
+      proven: ${{ steps.ask.outputs.proven }}
+      by: ${{ steps.ask.outputs.by }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/ci
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Did this commit pass every browser job on its ship branch
+        id: ask
+        run: node scripts/ci/e2e-proven.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  # ===========================================================================
+  # DOES THIS CHANGE REACH THE TIME LOG? Every run but an already proven one.
   #
   # The owner, 2026-12-16: "why would those tests always be invoked if there was
   # no changes to the time feature?" scripts/ci/timelog-affected.mjs draws the
@@ -101,6 +149,10 @@ jobs:
   # file lists.
   # ===========================================================================
   changes:
+    # Every job below that skips on `proven` says `!cancelled()`: without it, a
+    # skipped `proven` (every run but a main push) would skip them too.
+    needs: proven
+    if: ${{ !cancelled() && needs.proven.outputs.proven != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -135,6 +187,8 @@ jobs:
   # imperfect, and a unit test cannot see them.
   # ===========================================================================
   e2e-fast:
+    needs: proven
+    if: ${{ !cancelled() && needs.proven.outputs.proven != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -226,7 +280,8 @@ jobs:
   lanes:
     # ship-* branches are where scripts/ship.mjs tests a commit before main
     # may take it, so they run every lane, like main.
-    if: ${{ github.event_name != 'push' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta' || startsWith(github.ref, 'refs/heads/ship-') }}
+    needs: proven
+    if: ${{ !cancelled() && needs.proven.outputs.proven != 'true' && (github.event_name != 'push' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta' || startsWith(github.ref, 'refs/heads/ship-')) }}
     name: ${{ matrix.lane }} ${{ matrix.shard }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -406,7 +461,9 @@ jobs:
   # ===========================================================================
   timelog-guard:
     needs: changes
-    if: ${{ needs.changes.outputs.timelog == 'true' }}
+    # `!cancelled()` because `changes` follows `proven`, which is skipped on
+    # every run but a main push; `changes` itself must still have succeeded.
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.timelog == 'true' }}
     name: ${{ matrix.lane }} ${{ matrix.shard }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -444,7 +501,9 @@ jobs:
   # ===========================================================================
   timelog-photos:
     needs: changes
-    if: ${{ needs.changes.outputs.timelog == 'true' }}
+    # `!cancelled()` because `changes` follows `proven`, which is skipped on
+    # every run but a main push; `changes` itself must still have succeeded.
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.timelog == 'true' }}
     name: ${{ matrix.lane }} ${{ matrix.shard }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -534,7 +593,9 @@ jobs:
   # pass; on other branches the lanes are skipped by design and only the fast
   # job counts. The Time Log guard and the screen photos must pass whenever
   # `changes` said the change reaches the Time Log; `changes` itself must have
-  # answered, or the gate is red (a failed `changes` skips them).
+  # answered, or the gate is red (a failed `changes` skips them). On a main
+  # push that `proven` proved, nothing ran here: the gate passes and names the
+  # ship-* run that passed every job on this exact commit.
   # ===========================================================================
   e2e-passed:
     # ONLY A FULL RUN MAY CARRY THE NAME MAIN REQUIRES. Branch protection matches
@@ -544,13 +605,15 @@ jobs:
     # full suite (and scripts/ship.mjs read such a light pass as a full one,
     # 2026-11-27). Light runs are named "E2E quick passed" instead.
     name: ${{ (github.event_name != 'push' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta' || startsWith(github.ref, 'refs/heads/ship-')) && !inputs.grep && 'E2E passed' || 'E2E quick passed' }}
-    needs: [changes, e2e-fast, lanes, timelog-guard, timelog-photos]
+    needs: [proven, changes, e2e-fast, lanes, timelog-guard, timelog-photos]
     if: ${{ always() && github.event_name != 'schedule' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Every browser job passed
         env:
+          PROVEN: ${{ needs.proven.result == 'success' && needs.proven.outputs.proven }}
+          PROVEN_BY: ${{ needs.proven.outputs.by }}
           CHANGES: ${{ needs.changes.result }}
           TIMELOG: ${{ needs.changes.outputs.timelog }}
           FAST: ${{ needs.e2e-fast.result }}
@@ -559,6 +622,10 @@ jobs:
           PHOTOS: ${{ needs.timelog-photos.result }}
           FULL: ${{ github.event_name != 'push' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta' || startsWith(github.ref, 'refs/heads/ship-') }}
         run: |
+          if [ "$PROVEN" = true ]; then
+            echo "this commit already passed every browser job on its ship branch, so none ran again: $PROVEN_BY"
+            exit 0
+          fi
           echo "changes: $CHANGES (reaches the Time Log: $TIMELOG), e2e-fast: $FAST, timelog-guard: $GUARD, timelog-photos: $PHOTOS, lanes: $LANES (every lane required: $FULL)"
           [ "$FAST" = success ] || exit 1
           [ "$CHANGES" = success ] || exit 1
@@ -573,10 +640,11 @@ jobs:
   # ONE REPORT FOR THE WHOLE RUN, whichever jobs ran and however they ended.
   # ===========================================================================
   report:
-    needs: [e2e-fast, lanes, timelog-guard, nightly]
+    needs: [proven, e2e-fast, lanes, timelog-guard, nightly]
     # A red shard must not skip the report that says what went red. A
-    # cancelled run (a newer push superseded it) has nothing to report.
-    if: ${{ !cancelled() }}
+    # cancelled run (a newer push superseded it) has nothing to report, and
+    # neither has a proven main run (no browser job ran).
+    if: ${{ !cancelled() && needs.proven.outputs.proven != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     # actions: read lets `gh` find the previous run's e2e-failures artifact.
@@ -618,18 +686,22 @@ jobs:
         continue-on-error: true
         run: npx playwright merge-reports --reporter json ./all-blob-reports > merged.json
 
-      # The newest earlier main push run of this workflow that kept the artifact.
-      # Most main runs end cancelled (the next push supersedes the pending one) and
-      # keep nothing, so one page of 100 completed runs is read and
-      # `e2e-failures.mjs --previous-runs` keeps only older runs that finished
-      # (success, failure, timed_out); at most 5 of those are tried. None found: no
-      # previous file. The log names the run used.
+      # THE NIGHTLY RUN KEEPS THE LIST. Until 2026-12-17 main's push runs kept it;
+      # since then a main push runs no browser job (`proven`), so the nightly run
+      # is the one full run on main. A failure is then dated to the range of
+      # commits between two nights.
+      #
+      # The newest earlier nightly run of this workflow that kept the artifact.
+      # One page of 100 completed runs is read and `e2e-failures.mjs
+      # --previous-runs` keeps only older runs that finished (success, failure,
+      # timed_out); at most 5 of those are tried. None found: no previous file.
+      # The log names the run used.
       - name: Fetch the previous failures list
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        if: ${{ github.event_name == 'schedule' }}
         continue-on-error: true
         run: |
           mkdir -p previous-failures
-          gh api "repos/${{ github.repository }}/actions/workflows/e2e.yml/runs?branch=main&event=push&status=completed&per_page=100" > previous-runs.json
+          gh api "repos/${{ github.repository }}/actions/workflows/e2e.yml/runs?branch=main&event=schedule&status=completed&per_page=100" > previous-runs.json
           for id in $(node scripts/ci/e2e-failures.mjs --previous-runs previous-runs.json ${{ github.run_id }}); do
             if gh run download "$id" --repo "${{ github.repository }}" --name e2e-failures --dir previous-failures 2>/dev/null; then
               echo "previous failures list: run $id"
@@ -642,7 +714,7 @@ jobs:
       # A new failure broke at one of the commits after the previous list's commit,
       # up to this one: the compare API counts them (1 = this commit alone).
       - name: Write failures.json
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        if: ${{ github.event_name == 'schedule' }}
         continue-on-error: true
         run: |
           prev=""
@@ -658,7 +730,7 @@ jobs:
           E2E_RANGE_COMMITS="$range" E2E_SUBJECT="$(git log -1 --format=%s)" node scripts/ci/e2e-failures.mjs merged.json $prev --out failures.json
 
       - uses: actions/upload-artifact@v4
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        if: ${{ github.event_name == 'schedule' }}
         continue-on-error: true
         with:
           name: e2e-failures

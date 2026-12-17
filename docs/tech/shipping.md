@@ -9,6 +9,9 @@ Linked from `docs/tech.md`. Lines with a date in quotes are his; lines marked (C
 - Only a full run is named "E2E passed". A plain branch push is "E2E quick passed" and never stands in for it.
 - The Time Log's browser tests run only when the change reaches the Time Log (`scripts/ci/timelog-affected.mjs`; the job
   summary says why), and every night. (Claude)
+- Main runs no browser test twice: on a push to main, `scripts/ci/e2e-proven.mjs` finds the ship run that already passed
+  every browser job on that exact commit, and main's run skips them and passes (his yes, 2026-12-17). The nightly run is
+  the full run on main; it keeps the failing-tests list that session start reads. (Claude)
 - Before shipping: `node scripts/typecheck-ratchet.mjs` and `npm run lint:ratchet`. The pre-commit hook runs the related
   unit tests and lints staged files. The pre-push hook runs gitleaks and refuses the push if gitleaks is missing.
 - Commits keep the `Co-Authored-By` line. The old idea of dropping it (originality D11) only mattered for a private repo. (Claude)

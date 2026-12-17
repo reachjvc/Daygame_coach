@@ -12,7 +12,10 @@
  * It reads docs/testing/durations.json — a baseline in seconds for each suite,
  * measured from CI — and the FASTEST of the newest RUNS_TO_COMPARE SUCCESSFUL
  * runs of each suite on the branch (default: GITHUB_REF_NAME, else main) from
- * the GitHub Actions API. It fails when that took longer than its baseline plus
+ * the GitHub Actions API. For main that includes the ship-* runs: since
+ * 2026-12-17 a push to main runs no browser job when its ship-* run already
+ * passed them all (e2e.yml, `proven`), so the ship runs are where main's code
+ * is timed. scripts/ship.mjs tests exactly the commit main then takes. It fails when that took longer than its baseline plus
  * the file's tolerance, and says so when it ran well under, so the baseline can
  * be lowered. Baselines may only fall.
  *
@@ -58,7 +61,8 @@ const RUNS_TO_COMPARE = 10
 function gh(args) {
   for (let attempt = 1; ; attempt++) {
     try {
-      return execFileSync("gh", args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }).trim()
+      // A page of 100 runs is about 2 MB, past execFileSync's 1 MB default (ENOBUFS).
+      return execFileSync("gh", args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], maxBuffer: 64 * 1024 * 1024 }).trim()
     } catch (error) {
       if (attempt >= 3) throw error
       execFileSync("sleep", [String(attempt * 5)])
@@ -85,13 +89,25 @@ for (const suite of suites ?? []) {
 }
 if (!suites?.length) throw new Error(`${FILE} names no suites`)
 
+/**
+ * The runs that time `branch`'s code: its own, and for main also the ship-* runs that tested a
+ * commit before main took it.
+ * @param {Array<{ head_branch?: string }>} runs @param {string} branch
+ */
+const timesBranch = (runs, branch) =>
+  runs.filter((r) => r.head_branch === branch || (branch === "main" && typeof r.head_branch === "string" && r.head_branch.startsWith("ship-")))
+
 /** Newest first: each completed run of a workflow on the branch, with its jobs fetched once. */
 const runsCache = new Map()
 function runsOf(workflow) {
   if (!runsCache.has(workflow)) {
-    const runs = api(
-      `repos/${repo}/actions/workflows/${workflow}/runs?branch=${encodeURIComponent(branch)}&status=completed&per_page=${RUNS_TO_SEARCH}`,
-    ).workflow_runs
+    // main's ship-* runs are on other branches, so main reads one wider page and keeps its own and theirs.
+    const runs =
+      branch === "main"
+        ? timesBranch(api(`repos/${repo}/actions/workflows/${workflow}/runs?status=completed&per_page=100`).workflow_runs, branch).slice(0, RUNS_TO_SEARCH)
+        : api(
+            `repos/${repo}/actions/workflows/${workflow}/runs?branch=${encodeURIComponent(branch)}&status=completed&per_page=${RUNS_TO_SEARCH}`,
+          ).workflow_runs
     runsCache.set(
       workflow,
       runs.map((run) => ({ run, jobs: () => api(`repos/${repo}/actions/runs/${run.id}/jobs?per_page=100`).jobs })),

@@ -196,6 +196,22 @@ esac
   })
 })
 
+describe("the browser tests' two runs on main", () => {
+  it("reports a red nightly run under its own label, apart from a green push run", () => {
+    const nightly = run("E2E Tests", "failure", "2026-12-17T04:00:00Z", { event: "schedule" })
+    const red = findRed([run("E2E Tests", "success", "2026-12-17T10:00:00Z"), nightly])
+    expect(red).toEqual([{ workflow: "E2E Tests nightly", failures: true, runId: nightly.databaseId, since: "2026-12-17", atLeast: false }])
+  })
+
+  it("reads the failures list only for the nightly run, which is the one that keeps it", () => {
+    const red = findRed([run("E2E Tests", "failure", "2026-12-17T10:00:00Z"), run("E2E Tests", "failure", "2026-12-17T04:00:00Z", { event: "schedule" })])
+    expect(red.map((r) => [r.workflow, Boolean(r.failures)])).toEqual([
+      ["E2E Tests", false],
+      ["E2E Tests nightly", true],
+    ])
+  })
+})
+
 describe("formatFailures", () => {
   const f = (id: string, firstSha: string | null, firstSubject: string | null = null) => ({ id, project: "desktop", firstSha, firstSubject, firstRunId: 1 })
   it("groups by first red commit, biggest first, and names an example", () => {
@@ -246,7 +262,8 @@ describe("formatFailures", () => {
 })
 
 describe("the script with the failures artifact", () => {
-  const redRun = JSON.stringify([{ databaseId: 9, workflowName: "E2E Tests", event: "push", status: "completed", conclusion: "failure", createdAt: "2026-11-19T10:00:00Z" }])
+  // Since 2026-12-17 the nightly run keeps the e2e-failures list (a main push runs no browser job once proven).
+  const redRun = JSON.stringify([{ databaseId: 9, workflowName: "E2E Tests", event: "schedule", status: "completed", conclusion: "failure", createdAt: "2026-11-19T10:00:00Z" }])
   const failures = (failed: unknown[]) => JSON.stringify({ failed, flaky: [] })
   const run = (dir: string, extra: Record<string, string>) =>
     spawnSync(process.execPath, ["scripts/ci/main-status.mjs"], { encoding: "utf8", env: { NODE_ENV: "test", PATH: "/nonexistent", ...extra } })
@@ -258,7 +275,7 @@ describe("the script with the failures artifact", () => {
     const res = run(dir, { MAIN_STATUS_FIXTURE: dir + "/runs.json", MAIN_STATUS_FAILURES_FIXTURE: dir + "/f.json" })
     expect(res.status).toBe(0)
     expect(res.stdout.trim().split("\n")).toEqual([
-      "main is red since 2026-11-19: E2E Tests (run 9)",
+      "main is red since 2026-11-19: E2E Tests nightly (run 9)",
       '  1 test first red at abcdef12 "Break it" (e.g. a.spec.ts:7)',
     ])
     fs.rmSync(dir, { recursive: true, force: true })
@@ -270,7 +287,7 @@ describe("the script with the failures artifact", () => {
     const res = run(dir, { MAIN_STATUS_FIXTURE: dir + "/runs.json", MAIN_STATUS_FAILURES_FIXTURE: dir + "/f.json" })
     expect(res.status).toBe(0)
     expect(res.stdout.trim().split("\n")).toEqual([
-      "main is red since 2026-11-19: E2E Tests (run 9)",
+      "main is red since 2026-11-19: E2E Tests nightly (run 9)",
       '  1 test first red between 01234567 and abcdef12 "Break it" (6 commits) (e.g. a.spec.ts:7)',
     ])
     fs.rmSync(dir, { recursive: true, force: true })
@@ -284,7 +301,7 @@ describe("the script with the failures artifact", () => {
   })
   it("keeps just the red line when the artifact is missing, broken, or gh is slow", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ms-"))
-    const redOnly = "main is red since 2026-11-19: E2E Tests (run 9)"
+    const redOnly = "main is red since 2026-11-19: E2E Tests nightly (run 9)"
     // missing artifact: gh run download fails
     // slow: gh sleeps far longer than the budget on download
     fs.writeFileSync(

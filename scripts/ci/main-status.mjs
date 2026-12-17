@@ -4,8 +4,8 @@
  *
  *   node scripts/ci/main-status.mjs
  *
- * Prints one line per red workflow (CI, E2E Tests, Nightly checks, Live check) when the newest finished
- * push run on main failed, for example
+ * Prints one line per red workflow (CI, E2E Tests, E2E Tests nightly, Nightly checks, Live check) when the
+ * newest finished run on main failed, for example
  *   main is red since 2026-11-18: CI checks (run 44383715199)
  * and nothing when both are green. Always exits 0, within 5 s, also offline or
  * without `gh` (then it prints nothing). It only warns; it never blocks.
@@ -18,8 +18,8 @@
  * `gh` entirely; MAIN_STATUS_FAILURES_FIXTURE=<failures.json> stands in for the
  * downloaded e2e-failures artifact.
  *
- * For a red E2E run the artifact `e2e-failures` (scripts/ci/e2e-failures.mjs, written by
- * the report job of e2e.yml) adds at most 3 lines grouped by the commit the tests first went
+ * For a red nightly E2E run the artifact `e2e-failures` (scripts/ci/e2e-failures.mjs, written by
+ * the report job of e2e.yml's nightly run) adds at most 3 lines grouped by the commit the tests first went
  * red at, and one flaky line. Missing or slow artifact: nothing is added. When the list before
  * sat several commits back (cancelled runs between), the line names the range instead:
  *   15 tests first red between c38e0657 and d75c752f "…" (8 commits) (e.g. x.spec.ts:12)
@@ -31,12 +31,16 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
 
-// CI and E2E Tests judge push runs; the nightly runs on a schedule. The live check runs when Vercel
+// CI and E2E Tests judge push runs; the nightly ones run on a schedule. Since 2026-12-17 a main push of
+// E2E Tests runs no browser job when the commit's ship-* run already passed them all (e2e.yml, `proven`),
+// so its nightly run is the one full browser run on main, and the one that keeps the e2e-failures list
+// (`failures`). The two E2E entries share a workflow name, so `label` tells their lines apart. The live check runs when Vercel
 // reports a deploy (`deployment_status`), whose ref is the deployed commit, not `main`, so it is not
 // filtered by branch; a Preview deploy leaves a skipped run, which findRed ignores, hence the wider window.
 const WORKFLOWS = [
   { name: "CI", event: "push" },
   { name: "E2E Tests", event: "push" },
+  { name: "E2E Tests", event: "schedule", label: "E2E Tests nightly", failures: true },
   { name: "Nightly checks", event: "schedule" },
   { name: "Live check", event: "deployment_status", anyBranch: true, limit: 100 },
 ]
@@ -52,12 +56,13 @@ const FLAKY_MIN = 2
 /**
  * @typedef {{ databaseId: number, workflowName: string, event: string, status: string, conclusion: string, createdAt: string }} Run
  * @param {Run[]} runs newest first, as `gh run list` returns them
- * @returns {Array<{ workflow: string, runId: number, since: string, atLeast: boolean }>} one entry per red workflow
+ * @returns {Array<{ workflow: string, runId: number, since: string, atLeast: boolean, failures?: boolean }>} one entry per red workflow;
+ *   `failures`: its run keeps the e2e-failures list
  */
 export function findRed(runs) {
   if (!Array.isArray(runs)) return []
   const red = []
-  for (const { name: workflow, event, limit } of WORKFLOWS) {
+  for (const { name: workflow, event, limit, label, failures } of WORKFLOWS) {
     // Only finished runs of the right event count; a cancelled or skipped run is neither red nor green.
     const finished = runs.filter(
       (r) =>
@@ -81,7 +86,8 @@ export function findRed(runs) {
     }
     // No green run in view and the window was full: the streak may reach further back.
     red.push({
-      workflow,
+      workflow: label ?? workflow,
+      ...(failures ? { failures: true } : {}),
       runId: finished[0].databaseId,
       since: String(oldest.createdAt).slice(0, 10),
       atLeast: !sawSuccess && finished.length >= WINDOW && limit === undefined,
@@ -250,7 +256,7 @@ export async function main(env = process.env) {
     found.map(async (red) => {
       const [jobs, failures] = await Promise.all([
         fixture ? undefined : gh(["run", "view", String(red.runId), "--json", "jobs"], left()),
-        red.workflow !== "E2E Tests"
+        !red.failures
           ? undefined
           : env.MAIN_STATUS_FAILURES_FIXTURE
             ? readJson(env.MAIN_STATUS_FAILURES_FIXTURE)

@@ -219,7 +219,9 @@ jobs:
   # `on` (a job's own `if:` cannot read environment variables).
   #
   # It first waits for e2e.yml's run on the same commit and stops unless that
-  # passed: a red check cannot publish (rule 4). e2e.yml is another workflow,
+  # passed: a red check cannot publish (rule 4). Since 2026-12-17 that main run
+  # passes within about a minute when the commit's ship-* run already passed
+  # every browser job (e2e.yml, job `proven`). e2e.yml is another workflow,
   # owned by tests-worth-their-keep.md, and cross-workflow triggers fire only
   # from main, so the wait is an API poll (scripts/ci/await-workflow.mjs).
   #

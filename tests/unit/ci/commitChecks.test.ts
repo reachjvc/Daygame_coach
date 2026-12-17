@@ -50,7 +50,7 @@ describe("commit-checks: main takes a commit only when both gates passed", () =>
     const e2e = readFileSync(".github/workflows/e2e.yml", "utf8")
     expect(REQUIRED_CHECKS).toEqual(["CI passed", "E2E passed"])
     expect(ci).toMatch(/^ {2}ci-passed:\n {4}name: CI passed\n {4}needs: \[static, unit, database\]\n {4}if: \$\{\{ always\(\) \}\}$/m)
-    expect(e2e).toMatch(/^ {2}e2e-passed:\n(?: {4}#.*\n)* {4}name: \$\{\{ \(github\.event_name != 'push' \|\| github\.ref == 'refs\/heads\/main' \|\| github\.ref == 'refs\/heads\/beta' \|\| startsWith\(github\.ref, 'refs\/heads\/ship-'\)\) && !inputs\.grep && 'E2E passed' \|\| 'E2E quick passed' \}\}\n {4}needs: \[changes, e2e-fast, lanes, timelog-guard, timelog-photos\]$/m)
+    expect(e2e).toMatch(/^ {2}e2e-passed:\n(?: {4}#.*\n)* {4}name: \$\{\{ \(github\.event_name != 'push' \|\| github\.ref == 'refs\/heads\/main' \|\| github\.ref == 'refs\/heads\/beta' \|\| startsWith\(github\.ref, 'refs\/heads\/ship-'\)\) && !inputs\.grep && 'E2E passed' \|\| 'E2E quick passed' \}\}\n {4}needs: \[proven, changes, e2e-fast, lanes, timelog-guard, timelog-photos\]$/m)
   })
 
   test("a light E2E run (a plain branch push, or a dispatch filtered by grep) is not named like the full gate", () => {

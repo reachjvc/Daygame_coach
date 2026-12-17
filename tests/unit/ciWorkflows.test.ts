@@ -94,6 +94,38 @@ const liveCheckJobs = jobs(uncommented(readFileSync(join(root, ".github/workflow
 const SHARDS = browserJobs.flatMap((job) => shardsOf(job, e2eJobs[job] ?? ""))
 const LIVE_SHARDS = shardsOf("live-check", liveCheckJobs["live"] ?? "")
 
+/** The one condition of a browser job that every run needs, except a main commit `proven` proved */
+const NOT_PROVEN = /^ {4}if: \$\{\{ !cancelled\(\) && needs\.proven\.outputs\.proven != 'true' \}\}$/m
+
+describe("main tests nothing twice (the owner's yes, 2026-12-17)", () => {
+  /**
+   * scripts/ship.mjs moves main only to a commit whose ship-* run passed every browser job.
+   * On main, `proven` (scripts/ci/e2e-proven.mjs, tested in tests/unit/ci/e2eProven.test.ts)
+   * finds that run; then nothing runs again and the gate passes. Anything else runs everything.
+   */
+  test("only a push to main asks, so every other run is untouched", () => {
+    const job = e2eJobs["proven"] ?? ""
+    expect(job).toMatch(/^ {4}if: \$\{\{ github\.event_name == 'push' && github\.ref == 'refs\/heads\/main' \}\}$/m)
+    expect(job).toContain("run: node scripts/ci/e2e-proven.mjs")
+    expect(job).toContain("proven: ${{ steps.ask.outputs.proven }}")
+  })
+
+  test("every job that runs tests skips on a proven main commit, and on nothing else", () => {
+    for (const job of ["changes", "e2e-fast", "lanes"]) {
+      expect(e2eJobs[job], job).toMatch(/^ {4}needs: proven$/m)
+      expect(e2eJobs[job], job).toMatch(/^ {4}if: \$\{\{ !cancelled\(\) && needs\.proven\.outputs\.proven != 'true'/m)
+    }
+    // the Time Log jobs follow `changes`, which a proven run skips
+    for (const job of ["timelog-guard", "timelog-photos"]) expect(e2eJobs[job]).toMatch(/needs\.changes\.result == 'success'/)
+  })
+
+  test("the gate passes on a proof only when the proof job itself succeeded, before any other check", () => {
+    const gate = e2eJobs["e2e-passed"] ?? ""
+    expect(gate).toContain("PROVEN: ${{ needs.proven.result == 'success' && needs.proven.outputs.proven }}")
+    expect(gate).toMatch(/^ {8}run: \|\n {10}if \[ "\$PROVEN" = true \]; then\n.*\n {12}exit 0\n {10}fi$/m)
+  })
+})
+
 describe("the browser tests that CI actually runs", () => {
   test("every browser job is in e2e.yml and runs something", () => {
     for (const job of browserJobs) {
@@ -106,16 +138,19 @@ describe("the browser tests that CI actually runs", () => {
     // Naming a lane in a job proves nothing if the job's condition never holds:
     // `github.ref == 'refs/heads/main'` is never true on a pull request, whose
     // ref is refs/pull/N/merge, and every lane would skip, green.
-    expect(e2eJobs["e2e-fast"]).not.toMatch(/^ {4}if:/m)
+    // Their only condition: not on a main commit that `proven` proved (see "main tests nothing twice").
+    expect(e2eJobs["e2e-fast"]).toMatch(NOT_PROVEN)
     // The Time Log guard and the screen photos run on every branch whenever the change reaches the
-    // Time Log; `changes` decides that on every run (scripts/ci/timelog-affected.mjs), with no condition of its own.
-    expect(e2eJobs["changes"]).not.toMatch(/^ {4}if:/m)
+    // Time Log; `changes` decides that on every run (scripts/ci/timelog-affected.mjs).
+    expect(e2eJobs["changes"]).toMatch(NOT_PROVEN)
     for (const job of ["timelog-guard", "timelog-photos"]) {
       expect(e2eJobs[job]).toMatch(/^ {4}needs: changes$/m)
-      expect(e2eJobs[job]).toMatch(/^ {4}if: \$\{\{ needs\.changes\.outputs\.timelog == 'true' \}\}$/m)
+      expect(e2eJobs[job]).toMatch(
+        /^ {4}if: \$\{\{ !cancelled\(\) && needs\.changes\.result == 'success' && needs\.changes\.outputs\.timelog == 'true' \}\}$/m,
+      )
     }
     expect(e2eJobs["lanes"]).toMatch(
-      /^ {4}if: \$\{\{ github\.event_name != 'push' \|\| github\.ref == 'refs\/heads\/main' \|\| github\.ref == 'refs\/heads\/beta' \|\| startsWith\(github\.ref, 'refs\/heads\/ship-'\) \}\}$/m,
+      /^ {4}if: \$\{\{ !cancelled\(\) && needs\.proven\.outputs\.proven != 'true' && \(github\.event_name != 'push' \|\| github\.ref == 'refs\/heads\/main' \|\| github\.ref == 'refs\/heads\/beta' \|\| startsWith\(github\.ref, 'refs\/heads\/ship-'\)\) \}\}$/m,
     )
     expect(e2eJobs["nightly"]).toMatch(
       /^ {4}if: \$\{\{ github\.event_name == 'schedule' \|\| github\.event_name == 'workflow_dispatch' \}\}$/m,
@@ -130,7 +165,7 @@ describe("the browser tests that CI actually runs", () => {
     // The guard is outside `lanes`, which skips most branches. If the gate stopped waiting for it, or
     // let it be skipped when the Time Log was reached, a red Time Log story would reach main under a green "E2E passed".
     const gate = e2eJobs["e2e-passed"] ?? ""
-    expect(gate).toMatch(/needs: \[changes, e2e-fast, lanes, timelog-guard, timelog-photos\]/)
+    expect(gate).toMatch(/needs: \[proven, changes, e2e-fast, lanes, timelog-guard, timelog-photos\]/)
     expect(gate).toContain("GUARD: ${{ needs.timelog-guard.result }}")
     expect(gate).toContain("TIMELOG: ${{ needs.changes.outputs.timelog }}")
     // not inside the `if [ "$FULL" = true ]` branch: it is required whatever the branch
@@ -207,10 +242,11 @@ describe("the browser tests that CI actually runs", () => {
   test("every shard keeps a uniquely named report, and one job merges them whatever happened", () => {
     // Without a name per shard, merging overwrites shard 1 of one lane with another's.
     expect(e2eJobs["lanes"]).toMatch(/PLAYWRIGHT_BLOB_OUTPUT_NAME: report-\$\{\{ matrix\.lane \}\}-\$\{\{ strategy\.job-index \}\}\.zip/)
-    expect(e2eJobs["report"]).toMatch(/needs: \[e2e-fast, lanes, timelog-guard, nightly\]/)
+    expect(e2eJobs["report"]).toMatch(/needs: \[proven, e2e-fast, lanes, timelog-guard, nightly\]/)
     expect(e2eJobs["timelog-guard"]).toMatch(/PLAYWRIGHT_BLOB_OUTPUT_NAME|steps: \*lane-steps/)
-    // A red shard must not skip the report that says what went red; only a cancelled run may.
-    expect(e2eJobs["report"]).toMatch(/if: \$\{\{ !cancelled\(\) \}\}/)
+    // A red shard must not skip the report that says what went red; only a cancelled run may, or a
+    // proven main run, where no browser job ran.
+    expect(e2eJobs["report"]).toMatch(/if: \$\{\{ !cancelled\(\) && needs\.proven\.outputs\.proven != 'true' \}\}/)
   })
 
   test("the report job keeps the list of failing tests (e2e-failures) so a red main names its first bad commit", () => {
@@ -225,13 +261,14 @@ describe("the browser tests that CI actually runs", () => {
 
   test("the previous failures list is looked for past cancelled runs, and a gap is counted in commits", () => {
     /**
-     * Most main push runs end cancelled (a newer push supersedes the pending one) and keep no
-     * e2e-failures artifact. Looking at only the 5 newest completed runs found none on
-     * 2026-11-19, so 15 new failures were blamed on nobody. One page of 100 completed runs is
-     * read and e2e-failures.mjs --previous-runs keeps the older runs that finished.
+     * Looking at only the 5 newest completed runs found no e2e-failures artifact on 2026-11-19,
+     * so 15 new failures were blamed on nobody. One page of 100 completed runs is read and
+     * e2e-failures.mjs --previous-runs keeps the older runs that finished. Since 2026-12-17 the
+     * nightly run keeps the list: a main push runs no browser job once `proven` proved it.
      */
     const report = e2eJobs["report"] ?? ""
-    expect(report).toMatch(/runs\?branch=main&event=push&status=completed&per_page=100/)
+    expect(report).toMatch(/runs\?branch=main&event=schedule&status=completed&per_page=100/)
+    expect(report.match(/^ {8}if: \$\{\{ github\.event_name == 'schedule' \}\}$/gm)?.length).toBe(3)
     expect(report).toMatch(/node scripts\/ci\/e2e-failures\.mjs --previous-runs previous-runs\.json \$\{\{ github\.run_id \}\}/)
     expect(report).not.toMatch(/per_page=6\b/)
     expect(report).toMatch(/echo "previous failures list: run \$id"/)
