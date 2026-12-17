@@ -22,6 +22,14 @@ test("@phone /quit opens Tools for quitting", async ({ page }) => {
   await expect(page).toHaveTitle(/^Tools for quitting/)
 })
 
+// His note (2026-12-17): "i dont get why the yellow button is there". The page is built from the review
+// prototype; its "look here" list of choices is a review part and must stay hidden for visitors.
+test("@phone /quit shows visitors no review list of choices", async ({ page }) => {
+  await page.goto("/quit")
+  await expect(page.getByRole("heading", { name: "What do you want to quit?" })).toBeVisible()
+  await expect(page.getByTestId("look-here")).toBeHidden()
+})
+
 const OLD = ["/quit/nicotine", "/quit/nicotine/beliefs", "/quit/lab", "/quit/coaching", "/quit/weed"]
 
 for (const old of OLD) {

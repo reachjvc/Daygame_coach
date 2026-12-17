@@ -455,7 +455,8 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
   Update it: `python3 build_public.py` in `~/.cache/daygame-research/quit-tool-live/` (reads the prototype's built page,
   `quit-beliefs9/out/index.html`; prints LEFT: with any private name still in it), copy `out/quit-tool.html` to
   `public/`, ship. Checks: `node walk2.cjs` (door to the last belief screen, phone and computer). The build blanks the
-  prototype's `review` data (his notes per screen) since 2026-12-16. Stopgap until the rebuild (see 2026-12-16 above).
+  prototype's `review` data (his notes per screen) since 2026-12-16. Review parts the prototype adds later must join the hidden list in its
+  `<style id="public">` (17 Dec: the yellow "look here" box `.lh` showed to visitors; a browser test now guards it). Stopgap until the rebuild (see 2026-12-16 above).
 - Quit tools archive (2026-12-16, his ask before the belief tool takes /quit/nicotine): the live menu and all 13 tools,
   clickable, frozen at 854703fa, https://claude.ai/artifact/2YSQccLoWSTC7Z53hTjVTV. Source and rebuild steps:
   `~/.cache/daygame-research/quit-archive-2026-12-16/build/` (build.mjs, test.cjs).
