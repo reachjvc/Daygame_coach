@@ -16,7 +16,9 @@
 --
 -- PRIVACY: this is health data (what somebody is addicted to, how much, why
 -- they want to stop). A visitor row holds no name, email or IP: only the random
--- id. An account's row goes when the account goes (on delete cascade).
+-- id. An account's row goes when the account goes (on delete cascade). A
+-- visitor row nobody has saved to for 400 days (the cookie's own lifetime, so
+-- nobody can reach it any more) is deleted by the nightly job at the end.
 
 create table if not exists public.quit_answers (
   id uuid primary key default gen_random_uuid(),
@@ -41,11 +43,11 @@ comment on table public.quit_answers is
 -- MOVE A VISITOR'S ANSWERS INTO AN ACCOUNT, in one step.
 --   No visitor row: nothing to do ('none').
 --   The account has no row yet: the visitor row becomes the account's ('moved').
---   The account has a row: the newer answers win, the visitor row is deleted
---   ('merged'). Whole sets, not field by field: the page's answers depend on
---   each other.
+--   The account already has answers: they stay, and the visitor row is deleted
+--   ('kept'). A browser can carry somebody else's visitor answers (a shared
+--   phone), so they never overwrite what an account already holds.
 -- The lock on the account id makes two claims for one account wait in line, so
--- the second one merges instead of tripping the unique index.
+-- the second one finds the first one's row instead of tripping the unique index.
 create or replace function public.claim_quit_answers(p_visitor uuid, p_user uuid)
 returns text
 language plpgsql
@@ -68,13 +70,22 @@ begin
     return 'moved';
   end if;
 
-  if v.updated_at > u.updated_at then
-    update public.quit_answers set answers = v.answers, updated_at = v.updated_at where id = u.id;
-  end if;
   delete from public.quit_answers where id = v.id;
-  return 'merged';
+  return 'kept';
 end;
 $$;
 
 revoke all on function public.claim_quit_answers(uuid, uuid) from public, anon, authenticated;
 grant execute on function public.claim_quit_answers(uuid, uuid) to service_role;
+
+-- NIGHTLY: delete visitor rows nobody has saved to for 400 days. Account rows
+-- are never touched here.
+create index if not exists quit_answers_visitor_updated_idx
+  on public.quit_answers (updated_at) where visitor_id is not null;
+select cron.schedule(
+  'quit-answers-forget-visitors',
+  '15 3 * * *',
+  $$delete from public.quit_answers where visitor_id is not null and updated_at < now() - interval '400 days'$$
+);
+
+notify pgrst, 'reload schema';

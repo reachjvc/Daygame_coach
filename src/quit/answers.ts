@@ -53,13 +53,3 @@ export function parseSaveRequest(body: unknown): SaveRequest | null {
 function isPlainObject(x: unknown): x is Record<string, unknown> {
   return typeof x === "object" && x !== null && !Array.isArray(x)
 }
-
-/** The visitor cookie: a random id the server picks, readable by no script. */
-export const VISITOR_COOKIE = "quit_visitor"
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-/** The visitor id in a cookie value, or null when the value is not one the server could have set. */
-export function readVisitorId(value: string | undefined | null): string | null {
-  return value && UUID.test(value) ? value.toLowerCase() : null
-}

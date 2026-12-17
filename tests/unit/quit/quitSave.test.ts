@@ -47,8 +47,12 @@ describe("decide", () => {
     expect(decide({ owner: null, savedAt: T1, dirty: false }, true, some(A, T1))).toBe("none")
   })
 
-  it("a visitor's unsent edits go to the account they just logged in to", () => {
+  it("a visitor's unsent edits go to the account they just signed up for", () => {
     expect(decide({ owner: null, savedAt: T1, dirty: true }, true, some(A, T1))).toBe("push")
+  })
+
+  it("logging in to an account that already has answers shows the account's, even over unsent visitor edits", () => {
+    expect(decide({ owner: null, savedAt: T1, dirty: true }, true, some(A, T2))).toBe("pull")
   })
 
   it("another account's answers in this browser are never sent for the one signed in now", () => {

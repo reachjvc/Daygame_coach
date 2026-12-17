@@ -52,8 +52,12 @@
       if (server.answers) return "pull"
       return hasLocal ? "push" : "none"
     }
-    // Same owner, or a visitor who just signed in (the server has already moved
-    // the visitor's answers into the account).
+    // A visitor who just signed in to an account that already had answers: the
+    // account's answers win (this browser may have been someone else's), and
+    // the server has already dropped the visitor's copy.
+    if (meta.owner === null && server.account !== null && server.answers && server.savedAt !== meta.savedAt) return "pull"
+    // Same owner, or a visitor who just signed up (the server has moved the
+    // visitor's answers into the account).
     if (meta.dirty && hasLocal) return "push"
     if (server.answers && server.savedAt !== meta.savedAt) return "pull"
     if (!server.answers && hasLocal) return "push"

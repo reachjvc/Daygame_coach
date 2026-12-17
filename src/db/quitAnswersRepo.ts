@@ -20,8 +20,8 @@ export type QuitOwner = { visitorId: string } | { userId: string }
 /** A saved answer set and when the server saved it. */
 export type SavedQuitAnswers = { answers: QuitAnswers; savedAt: string }
 
-/** What `claimQuitAnswers` did: nothing to move, moved, or merged into the account's own (newer wins). */
-export type ClaimResult = "none" | "moved" | "merged"
+/** What `claimQuitAnswers` did: nothing to move, moved, or dropped because the account already had answers. */
+export type ClaimResult = "none" | "moved" | "kept"
 
 function ownerColumn(owner: QuitOwner): ["visitor_id" | "user_id", string] {
   return "userId" in owner ? ["user_id", owner.userId] : ["visitor_id", owner.visitorId]

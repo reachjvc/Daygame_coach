@@ -14,17 +14,6 @@ vi.mock("@/src/db/supabase", async (importOriginal) =>
 )
 
 const first = { qf4: '{"add":"nicotine"}' }
-
-/** Set when a row was saved, so "newer" never depends on two saves landing in different milliseconds. */
-async function savedAt(owner: { visitorId: string } | { userId: string }, at: string): Promise<void> {
-  const db = await getClient()
-  try {
-    const [column, id] = "userId" in owner ? ["user_id", owner.userId] : ["visitor_id", owner.visitorId]
-    await db.query(`update public.quit_answers set updated_at = $1 where ${column} = $2`, [at, id])
-  } finally {
-    await db.end()
-  }
-}
 const second = { qf4: '{"add":"nicotine","why":["money"]}' }
 
 describe("quit answers", () => {
@@ -51,27 +40,14 @@ describe("quit answers", () => {
     expect(await readQuitAnswers({ visitorId })).toBeNull()
   })
 
-  it("logging in with newer visitor answers replaces the account's older ones", async () => {
-    const user = await newUser("quit-answers-newer-visitor")
+  it("logging in to an account that already has answers keeps the account's and drops the visitor's", async () => {
+    const user = await newUser("quit-answers-account-kept")
     const visitorId = randomUUID()
     await saveQuitAnswers({ userId: user.id }, first)
     await saveQuitAnswers({ visitorId }, second)
-    await savedAt({ userId: user.id }, "2026-12-01T10:00:00Z")
-    await savedAt({ visitorId }, "2026-12-02T10:00:00Z")
-    expect(await claimQuitAnswers(visitorId, user.id)).toBe("merged")
-    expect((await readQuitAnswers({ userId: user.id }))?.answers).toEqual(second)
+    expect(await claimQuitAnswers(visitorId, user.id)).toBe("kept")
+    expect((await readQuitAnswers({ userId: user.id }))?.answers).toEqual(first)
     expect(await readQuitAnswers({ visitorId })).toBeNull()
-  })
-
-  it("logging in with older visitor answers keeps the account's newer ones", async () => {
-    const user = await newUser("quit-answers-newer-account")
-    const visitorId = randomUUID()
-    await saveQuitAnswers({ visitorId }, first)
-    await saveQuitAnswers({ userId: user.id }, second)
-    await savedAt({ visitorId }, "2026-12-01T10:00:00Z")
-    await savedAt({ userId: user.id }, "2026-12-02T10:00:00Z")
-    expect(await claimQuitAnswers(visitorId, user.id)).toBe("merged")
-    expect((await readQuitAnswers({ userId: user.id }))?.answers).toEqual(second)
   })
 
   it("a visitor with nothing saved moves nothing", async () => {

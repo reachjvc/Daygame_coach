@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server"
 
+import { requestIsHttps } from "@/src/db/authCookies"
 import { createCallbackSupabaseClient } from "@/src/db/supabase"
 import { claimVisitorAnswers, dropVisitorCookie, visitorIdOf } from "@/src/quit/answersVisitor"
 import { safeNextPath } from "@/src/shared/safeRedirect"
@@ -38,8 +39,9 @@ export async function GET(request: NextRequest) {
   // Answers this browser gave "Tools for quitting" before it had an account
   // move into the account now (src/quit/answersVisitor.ts). A failed move keeps
   // the cookie, and the quit page's next request moves them instead.
-  const visitorId = visitorIdOf(request)
-  if (visitorId && data.user && (await claimVisitorAnswers(visitorId, data.user.id))) dropVisitorCookie(response)
+  const overHttps = requestIsHttps(request.headers)
+  const visitorId = visitorIdOf(request, overHttps)
+  if (visitorId && data.user && (await claimVisitorAnswers(visitorId, data.user.id))) dropVisitorCookie(response, overHttps)
 
   // The timeout is a backstop against hanging, not an accepted outcome: if it
   // fires, the user lands logged out, which is the bug this route exists to fix.

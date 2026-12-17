@@ -18,6 +18,9 @@ import { checkRateLimit } from "@/src/timetrack/rateLimitService"
  * save sets (`src/quit/answersVisitor.ts`). A signed-in caller's request first
  * moves any visitor answers of this browser into the account.
  *
+ * A visitor's cookie is signed by the server, so ids cannot be made up
+ * (src/quit/answersVisitor.ts).
+ *
  * GET  -> { account, answers, savedAt }  (account: the account id, or null for a visitor)
  * PUT  { answers, account } -> { account, savedAt }
  *
@@ -35,14 +38,40 @@ const NO_STORE = { "cache-control": "no-store" }
 const SAVES_PER_MINUTE = 120
 /** New visitor ids per network address per hour. */
 const NEW_VISITORS_PER_HOUR = 30
+/** Saves per network address per minute, whoever sends them (people behind one router share it). */
+const SAVES_PER_ADDRESS_PER_MINUTE = 600
 
 type Caller = { kind: "account"; userId: string } | { kind: "visitor"; visitorId: string | null } | { kind: "unknown" }
 
-async function whoIsCalling(request: NextRequest): Promise<Caller> {
+async function whoIsCalling(request: NextRequest, overHttps: boolean): Promise<Caller> {
   const check = await checkSignIn(await createServerSupabaseClient())
   if (check.state === "unknown") return { kind: "unknown" }
   if (check.state === "signed-in") return { kind: "account", userId: check.user.id }
-  return { kind: "visitor", visitorId: visitorIdOf(request) }
+  return { kind: "visitor", visitorId: visitorIdOf(request, overHttps) }
+}
+
+/** The caller's network address as the host in front of us reports it. */
+function addressOf(request: NextRequest): string {
+  return (request.headers.get("x-forwarded-for") ?? "").split(",")[0]!.trim() || "unknown"
+}
+
+/** The body as text, or null once it passes `max` bytes (read in pieces, so a body without a length is capped too). */
+async function readCapped(request: NextRequest, max: number): Promise<string | null> {
+  if (!request.body) return ""
+  const reader = request.body.getReader()
+  const parts: Uint8Array[] = []
+  let size = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    size += value.byteLength
+    if (size > max) {
+      await reader.cancel()
+      return null
+    }
+    parts.push(value)
+  }
+  return new TextDecoder().decode(Buffer.concat(parts))
 }
 
 function json(body: unknown, status = 200): NextResponse {
@@ -57,7 +86,8 @@ function cannotTell(): NextResponse {
 }
 
 export async function GET(request: NextRequest) {
-  const caller = await whoIsCalling(request)
+  const overHttps = requestIsHttps(request.headers)
+  const caller = await whoIsCalling(request, overHttps)
   if (caller.kind === "unknown") return cannotTell()
 
   try {
@@ -65,11 +95,11 @@ export async function GET(request: NextRequest) {
       const saved = caller.visitorId ? await readQuitAnswers({ visitorId: caller.visitorId }) : null
       return json({ account: null, answers: saved?.answers ?? null, savedAt: saved?.savedAt ?? null })
     }
-    const visitorId = visitorIdOf(request)
+    const visitorId = visitorIdOf(request, overHttps)
     const claimed = visitorId ? await claimVisitorAnswers(visitorId, caller.userId) : false
     const saved = await readQuitAnswers({ userId: caller.userId })
     const answer = json({ account: caller.userId, answers: saved?.answers ?? null, savedAt: saved?.savedAt ?? null })
-    if (claimed) dropVisitorCookie(answer)
+    if (claimed) dropVisitorCookie(answer, overHttps)
     return answer
   } catch (error) {
     console.error("Could not read quit answers:", error instanceof Error ? error.message : "unknown")
@@ -84,9 +114,13 @@ export async function PUT(request: NextRequest) {
   const origin = request.headers.get("origin")
   if (origin !== null && origin !== request.nextUrl.origin) return new NextResponse(null, { status: 403 })
   if (Number(request.headers.get("content-length") ?? "0") > ANSWERS_MAX_BYTES) return new NextResponse(null, { status: 413 })
+  const address = addressOf(request)
+  if (!checkRateLimit(`quit-save-address:${address}`, SAVES_PER_ADDRESS_PER_MINUTE, 60_000).allowed) {
+    return json({ error: "Too many saves" }, 429)
+  }
 
-  const text = await request.text()
-  if (new TextEncoder().encode(text).length > ANSWERS_MAX_BYTES) return new NextResponse(null, { status: 413 })
+  const text = await readCapped(request, ANSWERS_MAX_BYTES)
+  if (text === null) return new NextResponse(null, { status: 413 })
   let body: unknown
   try {
     body = JSON.parse(text)
@@ -96,12 +130,12 @@ export async function PUT(request: NextRequest) {
   const save = parseSaveRequest(body)
   if (!save) return new NextResponse(null, { status: 400 })
 
-  const caller = await whoIsCalling(request)
+  const overHttps = requestIsHttps(request.headers)
+  const caller = await whoIsCalling(request, overHttps)
   if (caller.kind === "unknown") return cannotTell()
   const account = caller.kind === "account" ? caller.userId : null
   if (save.account !== account) return json({ error: "This page was opened for someone else. Reload it.", accountChanged: true }, 409)
 
-  const overHttps = requestIsHttps(request.headers)
   let owner: QuitOwner
   let newVisitor: string | null = null
   if (caller.kind === "account") {
@@ -109,7 +143,6 @@ export async function PUT(request: NextRequest) {
   } else if (caller.visitorId) {
     owner = { visitorId: caller.visitorId }
   } else {
-    const address = (request.headers.get("x-forwarded-for") ?? "").split(",")[0]!.trim() || "unknown"
     if (!checkRateLimit(`quit-new-visitor:${address}`, NEW_VISITORS_PER_HOUR, 3_600_000).allowed) {
       return json({ error: "Too many new visitors from this address" }, 429)
     }
@@ -120,11 +153,11 @@ export async function PUT(request: NextRequest) {
   if (!checkRateLimit(`quit-save:${key}`, SAVES_PER_MINUTE, 60_000).allowed) return json({ error: "Too many saves" }, 429)
 
   try {
-    const visitorId = visitorIdOf(request)
+    const visitorId = visitorIdOf(request, overHttps)
     const claimed = caller.kind === "account" && visitorId ? await claimVisitorAnswers(visitorId, caller.userId) : false
     const savedAt = await saveQuitAnswers(owner, save.answers)
     const answer = json({ account, savedAt })
-    if (claimed) dropVisitorCookie(answer)
+    if (claimed) dropVisitorCookie(answer, overHttps)
     if (caller.kind === "visitor") setVisitorCookie(answer, newVisitor ?? caller.visitorId!, overHttps)
     return answer
   } catch (error) {
