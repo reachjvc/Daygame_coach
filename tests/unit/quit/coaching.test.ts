@@ -62,9 +62,7 @@ describe("privacy text", () => {
   it("has the seven sections, with the phone app's after what stays on the phone", () => {
     expect(privacyDoc.sections.map((s) => s.id)).toEqual(["quit", "phone", "app", "account", "never", "processors", "delete"])
   })
-  it("is not marked a draft and no longer says there is no delete button", () => {
-    const all = privacyDoc.sections.flatMap((s) => visibleItems(s.items, null).map((i) => i.text)).join(" ")
+  it("is no longer marked a draft", () => {
     expect(privacyDoc.draftLine).not.toMatch(/draft/i)
-    expect(all).not.toMatch(/no delete button/i)
   })
 })

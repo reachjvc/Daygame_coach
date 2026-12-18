@@ -65,10 +65,6 @@
         {
           "text": "You can lock the app with your phone's own unlock: fingerprint, face, PIN or pattern. It is off until you turn it on in You. Your phone checks your fingerprint or face. The app only hears yes or no, and it never sees or stores your fingerprint or face. The on or off setting stays on your phone, not on our server. While the lock is on, the app hides its picture in your phone's list of recent apps.",
           "factRef": "branch ship-app-lock: AppLockPlugin.java (BiometricPrompt, SharedPreferences app_lock, recent-apps preview off), src/native/appLock.ts"
-        },
-        {
-          "text": "Links in our sign-up and password-reset emails open the app if it is installed. Only that one kind of link opens the app. The app ignores any other link it is handed.",
-          "factRef": "branch ship-app-links: AndroidManifest.xml intent filter https://10kdaysclub.com/auth/confirm only; AppLink.java rechecks host and path"
         }
       ]
     },
@@ -171,16 +167,14 @@
           "factRef": "quit_answers.user_id on delete cascade; nightly cron quit-answers-forget-visitors deletes visitor rows older than 400 days (20261217100000_quit_answers.sql)"
         },
         {
-          "text": "Your account: delete it yourself, in the app or on this website. Open You, then Profile, then Delete my account, and type DELETE. The steps are also on a page that needs no app.",
-          "factRef": "branch app-delete-account-r2: src/account/components/DeleteAccountCard.tsx, app/delete-account/page.tsx"
+          "text": "Your account: there is no delete button yet. Email {email} and we delete your account and everything in it within 30 days. Crash reports are kept without your account id.",
+          "when": "email",
+          "factRef": "12. No delete flow exists; deleting the user removes all rows with a cascade, error_reports.user_id is set to null"
         },
         {
-          "text": "Deleting removes your account and everything in it at once. A paid plan that is running ends at the same moment. Crash reports stay, without your account id.",
-          "factRef": "src/account/deleteAccount.ts: subscriptions ended, then auth.users deleted, every table ON DELETE CASCADE; error_reports.user_id set null"
-        },
-        {
-          "text": "We keep encrypted backup copies of our database. A copy made before you deleted your account may still hold your data. If a backup is ever put back, we delete the accounts that had been deleted again.",
-          "factRef": "docs/tech/database-and-backups.md (encrypted nightly copies); delete-account ship text (the delete-again rule is a promise, not code)"
+          "textKey": "askThroughCoaching",
+          "when": "noEmail",
+          "factRef": "12. No delete flow exists; deleting the user removes all rows with a cascade, error_reports.user_id is set to null"
         }
       ]
     }
