@@ -113,16 +113,6 @@ export function describeBadge(status: SyncStatus, pending: number, check: CheckS
         dot: "bg-muted-foreground",
       }
     case "error":
-      // nothing was being sent and the account has never answered: this device's list was not loaded, which "Not saved" would misname
-      if (pending === 0 && check.lastCheckedAt === null) {
-        return {
-          label: "Not loaded",
-          short: "Not loaded",
-          title: "Your time has not loaded from your account yet. Trying again. Tap to try now.",
-          tone: "alarm",
-          dot: "bg-destructive",
-        }
-      }
       return {
         label: "Not saved",
         short: "Not saved",

@@ -49,7 +49,7 @@ import {
   tagNames,
   undoDisplacement,
 } from "../../timetrackService"
-import { listedRows, swipeAction, type FirstLoad, swipeArmed, swipeAxis, type SwipeAxis } from "../../phoneListService"
+import { listedRows, swipeAction, swipeArmed, swipeAxis, type SwipeAxis } from "../../phoneListService"
 import type { DayGroup, EntryRow, Id, IsoDate, TimeEntry, TimetrackState } from "../../types"
 import type { AfterCheck } from "../afterCheck"
 import { JointMark } from "../EntryList"
@@ -76,13 +76,6 @@ interface ListProps {
   onSelect: (ids: Id[] | null) => void
   /** a day whose only entries are planned: "See in calendar" (D-PLANNED) */
   onSeeInCalendar: (day: IsoDate) => void
-  /**
-   * The account has not answered yet, so an empty list is not "no entries":
-   * `loading` says it is on its way, `failed` says it did not come and offers
-   * Try again. Absent or null: the empty list is real.
-   */
-  firstLoad?: FirstLoad
-  onTryAgain?: () => void
 }
 
 /** "1 time entry deleted", in Toggl's Android words for one [SRC `EntryDeleted`] */
@@ -121,8 +114,6 @@ export const PhoneEntryList = memo(function PhoneEntryList({
   selected,
   onSelect,
   onSeeInCalendar,
-  firstLoad = null,
-  onTryAgain,
 }: ListProps) {
   const [expanded, setExpanded] = useState<string[]>([])
   const [visibleDays, setVisibleDays] = useState(7)
@@ -171,24 +162,6 @@ export const PhoneEntryList = memo(function PhoneEntryList({
     [],
   )
 
-  if (list.entries.length === 0 && firstLoad === "loading") {
-    return <EmptyState title="Loading your entries…" hint="Asking your account for your time." />
-  }
-  if (list.entries.length === 0 && firstLoad === "failed") {
-    return (
-      <EmptyState
-        title="Could not load your time. Retrying…"
-        hint="Your entries are safe on your account; this phone just has not heard from it yet."
-        action={
-          onTryAgain && (
-            <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={onTryAgain}>
-              Try again
-            </Button>
-          )
-        }
-      />
-    )
-  }
   if (list.entries.length === 0) {
     return <EmptyState title="No time entries yet" hint="Tap “I’m working on…” below to start a timer, or ⊕ above to add time you already worked." />
   }
