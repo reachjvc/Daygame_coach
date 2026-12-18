@@ -55,18 +55,6 @@
           "factRef": "src/native/appDifferences.ts: CheckoutButton.tsx, no buy button anywhere in the app; Plans/app.md Q on selling"
         },
         {
-          "text": "If you turn on notifications in the app, Google's Firebase service gives your phone a notification address. We save it with your account so reminders and the running-timer alert can reach you when the app is closed. We use it only to send you notifications, and we delete it when you log out or delete your account.",
-          "factRef": "branch app-push: push_devices.fcm_token (20261218120000_push_devices_kind.sql), app/api/notifications/app-device/route.ts, devices/forget/route.ts on log out; fcmSender.ts sends only to that token"
-        },
-        {
-          "text": "Google carries each notification to your phone, so Google handles its text. That text can include the name and project of your running timer.",
-          "factRef": "branch app-push: fcmSender.ts sends title and body as a Firebase data message; src/timetrack/runningTimerService.ts title uses timerName, body uses projectName"
-        },
-        {
-          "text": "On a locked phone we ask for only the app's name to show, not the text. Whether your phone hides the rest is your phone's own lock-screen setting.",
-          "factRef": "branch app-push: AppPushService.java setVisibility(PRIVATE) with setPublicVersion titled with the app name; same for TimerNoticePlugin.java"
-        },
-        {
           "text": "While a Time Log timer runs, the app can show it on your lock screen with a clock. Your phone counts the clock itself. We ask the phone to show only \"Timer running\" and the clock on a locked screen. The timer's name shows once you unlock.",
           "factRef": "TimerNoticePlugin.java: ongoing chronometer notification, setPublicVersion title \"Timer running\", setVisibility PRIVATE; nothing is sent by the plugin"
         },
@@ -165,10 +153,6 @@
           "factRef": "7. Push notifications: web-push to the browser vendor's service"
         },
         {
-          "text": "In the phone app, Google's Firebase service delivers them.",
-          "factRef": "branch app-push: src/notifications/fcmSender.ts calls Firebase Cloud Messaging (HTTP v1)"
-        },
-        {
           "text": "The free quit tools call no AI service.",
           "factRef": "8. The quit tools (src/quit/) call no AI"
         }
@@ -191,7 +175,7 @@
           "factRef": "branch app-delete-account-r2: src/account/components/DeleteAccountCard.tsx, app/delete-account/page.tsx"
         },
         {
-          "text": "Deleting removes your account and everything in it at once, including your phone's notification address. A paid plan that is running ends at the same moment. Crash reports stay, without your account id.",
+          "text": "Deleting removes your account and everything in it at once. A paid plan that is running ends at the same moment. Crash reports stay, without your account id.",
           "factRef": "src/account/deleteAccount.ts: subscriptions ended, then auth.users deleted, every table ON DELETE CASCADE; error_reports.user_id set null"
         },
         {

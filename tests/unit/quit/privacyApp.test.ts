@@ -17,15 +17,6 @@ describe("the privacy page covers the phone app", () => {
   it("says nothing is sold in the app", () => {
     expect(appText).toMatch(/nothing is sold in the app/i)
   })
-  it("says the notification address is saved with the account, comes from Firebase and goes on log out", () => {
-    expect(appText).toMatch(/Firebase/)
-    expect(appText).toMatch(/notification address/i)
-    expect(appText).toMatch(/log out or delete your account/i)
-  })
-  it("says Google carries the notification text, and what a locked phone shows", () => {
-    expect(appText).toMatch(/Google carries each notification/i)
-    expect(appText).toMatch(/locked phone/i)
-  })
   it("says what the lock-screen timer shows", () => {
     expect(appText).toMatch(/Timer running/)
   })
@@ -37,10 +28,6 @@ describe("the privacy page covers the phone app", () => {
   })
   it("says which email links open the app", () => {
     expect(appText).toMatch(/sign-up and password-reset emails/i)
-  })
-  it("lists Firebase among those who handle data for us", () => {
-    const processors = visibleItems(privacyDoc.sections.find((s) => s.id === "processors")!.items, null)
-    expect(processors.some((i) => /Firebase/.test(i.text))).toBe(true)
   })
   it("says deleting may leave encrypted backup copies and that a restored account is deleted again", () => {
     expect(everything).toMatch(/encrypted backup copies/i)
