@@ -72,3 +72,12 @@ enable_signup = true
 # users already confirmed through the admin API, so only signup tests see this.
 enable_confirmations = true
 max_frequency = "1s"
+
+# The sign-up email as production sends it: a link with a token that works in
+# any browser. The source is supabase/templates/confirm-signup.html; the CLI
+# only reads files inside tests/db, so scripts/db/test-stack.mjs copies it here
+# (git-ignored). Production gets the same file through the Management API
+# (docs/tech/database-and-backups.md).
+[auth.email.template.confirmation]
+subject = "Confirm Your Signup"
+content_path = "./supabase/templates/confirm-signup.html"
