@@ -23,11 +23,12 @@ async function shot(page: Page, name: string) {
   await page.screenshot({ path: `${SHOTS}/${name}-${tag(page)}.png`, fullPage: true })
 }
 
-test("@phone /privacy loads with its six sections and the draft line", async ({ page }) => {
+test("@phone /privacy loads with its seven sections and the draft line", async ({ page }) => {
   const res = await page.goto("/privacy")
   expect(res?.status()).toBe(200)
   await expect(page.getByRole("heading", { level: 1, name: "Privacy" })).toBeVisible()
-  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(6)
+  // Six from the privacy text, plus "Delete your account" (Plans/app.md, step 5b).
+  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(7)
   await expect(page.getByText("Draft, 2026-11-18. Not legal advice.")).toBeVisible()
   await noSidewaysScroll(page)
   await shot(page, "privacy")
@@ -37,6 +38,13 @@ test("@phone /privacy says Tools for quitting answers are saved on our server", 
   await page.goto("/privacy")
   await expect(page.getByRole("heading", { level: 2, name: "What Tools for quitting saves" })).toBeVisible()
   await expect(page.getByText(/saves a copy on our server as you go/)).toBeVisible()
+})
+
+test("@phone /privacy leads to the delete-your-account page, signed out", async ({ page }) => {
+  await page.goto("/privacy")
+  await page.getByRole("link", { name: "How to delete your account" }).click()
+  await expect(page).toHaveURL(/\/delete-account$/)
+  await expect(page.getByRole("heading", { level: 1, name: /Delete your .* account/ })).toBeVisible()
 })
 
 test("@phone sign-up shows the privacy link", async ({ page }) => {

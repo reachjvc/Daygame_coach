@@ -19,7 +19,12 @@ export default function DeleteAccountPage() {
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <main className="mx-auto max-w-[640px] px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))]">
-        <BackLink fallback="/privacy" fallbackLabel="Privacy" />
+        {/* min-h-11: a finger-sized back link (44px), like /privacy's own; the shared default is text-height. */}
+        <BackLink
+          fallback="/privacy"
+          fallbackLabel="Privacy"
+          className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        />
         <h1 className="mt-1 text-2xl font-semibold leading-tight">Delete your {BRAND.name} account</h1>
         <p className="mt-3 leading-relaxed text-muted-foreground">
           You can delete your account yourself, in the app or on this website. It takes a minute.
