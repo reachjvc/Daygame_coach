@@ -151,6 +151,26 @@ describe("a row swiped", () => {
   })
 })
 
+describe("a grouped row swiped left (time-log fixes, y2-r6-05)", () => {
+  test("says how many entries went and which ones, and Undo brings every one back", async () => {
+    await open(
+      baseState({
+        entries: [
+          entry(1, "2026-08-10", "07:42", "08:00", { description: "Calls" }),
+          entry(2, "2026-08-10", "10:35", "10:50", { description: "Calls" }),
+          entry(3, "2026-08-10", "09:00", "09:20", { description: "Email" }),
+        ],
+      }),
+    )
+    swipe(row("Calls"), -320)
+    const bar = await screen.findByTestId("undo-bar")
+    expect(bar.textContent).toContain("2 time entries deleted")
+    expect(bar.textContent, "the bar does not name what went").toContain("Calls")
+    fireEvent.click(within(bar).getByRole("button", { name: /Undo/ }))
+    await waitFor(() => expect(stored().entries.filter((e) => e.description === "Calls" && !e.serverDeletedAt)).toHaveLength(2))
+  })
+})
+
 describe("a delete's Undo (findability 2026-11-05: it vanished while being read, and the tap landed on a ▶)", () => {
   const undoBar = () => screen.queryByTestId("undo-bar")
 

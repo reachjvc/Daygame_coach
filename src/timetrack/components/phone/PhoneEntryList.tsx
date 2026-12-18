@@ -79,8 +79,10 @@ interface ListProps {
 }
 
 /** "1 time entry deleted", in Toggl's Android words for one [SRC `EntryDeleted`] */
-export function deletedWords(count: number): string {
-  return count === 1 ? "Time entry was deleted" : `${plural(count, "time entry", "time entries")} deleted`
+export function deletedWords(count: number, name?: string): string {
+  if (count === 1) return "Time entry was deleted"
+  // a grouped row is one line for several entries, so a swipe says which ones went (y2-r6-05)
+  return `${plural(count, "time entry", "time entries")} deleted${name ? `: “${name}”` : ""}`
 }
 
 /**
@@ -88,14 +90,14 @@ export function deletedWords(count: number): string {
  * the bulk bar say it the same way. On the phone the Undo is the bottom bar's
  * (`UndoContext`), which waits; without it, a toast.
  */
-export function deleteWithUndo(latest: TimetrackState, ids: Id[], setState: SetState, pushToast: PushToast, offerUndo: OfferUndo | null = null): Id[] {
+export function deleteWithUndo(latest: TimetrackState, ids: Id[], setState: SetState, pushToast: PushToast, offerUndo: OfferUndo | null = null, name?: string): Id[] {
   const checked = deleteEntries(latest, ids, serverNowIso())
   if (checked.removed.length > 0) {
     const removed = checked.removed
     setState((current) => deleteEntries(current, ids, serverNowIso()).state)
     const undo = () => setState((current) => restoreEntries(current, removed))
-    if (offerUndo) offerUndo(deletedWords(removed.length), undo, removed.map((e) => e.id))
-    else pushToast(deletedWords(removed.length), "info", undo)
+    if (offerUndo) offerUndo(deletedWords(removed.length, name), undo, removed.map((e) => e.id))
+    else pushToast(deletedWords(removed.length, name), "info", undo)
   }
   if (checked.violations.length > 0) pushToast(checked.violations[0].message, "error")
   return checked.removed.map((e) => e.id)
@@ -536,7 +538,7 @@ const PhoneRow = memo(function PhoneRow({
     setOffset(0)
     const action = swipeAction(event.clientX - held.x, held.width, Date.now() - held.at)
     if (action === "continue" && !running) continueIt()
-    else if (action === "delete") deleteWithUndo(latest(), ids, setState, pushToast, offerUndo)
+    else if (action === "delete") deleteWithUndo(latest(), ids, setState, pushToast, offerUndo, ids.length > 1 ? entry.description.trim() || "(no description)" : undefined)
   }
 
   return (
