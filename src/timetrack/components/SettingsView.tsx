@@ -32,7 +32,6 @@ import { useIsMobile } from "../hooks/useIsMobile"
 import { IconAdd, IconAlert, IconCalendar, IconDelete, IconExport, IconImport, IconSpinner } from "../icons"
 import {
   addDays,
-  clampSetting,
   dateKey,
   browserTimeZone,
   endOfDayIso,
@@ -66,6 +65,7 @@ import type {
 } from "../types"
 import { MiniSelect } from "./pickers"
 import { RunningTimerSetting } from "./RunningTimerSetting"
+import { NumberBox } from "./NumberBox"
 import { ColorDot, ConfirmButton, EmptyState, Field, SectionCard, Segmented, ToggleRow } from "./primitives"
 
 type SettingsTab = "profile" | "workspace" | "automation" | "integrations" | "data"
@@ -483,31 +483,19 @@ function AutomationPanel({
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Work interval (minutes)" className="w-full sm:w-48">
-            <Input
-              type="number"
+            <NumberBox
               min={1}
               max={480}
               value={state.pomodoro.workMinutes}
-              onChange={(event) =>
-                setState((current) => ({
-                  ...current,
-                  pomodoro: { ...current.pomodoro, workMinutes: clampSetting(event.target.value, 1, 480, current.pomodoro.workMinutes) },
-                }))
-              }
+              onCommit={(value) => setState((current) => ({ ...current, pomodoro: { ...current.pomodoro, workMinutes: value } }))}
             />
           </Field>
           <Field label="Break interval (minutes)" className="w-full sm:w-48">
-            <Input
-              type="number"
+            <NumberBox
               min={1}
               max={480}
               value={state.pomodoro.breakMinutes}
-              onChange={(event) =>
-                setState((current) => ({
-                  ...current,
-                  pomodoro: { ...current.pomodoro, breakMinutes: clampSetting(event.target.value, 1, 480, current.pomodoro.breakMinutes) },
-                }))
-              }
+              onCommit={(value) => setState((current) => ({ ...current, pomodoro: { ...current.pomodoro, breakMinutes: value } }))}
             />
           </Field>
         </div>
@@ -542,11 +530,12 @@ function AutomationPanel({
           count — which is why it is off unless you turn it on.
         </p>
         <Field label="Prompt after (minutes)" className="w-full sm:w-48">
-          <Input
-            type="number"
+          <NumberBox
             className="w-[120px]"
+            min={1}
+            max={1440}
             value={state.idle.minutes}
-            onChange={(event) => setState((current) => ({ ...current, idle: { ...current.idle, minutes: Number(event.target.value) || 1 } }))}
+            onCommit={(value) => setState((current) => ({ ...current, idle: { ...current.idle, minutes: value } }))}
           />
         </Field>
       </SectionCard>
@@ -606,40 +595,27 @@ function AutomationPanel({
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="From hour" className="w-full sm:w-28">
-            <Input
-              type="number"
+            <NumberBox
               min={0}
               max={23}
               value={state.reminders.fromHour}
-              onChange={(event) =>
-                setState((current) => ({
-                  ...current,
-                  reminders: { ...current.reminders, fromHour: clampSetting(event.target.value, 0, 23, current.reminders.fromHour) },
-                }))
-              }
+              onCommit={(value) => setState((current) => ({ ...current, reminders: { ...current.reminders, fromHour: value } }))}
             />
           </Field>
           <Field label="To hour" className="w-full sm:w-28">
-            <Input
-              type="number"
+            <NumberBox
               min={0}
               max={23}
               value={state.reminders.toHour}
-              onChange={(event) =>
-                setState((current) => ({
-                  ...current,
-                  reminders: { ...current.reminders, toHour: clampSetting(event.target.value, 0, 23, current.reminders.toHour) },
-                }))
-              }
+              onCommit={(value) => setState((current) => ({ ...current, reminders: { ...current.reminders, toHour: value } }))}
             />
           </Field>
           <Field label="Remind every (minutes)" className="w-full sm:w-40">
-            <Input
-              type="number"
+            <NumberBox
+              min={1}
+              max={1440}
               value={state.reminders.everyMinutes}
-              onChange={(event) =>
-                setState((current) => ({ ...current, reminders: { ...current.reminders, everyMinutes: Number(event.target.value) || 5 } }))
-              }
+              onCommit={(value) => setState((current) => ({ ...current, reminders: { ...current.reminders, everyMinutes: value } }))}
             />
           </Field>
         </div>

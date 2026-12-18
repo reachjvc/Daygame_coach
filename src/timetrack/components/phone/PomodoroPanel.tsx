@@ -14,8 +14,9 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { IconBreak, IconStart, IconTimer } from "../../icons"
 import { unlockRoundAlert } from "../../pomodoroAlert"
-import { clampSetting, formatClock, plural } from "../../timetrackFormatService"
+import { formatClock, plural } from "../../timetrackFormatService"
 import type { TimetrackState } from "../../types"
+import { NumberBox } from "../NumberBox"
 import { Field, SectionCard, ToggleRow } from "../primitives"
 import type { SetState } from "./landOnCurrent"
 
@@ -129,29 +130,19 @@ export function PomodoroPanel({
         />
         <div className="grid grid-cols-2 gap-3">
           <Field label="Focus (minutes)">
-            <Input
-              type="number"
-              inputMode="numeric"
+            <NumberBox
+              value={settings.workMinutes}
               min={1}
               max={480}
-              value={settings.workMinutes}
-              onChange={(event) => {
-                const raw = event.target.value
-                setState((current) => ({ ...current, pomodoro: { ...current.pomodoro, workMinutes: clampSetting(raw, 1, 480, current.pomodoro.workMinutes) } }))
-              }}
+              onCommit={(value) => setState((current) => ({ ...current, pomodoro: { ...current.pomodoro, workMinutes: value } }))}
             />
           </Field>
           <Field label="Break (minutes)">
-            <Input
-              type="number"
-              inputMode="numeric"
+            <NumberBox
+              value={settings.breakMinutes}
               min={1}
               max={480}
-              value={settings.breakMinutes}
-              onChange={(event) => {
-                const raw = event.target.value
-                setState((current) => ({ ...current, pomodoro: { ...current.pomodoro, breakMinutes: clampSetting(raw, 1, 480, current.pomodoro.breakMinutes) } }))
-              }}
+              onCommit={(value) => setState((current) => ({ ...current, pomodoro: { ...current.pomodoro, breakMinutes: value } }))}
             />
           </Field>
         </div>
