@@ -215,3 +215,68 @@ test("@phone Craving now shows no empty box before a tile is picked", async ({ p
   await expect(page.getByRole("heading", { name: "Craving now?" })).toBeVisible()
   await expect(page.locator("#app .shelf + .box")).toBeHidden()
 })
+
+// His note (2026-12-18, round 5 page) on the spend box: "drop the tapping". He types the amount; no − and + buttons.
+test("@phone the spend box is typed into, with no − and + buttons", async ({ page }) => {
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await page.goto("/quit")
+  const app = page.locator("#app")
+  await app.locator(".tile", { hasText: "Nicotine" }).click()
+  await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="qamt"]')?.click())
+  await expect(app.getByRole("textbox", { name: "What you spend on cigarettes" })).toBeVisible()
+  await expect(app.getByRole("button", { name: "Less" })).toHaveCount(0)
+  await expect(app.getByRole("button", { name: "More" })).toHaveCount(0)
+})
+
+// The page ignores a tap in the first moment a screen shows (so a double tap cannot skip it): tap until the map is there.
+const backToMap = async (page: Page) =>
+  expect(async () => {
+    const bag = page.getByRole("button", { name: "Open your bag" })
+    if (await bag.isVisible()) return
+    await page.locator("#app").getByRole("button", { name: "Back to the menu" }).click({ timeout: 5000 })
+    await expect(bag).toBeVisible({ timeout: 3000 })
+  }).toPass({ timeout: 30000 })
+
+// His 👍 (2026-12-18, round 5 page) on the chest and the bag: after the last belief screen he is back on the map and
+// the book is in his bag, top right, where the journal icon was.
+test("@phone after the last belief screen the book is in the bag", async ({ page }) => {
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await page.goto("/quit")
+  const app = page.locator("#app")
+  await app.locator(".tile", { hasText: "Nicotine" }).click()
+  await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="own8"]')?.click())
+  await expect(page.getByTestId("own8-input")).toBeVisible()
+  await backToMap(page)
+  await page.getByRole("button", { name: "Open your bag" }).click()
+  await expect(page.getByRole("dialog", { name: "Your bag" })).toBeVisible()
+  await expect(page.getByTestId("read-book")).toBeVisible()
+})
+
+// His 👍 (2026-12-18, round 5 page) on the book's tabs: Answers, Why beliefs matter, Thinking traps.
+test("@phone the book opens from the bag with three tabs", async ({ page }) => {
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await page.goto("/quit")
+  const app = page.locator("#app")
+  await app.locator(".tile", { hasText: "Nicotine" }).click()
+  await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="own8"]')?.click())
+  await backToMap(page)
+  await page.getByRole("button", { name: "Open your bag" }).click()
+  await page.getByTestId("read-book").click()
+  const book = page.getByRole("dialog", { name: "Your book" })
+  await expect(book.getByRole("tab")).toHaveText(["Answers", "Why beliefs matter", "Thinking traps"])
+  await book.getByRole("tab", { name: "Thinking traps" }).click()
+  await expect(book.getByText("All or nothing")).toBeVisible()
+})
+
+// His 👍 and note (2026-12-18, round 5 page) on "Have you tried to stop before?": "not tried, tried once, tried 2-5
+// times, tried 5-10 times, tried 10+ times".
+test("@phone tried before offers his five answers", async ({ page }) => {
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await page.goto("/quit")
+  const app = page.locator("#app")
+  await app.locator(".tile", { hasText: "Nicotine" }).click()
+  await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="tried"]')?.click())
+  await expect(app.getByRole("heading", { name: "Have you tried to stop before?" })).toBeVisible()
+  for (const a of ["Not tried", "Tried once", "Tried 2-5 times", "Tried 5-10 times", "Tried 10+ times"])
+    await expect(app.getByRole("button", { name: a, exact: true })).toBeVisible()
+})
