@@ -94,6 +94,109 @@ export async function registerDevice(userId: string, device: DeviceRegistration,
   return (data as { id: string }).id
 }
 
+/** The phone app's device, as the registration route gets it. */
+export interface AppDeviceRegistration {
+  /** Firebase's token for this install: as secret as a browser's address, never returned by any read. */
+  token: string
+  label: string
+}
+
+/**
+ * Register (or re-register) this phone app for this person: the phone kind of
+ * `registerDevice`, keyed on the Firebase token instead of an address.
+ *
+ * The token names one install. A second person signing in on the same phone takes
+ * the row over, as with a shared browser. `timerRunning` left out keeps the stored
+ * setting (a new row starts off). Needs migration 20261218120000 (column `fcm_token`).
+ */
+export async function registerAppDevice(userId: string, device: AppDeviceRegistration, enabled = true, timerRunning?: boolean): Promise<string> {
+  const row: Record<string, unknown> = {
+    user_id: userId,
+    kind: "app",
+    fcm_token: device.token,
+    endpoint: null,
+    p256dh: null,
+    auth: null,
+    enabled,
+    failures: 0,
+    updated_at: new Date().toISOString(),
+    gone_at: null,
+    enabled_before_gone: null,
+    timer_before_gone: null,
+  }
+  if (device.label) row.label = device.label
+  if (timerRunning !== undefined) row.timer_running = timerRunning
+  const { data, error } = await createAdminSupabaseClient().from("push_devices").upsert(row, { onConflict: "fcm_token" }).select("id").single()
+  if (error) throw new Error(`Failed to register this phone: ${error.message}`)
+  return (data as { id: string }).id
+}
+
+/** Whose phone this token is, and its switches. Server-only, like `deviceByEndpoint`. Null when no row has it. */
+export async function appDeviceByToken(token: string): Promise<{ id: string; userId: string; enabled: boolean; timerRunning: boolean } | null> {
+  const { data, error } = await createAdminSupabaseClient()
+    .from("push_devices")
+    .select("id, user_id, enabled, timer_running, gone_at, enabled_before_gone, timer_before_gone")
+    .eq("fcm_token", token)
+    .maybeSingle()
+  if (error) throw new Error(`Failed to look up this phone: ${error.message}`)
+  const row = data as (GoneColumns & { id: string; user_id: string; enabled: boolean; timer_running: boolean }) | null
+  if (!row) return null
+  const gone = row.gone_at !== null
+  return {
+    id: row.id,
+    userId: row.user_id,
+    enabled: gone ? row.enabled_before_gone === true : row.enabled,
+    timerRunning: gone ? row.timer_before_gone === true : row.timer_running,
+  }
+}
+
+/**
+ * Firebase gave the phone a new token (it does, now and then): the person's row
+ * at the old one follows it, switches and label kept. False when no row of this
+ * person had the old token (the person removed the device).
+ */
+export async function moveAppDevice(userId: string, oldToken: string, newToken: string): Promise<boolean> {
+  const { data, error } = await createAdminSupabaseClient()
+    .from("push_devices")
+    .update({ fcm_token: newToken, failures: 0, updated_at: new Date().toISOString() })
+    .eq("user_id", userId)
+    .eq("fcm_token", oldToken)
+    .select("id")
+  if (error) throw new Error(`Failed to move this phone: ${error.message}`)
+  return (data ?? []).length > 0
+}
+
+/** Remove the signed-in person's phone by its token (signing out knows only the token). */
+export async function removeAppDevice(userId: string, token: string): Promise<void> {
+  const { error } = await createAdminSupabaseClient().from("push_devices").delete().eq("user_id", userId).eq("fcm_token", token)
+  if (error) throw new Error(`Failed to remove this phone: ${error.message}`)
+}
+
+/** What the phone sender needs. Server-side only. */
+export interface AppDeviceTarget {
+  id: string
+  token: string
+}
+
+/**
+ * Every phone of this person that should get this send: switched on, not gone.
+ * `by: "timer"` is the 6 h alert's list (phones showing the running timer), the
+ * rest is the reminders' list. Asked only when the Firebase key exists
+ * (`pushService.ts`), so a database without migration 20261218120000 is never
+ * asked for a column it lacks.
+ */
+export async function appDevicesFor(userId: string, by: "reminders" | "timer"): Promise<AppDeviceTarget[]> {
+  const { data, error } = await createAdminSupabaseClient()
+    .from("push_devices")
+    .select("id, fcm_token")
+    .eq("user_id", userId)
+    .eq("kind", "app")
+    .eq(by === "timer" ? "timer_running" : "enabled", true)
+    .is("gone_at", null)
+  if (error) throw new Error(`Failed to read phones to send to: ${error.message}`)
+  return ((data ?? []) as { id: string; fcm_token: string }[]).map((d) => ({ id: d.id, token: d.fcm_token }))
+}
+
 export async function listDevices(userId: string): Promise<DeviceSummary[]> {
   const { data, error } = await createAdminSupabaseClient()
     .from("push_devices")
@@ -228,6 +331,8 @@ export async function devicesForSending(userId: string): Promise<DeviceTarget[]>
     .eq("user_id", userId)
     .eq("enabled", true)
     .is("gone_at", null)
+    // browsers only: the phone app's rows have no address (`appDevicesForSending`)
+    .not("endpoint", "is", null)
   if (error) throw new Error(`Failed to read devices to send to: ${error.message}`)
   return (data ?? []) as DeviceTarget[]
 }
@@ -244,6 +349,7 @@ export async function devicesForTimer(userId: string): Promise<DeviceTarget[]> {
     .eq("user_id", userId)
     .eq("timer_running", true)
     .is("gone_at", null)
+    .not("endpoint", "is", null)
   if (error) throw new Error(`Failed to read devices to send to: ${error.message}`)
   return (data ?? []) as DeviceTarget[]
 }

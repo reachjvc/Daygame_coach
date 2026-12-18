@@ -131,3 +131,8 @@ infra/caddy/local-root-ca.crt
 # Local batch views (large, never commit)
 /batch-views/
 !mobile/ios/App/App/Assets.xcassets/**/*.png
+
+# Firebase (phone notifications, Plans/app.md step 6): both files are the owner's private keys and never belong in this public repo.
+mobile/android/app/google-services.json
+google-services.json
+*firebase-adminsdk*.json

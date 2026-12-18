@@ -16,6 +16,8 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import { appPushPlugin } from "@/src/native/appPush"
+import { phoneCanReceive, phoneRemoved, refreshThisPhone, registerThisPhone } from "../appDeviceClient"
 import { deviceLabel } from "../endpoints"
 import {
   deviceRemoved,
@@ -135,6 +137,28 @@ export function usePushDevice({ account }: { account?: string } = {}) {
   }, [account])
 
   useEffect(() => {
+    // THE PHONE APP has no browser notifications: it registers Firebase's token
+    // instead (appDeviceClient.ts). Until the app is built with the owner's
+    // Firebase file it says it cannot, and the page shows today's "unsupported".
+    if (appPushPlugin()) {
+      void loadDevices()
+      void (async () => {
+        const can = await phoneCanReceive()
+        if (!can) {
+          setSupport("unsupported")
+          setPerm("unsupported")
+          return
+        }
+        setSupport("ready")
+        setPerm(can.permission === "prompt" ? "default" : can.permission)
+        if (can.permission !== "granted") return
+        const r = await refreshThisPhone()
+        if (!r) return
+        setThisDevice(typeof r.id === "string" ? { id: r.id, enabled: r.enabled === true, timerRunning: r.timerRunning === true } : null)
+        void loadDevices()
+      })()
+      return
+    }
     const s = pushSupport()
     setSupport(s)
     setPerm(permission())
@@ -156,6 +180,16 @@ export function usePushDevice({ account }: { account?: string } = {}) {
 
   /** Ask, subscribe and register with `intent`. Must be called from a tap. Null when permission was refused. */
   const register = useCallback(async (intent: "enable" | "timer"): Promise<ThisDevice | null> => {
+    if (appPushPlugin()) {
+      // Android asks its own question (13 and later); the answer is the same shape as the browser's.
+      const got = await registerThisPhone(intent)
+      setPerm(got.permission === "granted" ? "granted" : got.permission === "denied" ? "denied" : "default")
+      if (got.permission !== "granted") return null
+      const r = got.answer
+      const device = { id: String(r.id), enabled: r.enabled === true, timerRunning: r.timerRunning === true }
+      setThisDevice(device)
+      return device
+    }
     const answer = await Notification.requestPermission()
     setPerm(answer)
     if (answer !== "granted") return null
@@ -251,6 +285,7 @@ export function usePushDevice({ account }: { account?: string } = {}) {
           setThisDevice(null)
           // removed on purpose: no later open may move or make it again
           deviceRemoved()
+          phoneRemoved()
         }
       } catch (e) {
         setError(e instanceof Error ? e.message : "Could not remove the device")

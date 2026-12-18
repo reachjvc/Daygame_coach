@@ -14,6 +14,13 @@
  *     topic, and the worker shows each under one tag, so thirty unanswered
  *     reminders are never thirty notifications.
  *
+ * TWO KINDS OF DEVICE. A browser gets the web-push send above. The phone app
+ * gets the same notification through Firebase (`fcmSender.ts`), but only once the
+ * Firebase key is set on the server; before that, phones are skipped quietly
+ * (one log line per server instance) and everything else works as it did.
+ * The phone's lock-screen timer is the app's own (TimerNoticePlugin), so the
+ * silent "timer running" push is not sent to phones; the 6 h alert is.
+ *
  * The keys come from the vault (`notification_secret`), once per server
  * instance. A server with no keys stored refuses to send and says so; it never
  * invents keys, because a new key pair silently orphans every device already
@@ -22,7 +29,9 @@
 
 import webpush from "web-push"
 import { isSandboxUser } from "@/src/db/planSandbox"
+import { fcmConfigured, sendToPhone, warnFcmOffOnce, type FcmOutcome } from "./fcmSender"
 import {
+  appDevicesFor,
   closeSend,
   devicesForSending,
   devicesForTimer,
@@ -174,11 +183,15 @@ export async function sendToPerson(
 
   const timer = isTimerKind(kind)
   const devices = timer ? await devicesForTimer(userId) : await devicesForSending(userId)
+  const phones = await phonesFor(userId, kind)
+  const count = devices.length + phones.length
   // No device, no send: a row here would count as a reminder nobody could answer.
-  if (devices.length === 0) return { sendId: null, devices: 0, delivered: 0, removed: 0 }
+  if (count === 0) return { sendId: null, devices: 0, delivered: 0, removed: 0 }
   const sendId = await openSend(userId, kind, now, options.entryId)
-  if (sendId === null) return { sendId: null, devices: devices.length, delivered: 0, removed: 0, alreadySent: true }
-  const payload = JSON.stringify(build(sendId))
+  if (sendId === null) return { sendId: null, devices: count, delivered: 0, removed: 0, alreadySent: true }
+  const content = build(sendId)
+  const payload = JSON.stringify(content)
+  const ttl = timer ? TIMER_PUSH_TTL_SECONDS : kind === "plan-review" ? REVIEW_PUSH_TTL_SECONDS : PUSH_TTL_SECONDS
 
   let delivered = 0
   let removed = 0
@@ -187,7 +200,7 @@ export async function sendToPerson(
       let outcome: DeviceOutcome
       try {
         const res = await webpush.sendNotification({ endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } }, payload, {
-          TTL: timer ? TIMER_PUSH_TTL_SECONDS : kind === "plan-review" ? REVIEW_PUSH_TTL_SECONDS : PUSH_TTL_SECONDS,
+          TTL: ttl,
           urgency: "high",
           topic: topicOf(kind),
           vapidDetails: { subject: subject(), publicKey: vapid.publicKey, privateKey: vapid.privateKey },
@@ -209,6 +222,52 @@ export async function sendToPerson(
     }),
   )
 
-  await closeSend(sendId, { devices: devices.length, delivered, removed })
-  return { sendId, devices: devices.length, delivered, removed }
+  await Promise.all(
+    phones.map(async (d) => {
+      const outcome: FcmOutcome = await sendToPhone(
+        d.token,
+        {
+          title: content.title,
+          body: content.body,
+          url: content.url,
+          tag: content.tag,
+          kind: content.kind,
+          promptId: content.promptId ?? sendId,
+          silent: content.silent,
+          renotify: content.renotify,
+        },
+        { ttlSeconds: ttl, collapseKey: topicOf(kind) },
+      )
+      if (outcome === "ok") delivered++
+      if (outcome === "gone") removed++
+      // The server's own trouble with Google says nothing about this phone: nothing is recorded against it.
+      if (outcome === "ours") return
+      await recordDeviceOutcome(d.id, outcome).catch((e) =>
+        console.error("[push] could not record an outcome", e instanceof Error ? e.message : "unknown"),
+      )
+    }),
+  )
+
+  await closeSend(sendId, { devices: count, delivered, removed })
+  return { sendId, devices: count, delivered, removed }
+}
+
+/**
+ * The person's phone-app devices for this send. None when the Firebase key is
+ * not set (said once), when the kind is the silent running timer (the app shows
+ * its own), or when the phone list cannot be read: a phone problem never stops
+ * the browsers' send.
+ */
+async function phonesFor(userId: string, kind: SendKind): Promise<{ id: string; token: string }[]> {
+  if (!fcmConfigured()) {
+    warnFcmOffOnce()
+    return []
+  }
+  if (kind === "timetrack-running") return []
+  try {
+    return await appDevicesFor(userId, kind === "timetrack-alert" ? "timer" : "reminders")
+  } catch (error) {
+    console.error("[push] could not read the phone devices", error instanceof Error ? error.message : "unknown")
+    return []
+  }
 }

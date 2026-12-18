@@ -9,6 +9,9 @@
 - Crashes: `npx tsx scripts/list-errors.ts --hours 24` (table `error_reports`, kept 30 days, no typed text or emails).
 - Notifications ring from one database clock, `notifications-clock`, every minute. Stop all: `select cron.unschedule('notifications-clock');`
   (deletes nothing). Start: `select cron.schedule('notifications-clock', '* * * * *', 'select public.notifications_clock_tick()');`.
+- Phone-app notifications (Plans/app.md, step 6) are sent only when the server has `FIREBASE_SERVICE_ACCOUNT` (the Firebase
+  service-account key, JSON or base64 of it; private, Vercel's environment only, never in the repo). Without it the server skips
+  phones quietly and logs one line per instance. Apply migration `20261218120000_push_devices_kind.sql` BEFORE setting it.
 - Every address the app is served on must be on Supabase's redirect allow-list, or sign-up and password reset break.
 - Never run the rollbacks `20261030120000_thought_frequencies.down.sql` or `20261030130000_thoughts_clock.down.sql`:
   they drop tables the Time Log needs. (Claude)

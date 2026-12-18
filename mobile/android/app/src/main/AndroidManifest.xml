@@ -33,6 +33,12 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/quit_widget_info" />
         </receiver>
+        <!-- Notifications when the app is closed (AppPushService); receives nothing until Firebase is set up (google-services.json). -->
+        <service android:name=".AppPushService" android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
 
         <provider
             android:name="androidx.core.content.FileProvider"

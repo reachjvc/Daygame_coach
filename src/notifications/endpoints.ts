@@ -105,3 +105,17 @@ export function deviceLabel(userAgent: string, installed: boolean): string {
             : "browser"
   return installed ? `${device} · installed app` : `${device} · ${browser}`
 }
+
+const APP_TOKEN = /^[A-Za-z0-9_:.-]{20,4096}$/
+
+/**
+ * A phone app's Firebase token, checked. Unlike a browser's address it names no
+ * host (Firebase's own server is the only one the sender ever calls), so the
+ * check is only its shape: plain characters, a sane length. Null otherwise.
+ */
+export function readAppToken(value: unknown): string | null {
+  return typeof value === "string" && APP_TOKEN.test(value) ? value : null
+}
+
+/** What the phone app calls itself in the device list. The label never leaves the server's own pages. */
+export const APP_DEVICE_LABEL = "Android app"

@@ -47,6 +47,7 @@ export const READ_IN_CODE = {
   ADMIN_SECRET_KEY: { kind: "optional", why: "the /api/admin endpoints; unset, every admin request is refused" },
   STRIPE_SECRET_KEY: { kind: "optional", why: "payments; unset, src/settings/stripe.ts says Stripe is not configured" },
   GOOGLE_SERVICE_ACCOUNT_JSON: { kind: "optional", why: "Google Calendar sync and the exercise sheet import" },
+  FIREBASE_SERVICE_ACCOUNT: { kind: "optional", why: "notifications to the phone app (Firebase service-account key); unset, src/notifications/fcmSender.ts skips phones and logs once" },
   GOOGLE_EXERCISE_SHEET_ID: { kind: "optional", why: "the exercise sheet import" },
   AI_MODEL: { kind: "optional", why: "which Claude model; a fixed model name when unset" },
   OLLAMA_API_URL: { kind: "optional", why: "Q&A and value inference through Ollama; unset, they say Ollama is not configured" },

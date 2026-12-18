@@ -17,7 +17,9 @@
  * never ask again; the person has to undo it in their settings.
  */
 
+import { forgetThisPhone, claimThisPhone } from "./appDeviceClient"
 import { deviceLabel } from "./endpoints"
+import { appPushPlugin } from "@/src/native/appPush"
 
 export type PushSupport = "ready" | "needs-install" | "unsupported" | "dev"
 
@@ -496,6 +498,8 @@ export async function forgetTimerOnThisDevice(): Promise<void> {
  * exists. Never throws and never waits long: a sign-out must not hang on it.
  */
 export async function forgetThisDevice(): Promise<void> {
+  // The phone app holds a Firebase token, not a browser address (appDeviceClient.ts).
+  if (appPushPlugin()) return forgetThisPhone()
   // A move still waiting and the switches kept for it are this person's: the
   // next person to sign in here must not send them (p9-pings-04).
   const pending = readMove()
@@ -567,6 +571,7 @@ async function forgetEndpoint(endpoint: string): Promise<boolean> {
  * at the next page load.
  */
 export async function claimThisDevice(): Promise<"ok" | "failed" | "none"> {
+  if (appPushPlugin()) return claimThisPhone()
   if (pushSupport() !== "ready" || permission() !== "granted") return "none"
   try {
     const registration = await navigator.serviceWorker.getRegistration()

@@ -37,6 +37,8 @@ public class MainActivity extends BridgeActivity {
         // The app's own native part: the running timer on the lock screen.
         registerPlugin(TimerNoticePlugin.class);
         registerPlugin(QuitWidgetPlugin.class);
+        // Notifications when the app is closed (Firebase); inert until google-services.json is added.
+        registerPlugin(AppPushPlugin.class);
         super.onCreate(savedInstanceState);
         // dark() = light icons, for a dark background.
         EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT));
