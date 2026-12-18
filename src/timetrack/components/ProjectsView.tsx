@@ -466,6 +466,8 @@ function ProjectDialog({
   const [estimateInput, setEstimateInput] = useState(
     project?.estimatedSeconds ? String(project.estimatedSeconds / 3600) : "",
   )
+  /** why the form was refused, written in the form: the toast bar sits under it (y1-r6-05) */
+  const [problem, setProblem] = useState<string | null>(null)
   const taskField = useAddField((name) => {
     if (!project) return false
     setState((current) => createTask(current, { projectId: project.id, name }, new Date().toISOString()).state)
@@ -492,6 +494,7 @@ function ProjectDialog({
   }, [])
 
   const save = () => {
+    setProblem(null)
     const estimateSeconds = estimateInput.trim() ? parseDurationInput(`${estimateInput}h`) : null
     const payload = { ...draft, estimatedSeconds: draft.estimateType === "hours" ? estimateSeconds : null }
 
@@ -504,7 +507,8 @@ function ProjectDialog({
      */
     const violations = validateProject(payload)
     if (violations.length > 0) {
-      pushToast(violations[0].message, "error")
+      setProblem(violations[0].message)
+      if (violations[0].field === "description") nameRef.current?.focus({ preventScroll: true })
       return
     }
     setState((current) =>
@@ -533,6 +537,11 @@ function ProjectDialog({
       onClose={onClose}
       footer={
         <>
+          {problem && (
+            <p role="alert" className="mr-auto self-center text-sm text-destructive">
+              {problem}
+            </p>
+          )}
           <Button variant="ghost" size="sm" onClick={onClose}>
             Cancel
           </Button>
@@ -544,7 +553,15 @@ function ProjectDialog({
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Name">
-          <Input ref={nameRef} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
+          <Input
+            ref={nameRef}
+            value={draft.name}
+            aria-invalid={problem !== null && !draft.name.trim() ? true : undefined}
+            onChange={(event) => {
+              setProblem(null)
+              setDraft({ ...draft, name: event.target.value })
+            }}
+          />
         </Field>
         <Field label="Client">
           {/* makes a client too, as Toggl Track's project dialog does (Phase 8 findability) */}
