@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { getAddiction, isLive, liveIds } from "@/src/quit/data"
+import gaming from "@/src/quit/data/gaming.json"
 import { canBuy, getOffer } from "@/src/quit/offer"
 import { digitRuns, validateAddiction, validateLive } from "@/src/quit/validate"
 import type { QuitAddictionFull } from "@/src/quit/types"
@@ -31,6 +32,11 @@ describe("live files", () => {
   it("a draft file reports no TODO when not live", () => {
     const issues = validateAddiction(getAddiction("weed"), { live: false })
     expect(issues.filter((i) => i.rule === "todo")).toEqual([])
+  })
+
+  // gaming.json is a draft that nothing reads yet (not in types or data/index.ts), so this is its only check.
+  it("the gaming draft breaks no rule in what it already holds", () => {
+    expect(validateAddiction(gaming, { live: false })).toEqual([])
   })
 })
 
