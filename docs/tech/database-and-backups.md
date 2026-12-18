@@ -29,3 +29,23 @@ data under EU law (GDPR Article 9).
   A failure must reach his phone. Plan and build rules: `Plans/database-backups.md`. When done, delete it and leave 1-3 lines here,
   including the restore steps (no separate runbook file).
 - Before making any repo private, re-check the GitHub Actions minute budget. (Claude)
+
+## After any restore: delete the deleted accounts again
+His yes (2026-12-18, Plans/app.md Q7: "Take all your recommendations, as i am not reading it on an ongoing basis"): every backup
+copy is kept. A person who deleted their account must not come back when a copy is put back. So:
+- `public.deleted_accounts` (`20261218110000_deleted_accounts.sql`) holds the id and time of every deleted account, nothing
+  else (no name, no email). A trigger writes it inside the same delete. RLS on, no policy: service role only.
+- The delete page and the delete box tell people that backup copies may still hold their data, and that a restored copy is
+  cleaned again. Keep both true.
+- **Right after a restore, before anyone logs in** (a restore of the Time Log or life-plan tables alone is safe: their rows
+  point at the login, and a row for a deleted login is refused):
+  1. Get the list. Whole database restored: export `select account_id from public.deleted_accounts` from the live database
+     BEFORE restoring, if it still answers. If it does not, use the list inside the copy you restore: the newest backup holds
+     it too. Deletions made after that copy are then missing, and cannot be recovered from the list: say so to him, and
+     check support mail and Stripe cancellations for later delete requests.
+  2. In the restored database run: `delete from auth.users where id in (select account_id from public.deleted_accounts);`
+     (the saved export first goes into the table with `insert ... on conflict do nothing`). An id that is not there is skipped.
+     Every table cascades from the login, so nothing of theirs stays. The delete writes each id back onto the list.
+  3. Check: `select count(*) from auth.users where id in (select account_id from public.deleted_accounts);` answers 0.
+  4. Stripe is not part of a restore: subscriptions were ended at delete time and stay ended.
+- Try it on the test database only: `tests/integration/db/deletedAccounts.integration.test.ts` runs step 2.

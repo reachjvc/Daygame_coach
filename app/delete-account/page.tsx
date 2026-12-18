@@ -32,8 +32,9 @@ export default function DeleteAccountPage() {
         <h2 className="mt-8 text-lg font-semibold">What is deleted</h2>
         <p className="mt-2 leading-relaxed">
           Your account and everything in it, at once: your quit record, Time Log, plan, notes and answers. A
-          running subscription ends at the same moment. Crash reports stay, without your name. Encrypted backup
-          copies of our database made before you deleted may still hold your data.
+          running subscription ends at the same moment, with no refund for days already paid. Crash reports stay, without your name. Encrypted backup
+          copies of our database made before you deleted may still hold your data. If a copy is ever put back, your
+          account is deleted again: we keep only a list of deleted account numbers, with the day, and no name or email.
         </p>
         <Button asChild className="mt-8 min-h-11">
           <Link href={`/auth/login?next=${encodeURIComponent(ROUTES.settings)}`}>Log in to delete</Link>

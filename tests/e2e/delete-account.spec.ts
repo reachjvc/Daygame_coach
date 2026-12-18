@@ -21,6 +21,7 @@ test.describe("deleting your account", { tag: ["@phone"] }, () => {
     await openYou(page, throwawayAccount)
 
     await page.getByTestId("delete-account-open").click()
+    await expect(page.getByTestId("delete-account-backups")).toContainText("backup copies")
     const confirm = page.getByTestId("delete-account-confirm")
     await expect(confirm).toBeDisabled()
     await page.getByTestId("delete-account-word").fill("DELETE")
@@ -47,5 +48,6 @@ test.describe("deleting your account", { tag: ["@phone"] }, () => {
   test("the how-to page opens without an account", async ({ page }) => {
     await page.goto("/delete-account")
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Delete your")
+    await expect(page.getByText("backup copies")).toContainText("deleted again")
   })
 })

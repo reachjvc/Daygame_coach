@@ -97,6 +97,10 @@ export function DeleteAccountCard({ paying }: { paying: boolean }) {
               Your subscription ends now too. No more charges, and no refund for days already paid.
             </p>
           )}
+          <p className="text-sm text-muted-foreground" data-testid="delete-account-backups">
+            Encrypted backup copies of our database made before today may still hold your data. If a copy is ever put
+            back, your account is deleted again.
+          </p>
           <div className="flex flex-col gap-2">
             <Label htmlFor="delete-word">Type {DELETE_CONFIRM_WORD} to confirm</Label>
             <Input
