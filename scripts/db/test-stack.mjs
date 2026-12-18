@@ -38,6 +38,9 @@ const SHIM = path.join(WORKDIR, "shim.sql")
 const GENERATED = path.join(WORKDIR, "supabase/migrations")
 const STAMP_FILE = path.join(WORKDIR, "supabase/.temp/assembled.sha256")
 const REPO_MIGRATIONS = path.join(ROOT, "supabase/migrations")
+/** The emails production sends. The CLI reads only files inside WORKDIR, so `up` copies them in (config.toml names the copies). */
+const REPO_TEMPLATES = path.join(ROOT, "supabase/templates")
+const TEMPLATES = path.join(WORKDIR, "supabase/templates")
 
 /**
  * THE ONE SUPABASE CLI VERSION THIS STACK IS BUILT WITH, here and in CI.
@@ -69,7 +72,14 @@ const EXCLUDED = [
   "logflare", "vector", "supavisor", "postgres-meta",
 ]
 
+/** Every CLI call loads config.toml, which names the copies: without them even `status` fails. */
+function copyTemplates() {
+  fs.mkdirSync(TEMPLATES, { recursive: true })
+  for (const name of fs.readdirSync(REPO_TEMPLATES)) fs.copyFileSync(path.join(REPO_TEMPLATES, name), path.join(TEMPLATES, name))
+}
+
 function supabase(args, { quiet = false } = {}) {
+  copyTemplates()
   return execFileSync("supabase", [...args, "--workdir", WORKDIR], {
     cwd: ROOT,
     encoding: "utf8",

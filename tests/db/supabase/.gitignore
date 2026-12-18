@@ -4,3 +4,4 @@
 
 # Generated on every start by scripts/db/test-stack.mjs.
 migrations/
+templates/

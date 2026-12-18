@@ -39,10 +39,10 @@
   var WAIT_MS = 800
   var RETRY_MS = [3000, 10000, 30000, 60000]
 
-  /** The words next to the box. Same text as QUIT_WORDING in src/shared/consentWordings.ts (a test checks). */
-  var QUIT_WORDING_ID = "quit-v1"
+  /** The words next to the box. Same text as SITE_WORDING in src/shared/consentWordings.ts (a test checks). */
+  var QUIT_WORDING_ID = "site-v1"
   var QUIT_WORDING =
-    "Save my answers in Tools for quitting to my account. They are health information. They stay private to me, and I can delete them any time."
+    "Keep what I enter in the tools in my account. This can include health, habit and dating information. It stays private to me, and I can delete it any time."
   var AGE_LINE = "You must be 18 or older to make an account."
 
   /** A key holding the page's answers (sent to the server once saving is on). */

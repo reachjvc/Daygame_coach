@@ -17,8 +17,11 @@ data under EU law (GDPR Article 9).
 - Storage allowance: 10 MB per person, kept by the database itself (`user_storage`; recount nightly 03:40). A save past
   it is refused with SQLSTATE 54000; deleting always works. `/api/healthz/storage` says "ok" or not; a daily job in the
   private `daygame-backups` repo opens an issue assigned to him when it does not (database past 400 MB, or a person past 8 MB).
-- Consent (GDPR Art. 9): `consent_wordings` holds each exact wording (`quit-v1`, `site-v1`); `consents` holds who said yes
+- Consent (GDPR Art. 9): `consent_wordings` holds each exact wording (today one: `site-v1`, on every sign-up box); `consents` holds who said yes
   to which, when, and when they took it back. Only server functions write them. A new wording is a new id, never an edit.
+- The sign-up email lives in `supabase/templates/confirm-signup.html` (a token link, so it works in any browser). The test stack
+  reads it; production gets it by the Management API: PATCH `/v1/projects/<ref>/config/auth` with
+  `mailer_templates_confirmation_content` = the file. Change the file, then send it; the dashboard copy is not the source.
 - Known weak spots: Claude's private notes only, never this repo. (Claude)
 
 ## Backups

@@ -19,14 +19,13 @@ export type ConsentPurpose = "quit" | "tools"
 
 export type ConsentWording = { id: string; purposes: readonly ConsentPurpose[]; text: string }
 
-/** The box on the quit page's save sheet. */
-export const QUIT_WORDING: ConsentWording = {
-  id: "quit-v1",
-  purposes: ["quit"],
-  text: "Save my answers in Tools for quitting to my account. They are health information. They stay private to me, and I can delete them any time.",
-}
-
-/** The box on the site's sign-up page, and the one-time ask for accounts made before it. */
+/**
+ * THE ONE BOX: on the site's sign-up page, on the quit page's save sheet, and in
+ * the one-time ask for accounts made before it. One yes keeps everything the
+ * person enters, in every tool ("if they sign up, we should just assume to save
+ * everything permanently", his note of 2026-12-18). It covers both purposes, so
+ * deleting the quit answers can still take back the "quit" part alone.
+ */
 export const SITE_WORDING: ConsentWording = {
   id: "site-v1",
   purposes: ["tools", "quit"],
@@ -35,7 +34,6 @@ export const SITE_WORDING: ConsentWording = {
 
 /** Every wording that may be given today, by id. */
 export const CONSENT_WORDINGS: Readonly<Record<string, ConsentWording>> = {
-  [QUIT_WORDING.id]: QUIT_WORDING,
   [SITE_WORDING.id]: SITE_WORDING,
 }
 
