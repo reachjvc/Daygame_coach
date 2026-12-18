@@ -67,7 +67,9 @@ public class MainActivity extends BridgeActivity {
     /** A tap on the home-screen widget names the page to open (QuitWidgetProvider); the extra is used once. */
     private void openPageFromWidget(Intent intent) {
         String path = intent == null ? null : intent.getStringExtra(QuitWidgetProvider.EXTRA_OPEN_PATH);
-        if (path == null || !path.startsWith("/")) return;
+        // The activity is open to other apps: only the live quit page ("Tools for quitting") may be asked for.
+        // Never /quit/nicotine or another old quit address: they answer "not found" since 17 Dec.
+        if (!"/quit".equals(path)) return;
         intent.removeExtra(QuitWidgetProvider.EXTRA_OPEN_PATH);
         String site = getBridge().getServerUrl();
         if (site == null) return;

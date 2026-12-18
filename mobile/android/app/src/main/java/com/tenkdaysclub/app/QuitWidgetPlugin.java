@@ -17,6 +17,12 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "QuitWidget")
 public class QuitWidgetPlugin extends Plugin {
 
+    /** Opening the app redraws the widget, so a day change the phone missed while asleep shows at once. */
+    @Override
+    public void load() {
+        QuitWidgetProvider.refreshAll(getContext());
+    }
+
     @PluginMethod
     public void setStart(PluginCall call) {
         JSObject data = call.getData();
