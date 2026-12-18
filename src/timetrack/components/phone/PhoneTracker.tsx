@@ -67,6 +67,7 @@ import { ProjectsView } from "../ProjectsView"
 import { ReportsView } from "../ReportsView"
 import { SettingsView, type SettingsTab } from "../SettingsView"
 import { SyncBadge, describeBadge } from "../SyncBadge"
+import { firstLoadOf } from "../../phoneListService"
 import { FavoritesBar } from "../TimerBar"
 import { BACK_LINK_CLASS } from "../TrackerLoading"
 import { EntrySheet, sheetKey, type SheetTarget } from "./EntrySheet"
@@ -622,6 +623,8 @@ export function PhoneTracker({ lab }: { lab: PhoneLab }) {
                 onGoToProject={lab.goToProject}
                 selected={selected}
                 onSelect={setSelected}
+                firstLoad={firstLoadOf(sync.status, sync.check)}
+                onTryAgain={sync.checkNow}
                 onSeeInCalendar={(day) => {
                   setCalendarDay(day)
                   go("calendar")

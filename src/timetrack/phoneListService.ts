@@ -70,3 +70,26 @@ export function listedRows(group: DayGroup, nowSec: number): EntryRow[] {
     return [{ ...row, entries: shown, grouped: shown.length > 1, totalSeconds: shown.reduce((sum, entry) => sum + entrySeconds(entry, nowSec), 0) }]
   })
 }
+
+/**
+ * WHAT AN EMPTY LIST MEANS WHILE THE ACCOUNT HAS NOT ANSWERED YET.
+ *
+ * A phone with nothing stored (new, or its data cleared) has an empty list until
+ * the account's first answer lands. "No time entries yet" over that wait made a
+ * returning user think his history was gone (Time Log QA x3-r5-01, x3-r5-02).
+ *
+ * "loading": the first answer is on its way. "failed": it did not come, and the
+ * tracker keeps trying. null: the list really is empty (never signed in, or the
+ * account has answered). The first answer is the first check that landed.
+ */
+export type FirstLoad = "loading" | "failed" | null
+
+export function firstLoadOf(
+  status: "starting" | "local-only" | "signed-out" | "synced" | "saving" | "offline" | "error",
+  check: { lastCheckedAt: number | null; failed: boolean },
+): FirstLoad {
+  if (check.lastCheckedAt !== null) return null
+  if (status === "starting") return check.failed ? "failed" : "loading"
+  if (status === "error" || status === "offline") return "failed"
+  return null
+}
