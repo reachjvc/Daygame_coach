@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.os.Build;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
+import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -26,6 +27,15 @@ import com.getcapacitor.annotation.PermissionCallback;
  * itself counts from the timer's start, so it stays right with the app closed.
  * hide() removes it. On the lock screen it says only "Timer running" and the
  * clock: the timer's name can be private, so it shows only once unlocked.
+ *
+ * ITS STOP BUTTON. Stop opens the app (an Android "activity" button: it works
+ * with the app in the background, swiped away or the phone locked, which asks
+ * for the unlock first) and hands the page the tap through takeStopRequest().
+ * The page then stops the timer on the account with the same request the web
+ * notification's Stop sends (/api/timetrack/stop, src/native/AppTimerNotice.tsx).
+ * Nothing here talks to the account. The notice goes away when the page, having
+ * stopped the timer, calls hide(); if the stop could not be sent, it stays,
+ * because the timer is still running.
  */
 @CapacitorPlugin(
     name = "TimerNotice",
@@ -35,6 +45,42 @@ public class TimerNoticePlugin extends Plugin {
 
     private static final String CHANNEL = "running-timer";
     private static final int NOTICE_ID = 4210;
+    static final String ACTION_STOP = "com.tenkdaysclub.app.STOP_TIMER";
+
+    /** When Stop was tapped (phone clock, ms); 0 = no tap waiting. Static: it must outlive the page. */
+    private static volatile long stopTappedAt = 0;
+
+    @Override
+    public void load() {
+        // The app was closed and Stop started it: the tap is in the intent that opened the app.
+        takeStopFrom(getActivity().getIntent());
+    }
+
+    @Override
+    protected void handleOnNewIntent(Intent intent) {
+        super.handleOnNewIntent(intent);
+        // The app was alive: nudge the page, which would otherwise find the tap on its next check.
+        if (takeStopFrom(intent)) notifyListeners("stopRequested", new JSObject());
+    }
+
+    private boolean takeStopFrom(Intent intent) {
+        if (intent == null || !ACTION_STOP.equals(intent.getAction())) return false;
+        // An intent kept for later is spent: reopening from the recent apps list, or restoring the app, must not stop a newer timer.
+        intent.setAction(Intent.ACTION_MAIN);
+        if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return false;
+        stopTappedAt = System.currentTimeMillis();
+        return true;
+    }
+
+    /** The page asks once per check: was Stop tapped? Answers the tap time (ms) once, then forgets it. */
+    @PluginMethod
+    public void takeStopRequest(PluginCall call) {
+        JSObject result = new JSObject();
+        long tapped = stopTappedAt;
+        stopTappedAt = 0;
+        if (tapped != 0) result.put("tappedAt", tapped);
+        call.resolve(result);
+    }
 
     @PluginMethod
     public void show(PluginCall call) {
@@ -75,11 +121,15 @@ public class TimerNoticePlugin extends Plugin {
         Intent open = new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent tap = PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
 
-        NotificationCompat.Builder lockScreen = baseNotice(context, startedAt).setContentTitle("Timer running");
+        Intent stop = new Intent(context, MainActivity.class).setAction(ACTION_STOP).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent stopTap = PendingIntent.getActivity(context, 1, stop, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+
+        NotificationCompat.Builder lockScreen = baseNotice(context, startedAt).setContentTitle("Timer running").addAction(0, "Stop", stopTap);
         NotificationCompat.Builder notice = baseNotice(context, startedAt)
             .setContentTitle(title)
             .setContentText("Time Log")
             .setContentIntent(tap)
+            .addAction(0, "Stop", stopTap)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(lockScreen.build());
         try {
