@@ -3,7 +3,7 @@
 Status (18 Dec): batches 1-4 are live on main (his yes, 18 Dec: "Take all your recommendations"), with Claude's picks for Q1, Q2, Q4, Q5 and Q6. Two pieces were taken back out because they broke locked Time Log browser tests, and need redoing:
 - Batch 3, double tap (y1-r6-01): the 350 ms tap shield (`useTapShield`, reverted in 90948a2f) also swallowed a new deliberate press, so the held-block preview never showed. Redo it so only the leftover second tap is eaten.
 - Batch 4, empty list (x3-r5-01/02): "Loading" / "Could not load" (reverted in 67926cf8) also changed the sync badge from "Not saved" to "Not loaded" on a phone that opened with no signal (`timetrack-sync.spec.ts`). Redo it and keep "Not saved".
-Q3 is not done: it needs his clear yes. Batches 5-7 wait.
+The phone clock jump (v3-r3-09) is fixed (19 Dec; walk on phone and PC still to do). Q3 is not done: it needs his clear yes. Batches 5-7 wait.
 
 Source: phone test of 2 Dec 2026, 200 finds. Report page: https://claude.ai/artifact/FnejAWx5QifS1n9f9g9n6w.
 Raw finds, screenshots and the code check: `~/.cache/daygame-research/timelog-qa-results/` (`final.json`; check results in `verify/merged.json`).
@@ -46,4 +46,5 @@ Batches 1-4 are the ones that change what he trusts (numbers, Pomodoro, taps, lo
 - Q4 Back steps through every tab visited (rule D8). Keep, or leave the Time Log in one Back? (Keep D8, Back closes sheets first. If wrong: small change later.)
 - Q5 Phone Settings: hide Webhooks, Google API, Timeline recorder, Desktop notifications (not on his 14 Nov list)? (Hide. If wrong: they come back with one line.)
 - Q6 Landscape phone shows the PC page and closes open sheets: treat a touch phone as a phone in any direction? (Yes. If wrong: tablets get the phone page; a bigger change to undo.)
+- Q7 (found 18 Dec, checking batch 4) An old phone-only running timer shows as 0:00 in the upload offer; "Upload all" puts it on the account still running since that day. With a timer also running on the account it goes up unasked (older code). Show it as "running since <day>" and let him pick Stop at… or Delete? (Yes. If wrong: one line in the offer.)
 - Ask: once, on the real site, start a timer on the phone and watch the PC. Seconds = fine; a minute = a real bug.
