@@ -1955,6 +1955,39 @@ export function useTimetrackSync({
         }
         adopted.current = true
 
+        /**
+         * WHAT THIS BROWSER HOLDS ALONE IS OFFERED, NOT LEFT LOOKING SAVED.
+         *
+         * Entries from before the account mark, opened by an account that already has
+         * its own workspace, were shown, counted in "This week" and called "Saved", and
+         * the account held none of them (Time Log QA u5-r2-07). They are in no queue —
+         * nothing here edited them — and the account has never seen them, so nothing
+         * would ever send them. The same banner as an empty account's: Show, Upload
+         * all, Not now. Rows already queued go up by themselves and are not offered.
+         */
+        const queuedKeys = keysIn(pending.current)
+        const aloneHere = (rowsUnknownToServer(body.rows, latestRows).timetrack_entries ?? []).filter(
+          (row) => !queuedKeys.has(`timetrack_entries/${row.id}`) && !row.deleted_at,
+        )
+        if (aloneHere.length > 0) {
+          const held = latestState.current ?? state
+          const alone = new Set(aloneHere.map((row) => row.id))
+          setImportOffer({
+            entries: alone.size,
+            projects: 0,
+            items: held.entries
+              .filter((entry) => alone.has(entry.id))
+              .sort((a, b) => b.start.localeCompare(a.start))
+              .map((entry) => ({
+                id: entry.id,
+                description: entry.description,
+                project: held.projects.find((p) => p.id === entry.projectId)?.name ?? null,
+                day: entry.start.slice(0, 10),
+                seconds: entry.duration < 0 ? 0 : entry.duration,
+              })),
+          })
+        }
+
         // the rebased queue, which may be smaller than what was read: a row the
         // server already has as this browser would send it is not sent again
         savePending()
@@ -2764,8 +2797,11 @@ export function useTimetrackSync({
    * that arrives without its project is not the entry the user had.
    */
   const acceptImport = useCallback(
-    (only?: string[]) => {
+    (picked?: string[]) => {
       if (!state || !userId.current) return
+      // "Upload all" names nothing: it means everything the offer lists, which for an account that
+      // already has entries is only the ones it lacks (u5-r2-07), and for an empty account all of them
+      const only = picked ?? importOffer?.items.map((item) => item.id)
       const chosen =
         only && only.length < state.entries.length
           ? { ...state, entries: state.entries.filter((entry) => only.includes(entry.id)) }
@@ -2779,7 +2815,7 @@ export function useTimetrackSync({
       pushToast(`Uploading ${count} ${count === 1 ? "entry" : "entries"} to your account…`)
       void flush()
     },
-    [state, savePending, flush, pushToast, queueChanges],
+    [state, importOffer, savePending, flush, pushToast, queueChanges],
   )
 
   /**
