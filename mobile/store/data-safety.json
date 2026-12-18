@@ -21,17 +21,16 @@
       "id": "deletion",
       "question": "Do you provide a way for users to request that their data is deleted?",
       "answer": "Yes. In the app: You, then Profile, then Delete my account (type DELETE). On the web, for people without the app: https://10kdaysclub.com/delete-account",
-      "why": "Built and reviewed, not live yet. Google checks the web page: it must work without errors, name the app as the store lists it, and let a person delete without the app. Ours asks them to log in on the website first, which Google allows. Do not submit this answer until that page is live.",
-      "sure": false,
-      "unsureWhy": "The answer is only true once the delete-account page is live."
+      "why": "Ships tonight (owner confirmed, 18 Dec): the Delete my account button in You, then Profile (type DELETE), and the public page https://10kdaysclub.com/delete-account. Google checks the web page: it must work without errors, name the app as the store lists it, and let a person delete without the app. Ours asks them to log in on the website first, which Google allows. Check the live page once before you press Submit.",
+      "sure": true
     },
     {
       "id": "policy",
       "question": "Privacy policy link (separate field in Play Console)",
       "answer": "https://10kdaysclub.com/privacy",
-      "why": "Exists and opens in the app without a login. It still carries the line \"Draft, 2026-11-18. Not legal advice\" and says \"there is no delete button yet\". Both must go before submitting. It must also say what we keep for security reasons (crash reports; backups for a short time).",
+      "why": "Exists and opens in the app without a login. Another session is rewriting it tonight to match these answers (drops the \"Draft\" and \"no delete button yet\" lines, adds crash reports, short-lived backups and the phone notification address). Read it once before submitting.",
       "sure": false,
-      "unsureWhy": "The privacy page wording is yours to settle; the delete-account work already changes its delete lines."
+      "unsureWhy": "The privacy page wording is being updated tonight; check it matches these rows."
     }
   ],
   "types": [
@@ -224,9 +223,9 @@
           "shared": "No",
           "required": "Optional",
           "purposes": "App functionality",
-          "why": "A notification address for the phone is saved with the account so reminders can arrive when the app is closed. The phone-notification part is another session's work ; keep this row only if it ships in the first store build.",
+          "why": "Ships tonight (owner confirmed, 18 Dec): Google's notification service (Firebase Cloud Messaging) gives each phone a notification address. It is saved with the account so reminders can arrive when the app is closed. It is used for sending notifications only.",
           "sure": false,
-          "unsureWhy": "Depends on the notification work. If it ships, Google's own notification service (Firebase) also has its own disclosure; check Google's Firebase page against this row then."
+          "unsureWhy": "Firebase also creates its own installation number on the phone. I put both under this row. Google treats its own service as a helper, not as sharing, so Shared stays No. Check Google's Firebase page against this row once."
         }
       ]
     }
