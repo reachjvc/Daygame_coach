@@ -18,6 +18,19 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!--
+              Links from emails open the app (Plans/app.md step 8). Only the page
+              the sign-up and password-reset emails point at, never the whole site.
+              autoVerify: Android checks https://10kdaysclub.com/.well-known/assetlinks.json
+              (public/.well-known/assetlinks.json) and then opens these without asking.
+              Keep the path in step with AppLink.PATHS (tests/unit/mobile/appLinks.test.ts).
+            -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="10kdaysclub.com" android:path="/auth/confirm" />
+            </intent-filter>
         </activity>
 
         <!-- The "days since quitting" widget (QuitWidgetProvider). Exported: the home screen has to reach it. -->

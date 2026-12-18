@@ -76,4 +76,24 @@ public class MainActivity extends BridgeActivity {
         if (site == null) return;
         getBridge().getWebView().loadUrl(site.replaceAll("/+$", "") + path);
     }
+
+    /**
+     * A LINK FROM AN EMAIL SHOWS IN THE APP (Plans/app.md step 8).
+     *
+     * Capacitor only passes an opened link to its App plugin; with `server.url`
+     * set the WebView stays on the start page unless told. So: load the link in
+     * the WebView, if AppLink says it is one of ours. Runs on a cold start too
+     * (BridgeActivity.load() calls this with the first intent) and when the
+     * app is already open (singleTask delivers the new intent here).
+     */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction()) || getBridge() == null) return;
+        // Android re-delivers the first intent when it brings the app back from its history: a link
+        // that was already used (they work once) would then show "expired".
+        if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+        String page = AppLink.pageFor(intent.getDataString(), getBridge().getServerUrl());
+        if (page != null) getBridge().getWebView().loadUrl(page);
+    }
 }

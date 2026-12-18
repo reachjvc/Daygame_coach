@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.tenkdaysclub.app",
+      "sha256_cert_fingerprints": [
+        "35:2F:DE:6E:23:14:06:9F:AF:F6:F2:A7:B7:17:6B:E3:C1:5A:F3:F1:4C:3D:07:59:84:8D:C0:4C:67:62:95:96"
+      ]
+    }
+  }
+]
