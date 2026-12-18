@@ -1,4 +1,4 @@
-import { isApp } from "./appMode"
+import { nativePart } from "./nativePart"
 
 /**
  * THE APP LOCK, as the page sees it (Plans/app.md, step 8). The lock itself is
@@ -27,19 +27,11 @@ export type AppLockPlugin = {
   disable(): Promise<{ enabled: boolean }>
 }
 
-/** What the app puts on `window` (the same shape as in AppTimerNotice.tsx). */
-type CapacitorGlobal = {
-  isPluginAvailable?: (name: string) => boolean
-  Plugins?: { AppLock?: AppLockPlugin }
-}
-
 /**
  * The app's lock, or undefined on the website and in an older app that does
  * not have it: the page asks "can you do this?", never "which version are you?"
  * (Plans/app.md, "Old apps on people's phones").
  */
 export function getAppLock(): AppLockPlugin | undefined {
-  if (!isApp()) return undefined
-  const cap = (window as unknown as { Capacitor?: CapacitorGlobal }).Capacitor
-  return cap?.isPluginAvailable?.("AppLock") ? cap.Plugins?.AppLock : undefined
+  return nativePart<AppLockPlugin>("AppLock")
 }
