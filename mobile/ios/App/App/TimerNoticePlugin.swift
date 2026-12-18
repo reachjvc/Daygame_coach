@@ -16,8 +16,16 @@ public class TimerNoticePlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "TimerNotice"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "show", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "hide", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "hide", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "takeStopRequest", returnType: CAPPluginReturnPromise)
     ]
+
+    /// Android's lock-screen timer has a Stop button and hands the page its tap here.
+    /// The iPhone Live Activity has no Stop button yet (Plans/app.md step 7), so there
+    /// is never a tap to hand over: the answer is always empty, and the page does nothing.
+    @objc func takeStopRequest(_ call: CAPPluginCall) {
+        call.resolve([:])
+    }
 
     /// The site treats an answer that says "not allowed" as the person's final no, and stops asking until the app is opened again.
     private static let notAllowed = "Live Activities not allowed"
