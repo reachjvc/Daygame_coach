@@ -790,7 +790,8 @@ export function TimerBar({
             commitDescription.flush()
             if (mode === "manual") addManualEntry()
             else if (typedLength) logTypedLength()
-            else onStart()
+            // with a timer running the box is its name: Enter keeps the name, it starts nothing (u3-r2-03)
+            else if (!running) onStart()
           }}
         />
 
