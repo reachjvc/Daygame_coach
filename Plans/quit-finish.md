@@ -393,6 +393,14 @@ every addiction but nicotine ("ill just assume that they are okay"). Code: `quit
 `data/r5ok-book.json`. Still open: the time animation (none liked), the Why table and belief table (to be made easier),
 the "not that bad" answer for cigarette, roll-up and cigar users.
 
+**0o. Round 6 (18 Dec, night).** Page https://claude.ai/artifact/55CXpGyjiw1qCTC5s1B761 (db `notes/r6-*`, `choice/r6-*`,
+`hl/`): opens with the live /quit page itself, clickable, built from main's `public/quit-tool.html` at publish time (his
+ask: "I want to see the live page at the top"); videos of what went live (book into the bag, tried before, spend box);
+then only yes or no taps: the Why reasons (28), who sees which belief with each answer readable, 4 new time animations,
+the thinking-traps source (FreeCBT's website guide, which he loved on 21 Nov), Claude's trap lines on the live tab, and
+the "not that bad" answer for smokers. Source (private): `~/.cache/daygame-research/quit-belief-fit/r6/` (`build.py`;
+rebuild after every ship so the top is live). Next: read his round 6 marks and put each yes live the same session.
+
 **0o. Every addiction, audit (18 Dec).** His ask: "Go through every part of the quit tool ... find wordings or other things
 that do not make sense in different categories of addictions ... build out the next animations needed." Claude walked all 469
 screens as the 14 user types. Live since 18 Dec (7aae1ac2, 32bcb67f, then the Craving now empty-box fix), plain mistakes: the
