@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Build;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
@@ -46,6 +47,9 @@ public class TimerNoticePlugin extends Plugin {
     private static final String CHANNEL = "running-timer";
     private static final int NOTICE_ID = 4210;
     static final String ACTION_STOP = "com.tenkdaysclub.app.STOP_TIMER";
+    /** The Stop button's secret (StopToken.java): kept in private storage, because the notice outlives the app's process. */
+    private static final String EXTRA_TOKEN = "stopToken";
+    private static final String PREFS = "timer-notice";
 
     /** When Stop was tapped (phone clock, ms); 0 = no tap waiting. Static: it must outlive the page. */
     private static volatile long stopTappedAt = 0;
@@ -65,6 +69,14 @@ public class TimerNoticePlugin extends Plugin {
 
     private boolean takeStopFrom(Intent intent) {
         if (intent == null || !ACTION_STOP.equals(intent.getAction())) return false;
+        // Any app can start this open activity with this action. Only the Stop button itself carries the secret.
+        String expected = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(EXTRA_TOKEN, null);
+        String given = intent.getStringExtra(EXTRA_TOKEN);
+        intent.removeExtra(EXTRA_TOKEN);
+        if (!StopToken.matches(expected, given)) {
+            intent.setAction(Intent.ACTION_MAIN);
+            return false;
+        }
         // An intent kept for later is spent: reopening from the recent apps list, or restoring the app, must not stop a newer timer.
         intent.setAction(Intent.ACTION_MAIN);
         if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return false;
@@ -100,6 +112,8 @@ public class TimerNoticePlugin extends Plugin {
     @PluginMethod
     public void hide(PluginCall call) {
         NotificationManagerCompat.from(getContext()).cancel(NOTICE_ID);
+        // No Stop button exists any more: nothing may match.
+        getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(EXTRA_TOKEN).apply();
         call.resolve();
     }
 
@@ -121,7 +135,13 @@ public class TimerNoticePlugin extends Plugin {
         Intent open = new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent tap = PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
 
-        Intent stop = new Intent(context, MainActivity.class).setAction(ACTION_STOP).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        // A new secret each time the notice is posted; the button below is the only holder of it.
+        String token = StopToken.create();
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(EXTRA_TOKEN, token).apply();
+        Intent stop = new Intent(context, MainActivity.class)
+            .setAction(ACTION_STOP)
+            .putExtra(EXTRA_TOKEN, token)
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent stopTap = PendingIntent.getActivity(context, 1, stop, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
 
         NotificationCompat.Builder lockScreen = baseNotice(context, startedAt).setContentTitle("Timer running").addAction(0, "Stop", stopTap);
