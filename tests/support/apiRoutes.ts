@@ -108,13 +108,13 @@ export const PUBLIC_API: PublicApi[] = [
   {
     route: "/api/quit/answers",
     method: "GET",
-    reason: "Tools for quitting saves answers without an account (his ask, 2026-12-17). A stranger with no visitor cookie owns nothing, so gets an empty answer.",
+    reason: "Tools for quitting asks on every load whether someone is signed in and has said yes to saving; a stranger owns nothing, so gets an empty answer.",
     answers: [200],
   },
   {
-    route: "/api/quit/answers",
-    method: "PUT",
-    reason: "Tools for quitting saves answers without an account under an http-only visitor cookie; `{}` is not an answer set, so a 400 by design.",
+    route: "/api/quit/signup",
+    method: "POST",
+    reason: "Tools for quitting makes the free account from its save sheet, so the caller has no session yet; `{}` has no email or password, so a 400 by design.",
     answers: [400],
   },
 ]

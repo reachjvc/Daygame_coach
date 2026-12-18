@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 import { checkSignIn } from "@/src/db/authResilience"
 import { standingConsents } from "@/src/db/consentRepo"
 import { createServerSupabaseClient } from "@/src/db/supabase"
-import { ConsentAsk } from "./ConsentAsk"
+import { ConsentAskLazy } from "./ConsentAskLazy"
 
 /**
  * ONE ASK, ONCE, FOR ACCOUNTS MADE BEFORE THE SIGN-UP BOX EXISTED
@@ -34,5 +34,5 @@ export async function ConsentGate({ children }: { children: ReactNode }) {
     console.error("Could not read the account's yes:", error instanceof Error ? error.message : "unknown")
     return children
   }
-  return <ConsentAsk />
+  return <ConsentAskLazy />
 }
