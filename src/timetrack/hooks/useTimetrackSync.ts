@@ -222,6 +222,13 @@ const HEARTBEAT_MS = 1_000
  * "Checking…" on its timer for the moment the check takes, as a phone does.
  */
 export const ASLEEP_AFTER_MS = 10_000
+/**
+ * A page that is showing, whose one-second heartbeat came more than this early
+ * or late, saw its clock jump (Time Log fixes, v3-r3-09). Ten seconds: a
+ * smaller step moves a stop by less than that, and a busy page or a slow test
+ * runner stays clear of it.
+ */
+export const CLOCK_JUMP_MS = 10_000
 
 /**
  * Every request to the sync route goes through here, so each answer also tells
@@ -2696,12 +2703,6 @@ export function useTimetrackSync({
      * `visibilitychange` that says it is back.
      */
     let lastBeat = Date.now()
-    const beat = () => {
-      const now = Date.now()
-      if (hidden && now - lastBeat > ASLEEP_AFTER_MS) sleptWhileHidden.current = true
-      lastBeat = now
-    }
-    const heartbeat = setInterval(beat, HEARTBEAT_MS)
     const wake = (asleep: boolean) => {
       if (statusRef.current !== "local-only" && statusRef.current !== "signed-out") {
         // drawn before the page's first frame back, so the old timer is not on it
@@ -2711,6 +2712,27 @@ export function useTimetrackSync({
       checkRef.current()
       resumeRef.current()
     }
+    const beat = () => {
+      const now = Date.now()
+      const since = now - lastBeat
+      if (hidden && since > ASLEEP_AFTER_MS) sleptWhileHidden.current = true
+      lastBeat = now
+      /**
+       * THE CLOCK MOVED UNDER AN OPEN PAGE (Time Log fixes, v3-r3-09).
+       *
+       * Stamps are this device's clock plus the difference learned from the
+       * server (`serverClock`), and that difference was only learned again at
+       * the minute's check. A phone that re-set its clock while the tracker was
+       * open (automatic time, travel, a manual fix) saved a Stop in that minute
+       * three hours long, or, set back, of no length at all, and said "Stopped".
+       * A beat that comes far later than a second, or before the last one, on a
+       * page that is showing, means the clock jumped (or the computer slept with
+       * the page on screen): ask the server now, holding Start and Stop until
+       * it answers, as on waking (D2). The answer teaches the new difference.
+       */
+      if (!hidden && Math.abs(since - HEARTBEAT_MS) > CLOCK_JUMP_MS) wake(false)
+    }
+    const heartbeat = setInterval(beat, HEARTBEAT_MS)
     const onVisibility = () => {
       if (document.visibilityState === "hidden") {
         beat()
