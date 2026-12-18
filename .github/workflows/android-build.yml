@@ -1,0 +1,74 @@
+name: Android build
+
+# Does the phone app still build? Runs only when something the app is made of
+# changes (Plans/app.md, step 3), or by hand ("Run workflow").
+#
+# NOT part of the gate. Main's two required checks are "CI passed" (ci.yml) and
+# "E2E passed" (e2e.yml); nothing here is named in branch protection, in
+# scripts/ship.mjs or in scripts/ci/commit-checks.mjs, so a red or slow build
+# here never blocks or delays a ship. It is a separate workflow file on purpose:
+# a job added to ci.yml would join "CI passed". Read its result in the Actions
+# tab (or `gh run list --workflow android-build.yml`).
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'mobile/**'
+      - 'capacitor.config.ts'
+      - 'src/native/**'
+      # The app's package versions: the Capacitor packages live in package.json.
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/android-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+
+# A newer push to the same branch stops the older build.
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  debug-apk:
+    name: Android debug app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # Writes the git-ignored files the app needs (its settings, offline page,
+      # plugin list) into mobile/android, the same step a developer runs.
+      - name: Copy the web parts into the Android project
+        run: npx cap sync android
+
+      - name: Build the debug app
+        working-directory: mobile/android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Keep the app file
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-debug-apk
+          path: mobile/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7

@@ -130,3 +130,4 @@ infra/caddy/local-root-ca.crt
 
 # Local batch views (large, never commit)
 /batch-views/
+!mobile/ios/App/App/Assets.xcassets/**/*.png

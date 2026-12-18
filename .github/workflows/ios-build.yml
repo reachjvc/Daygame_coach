@@ -1,0 +1,122 @@
+name: iPhone build
+
+# Does the iPhone app still build, start and show the site? Runs only when
+# something the app is made of changes (Plans/app.md, steps 3 and 10), or by
+# hand ("Run workflow").
+#
+# NOT part of the gate. Main's two required checks are "CI passed" (ci.yml) and
+# "E2E passed" (e2e.yml); nothing here is named in branch protection, in
+# scripts/ship.mjs or in scripts/ci/commit-checks.mjs, so a red or slow build
+# here never blocks or delays a ship. It is a separate workflow file on purpose.
+#
+# Cost: a macOS machine is free for a public repository when it is one of
+# GitHub's standard runners (macos-15 is; the "-large" and "-xlarge" ones are
+# billed, never use them here). If this repository ever goes private, macOS
+# minutes are billed at 10 times the Linux rate: switch this workflow off first.
+#
+# It builds for the iPhone simulator, so it needs no Apple account and no
+# signing. Signing and TestFlight come with the Apple developer account (H7).
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'mobile/**'
+      - 'capacitor.config.ts'
+      - 'src/native/**'
+      # The app's package versions: the Capacitor packages live in package.json.
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/ios-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+
+# A newer push to the same branch stops the older build.
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    name: iPhone simulator build and screenshot
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      # Writes the git-ignored files the app needs (its settings, offline page)
+      # into mobile/ios, the same step a developer runs.
+      - name: Copy the web parts into the iPhone project
+        run: npx cap sync ios
+
+      - name: Build for the simulator (no signing)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project mobile/ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/derived" \
+            CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee "$RUNNER_TEMP/xcodebuild.log" | tail -n 40
+
+      - name: Start a simulator, install the app, open it
+        run: |
+          set -eux
+          APP="$RUNNER_TEMP/derived/Build/Products/Debug-iphonesimulator/App.app"
+          test -d "$APP"
+          # Newest iPhone that is available on this machine.
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)["devices"]
+          found = []
+          for runtime, devices in data.items():
+              if "iOS" not in runtime:
+                  continue
+              for d in devices:
+                  if d["name"].startswith("iPhone") and d.get("isAvailable", True):
+                      found.append((runtime, d["name"], d["udid"]))
+          found.sort()
+          print(found[-1][2])
+          ')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl launch "$UDID" com.tenkdaysclub.app
+          # The app opens the live site; give it time to load.
+          sleep 30
+          mkdir -p "$RUNNER_TEMP/shots"
+          xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/shots/ios-app-open.png"
+
+      - name: Keep the screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-screenshot
+          path: ${{ runner.temp }}/shots/*.png
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Keep the build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build-log
+          path: ${{ runner.temp }}/xcodebuild.log
+          retention-days: 7

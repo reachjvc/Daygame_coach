@@ -35,7 +35,13 @@ const config: CapacitorConfig = {
     cleartext: Boolean(process.env.CAP_SERVER_URL?.startsWith("http://")),
   },
   android: { path: "mobile/android" },
-  ios: { path: "mobile/ios" },
+  ios: {
+    path: "mobile/ios",
+    // "never": the page runs under the notch and the home bar, and the site keeps
+    // those strips free itself with env(safe-area-inset-*). Any other value makes
+    // iOS add its own padding on top, so the edges would be padded twice.
+    contentInset: "never",
+  },
   plugins: {
     SplashScreen: { launchShowDuration: 0, backgroundColor: "#121212" },
     // The screen edges are handled in MainActivity.java (the WebView sits

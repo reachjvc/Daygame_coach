@@ -1,7 +1,7 @@
 // Draws the app's icon and start-screen sources from the brand mark
 // (components/BrandMark.tsx: orange plate, "10K" in dark ink). Run:
 //   node mobile/make-icons.mjs && npx @capacitor/assets generate --android --androidProject mobile/android --assetPath mobile/assets --iconBackgroundColor "#ff6b35" --splashBackgroundColor "#121212" --splashBackgroundColorDark "#121212"
-// The outputs in mobile/assets/ are committed; re-run only when the mark changes.
+// The outputs in mobile/assets/ and the iPhone files under mobile/ios/ are committed; re-run only when the mark changes.
 import sharp from "sharp"
 
 const ORANGE = "#ff6b35"
@@ -22,3 +22,13 @@ const splash = svg(`<rect width="32" height="32" fill="${INK}"/><g transform="tr
 await sharp(splash).png().toFile(`${out}/splash.png`)
 await sharp(splash).png().toFile(`${out}/splash-dark.png`)
 console.log("icon sources written to", out)
+
+// iPhone: one 1024 icon with no transparency (Apple refuses an icon with an alpha channel), and the
+// start screen in the three slots the template names. Capacitor's own blue defaults are replaced.
+const ios = "mobile/ios/App/App/Assets.xcassets"
+await sharp(svg(`<rect width="32" height="32" fill="${ORANGE}"/><g transform="translate(4 4) scale(0.75)">${glyph(INK)}</g>`))
+  .flatten({ background: ORANGE }).removeAlpha().png().toFile(`${ios}/AppIcon.appiconset/AppIcon-512@2x.png`)
+for (const name of ["splash-2732x2732.png", "splash-2732x2732-1.png", "splash-2732x2732-2.png"]) {
+  await sharp(splash).png().toFile(`${ios}/Splash.imageset/${name}`)
+}
+console.log("iPhone icon and start screen written to", ios)
