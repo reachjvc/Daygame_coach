@@ -41,6 +41,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The plain Swift parts the app and its widget share (day count, saved quit
+  # day, the widget's and the lock-screen timer's faces), checked on any Mac
+  # with no phone and no simulator. Also draws the faces to pictures, so they
+  # can be looked at without a phone.
+  swift-tests:
+    name: Swift tests and widget pictures
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run the Swift tests
+        working-directory: mobile/ios/App/QuitShared
+        env:
+          QUIT_PICTURES: ${{ runner.temp }}/shots
+        run: |
+          set -o pipefail
+          swift test 2>&1 | tee "$RUNNER_TEMP/swift-test.log" | tail -n 60
+
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-widget-pictures
+          path: ${{ runner.temp }}/shots/*.png
+          if-no-files-found: warn
+          retention-days: 14
+
   simulator:
     name: iPhone simulator build and screenshot
     runs-on: macos-15
@@ -74,6 +102,14 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/derived" \
             CODE_SIGNING_ALLOWED=NO \
             build 2>&1 | tee "$RUNNER_TEMP/xcodebuild.log" | tail -n 40
+
+      # The widget part must travel inside the app, or the phone never sees it.
+      - name: Check the widget part is inside the app
+        run: |
+          set -eux
+          APPEX="$RUNNER_TEMP/derived/Build/Products/Debug-iphonesimulator/App.app/PlugIns/QuitWidgetExtension.appex"
+          test -d "$APPEX"
+          test -f "$APPEX/QuitWidgetExtension"
 
       - name: Start a simulator, install the app, open it
         run: |

@@ -10,6 +10,8 @@ struct CapacitorApp: App {
             CapacitorView()
                 .ignoresSafeArea()
                 .onOpenURL { url in
+                    // A tap on the home-screen widget (tenkdaysclub://quit) opens the quit page.
+                    AppBridgeViewController.open(url)
                     SceneDelegateProxy.shared.handle(openURL: url)
                 }
                 .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in

@@ -47,7 +47,9 @@ describe("phone app settings", () => {
     const project = read("mobile/ios/App/App.xcodeproj/project.pbxproj")
     const ids = [...project.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)].map((m) => m[1])
     expect(ids.length).toBeGreaterThan(0)
-    expect(new Set(ids)).toEqual(new Set([config.appId]))
+    // The app itself carries the id; its widget part must start with it (Apple's rule for extensions).
+    expect(ids).toContain(config.appId)
+    for (const id of ids) expect(id === config.appId || id.startsWith(`${config.appId}.`), id).toBe(true)
   })
 
   it("lets the page run under the notch so the site's own safe-area padding is the only one", async () => {
