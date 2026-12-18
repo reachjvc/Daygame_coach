@@ -1,6 +1,6 @@
 {
   "title": "Privacy",
-  "draftLine": "Draft, 2026-11-18. Not legal advice.",
+  "draftLine": "Updated 2026-12-18.",
   "sections": [
     {
       "id": "quit",
@@ -39,6 +39,48 @@
         {
           "text": "To remove what is kept on your device, clear this site's data in your browser settings.",
           "factRef": "12. Local-only data (signed out): removed by clearing site data"
+        }
+      ]
+    },
+    {
+      "id": "app",
+      "heading": "In the phone app",
+      "items": [
+        {
+          "text": "The phone app shows this same site, so everything on this page applies in the app too. In the app you need an account to use anything but sign-up, log in and this page.",
+          "factRef": "src/native/appGate.ts: signed out, every page but /auth/* and /privacy goes to sign-up (proxy.ts); appDifferences.ts"
+        },
+        {
+          "text": "Nothing is sold in the app. The buy buttons are hidden in it. Payments happen only on the website, through Stripe.",
+          "factRef": "src/native/appDifferences.ts: CheckoutButton.tsx, no buy button anywhere in the app; Plans/app.md Q on selling"
+        },
+        {
+          "text": "If you turn on notifications in the app, Google's Firebase service gives your phone a notification address. We save it with your account so reminders and the running-timer alert can reach you when the app is closed. We use it only to send you notifications, and we delete it when you log out or delete your account.",
+          "factRef": "branch app-push: push_devices.fcm_token (20261218120000_push_devices_kind.sql), app/api/notifications/app-device/route.ts, devices/forget/route.ts on log out; fcmSender.ts sends only to that token"
+        },
+        {
+          "text": "Google carries each notification to your phone, so Google handles its text. That text can include the name and project of your running timer.",
+          "factRef": "branch app-push: fcmSender.ts sends title and body as a Firebase data message; src/timetrack/runningTimerService.ts title uses timerName, body uses projectName"
+        },
+        {
+          "text": "On a locked phone we ask for only the app's name to show, not the text. Whether your phone hides the rest is your phone's own lock-screen setting.",
+          "factRef": "branch app-push: AppPushService.java setVisibility(PRIVATE) with setPublicVersion titled with the app name; same for TimerNoticePlugin.java"
+        },
+        {
+          "text": "While a Time Log timer runs, the app can show it on your lock screen with a clock. Your phone counts the clock itself. We ask the phone to show only \"Timer running\" and the clock on a locked screen. The timer's name shows once you unlock.",
+          "factRef": "TimerNoticePlugin.java: ongoing chronometer notification, setPublicVersion title \"Timer running\", setVisibility PRIVATE; nothing is sent by the plugin"
+        },
+        {
+          "text": "The home-screen widget shows the number of days since you started quitting. The app keeps your start date on the phone, so the widget counts by itself without internet. The widget says only \"DAY\" and a number, not what you quit, but anyone who sees your home screen can see the number.",
+          "factRef": "QuitWidgetPlugin.java / QuitWidgetProvider.java: start date in the app's private SharedPreferences; public/app-widget.js; res/values/strings.xml widget_day_label DAY"
+        },
+        {
+          "text": "You can lock the app with your phone's own unlock: fingerprint, face, PIN or pattern. It is off until you turn it on in You. Your phone checks your fingerprint or face. The app only hears yes or no, and it never sees or stores your fingerprint or face. The on or off setting stays on your phone, not on our server. While the lock is on, the app hides its picture in your phone's list of recent apps.",
+          "factRef": "branch ship-app-lock: AppLockPlugin.java (BiometricPrompt, SharedPreferences app_lock, recent-apps preview off), src/native/appLock.ts"
+        },
+        {
+          "text": "Links in our sign-up and password-reset emails open the app if it is installed. Only that one kind of link opens the app. The app ignores any other link it is handed.",
+          "factRef": "branch ship-app-links: AndroidManifest.xml intent filter https://10kdaysclub.com/auth/confirm only; AppLink.java rechecks host and path"
         }
       ]
     },
@@ -123,6 +165,10 @@
           "factRef": "7. Push notifications: web-push to the browser vendor's service"
         },
         {
+          "text": "In the phone app, Google's Firebase service delivers them.",
+          "factRef": "branch app-push: src/notifications/fcmSender.ts calls Firebase Cloud Messaging (HTTP v1)"
+        },
+        {
           "text": "The free quit tools call no AI service.",
           "factRef": "8. The quit tools (src/quit/) call no AI"
         }
@@ -141,14 +187,16 @@
           "factRef": "quit_answers.user_id on delete cascade; nightly cron quit-answers-forget-visitors deletes visitor rows older than 400 days (20261217100000_quit_answers.sql)"
         },
         {
-          "text": "Your account: there is no delete button yet. Email {email} and we delete your account and everything in it within 30 days. Crash reports are kept without your account id.",
-          "when": "email",
-          "factRef": "12. No delete flow exists; deleting the user removes all rows with a cascade, error_reports.user_id is set to null"
+          "text": "Your account: delete it yourself, in the app or on this website. Open You, then Profile, then Delete my account, and type DELETE. The steps are also on a page that needs no app.",
+          "factRef": "branch app-delete-account-r2: src/account/components/DeleteAccountCard.tsx, app/delete-account/page.tsx"
         },
         {
-          "textKey": "askThroughCoaching",
-          "when": "noEmail",
-          "factRef": "12. No delete flow exists; deleting the user removes all rows with a cascade, error_reports.user_id is set to null"
+          "text": "Deleting removes your account and everything in it at once, including your phone's notification address. A paid plan that is running ends at the same moment. Crash reports stay, without your account id.",
+          "factRef": "src/account/deleteAccount.ts: subscriptions ended, then auth.users deleted, every table ON DELETE CASCADE; error_reports.user_id set null"
+        },
+        {
+          "text": "We keep encrypted backup copies of our database. A copy made before you deleted your account may still hold your data. If a backup is ever put back, we delete the accounts that had been deleted again.",
+          "factRef": "docs/tech/database-and-backups.md (encrypted nightly copies); delete-account ship text (the delete-again rule is a promise, not code)"
         }
       ]
     }

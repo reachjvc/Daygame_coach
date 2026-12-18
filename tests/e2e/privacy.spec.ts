@@ -23,12 +23,12 @@ async function shot(page: Page, name: string) {
   await page.screenshot({ path: `${SHOTS}/${name}-${tag(page)}.png`, fullPage: true })
 }
 
-test("@phone /privacy loads with its six sections and the draft line", async ({ page }) => {
+test("@phone /privacy loads with its seven sections, the phone app one among them", async ({ page }) => {
   const res = await page.goto("/privacy")
   expect(res?.status()).toBe(200)
   await expect(page.getByRole("heading", { level: 1, name: "Privacy" })).toBeVisible()
-  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(6)
-  await expect(page.getByText("Draft, 2026-11-18. Not legal advice.")).toBeVisible()
+  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(7)
+  await expect(page.getByRole("heading", { level: 2, name: "In the phone app" })).toBeVisible()
   await noSidewaysScroll(page)
   await shot(page, "privacy")
 })
