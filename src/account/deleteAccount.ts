@@ -18,8 +18,9 @@ export { DELETE_CONFIRM_WORD } from "./confirmWord"
  * is made. Only crash reports stay, with the name cleared.
  *
  * ORDER. Every subscription on the person's purchases is ended first (one
- * Stripe already ended, or does not know, is skipped). If that fails, nothing
- * is deleted: a deleted person must never go on being charged.
+ * Stripe already ended, or a test-mode one, is skipped). If that fails, the
+ * account is not deleted: a deleted person must never go on being charged.
+ * A retry is safe, since a subscription already ended is skipped.
  */
 export async function deleteAccount(userId: string): Promise<void> {
   for (const subscriptionId of await getAllSubscriptionIds(userId)) {

@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error: billing
-          ? "Your subscription could not be ended, so nothing was deleted. Try again, or write to support."
+          ? "Your subscription could not be ended, so your account was not deleted. Try again, or write to support."
           : "Your account could not be deleted. Try again.",
       },
       { status: billing ? 502 : 500 },
