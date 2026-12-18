@@ -1,6 +1,6 @@
 # Time Log fixes (from the 2 Dec phone test)
 
-Status (2 Dec): plan checked against the code; nothing fixed yet. Waiting for his answers to Q1-Q6 and his yes to start batch 1.
+Status (18 Dec): his yes to batches 1-4 only (not 5-7, not Q1-Q6). Another Claude session coded batches 1-4 the same evening, a test per fix, and sent them toward main with the ship script. The phone clock jump (v3-r3-09), left out there, is fixed in its own pull request. Still to do: the walk on phone and PC (waits until his PC is free), Q7 below. Batch 3 also made the flick longer (Q1), marked "his yes 2026-12-18"; to confirm with him.
 
 Source: phone test of 2 Dec 2026, 200 finds. Report page: https://claude.ai/artifact/FnejAWx5QifS1n9f9g9n6w.
 Raw finds, screenshots and the code check: `~/.cache/daygame-research/timelog-qa-results/` (`final.json`; check results in `verify/merged.json`).
@@ -43,4 +43,5 @@ Batches 1-4 are the ones that change what he trusts (numbers, Pomodoro, taps, lo
 - Q4 Back steps through every tab visited (rule D8). Keep, or leave the Time Log in one Back? (Keep D8, Back closes sheets first. If wrong: small change later.)
 - Q5 Phone Settings: hide Webhooks, Google API, Timeline recorder, Desktop notifications (not on his 14 Nov list)? (Hide. If wrong: they come back with one line.)
 - Q6 Landscape phone shows the PC page and closes open sheets: treat a touch phone as a phone in any direction? (Yes. If wrong: tablets get the phone page; a bigger change to undo.)
+- Q7 (found 18 Dec, checking batch 4) An old phone-only running timer shows as 0:00 in the upload offer; "Upload all" puts it on the account still running since that day. With a timer also running on the account it goes up unasked (older code). Show it as "running since <day>" and let him pick Stop at… or Delete? (Yes. If wrong: one line in the offer.)
 - Ask: once, on the real site, start a timer on the phone and watch the PC. Seconds = fine; a minute = a real bug.
