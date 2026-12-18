@@ -1,10 +1,11 @@
 # The app: plan
 
-**Status (2026-12-11, late):** his answers to Q1-Q5 came the same evening (section "His answers" below) and are
-built: the app holds the quit tools, the 12 lies test ("beliefs"), the Time Log and Home; an account comes first.
-Earlier that day: screen edges (step 2); the switch and its guards (step 3, except the CI build check and the
-emulator test); the no-internet retry; the lock-screen timer (step 7, Android; no Stop button yet); a signed release
-build. Next: account deletion (step 5b, both stores demand it), then his install (H4) and step 5.
+**Status (2026-12-18):** step 5b (delete my account) is built and passes its tests on the test database, not live:
+a "Delete my account" button in You (site and app alike), a public page `/delete-account` for the Play Store's link,
+a running subscription ends first, and a bare list of deleted account numbers so a restored backup is cleaned again.
+It waits on its pull request (branch `app-delete-account-pr`) and his own yes to add that list to the live
+database; then it ships. Earlier (2026-12-11): the core app, screen edges, the drift guards, the no-internet retry,
+the lock-screen timer (Android) and a signed release build. Next: his install (H4) and step 5.
 
 ## His ask (2026-12-11, chat)
 
@@ -108,7 +109,8 @@ Android first: his phone is Android, and the build tools are on his PC.
    rows, plus a web page for the store link. Tested on the test database only; never run on a real account by Claude.
    Found 2026-12-11 (test-database schema): all 98 tables link back to the account with delete-together links
    (the life plan's through its plan), so removing the login removes every row; only error reports stay, without a
-   name. A test will prove it table by table. Open: a paying user's Stripe subscription would keep charging (Q6).
+   name. A test will prove it table by table. Built 2026-12-18 (status line above); Q6 and Q7 (backup copies) answered with his
+   "take all your recommendations".
 5. **Before testers** (Claude). B1 (quit answers saved to the account) from the quit plan; Time Log batches 1-4 from
    `Plans/time-log-fixes.md`; the Time Log page stored for offline (today only the site's `public/sw.js` stores it).
 6. **Notifications when closed** (Claude, after his Firebase step H3). The phone's own notification service next to
@@ -158,9 +160,8 @@ dashboard, you can make placeholders. q5, if they install, they have to make an 
 
 ## Open questions
 
-6. **Q6. Delete account while paying.** Recommend: deleting the account also cancels the Stripe subscription that
-   same moment, no refund, and the screen says so before the last tap. Cost if wrong: a deleted user keeps being
-   charged (complaints, chargebacks), or loses days he paid for.
+6. ~~Q6. Delete account while paying.~~ Answered 2026-12-18 ("Take all your recommendations"): deleting the account
+   ends the Stripe subscription that same moment, no refund, and the screen says so before the last tap. Built.
 
 ## Risks
 

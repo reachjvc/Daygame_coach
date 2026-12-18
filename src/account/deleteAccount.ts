@@ -17,9 +17,9 @@ export { DELETE_CONFIRM_WORD } from "./confirmWord"
  * table from the database's own catalog, so a new table is covered the day it
  * is made. Only crash reports stay, with the name cleared.
  *
- * ORDER. Every subscription on the person's purchases is ended first (one a
- * Stripe already ended is skipped). If that fails, nothing is deleted: a
- * deleted person must never go on being charged.
+ * ORDER. Every subscription on the person's purchases is ended first (one
+ * Stripe already ended, or does not know, is skipped). If that fails, nothing
+ * is deleted: a deleted person must never go on being charged.
  */
 export async function deleteAccount(userId: string): Promise<void> {
   for (const subscriptionId of await getAllSubscriptionIds(userId)) {

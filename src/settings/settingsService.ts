@@ -312,6 +312,11 @@ export async function handleCancelSubscription(userId: string): Promise<void> {
  * theirs. The email match `assertSubscriptionIsUsers` does would refuse a
  * payer who changed his email, and he could then never delete his account:
  * the stores reject that, and he would go on being charged.
+ *
+ * A SUBSCRIPTION STRIPE DOES NOT KNOW is left alone too: nothing can charge
+ * through it. Such a row comes from a test payment (a dev server on test keys
+ * writes to the same database), and failing on it would lock that person out
+ * of deleting their account for good.
  */
 export async function cancelSubscriptionNow(subscriptionId: string): Promise<void> {
   try {
@@ -320,6 +325,7 @@ export async function cancelSubscriptionNow(subscriptionId: string): Promise<voi
     if (subscription.status === "canceled" || subscription.status === "incomplete_expired") return
     await stripe.subscriptions.cancel(subscriptionId)
   } catch (err) {
+    if ((err as { code?: unknown } | null)?.code === "resource_missing") return
     console.error("Error ending subscription for a deleted account:", err)
     throw createSettingsError("Failed to cancel subscription", "STRIPE_ERROR")
   }
