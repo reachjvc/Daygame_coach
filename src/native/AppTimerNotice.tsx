@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { useEffect, useRef } from "react"
 import { isApp } from "./appMode"
 import { stopFromNotice } from "./stopFromNotice"
 
@@ -43,6 +44,10 @@ const EVERY_MS = 15_000
  * keeps counting on this lock screen until the app is next opened.
  */
 export function AppTimerNotice() {
+  // After a Stop from the notification the screen in front must say stopped too (Home's card is drawn by the server).
+  const router = useRouter()
+  const refreshPage = useRef(router.refresh)
+  refreshPage.current = router.refresh
   useEffect(() => {
     if (!isApp()) return
     const cap = (window as unknown as { Capacitor?: CapacitorGlobal }).Capacitor
@@ -80,6 +85,9 @@ export function AppTimerNotice() {
             // The account's timer is stopped: the notice goes now, not on the next check.
             await notice.hide()
             shown = "none"
+            // The timer chip asks the account again on a focus (useAccountTimer), the page re-reads its server parts.
+            window.dispatchEvent(new Event("focus"))
+            refreshPage.current()
             return
           }
         }

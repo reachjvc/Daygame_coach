@@ -11,6 +11,9 @@ import { AppTimerNotice } from "@/src/native/AppTimerNotice"
 import { APP_UA_MARK } from "@/src/native/appMode"
 import { stopFromNotice, TAP_VALID_FOR_MS } from "@/src/native/stopFromNotice"
 
+const refresh = vi.fn()
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }))
+
 const START = "2026-12-11T14:29:00.000Z"
 const NOW = Date.parse("2026-12-11T15:00:00.000Z")
 const running = { timer: { id: "t1", startedAt: START, description: "Deep work" } }
@@ -39,6 +42,7 @@ beforeEach(() => {
   tap = {}
   nudge = undefined
   show.mockClear()
+  refresh.mockClear()
   hide.mockClear()
   takeStopRequest.mockClear()
   vi.stubGlobal(
@@ -81,6 +85,17 @@ describe("Stop in the lock-screen timer", () => {
     const body = JSON.parse(String(stopCalls()[0][1].body))
     expect(body).toMatchObject({ entryId: "t1", at: new Date(NOW - 20_000).toISOString() })
     expect(hide).toHaveBeenCalledTimes(1)
+  })
+
+  it("tells the screen in front that the timer is stopped", async () => {
+    const focused = vi.fn()
+    window.addEventListener("focus", focused)
+    tap = { tappedAt: NOW - 1_000 }
+    render(<AppTimerNotice />)
+    await settle()
+    window.removeEventListener("focus", focused)
+    expect(refresh).toHaveBeenCalledTimes(1)
+    expect(focused).toHaveBeenCalledTimes(1)
   })
 
   it("sends nothing when no timer runs", async () => {

@@ -10,6 +10,9 @@ import { act, cleanup, render } from "@testing-library/react"
 import { AppTimerNotice } from "@/src/native/AppTimerNotice"
 import { APP_UA_MARK } from "@/src/native/appMode"
 
+const refresh = vi.fn()
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }))
+
 const START = "2026-12-11T14:29:00.000Z"
 const running = { timer: { id: "t1", startedAt: START, description: "Deep work" } }
 const stopped = { timer: null }
