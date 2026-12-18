@@ -82,6 +82,12 @@ export const PUBLIC_API: PublicApi[] = [
     answers: [200],
   },
   {
+    route: "/api/healthz/storage",
+    method: "GET",
+    reason: "The daily storage alarm in the private backup repository asks it with no session; it says one word (ok, attention, unknown) and nothing else.",
+    answers: [200, 503],
+  },
+  {
     route: "/api/errors",
     method: "POST",
     reason: "Crash reports must arrive from signed-out visitors too; rate limited, text scrubbed.",
