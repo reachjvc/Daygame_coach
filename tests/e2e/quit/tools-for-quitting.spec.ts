@@ -192,3 +192,15 @@ test("@phone a weed user's past tries offer no nicotine patches or gum", async (
   await expect(app.getByRole("button", { name: "Kept busy" }).first()).toBeVisible()
   await expect(app.getByRole("button", { name: "Patches, nicotine gum or lozenges" })).toHaveCount(0)
 })
+
+// Same audit: "What you'll feel" listed nicotine withdrawal for everyone and no warning for drinkers. Alcohol users see
+// his line (fit2-withdraw-alcohol) at the top: stopping heavy daily drinking can be dangerous without a doctor.
+test("@phone an alcohol user's What you'll feel opens with the doctor line", async ({ page }) => {
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await page.goto("/quit")
+  const app = page.locator("#app")
+  await app.locator(".tile", { hasText: "Alcohol" }).click()
+  await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="feel"]')?.click())
+  await expect(app.getByRole("heading", { name: "What you'll feel, and when" })).toBeVisible()
+  await expect(app.getByText("Heavy daily drinkers: see a doctor before you stop.")).toBeVisible()
+})
