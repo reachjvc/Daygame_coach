@@ -216,7 +216,7 @@ export function ReportsView({
     else if (config.tab === "workload") downloadFile(`workload-${stamp}.csv`, workloadToCsv(workload), "text/csv")
     else if (config.tab === "profitability")
       downloadFile(`profitability-${stamp}.csv`, profitabilityToCsv(profitability, groupingLabel, currency), "text/csv")
-    else downloadFile(`summary-${stamp}.csv`, summaryToCsv(summary, groupingLabel), "text/csv")
+    else downloadFile(`summary-${stamp}.csv`, summaryToCsv(summary, groupingLabel, { rounding: config.rounding, byTag: config.grouping === "tag" }), "text/csv")
     pushToast("Report exported")
   }
   if (downloadRef) downloadRef.current = () => exportCurrent("csv")

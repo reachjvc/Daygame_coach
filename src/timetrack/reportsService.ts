@@ -1136,7 +1136,27 @@ export function detailedToCsv(rows: DetailedRow[], currency: string): string {
   return [header.join(","), ...lines].join("\n")
 }
 
-export function summaryToCsv(report: SummaryReport, groupingLabel: string): string {
+/**
+ * "Rounded up to 15 min": the line that tells a person the numbers on a report are not the real
+ * lengths. The workspace setting rounds every entry on its own, so 20 entries of 20 seconds became
+ * 5 hours with nothing on the page saying so (Time Log fixes, v4-r3-02). Null when rounding is off.
+ */
+export function roundingNote(rounding: RoundingConfig): string | null {
+  if (!rounding.enabled) return null
+  const how = rounding.mode === "up" ? "up to" : rounding.mode === "down" ? "down to" : "to the nearest"
+  return `Rounded ${how} ${rounding.minutes} min`
+}
+
+/** An entry with several tags is listed under each of them, so the tag rows add up to more than the total (v4-r3-01) */
+export function tagGroupingNote(): string {
+  return "An entry with several tags counts under each tag, so these rows add up to more than the total."
+}
+
+export function summaryToCsv(
+  report: SummaryReport,
+  groupingLabel: string,
+  options: { rounding?: RoundingConfig; byTag?: boolean } = {},
+): string {
   const header = [groupingLabel, "Duration (h:mm:ss)", "Duration (decimal)", "Billable (decimal)", "Revenue", "Cost", "Entries"]
   const lines: string[] = []
   for (const row of report.rows) {
@@ -1159,6 +1179,22 @@ export function summaryToCsv(report: SummaryReport, groupingLabel: string): stri
     push(row.label, row, "")
     for (const child of row.children) push(child.label, child, "— ")
   }
+  // the real total, so a spreadsheet's own sum is not mistaken for it (tag rows count an entry once per tag)
+  const t = report.totals
+  lines.push(
+    [
+      "Total",
+      `${Math.floor(t.seconds / 3600)}:${String(Math.floor((t.seconds % 3600) / 60)).padStart(2, "0")}:${String(t.seconds % 60).padStart(2, "0")}`,
+      (t.seconds / 3600).toFixed(2),
+      (t.billableSeconds / 3600).toFixed(2),
+      t.revenue.toFixed(2),
+      t.cost.toFixed(2),
+      t.entryCount,
+    ].map(csvCell).join(","),
+  )
+  const rounded = options.rounding ? roundingNote(options.rounding) : null
+  if (options.byTag) lines.push(csvCell(tagGroupingNote()))
+  if (rounded) lines.push(csvCell(rounded))
   return [header.join(","), ...lines].join("\n")
 }
 

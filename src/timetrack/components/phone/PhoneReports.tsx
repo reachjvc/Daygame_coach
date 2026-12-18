@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils"
 import { IconDown, IconNext, IconPrev } from "../../icons"
 import { useBackCloses } from "../../hooks/useBackCloses"
 import { downloadFile } from "../../importExportService"
-import { buildSummary, emptyFilters, formatMetric, presetRange, summaryToCsv, type DatePreset } from "../../reportsService"
+import { buildSummary, emptyFilters, formatMetric, presetRange, roundingNote, summaryToCsv, tagGroupingNote, type DatePreset } from "../../reportsService"
 import { addDays, dateKey, dateKeyToDate, eachDay, formatCompact, formatDuration, formatRangeShort, monthStartOf, weekStartOf } from "../../timetrackFormatService"
 import type { DateRange, IsoDate, ReportConfig, TimetrackState } from "../../types"
 import { DonutChart } from "../primitives"
@@ -92,7 +92,7 @@ export function PhoneReports({
   const duration = (seconds: number) => formatDuration(seconds, state.user.durationFormat)
 
   downloadRef.current = () =>
-    downloadFile(`summary-${range.start}-${range.end}.csv`, summaryToCsv(summary, GROUPS.find(([id]) => id === groupBy)![2]), "text/csv")
+    downloadFile(`summary-${range.start}-${range.end}.csv`, summaryToCsv(summary, GROUPS.find(([id]) => id === groupBy)![2], { rounding: config.rounding, byTag: groupBy === "tag" }), "text/csv")
 
   return (
     <div className="space-y-3">
@@ -116,6 +116,11 @@ export function PhoneReports({
         </div>
         <p className="text-[11px] uppercase text-muted-foreground">Total</p>
         <p className="text-center text-3xl font-semibold tabular-nums">{duration(totals.seconds)}</p>
+        {roundingNote(config.rounding) && (
+          <p className="text-center text-xs text-muted-foreground" data-testid="tt-rounding-note">
+            {roundingNote(config.rounding)}: each entry on its own, so this is not the real total
+          </p>
+        )}
         {totals.billableSeconds > 0 && (
           <div className="mt-3 border-t border-border pt-3">
             <p className="text-[11px] uppercase text-muted-foreground">Billable</p>
@@ -166,6 +171,11 @@ export function PhoneReports({
             onDetails(range, groupBy === "project" && key.startsWith("project:") && key !== "project:none" ? { projectId: key.slice("project:".length) } : {})
           }
         />
+        {groupBy === "tag" && (
+          <p className="mt-2 text-xs text-muted-foreground" data-testid="tt-tag-note">
+            {tagGroupingNote()} The week is {duration(totals.seconds)}.
+          </p>
+        )}
       </section>
 
       {sheetOpen && (
