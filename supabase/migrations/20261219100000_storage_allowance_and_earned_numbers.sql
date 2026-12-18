@@ -120,6 +120,9 @@ begin
        set bytes = greatest(bytes - old_size, 0), updated_at = pg_catalog.now()
      where user_id = old_owner;
     old_size := 0;
+  elsif old_owner is null then
+    -- A row that had no owner (a template's NULL user_id) was never counted.
+    old_size := 0;
   end if;
 
   if new_owner is null then
