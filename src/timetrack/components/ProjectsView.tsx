@@ -68,6 +68,7 @@ import {
   Segmented,
   StatTile,
   ToggleRow,
+  useTapShield,
 } from "./primitives"
 
 
@@ -158,6 +159,8 @@ export function ProjectsView({
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState<ProjectTab>("active")
   const [editing, setEditing] = useState<Project | "new" | null>(null)
+  // a second tap on Create project must not reach the tab bar under the form (y1-r6-02)
+  const { shield } = useTapShield(editing !== null)
   const todayKey = dateKey(new Date(nowSec * 1000))
 
   const projects = useMemo(() => {
@@ -190,17 +193,20 @@ export function ProjectsView({
 
   if (focused) {
     return (
-      <ProjectDashboardPanel
-        state={state}
-        setState={setState}
-        project={focused}
-        nowSec={nowSec}
-        onBack={() => onFocusProject(null)}
-        onEdit={() => setEditing(focused)}
-        editing={editing}
-        setEditing={setEditing}
-        pushToast={pushToast}
-      />
+      <>
+        <ProjectDashboardPanel
+          state={state}
+          setState={setState}
+          project={focused}
+          nowSec={nowSec}
+          onBack={() => onFocusProject(null)}
+          onEdit={() => setEditing(focused)}
+          editing={editing}
+          setEditing={setEditing}
+          pushToast={pushToast}
+        />
+        {shield}
+      </>
     )
   }
 
@@ -400,6 +406,7 @@ export function ProjectsView({
         </>
       )}
 
+      {shield}
       {editing && (
         <ProjectDialog
           state={state}

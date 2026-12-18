@@ -43,6 +43,35 @@ export const plannedStripes = {
 const TAP_SETTLE_MS = 400
 
 /**
+ * A DOUBLE TAP DOES NOT PRESS WHAT A SHEET LEAVES UNDER IT (time-log fixes, y1-r6-01).
+ *
+ * The first tap on Done or Start closes the sheet and the second lands on whatever sits
+ * at the same spot, often a row's round play button: a timer he never chose. For a moment
+ * after a sheet closes, a clear layer over the screen takes taps. Give it the sheet's
+ * `open`, or call `raise()` for something that goes away on a tap (the Undo bar), and draw
+ * `shield` once at the top of the page.
+ */
+const TAP_SHIELD_MS = 350
+
+export function useTapShield(open = false): { shield: ReactNode; raise: () => void } {
+  const [up, setUp] = useState(false)
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const raise = useCallback(() => {
+    clearTimeout(timer.current)
+    setUp(true)
+    timer.current = setTimeout(() => setUp(false), TAP_SHIELD_MS)
+  }, [])
+  const was = useRef(open)
+  // before the browser paints, or a second tap 60 ms after the first could still get through
+  useLayoutEffect(() => {
+    if (was.current && !open) raise()
+    was.current = open
+  }, [open, raise])
+  useEffect(() => () => clearTimeout(timer.current), [])
+  return { shield: up && !open ? <div aria-hidden data-testid="tap-shield" className="fixed inset-0 z-[9900]" /> : null, raise }
+}
+
+/**
  * `extra` is for a panel that lives outside the wrapper in the DOM — a
  * portalled popover. Without it, clicking inside your own panel counts as a
  * click outside and closes it.

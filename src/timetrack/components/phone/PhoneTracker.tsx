@@ -62,7 +62,7 @@ import { ImportOfferBanner } from "../ImportOfferBanner"
 import { ManageView, type ManageTab } from "../ManageView"
 import { MomentDialog, type MomentKind } from "../MomentPicker"
 import { ProjectPicker, TagPicker } from "../pickers"
-import { touchTarget } from "../primitives"
+import { touchTarget, useTapShield } from "../primitives"
 import { ProjectsView } from "../ProjectsView"
 import { ReportsView } from "../ReportsView"
 import { SettingsView, type SettingsTab } from "../SettingsView"
@@ -412,6 +412,9 @@ export function PhoneTracker({ lab }: { lab: PhoneLab }) {
     afterCheck: lab.afterCheck,
     onSwitched: () => setNextDraft(emptyDraft),
   })
+
+  // a second tap on Done or Start must not reach the row under the sheet that just closed (y1-r6-01)
+  const { shield: tapShield, raise: raiseTapShield } = useTapShield(target !== null || moment !== null)
 
   // --- the pieces -------------------------------------------------------------
 
@@ -765,6 +768,7 @@ export function PhoneTracker({ lab }: { lab: PhoneLab }) {
               className="h-11 px-3 font-semibold text-primary"
               onClick={() => {
                 const run = undo.run
+                raiseTapShield()
                 setUndo(null)
                 run()
               }}
@@ -793,6 +797,7 @@ export function PhoneTracker({ lab }: { lab: PhoneLab }) {
                     variant="ghost"
                     className="h-11 px-3 font-semibold text-primary"
                     onClick={() => {
+                      raiseTapShield()
                       newestToast.undo?.()
                       dismissToast(newestToast.id)
                     }}
@@ -943,6 +948,8 @@ export function PhoneTracker({ lab }: { lab: PhoneLab }) {
           }}
         />
       )}
+
+      {tapShield}
 
       {moment && (
         <MomentDialog
