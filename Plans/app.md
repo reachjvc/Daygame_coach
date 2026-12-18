@@ -1,11 +1,17 @@
 # The app: plan
 
-**Status (2026-12-18):** step 5b (delete my account) is built and passes its tests on the test database, not live:
-a "Delete my account" button in You (site and app alike), a public page `/delete-account` for the Play Store's link,
-a running subscription ends first, and a bare list of deleted account numbers so a restored backup is cleaned again.
-It waits on its pull request (branch `app-delete-account-pr`) and his own yes to add that list to the live
-database; then it ships. Earlier (2026-12-11): the core app, screen edges, the drift guards, the no-internet retry,
-the lock-screen timer (Android) and a signed release build. Next: his install (H4) and step 5.
+**Status (2026-12-18, evening):** steps 3, 5b and 7's Stop button are built; 5b and the Stop button are not live yet.
+- Step 5b (delete my account): a "Delete my account" button in You (site and app alike), a public page
+  `/delete-account` for the Play Store's link, a running subscription ends first, and a bare list of deleted account
+  numbers so a restored backup is cleaned again. Pull request #2 (branch `app-delete-account-pr`); its tests run on
+  GitHub. Ships only after his word on Q6 (below) and his yes to add that list to the live database.
+- Step 7's Stop button: branch `app-timer-stop`, shipping (GitHub's queue was long that evening).
+- Step 3 (drift guards): on main; only the emulator test waits in GitHub's queue (branch `app-emu-ci`).
+- Still to check on the emulator once the PC is free: delete a test account inside the app (test database); open
+  `/delete-account` signed out inside the app; one Stop tap on the final Stop button version.
+Also on main 2026-12-18: the iPhone shell, the home-screen widget, app lock, the store page drafts. Earlier
+(2026-12-11): the core app, screen edges, the no-internet retry, the lock-screen timer (Android), a signed release
+build. Next: his install (H4) and step 5.
 
 ## His ask (2026-12-11, chat)
 
@@ -97,9 +103,12 @@ Android first: his phone is Android, and the build tools are on his PC.
    status-bar plugin); cards and the "Craving now?" bar touch the gesture bar (keep `env(safe-area-inset-bottom)`);
    the no-internet screen never reloads by itself, though its text says it will (the `online` event did not fire in
    40 s; add a retry every few seconds in `mobile/www/offline.html`). Back button and login page work.
-3. **The drift guards** (Claude). `src/native/isApp.ts` (named in `capacitor.config.ts`, not written yet), the test that
-   lists every place that asks it, the app-build check in CI, the emulator test. Built early, so every later step is
-   guarded.
+3. **The drift guards** (Claude). Built, so every later step is guarded. The switch is `isApp()` in
+   `src/native/appMode.ts`, next to the rest of the switch (a separate `isApp.ts`, once planned, was not needed).
+   `tests/unit/native/appDifferences.test.ts` lists every place outside `src/native/` that asks it. App-build checks
+   on GitHub: `android-build.yml` and `ios-build.yml` (2026-12-18), on purpose never a required check, so a slow
+   phone build never blocks the site. The emulator test on GitHub (`app-emulator.yml`, branch `app-emu-ci`) was
+   shipping on 2026-12-18.
 4. **Core-only app** (Claude, after Q2 and Q4). Inside the app: Home and the tab bar show the core list; buy buttons
    hidden; the front page per Q5.
 5b. **Delete my account, inside the app** (Claude). Both stores refuse an app that lets people make an account
@@ -109,16 +118,18 @@ Android first: his phone is Android, and the build tools are on his PC.
    rows, plus a web page for the store link. Tested on the test database only; never run on a real account by Claude.
    Found 2026-12-11 (test-database schema): all 98 tables link back to the account with delete-together links
    (the life plan's through its plan), so removing the login removes every row; only error reports stay, without a
-   name. A test will prove it table by table. Built 2026-12-18 (status line above); Q6 and Q7 (backup copies) answered with his
-   "take all your recommendations".
+   name. The table-by-table proof: `tests/integration/db/userDataCascades.integration.test.ts` reads every table's
+   links from the database itself, so a new table is checked the day it is made. Built 2026-12-18 (status line
+   above). Q7 (backup copies) answered with his "take all your recommendations"; Q6 needs his word (below).
 5. **Before testers** (Claude). B1 (quit answers saved to the account) from the quit plan; Time Log batches 1-4 from
    `Plans/time-log-fixes.md`; the Time Log page stored for offline (today only the site's `public/sw.js` stores it).
 6. **Notifications when closed** (Claude, after his Firebase step H3). The phone's own notification service next to
    today's browser ones: `src/notifications/pushService.ts` sends to both; `push_devices` learns which kind each
    device is (tested on the test database first).
 7. **Timer on the lock screen, Android** (Claude). Built 2026-12-11: while a timer runs, a silent notification shows a
-   live clock (the phone counts it). Still open: a Stop button in it, and a timer stopped on another device while the
-   app is closed keeps counting there until the app is opened.
+   live clock (the phone counts it). Stop button built 2026-12-18 (branch `app-timer-stop`): it opens the app, which
+   stops the timer the same way the web notification's Stop does. Still open: a timer stopped on another device while
+   the app is closed keeps counting there until the app is opened (needs the phone's own notifications, step 6).
 8. **Native extras** (Claude; also Apple's rule 4.2 against "just a website"): app lock with fingerprint (off by
    default; the app holds addiction and sex-life data), home-screen widget (days since quitting), links from email
    open the app, a small buzz on key taps.
@@ -160,8 +171,11 @@ dashboard, you can make placeholders. q5, if they install, they have to make an 
 
 ## Open questions
 
-6. ~~Q6. Delete account while paying.~~ Answered 2026-12-18 ("Take all your recommendations"): deleting the account
-   ends the Stripe subscription that same moment, no refund, and the screen says so before the last tap. Built.
+6. **Q6. Delete account while paying: needs his word.** The built code follows the recommendation: deleting the
+   account ends the Stripe subscription that same moment, no refund, and the screen says so before the last tap. One
+   session read his "Take all your recommendations" (2026-12-18, 18:52) as a yes to this; his message to a later
+   session the same evening says Q6 stays open. Step 5b ships only after he says which. Other choice: refund the
+   unused days. Cost if wrong: a deleted user keeps being charged (complaints, chargebacks), or loses days he paid for.
 
 ## Risks
 
