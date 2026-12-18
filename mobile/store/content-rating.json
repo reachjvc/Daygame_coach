@@ -1,0 +1,86 @@
+{
+  "about": "Answers for Google Play's content rating questionnaire (IARC, Play Console > App content) and the target audience form. Google only shows the exact questions inside Play Console, so the questions below are the topics the questionnaire covers as I know them, not a copy of its words. Check each against the real form when he fills it in.",
+  "targetAudience": {
+    "ageGroup": "18 and over only",
+    "restrictMinorAccess": "Tick it (Google then hides the app from people it knows are under 18)",
+    "why": [
+      "The app deals with addiction, porn, gambling and alcohol, and keeps answers about them. That is not for children.",
+      "The porn tool inside is marked 18+. The sign-up page has no \"18 or older\" line yet, though the data-protection note says it has one: add one short line there before the store opens.",
+      "Any age group that includes children pulls in Google's Families policy (more rules, more checks, ads limits). Adults only keeps the app out of it.",
+      "Google also rejects an app whose store page looks aimed at children. Ours is dark, plain and adult."
+    ],
+    "sure": true
+  },
+  "category": {
+    "answer": "Utility, productivity, communication or other",
+    "why": "The tools are self-help utilities. \"Reference, news or educational\" would also fit; the rating comes out the same because the answers below decide it.",
+    "sure": false
+  },
+  "rows": [
+    {
+      "topic": "Violence",
+      "answer": "No",
+      "why": "No violence is shown or described. (The quit tools have a small cartoon knight with a sword in their top picture; it fights nothing.)",
+      "sure": true
+    },
+    {
+      "topic": "Sexual content and nudity",
+      "answer": "No sexual content or nudity. Mild, non-graphic mentions in text only.",
+      "why": "The porn tool talks about porn use as an addiction and mentions masturbation and sex life in plain, non-graphic text. No pictures. Marked 18+ inside the tool. If the form asks about references to sexual content, answer Yes, mild and educational.",
+      "sure": false,
+      "unsureWhy": "How IARC scores a mention in text is theirs to say. Answer honestly; the 18+ audience setting covers it."
+    },
+    {
+      "topic": "Language",
+      "answer": "No profanity",
+      "why": "I searched the tool text for swear words and found none.",
+      "sure": false,
+      "unsureWhy": "The search covered the quit tool and its text file only, not every page."
+    },
+    {
+      "topic": "Controlled substances (alcohol, tobacco, drugs)",
+      "answer": "Yes, references only. The app talks about nicotine, alcohol and weed in order to help people quit. It never shows or encourages use.",
+      "why": "This is the honest answer and the one most likely to raise the rating a step. Do not answer No: Google can remove an app that misstates it.",
+      "sure": true
+    },
+    {
+      "topic": "Gambling",
+      "answer": "No simulated gambling or real-money gambling",
+      "why": "There is a quit-gambling topic but no gambling game or bets anywhere.",
+      "sure": true
+    },
+    {
+      "topic": "Fear, horror",
+      "answer": "No",
+      "why": "None.",
+      "sure": true
+    },
+    {
+      "topic": "Users interacting or sharing content with each other",
+      "answer": "No",
+      "why": "No chat, no feed, no profiles other people can see. Answers are private to the account.",
+      "sure": true
+    },
+    {
+      "topic": "Shares the user's location with others",
+      "answer": "No",
+      "why": "No location is read.",
+      "sure": true
+    },
+    {
+      "topic": "Digital purchases",
+      "answer": "No",
+      "why": "Nothing is sold inside the app (his answer, 11 Dec). Buy buttons are hidden in it.",
+      "sure": true
+    },
+    {
+      "topic": "Unrestricted internet access",
+      "answer": "No",
+      "why": "The app opens our own site. Links to outside sources open in the phone's browser, not inside the app.",
+      "sure": false,
+      "unsureWhy": "I did not test every outside link on the emulator."
+    }
+  ],
+  "expected": "Probably a mid rating (something like PEGI 12 to 16 or ESRB Teen) because of the substance references; the audience setting stays 18+. I cannot predict the exact label: each country's authority sets its own.",
+  "note": "Google may change the rating after review. If it does, re-answer and resubmit."
+}

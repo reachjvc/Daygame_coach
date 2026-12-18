@@ -98,6 +98,8 @@ coverage/
 # Drawn by mobile/make-icons.mjs from the brand mark.
 !mobile/assets/*.png
 !mobile/android/app/src/main/res/**/*.png
+# The Google Play store pictures are saved here so the listing can be rebuilt (Plans/app.md, step 9).
+!mobile/store/images/*.png
 
 # Database backups — real data, never committed
 backups/

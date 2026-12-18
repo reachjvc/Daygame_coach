@@ -1,0 +1,260 @@
+{
+  "about": "Answers for Google Play's Data safety form (Play Console, App content), drafted from the code on 2026-12-18. Google's questions and options were read from its help pages the same day. Rows with sure=false are the ones to look at first.",
+  "privacyPolicyUrl": "https://10kdaysclub.com/privacy",
+  "deleteAccountUrl": "https://10kdaysclub.com/delete-account",
+  "top": [
+    {
+      "id": "collects",
+      "question": "Does your app collect or share any of the required user data types?",
+      "answer": "Yes",
+      "why": "The app is the live site in a phone shell. Signing up and every tool save things on our server.",
+      "sure": true
+    },
+    {
+      "id": "encrypted",
+      "question": "Is all of the user data collected by your app encrypted in transit?",
+      "answer": "Yes",
+      "why": "The store build opens https://10kdaysclub.com only. An automatic test in the repo fails if the build ever points at a plain http address.",
+      "sure": true
+    },
+    {
+      "id": "deletion",
+      "question": "Do you provide a way for users to request that their data is deleted?",
+      "answer": "Yes. In the app: You, then Profile, then Delete my account (type DELETE). On the web, for people without the app: https://10kdaysclub.com/delete-account",
+      "why": "Built and reviewed, not live yet. Google checks the web page: it must work without errors, name the app as the store lists it, and let a person delete without the app. Ours asks them to log in on the website first, which Google allows. Do not submit this answer until that page is live.",
+      "sure": false,
+      "unsureWhy": "The answer is only true once the delete-account page is live."
+    },
+    {
+      "id": "policy",
+      "question": "Privacy policy link (separate field in Play Console)",
+      "answer": "https://10kdaysclub.com/privacy",
+      "why": "Exists and opens in the app without a login. It still carries the line \"Draft, 2026-11-18. Not legal advice\" and says \"there is no delete button yet\". Both must go before submitting. It must also say what we keep for security reasons (crash reports; backups for a short time).",
+      "sure": false,
+      "unsureWhy": "The privacy page wording is yours to settle; the delete-account work already changes its delete lines."
+    }
+  ],
+  "types": [
+    {
+      "group": "Personal info",
+      "items": [
+        {
+          "type": "Name",
+          "collected": "Yes",
+          "shared": "No",
+          "required": "Required (sign-up asks for it)",
+          "purposes": "App functionality, Account management",
+          "why": "The sign-up form has a Full Name field.",
+          "sure": true
+        },
+        {
+          "type": "Email address",
+          "collected": "Yes",
+          "shared": "No",
+          "required": "Required",
+          "purposes": "App functionality, Account management",
+          "why": "Login, confirm-your-email and reset-password mails.",
+          "sure": false,
+          "unsureWhy": "If he later sends welcome or product emails, add Developer communications."
+        },
+        {
+          "type": "User IDs",
+          "collected": "Yes",
+          "shared": "No",
+          "required": "Required",
+          "purposes": "App functionality, Account management",
+          "why": "Account id and password (the password is handled by our login provider). Google has no separate box for passwords; this is the closest.",
+          "sure": false,
+          "unsureWhy": "Where passwords belong is my reading of the form."
+        },
+        {
+          "type": "Other info",
+          "collected": "Yes",
+          "shared": "No",
+          "required": "Required",
+          "purposes": "App functionality",
+          "why": "The time zone of the browser is saved with the profile.",
+          "sure": false,
+          "unsureWhy": "A time zone may not need a box at all. Declaring it is the safe side."
+        },
+        {
+          "type": "Address, Phone number, Race and ethnicity, Political or religious beliefs, Sexual orientation",
+          "collected": "No",
+          "shared": "No",
+          "required": "-",
+          "purposes": "-",
+          "why": "Nothing asks for these.",
+          "sure": true
+        }
+      ]
+    },
+    {
+      "group": "Financial info",
+      "items": [
+        {
+          "type": "User payment info, Purchase history, Credit score, Other financial info",
+          "collected": "No",
+          "shared": "No",
+          "required": "-",
+          "purposes": "-",
+          "why": "Nothing is sold in the app (his answer, 11 Dec); the buy buttons are hidden in it. Card payments on the website go to Stripe, outside the app.",
+          "sure": false,
+          "unsureWhy": "Someone who paid on the website and then logs in to the app has purchase records on the same account, but the app never reads or shows them. I answered No."
+        }
+      ]
+    },
+    {
+      "group": "Health and fitness",
+      "items": [
+        {
+          "type": "Health info",
+          "collected": "Yes",
+          "shared": "No",
+          "required": "Optional (the person chooses what to answer)",
+          "purposes": "App functionality, Personalization",
+          "why": "Tools for quitting saves what he wants to quit, how often he uses, reasons, past attempts, belief ratings, check-ins and slips. That is addiction data, and for the porn tool also sex-life data. Google has no box for sex life, so it is declared here.",
+          "sure": false,
+          "unsureWhy": "Is Personalization right? The tools show his own answers back to him, so I ticked it."
+        },
+        {
+          "type": "Fitness info",
+          "collected": "No",
+          "shared": "No",
+          "required": "-",
+          "purposes": "-",
+          "why": "Workouts and training exist on the website only; the app's Home does not offer them.",
+          "sure": false,
+          "unsureWhy": "Change to Yes the day the Training tool joins the app."
+        }
+      ]
+    },
+    {
+      "group": "Messages, photos, audio, files, contacts, location, web browsing",
+      "items": [
+        {
+          "type": "Emails, SMS or MMS, Other in-app messages, Photos, Videos, Voice or sound recordings, Music files, Other audio files, Files and docs, Contacts, Approximate location, Precise location, Web browsing history",
+          "collected": "No",
+          "shared": "No",
+          "required": "-",
+          "purposes": "-",
+          "why": "The app asks for two permissions only: internet and notifications. Nothing reads photos, files, contacts or location.",
+          "sure": false,
+          "unsureWhy": "Our host keeps ordinary request logs with IP addresses. Google counts an IP address as location only if we use it to work out where someone is. We do not."
+        }
+      ]
+    },
+    {
+      "group": "Calendar",
+      "items": [
+        {
+          "type": "Calendar events",
+          "collected": "Yes, only if the person connects a calendar in the Time Log (Settings, Integrations)",
+          "shared": "No",
+          "required": "Optional",
+          "purposes": "App functionality",
+          "why": "The Time Log can read a calendar address the person pastes in and shows it next to his time entries.",
+          "sure": false,
+          "unsureWhy": "Optional feature, so one could answer No. Yes is the safer side."
+        }
+      ]
+    },
+    {
+      "group": "App activity",
+      "items": [
+        {
+          "type": "App interactions",
+          "collected": "Yes",
+          "shared": "No",
+          "required": "Required (cannot be turned off)",
+          "purposes": "Analytics",
+          "why": "When a tool is opened or a step finished, the site counts it: which addiction, which tool, which step. No answers. Our own count; no analytics company.",
+          "sure": false,
+          "unsureWhy": "I could not confirm from the code whether these counts are tied to the account."
+        },
+        {
+          "type": "Other user-generated content",
+          "collected": "Yes",
+          "shared": "No",
+          "required": "Optional",
+          "purposes": "App functionality",
+          "why": "What he types: Time Log entries and project names, notes, and his own words in the quit tools.",
+          "sure": true
+        },
+        {
+          "type": "In-app search history, Installed apps, Other actions",
+          "collected": "No",
+          "shared": "No",
+          "required": "-",
+          "purposes": "-",
+          "why": "Not collected.",
+          "sure": true
+        }
+      ]
+    },
+    {
+      "group": "App info and performance",
+      "items": [
+        {
+          "type": "Crash logs",
+          "collected": "Yes",
+          "shared": "No",
+          "required": "Required",
+          "purposes": "App functionality, Analytics",
+          "why": "When the site crashes it sends a short error report: page address, build number, account id if signed in. Typed text and emails are scrubbed first.",
+          "sure": false,
+          "unsureWhy": "Google files crash reports under Analytics or App functionality; both ticked."
+        },
+        {
+          "type": "Diagnostics, Other app performance data",
+          "collected": "No",
+          "shared": "No",
+          "required": "-",
+          "purposes": "-",
+          "why": "Not collected.",
+          "sure": true
+        }
+      ]
+    },
+    {
+      "group": "Device or other IDs",
+      "items": [
+        {
+          "type": "Device or other IDs",
+          "collected": "Yes, only if the person turns on notifications",
+          "shared": "No",
+          "required": "Optional",
+          "purposes": "App functionality",
+          "why": "A notification address for the phone is saved with the account so reminders can arrive when the app is closed. The phone-notification part is another session's work ; keep this row only if it ships in the first store build.",
+          "sure": false,
+          "unsureWhy": "Depends on the notification work. If it ships, Google's own notification service (Firebase) also has its own disclosure; check Google's Firebase page against this row then."
+        }
+      ]
+    }
+  ],
+  "sharing": {
+    "answer": "Nothing is shared with third parties.",
+    "why": "Supabase (database and login) and Vercel (hosting) only handle the data for us, on our instructions. Google's rules say that is not \"sharing\". Stripe sees payments made on the website only, never in the app. The AI features (paying members, Dating part) are not in the app. We never sell data, show no ads and run no analytics scripts (the privacy page says so).",
+    "sure": false,
+    "unsureWhy": "This is the standard reading of Google's definition. If the AI features ever join the app, the text people type goes to an AI company and this answer changes."
+  },
+  "extras": [
+    {
+      "question": "Committed to follow the Play Families Policy?",
+      "answer": "No",
+      "why": "The app is for adults only."
+    },
+    {
+      "question": "Independent security review badge?",
+      "answer": "No",
+      "why": "Optional and paid for by us. Not now."
+    }
+  ],
+  "otherForms": [
+    "Ads: No ads.",
+    "App access: the app needs a login, so Google's reviewers need a test account (email and password) typed into App access. Only he decides which account; I will not create one.",
+    "Health apps declaration: declare Mental and behavioral health (Google lists addiction recovery programs there). Not a medical device.",
+    "Advertising ID: the app does not use it.",
+    "Target audience: 18 and over only (see the content rating section).",
+    "News app: No. Government app: No. Financial features: none."
+  ]
+}
