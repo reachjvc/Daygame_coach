@@ -12,9 +12,12 @@ import type { ComponentProps } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { cleanup, render, screen } from "@testing-library/react"
 
-vi.mock("next/link", () => ({
-  default: ({ href, ...rest }: ComponentProps<"a"> & { href: string }) => <a href={href} data-next-link="" {...rest} />,
-}))
+vi.mock("next/link", async () => {
+  const { createElement } = await import("react")
+  return {
+    default: ({ href, ...rest }: ComponentProps<"a"> & { href: string }) => createElement("a", { href, "data-next-link": "", ...rest }),
+  }
+})
 
 import { SiteLink } from "@/components/SiteLink"
 import { STATIC_PAGES } from "@/src/shared/staticPages.mjs"
