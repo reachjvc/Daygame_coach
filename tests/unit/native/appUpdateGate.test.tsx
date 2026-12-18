@@ -16,7 +16,7 @@ function asApp(inApp: boolean) {
   vi.spyOn(navigator, "userAgent", "get").mockReturnValue(`Mozilla/5.0 Test${inApp ? ` ${APP_UA_MARK}` : ""}`)
 }
 function appBuild(getInfo: () => Promise<{ build?: string | number }>) {
-  ;(window as unknown as { Capacitor: unknown }).Capacitor = { Plugins: { App: { getInfo } } }
+  ;(window as unknown as { Capacitor: unknown }).Capacitor = { isPluginAvailable: (n: string) => n === "App", Plugins: { App: { getInfo } } }
 }
 async function settle() {
   await act(async () => {
@@ -76,7 +76,7 @@ describe("Please update", () => {
 
   it("never shows in an app that has no App part", async () => {
     asApp(true)
-    ;(window as unknown as { Capacitor: unknown }).Capacitor = { Plugins: {} }
+    ;(window as unknown as { Capacitor: unknown }).Capacitor = { isPluginAvailable: () => false, Plugins: {} }
     render(<AppUpdateGate />)
     await settle()
     expect(screen.queryByText("Please update")).toBeNull()

@@ -10,6 +10,9 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+// AppTimerNotice refreshes the page after a Stop from the lock screen, so it needs a router.
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }))
 import { act, cleanup, render } from "@testing-library/react"
 import { AppTimerNotice } from "@/src/native/AppTimerNotice"
 import { APP_UA_MARK } from "@/src/native/appMode"

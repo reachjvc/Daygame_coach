@@ -2,12 +2,11 @@
 
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { isApp } from "./appMode"
 import { PLAY_STORE_URL, isBelowMinimum } from "./appVersion"
+import { nativePart } from "./nativePart"
 
 /** What the app's own "App" part answers (Capacitor's @capacitor/app, already inside every build). */
 type AppInfoPlugin = { getInfo(): Promise<{ build?: string | number }> }
-type CapacitorGlobal = { Plugins?: { App?: AppInfoPlugin } }
 
 /**
  * "PLEASE UPDATE" FOR AN APP TOO OLD FOR THE SITE (Plans/app.md, drift rule 5).
@@ -20,8 +19,8 @@ type CapacitorGlobal = { Plugins?: { App?: AppInfoPlugin } }
 export function AppUpdateGate() {
   const [tooOld, setTooOld] = useState(false)
   useEffect(() => {
-    if (!isApp()) return
-    const app = (window as unknown as { Capacitor?: CapacitorGlobal }).Capacitor?.Plugins?.App
+    // The one door to the app's parts: nothing on the website, nothing in an app without "App".
+    const app = nativePart<AppInfoPlugin>("App")
     if (!app?.getInfo) return
     app
       .getInfo()
