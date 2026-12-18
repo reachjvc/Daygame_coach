@@ -1277,6 +1277,26 @@ function DataPanel({
    * destructive, has asked twice since the day it was written.
    */
   const [pendingRestore, setPendingRestore] = useState<{ next: TimetrackState; fileName: string } | null>(null)
+  // a CSV file that is already (partly) in the Time Log waits here for his answer
+  const [pendingCsv, setPendingCsv] = useState<{ text: string; fileName: string; alreadyThere: number; total: number; since: string | null } | null>(null)
+
+  const runCsvImport = (text: string, skipExisting = false) => {
+    const result = importEntriesCsv(state, text, new Date().toISOString(), { skipExisting })
+    setState(layOnto(state, result.state))
+    const said = [
+      `Imported ${plural(result.imported, "time entry", "time entries")}`,
+      result.zeroLength > 0 ? `${result.zeroLength} of them ${result.zeroLength === 1 ? "has" : "have"} a length of 0 seconds and will not show in Reports` : "",
+    ].filter(Boolean)
+    pushToast(
+      result.skipped.length === 0
+        ? said.join(", ")
+        : `${said.join(", ")}, skipped ${result.skipped.length}: ${result.skipped
+            .slice(0, 3)
+            .map((s) => `line ${s.line} (${s.reason})`)
+            .join("; ")}`,
+      result.skipped.length > 0 ? "error" : "info",
+    )
+  }
 
   return (
     <div className="space-y-4">
@@ -1461,22 +1481,57 @@ function DataPanel({
               pushToast(`Could not read ${file.name}: ${error instanceof Error ? error.message : "the file could not be opened"}`, "error")
               return
             }
-            const result = importEntriesCsv(state, text, new Date().toISOString())
-            setState(layOnto(state, result.state))
-            pushToast(
-              result.skipped.length === 0
-                ? `Imported ${plural(result.imported, "time entry", "time entries")}`
-                : `Imported ${plural(result.imported, "time entry", "time entries")}, skipped ${result.skipped.length}: ${result.skipped
-                    .slice(0, 3)
-                    .map((s) => `line ${s.line} (${s.reason})`)
-                    .join("; ")}`,
-              result.skipped.length > 0 ? "error" : "info",
-            )
+            const preview = importEntriesCsv(state, text, new Date().toISOString())
+            if (preview.alreadyThere > 0) {
+              // rows that match entries already in the account: ask, never skip silently (twin rows are real)
+              setPendingCsv({ text, fileName: file.name, alreadyThere: preview.alreadyThere, total: preview.imported, since: preview.alreadyThereSince })
+              return
+            }
+            runCsvImport(text)
           }}
         />
         <Button size="sm" variant="outline" onClick={() => csvInput.current?.click()}>
           <IconImport className="size-4" /> Choose CSV file
         </Button>
+        {pendingCsv && (
+          <div className="mt-3 space-y-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm" data-testid="tt-csv-already-there">
+            <p className="font-medium">
+              {pendingCsv.alreadyThere === pendingCsv.total ? "This file is already in your Time Log" : `${pendingCsv.alreadyThere} of ${pendingCsv.total} rows are already in your Time Log`}
+              {pendingCsv.since ? `: it was imported on ${new Date(pendingCsv.since).toLocaleDateString()}.` : "."}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Importing them again counts those hours twice. Two identical rows in one file are kept, as they may be real.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {pendingCsv.alreadyThere < pendingCsv.total && (
+              <Button
+                size="sm"
+                onClick={() => {
+                  const { text } = pendingCsv
+                  setPendingCsv(null)
+                  runCsvImport(text, true)
+                }}
+              >
+                Import only the {pendingCsv.total - pendingCsv.alreadyThere} new ones
+              </Button>
+              )}
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  const { text } = pendingCsv
+                  setPendingCsv(null)
+                  runCsvImport(text)
+                }}
+              >
+                Import all again
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setPendingCsv(null)}>
+                Cancel
+              </Button>
+            </div>
+          </div>
+        )}
       </SectionCard>
 
       <SectionCard

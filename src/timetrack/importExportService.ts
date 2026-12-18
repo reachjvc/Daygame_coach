@@ -95,7 +95,28 @@ export function restoreIntoWorkspace(backup: TimetrackState, workspaceId: Id): T
   }
 }
 
-export function parseCsvRows(text: string): string[][] {
+/**
+ * THE COLUMN SEPARATOR IS WHATEVER THE HEADER LINE USES.
+ *
+ * Excel in many countries saves a CSV with ";" between columns, and a file saved from a
+ * spreadsheet may carry tabs. Read with "," the whole line was one cell, and the import
+ * blamed the start time ("Missing or unreadable start") for a problem with the file.
+ * The first line decides: the separator that appears most often outside quotes, "," on a tie.
+ */
+export function detectDelimiter(text: string): string {
+  const firstLine = text.replace(/^\uFEFF/, "").split(/\r?\n/, 1)[0] ?? ""
+  const counts: Record<string, number> = { ",": 0, ";": 0, "\t": 0 }
+  let inQuotes = false
+  for (const char of firstLine) {
+    if (char === '"') inQuotes = !inQuotes
+    else if (!inQuotes && char in counts) counts[char]++
+  }
+  if (counts[";"] > counts[","] && counts[";"] >= counts["\t"]) return ";"
+  if (counts["\t"] > counts[","]) return "\t"
+  return ","
+}
+
+export function parseCsvRows(text: string, delimiter = ","): string[][] {
   const rows: string[][] = []
   let row: string[] = []
   let field = ""
@@ -118,7 +139,7 @@ export function parseCsvRows(text: string): string[][] {
     }
     if (char === '"') {
       inQuotes = true
-    } else if (char === ",") {
+    } else if (char === delimiter) {
       row.push(field)
       field = ""
     } else if (char === "\n" || char === "\r") {
@@ -140,6 +161,27 @@ export interface CsvImportResult {
   state: TimetrackState
   imported: number
   skipped: { line: number; reason: string }[]
+  /** rows saved with a length of 0 seconds (Reports never shows them) */
+  zeroLength: number
+  /** rows whose start, stop and description match an entry that was in the account BEFORE this import */
+  alreadyThere: number
+  /** when the newest of those entries was last written: "this file was imported on <date>" */
+  alreadyThereSince: IsoDateTime | null
+}
+
+/**
+ * A clock cell with seconds ("09:14:37", "09:14:37 PM") gives its seconds back.
+ * `parseTimeInput` reads hours and minutes only, so a Toggl file, which carries seconds in
+ * both time columns, lost them: 09:14:37-09:15:12 became 09:14:00-09:15:00 and a 20-second
+ * entry became 0 (Time Log fixes, v4-r3-03).
+ */
+function withSeconds(iso: IsoDateTime | null, clockText: string): IsoDateTime | null {
+  if (!iso) return iso
+  const match = /^\s*\d{1,2}:\d{2}:(\d{2})(?:[.,]\d+)?\s*(?:[ap]\.?m\.?)?\s*$/i.exec(clockText)
+  if (!match) return iso
+  const seconds = Number(match[1])
+  if (seconds > 59) return iso
+  return new Date(new Date(iso).getTime() + seconds * 1000).toISOString()
 }
 
 function headerIndex(header: string[], ...names: string[]): number {
@@ -158,9 +200,12 @@ export function importEntriesCsv(
   state: TimetrackState,
   text: string,
   nowIso: IsoDateTime,
+  options: { skipExisting?: boolean } = {},
 ): CsvImportResult {
-  const rows = parseCsvRows(text)
-  if (rows.length < 2) return { state, imported: 0, skipped: [{ line: 1, reason: "No data rows found" }] }
+  const rows = parseCsvRows(text, detectDelimiter(text))
+  if (rows.length < 2) {
+    return { state, imported: 0, skipped: [{ line: 1, reason: "No data rows found" }], zeroLength: 0, alreadyThere: 0, alreadyThereSince: null }
+  }
 
   const header = rows[0]
   const idx = {
@@ -181,7 +226,12 @@ export function importEntriesCsv(
 
   let next = state
   let imported = 0
+  let zeroLength = 0
+  let alreadyThere = 0
+  let alreadyThereSince: IsoDateTime | null = null
   const skipped: { line: number; reason: string }[] = []
+  // only what was in the account before this file: two identical rows INSIDE one file are real twins
+  const before = state.entries.filter((e) => !e.serverDeletedAt && e.stop)
 
   for (let r = 1; r < rows.length; r++) {
     const row = rows[r]
@@ -210,7 +260,7 @@ export function importEntriesCsv(
        * Every other date in this slice is a local wall-clock day, including
        * `parseTimeInput` on the line above. `startOfDayIso` is the same rule.
        */
-      if (day) startIso = cell(idx.startTime) ? parseTimeInput(cell(idx.startTime), day) : startOfDayIso(day)
+      if (day) startIso = cell(idx.startTime) ? withSeconds(parseTimeInput(cell(idx.startTime), day), cell(idx.startTime)) : startOfDayIso(day)
     }
     if (!startIso) {
       skipped.push({ line: r + 1, reason: "Missing or unreadable start" })
@@ -223,7 +273,7 @@ export function importEntriesCsv(
     }
     if (!stopIso && cell(idx.endDate)) {
       const day = normalizeDate(cell(idx.endDate))
-      if (day) stopIso = cell(idx.endTime) ? parseTimeInput(cell(idx.endTime), day) : null
+      if (day) stopIso = cell(idx.endTime) ? withSeconds(parseTimeInput(cell(idx.endTime), day), cell(idx.endTime)) : null
     }
     if (!stopIso && cell(idx.duration)) {
       const seconds = parseDurationInput(cell(idx.duration))
@@ -252,6 +302,16 @@ export function importEntriesCsv(
     if (!stopIso) {
       skipped.push({ line: r + 1, reason: "Missing duration and end time" })
       continue
+    }
+
+    const description = cell(idx.description)
+    const twin = before.find(
+      (e) => e.description.trim() === description && epochSeconds(e.start) === epochSeconds(startIso!) && epochSeconds(e.stop!) === epochSeconds(stopIso!),
+    )
+    if (twin) {
+      alreadyThere++
+      if (!alreadyThereSince || twin.at > alreadyThereSince) alreadyThereSince = twin.at
+      if (options.skipExisting) continue
     }
 
     // Resolve/create client → project → task → tags
@@ -342,9 +402,10 @@ export function importEntriesCsv(
     }
     next = result.state
     imported++
+    if (epochSeconds(stopIso) <= epochSeconds(startIso)) zeroLength++
   }
 
-  return { state: next, imported, skipped }
+  return { state: next, imported, skipped, zeroLength, alreadyThere, alreadyThereSince }
 }
 
 /** Accept YYYY-MM-DD, DD.MM.YYYY, DD/MM/YYYY and MM/DD/YYYY (unambiguous cases) */
