@@ -1,10 +1,16 @@
 # The app: plan
 
-**Status (2026-12-11, late):** his answers to Q1-Q5 came the same evening (section "His answers" below) and are
-built: the app holds the quit tools, the 12 lies test ("beliefs"), the Time Log and Home; an account comes first.
-Earlier that day: screen edges (step 2); the switch and its guards (step 3, except the CI build check and the
-emulator test); the no-internet retry; the lock-screen timer (step 7, Android; no Stop button yet); a signed release
-build. Next: account deletion (step 5b, both stores demand it), then his install (H4) and step 5.
+**Status (2026-12-18, evening):** his word that day: "Take all your recommendations, as i am not reading it on an
+ongoing basis." Built that day (one combined ship, branch `app-train`): the iPhone app (simulator, built on GitHub's
+Mac machines), the home-screen day widget (Android and iPhone), the app lock (Android), the Stop button in the
+lock-screen timer (Android) and the iPhone lock-screen timer, email links that open the app, download buttons that
+save to the phone, "Please update", a small buzz, the Time Log with no internet, three GitHub checks (Android build,
+iPhone build, the real app on an emulator), Time Log fix batches 1-4, safety fixes (no cloud backup of app data, the
+site can't be framed), the privacy page's app section, store drafts in `mobile/store/`.
+Waiting: delete account (step 5b; PR #2, owned by the "Delete account" session; needs his own yes to its live
+database change); notifications when closed (step 6; branch `app-push`, waits for his Firebase step H3).
+His steps, in order, on one page: https://claude.ai/artifact/THXNGaHrimV1htzVcJYQXU (D-U-N-S first: up to 30 days).
+Store review page: https://claude.ai/artifact/BKKZPpsuGmngeJAS2cnRxQ.
 
 ## His ask (2026-12-11, chat)
 
@@ -35,18 +41,27 @@ feels slow.
    (`src/native/appMode.ts`), and parts marked `WEB_ONLY` or `APP_ONLY` hide by CSS. No flicker, same page on the
    server. `tests/unit/native/appDifferences.test.ts` counts every use against `src/native/appDifferences.ts`; an
    unlisted one fails. `tests/e2e/app-mode.spec.ts` checks in a browser that the switch hides what it should.
-4. **Tests run both.** The core pages are already tested at phone width on every ship. Added: a check that the app
-   still builds, and a test on the emulator that the app opens, logs in (test account, test database) and shows the
-   core pages.
+4. **Tests run both.** The core pages are already tested at phone width on every ship. Built 2026-12-18, never
+   required for a ship: `android-build.yml`, `ios-build.yml` (also Swift tests of the widget), and `app-emulator.yml`
+   (the real app on an emulator against the CI's test database: sign-up, log in, Home's core tiles, /quit, Time Log,
+   no-internet screen; nightly and on app changes; `tests/app-emulator/`). Their rules: `appBuildWorkflows.test.ts`.
+   The iPhone runs are free only while the repo is public. If Home's core list changes, update `app.spec.ts` with it.
 5. **Old apps on people's phones.** The site changes daily, but the app part on a phone changes only when the user
    updates from the store. So the site asks the app "can you do X?" before using a phone feature, never "are you
-   version 3?". If an app ever gets too old, it shows "Please update" instead of breaking.
+   version 3?". If an app ever gets too old, it shows "Please update" instead of breaking: `MIN_APP_BUILD` in
+   `src/native/appVersion.ts` (now 2 = today's build). Raise it only when the site really breaks for older apps, and
+   only after the newer app is live in the store.
 
 | App-only part | Where | Why a website can't |
 |---|---|---|
 | No-internet screen, retries every 4 s | `mobile/www/offline.html` | the site can't load without internet |
 | Screen edges: page between the clock and the gesture bar, light icons | `MainActivity.java` | a page can't paint the phone's bars |
-| Running timer on the lock screen (live clock, silent; name hidden on a locked phone) | `TimerNoticePlugin.java`, fed by `src/native/AppTimerNotice.tsx` | a page can't post a notification that counts by itself |
+| Running timer on the lock screen (live clock, silent; name hidden on a locked phone), Stop button (opens the app, stamped with the tap time, dropped after 5 min) | `TimerNoticePlugin.java`, fed by `src/native/AppTimerNotice.tsx` and `stopFromNotice.ts`; iPhone: Live Activity in `mobile/ios/App/QuitWidget/` | a page can't post a notification that counts by itself |
+| Home-screen widget "DAY n" (no addiction name; tap opens /quit; counts offline) | `QuitWidgetPlugin.java`, `QuitWidgetProvider.java`; iPhone: WidgetKit in `mobile/ios/App/QuitWidget/`; fed by `public/app-widget.js` (reads `start` in the quit page's `qf4` answers; rebuilds of `public/quit-tool.html` must keep its script tag) | a page can't draw on the home screen |
+| App lock, off by default (phone's own unlock; on open and after 60 s away; native cover; recent-apps picture hidden; setting on the phone only) | `AppLockPlugin.java`, switch `src/settings/components/AppLockRow.tsx` | a page can't ask for the phone's unlock or hide itself before it loads |
+| Email links open the app (`https://10kdaysclub.com/auth/confirm` only) | `public/.well-known/assetlinks.json`, `AppLink.java`, manifest | Android hands a link to an app only if the site vouches for it |
+| Download buttons save to Downloads | `FileSavePlugin.java`, `src/native/AppDownloads.tsx` | the app's web view has no downloads |
+| "Please update" wall, small buzz on Time Log start/stop | `src/native/AppUpdateGate.tsx`, `BuzzPlugin.java`, `src/native/buzz.ts` | a page can't read the app's build or the phone's touch feedback |
 | Site parts shown in only one of the two | `src/native/appDifferences.ts` (its own list, test-checked) | store rules (no selling) and the core-first app |
 | Account first: signed out, only sign-up, log in and privacy open | `src/native/appGate.ts`, applied in `proxy.ts` | his Q5 |
 
@@ -64,16 +79,20 @@ Found by reading the code on 2026-12-11; each has its fix in the steps.
   for digital things in an app unless their own payment (and their cut) is used. Fix: inside the app, buy buttons are
   hidden (Q2). The quit tools' coaching offer is not live yet; Apple allows outside payment for live 1:1 sessions
   (rule 3.1.3(d)), not for coaching by messages.
-- **Quit answers live in the browser only.** The app has its own memory, apart from the phone's browser, so a user who
-  moves from site to app loses his quit date and answers. iPhones may also wipe that memory when the phone is full.
-  Fix: B1 in `Plans/quit-finish.md` (his yes, 4 Dec), built before any tester gets the app.
+- **Quit answers.** Since 2026-12-17 the live quit page saves every answer to the database (`quit_answers`), so a
+  user who moves from site to app keeps them (B1 in `Plans/quit-finish.md`).
 - **Notifications.** Today's browser notifications don't arrive inside an app. Until step 6, app users get no
   reminders, and the Time Log's reminder says "only while the app is open".
-- **Time Log.** The 2 Dec phone test found 119 real bugs (`Plans/time-log-fixes.md`). Batches 1-4 (wrong numbers,
-  Pomodoro, taps, loading) go before testers; that plan waits for his Q1-Q6.
+- **Time Log.** The 2 Dec phone test found 119 real bugs (`Plans/time-log-fixes.md`). Batches 1-4 built 2026-12-18
+  (his Q1, Q2, Q4-Q6 = Claude's recommendations; Q3 untouched).
 - **Top bar.** Pages draw under the phone's clock and battery. Fixed in the site (step 2).
-- **Email links** (confirm sign-up, reset password) open the phone's browser, not the app. The user then logs in to the
-  app by hand. Fixed by step 8 (app links).
+- **Email links.** Sign-up and reset use a one-time code that only works in the browser that asked for it (PKCE). A
+  sign-up started in the app and confirmed in the phone's browser fails, and the error wrongly says "expired" (the
+  website has the same problem across two browsers). Fix: the email links point at the site (`token_hash`, built on
+  the quit-save-consent branch, with its sign-up email template), and the app opens `/auth/confirm` (step 8). Still to
+  do after that branch lands: `recovery` in `CONFIRM_TOKEN_TYPES` (`src/shared/confirmLink.ts`), both Supabase email
+  templates set to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=<email|recovery>&redirect_to={{ .RedirectTo }}`
+  (a live auth setting), Site URL exactly `https://10kdaysclub.com`.
 - **Laptop-first pages** (life plan, scenarios, articles, backstage): not in the first app.
 - **Quit flow redesign** (Quit Flow v5, `Plans/quit-finish.md`) is still a prototype. The app shows whatever is live, so
   no extra work; but store screenshots wait until the new flow is live.
@@ -96,9 +115,8 @@ Android first: his phone is Android, and the build tools are on his PC.
    status-bar plugin); cards and the "Craving now?" bar touch the gesture bar (keep `env(safe-area-inset-bottom)`);
    the no-internet screen never reloads by itself, though its text says it will (the `online` event did not fire in
    40 s; add a retry every few seconds in `mobile/www/offline.html`). Back button and login page work.
-3. **The drift guards** (Claude). `src/native/isApp.ts` (named in `capacitor.config.ts`, not written yet), the test that
-   lists every place that asks it, the app-build check in CI, the emulator test. Built early, so every later step is
-   guarded.
+3. **The drift guards** (Claude). Done: the switch (`src/native/appMode.ts`), the test that lists every place that
+   uses it, the build checks and the emulator test (drift rule 4, built 2026-12-18).
 4. **Core-only app** (Claude, after Q2 and Q4). Inside the app: Home and the tab bar show the core list; buy buttons
    hidden; the front page per Q5.
 5b. **Delete my account, inside the app** (Claude). Both stores refuse an app that lets people make an account
@@ -109,22 +127,34 @@ Android first: his phone is Android, and the build tools are on his PC.
    Found 2026-12-11 (test-database schema): all 98 tables link back to the account with delete-together links
    (the life plan's through its plan), so removing the login removes every row; only error reports stay, without a
    name. A test will prove it table by table. Open: a paying user's Stripe subscription would keep charging (Q6).
-5. **Before testers** (Claude). B1 (quit answers saved to the account) from the quit plan; Time Log batches 1-4 from
-   `Plans/time-log-fixes.md`; the Time Log page stored for offline (today only the site's `public/sw.js` stores it).
-6. **Notifications when closed** (Claude, after his Firebase step H3). The phone's own notification service next to
-   today's browser ones: `src/notifications/pushService.ts` sends to both; `push_devices` learns which kind each
-   device is (tested on the test database first).
-7. **Timer on the lock screen, Android** (Claude). Built 2026-12-11: while a timer runs, a silent notification shows a
-   live clock (the phone counts it). Still open: a Stop button in it, and a timer stopped on another device while the
-   app is closed keeps counting there until the app is opened.
-8. **Native extras** (Claude; also Apple's rule 4.2 against "just a website"): app lock with fingerprint (off by
-   default; the app holds addiction and sex-life data), home-screen widget (days since quitting), links from email
-   open the app, a small buzz on key taps.
-9. **Play Store** (Claude prepares; he does H2, H5, H6). Store text and screenshots, privacy page (/privacy exists),
-   the data-safety form (health, addiction and sex-life data: answered carefully), content rating. The signing key is
-   backed up in two places: losing it means the app can never be updated.
-10. **iPhone** (after Android is live). Same shell, built on GitHub's Mac machines (free for public repos), so no Mac
-    to buy. Adds the iPhone lock-screen timer. Tested via Apple's TestFlight (Q3).
+5. **Before testers** (Claude). B1 done (2026-12-17). Time Log batches 1-4 built 2026-12-18; skipped there: the phone
+   clock jump (v3-r3-09, needs a design choice in the sync core). Time Log with no internet in the app built
+   2026-12-18 (the no-internet page offers "Open Time Log", which the site's stored copy answers).
+6. **Notifications when closed** (Claude, after his Firebase step H3). Built 2026-12-18 on branch `app-push`, not on
+   main: `AppPushPlugin.java`, `AppPushService.java`, `src/native/appPush.ts`, `src/notifications/fcmSender.ts`,
+   migration `20261218120000_push_devices_kind.sql`. Before it ships: send generic text to phones (Google can read
+   Firebase messages; the timer alert carries the timer's name), add `refuseCrossSite` to
+   `app/api/notifications/app-device`. After H3: his yes to the migration, apply it, `google-services.json` into
+   `mobile/android/app/` (never in the repo), `FIREBASE_SERVICE_ACCOUNT` in Vercel only after the migration, rebuild,
+   test on his phone. The privacy page and data-safety answers gain the push lines then.
+7. **Timer on the lock screen** (Claude). Android built 2026-12-11, Stop button 2026-12-18 (on a locked phone Android
+   asks for the unlock first). iPhone: Live Activity built 2026-12-18 (lock screen shows only "Timer running" and the
+   clock). Still open: iPhone Stop button; a Live Activity ends after 8 hours; a timer stopped on another device while
+   the app is closed keeps counting until the app is opened (needs step 6).
+8. **Native extras** (Claude; also Apple's rule 4.2 against "just a website"). Built 2026-12-18: app lock (Android;
+   fingerprint itself still to try on his phone), home-screen widget (Android and iPhone), email links open the app,
+   buzz on Time Log start and stop. Open: iPhone app lock; buzz on craving, slip and milestones (the quit page is built
+   by a private script); add Google Play's signing key to `assetlinks.json` once the Play account exists, then check
+   `pm verify-app-links` on a phone.
+9. **Play Store** (Claude prepares; he does H2, H6). Drafts in `mobile/store/` (listing, data safety, content rating,
+   icon, feature graphic, 6 screenshots from a phone-size browser, not the emulator), guarded by `storeListing.test.ts`;
+   review page in the status line. Before submitting: answers for delete and notifications must match what is live,
+   a separate reviewer test account, an "18 or older" line at sign-up (the data note claims one), retake screenshots
+   on the emulator. The signing key is backed up in two places: losing it means the app can never be updated.
+10. **iPhone** (after Android is live). Built 2026-12-18 up to the simulator: `mobile/ios` (Swift Package Manager),
+    widget and Live Activity, on GitHub's Mac machines. Needs his Apple account (H7): App Group
+    `group.com.tenkdaysclub.app`, app ids `com.tenkdaysclub.app` and `com.tenkdaysclub.app.QuitWidget`, two signing
+    profiles. Tested via Apple's TestFlight (Q3).
 
 Rough effort (Claude's guess): steps 2-4 two or three sessions; step 5 is the quit plan's and Time Log plan's own work;
 steps 6-8 a few sessions; Play Store about 3 weeks mostly waiting (H5); iPhone a few sessions plus Apple's review rounds.
