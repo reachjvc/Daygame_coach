@@ -167,3 +167,28 @@ test("@phone the start screen leaves no empty space at the bottom", async ({ pag
   const gap = await page.evaluate(() => window.innerHeight - document.querySelector("#app .grid")!.getBoundingClientRect().bottom)
   expect(gap).toBeLessThan(60)
 })
+
+// Audit of every screen per user type (2026-12-18): "Craving now?" showed visitors a button meant only for review
+// pages ("Skip to the 10-minute mark (review only)"). It stays hidden on the live page.
+test("@phone Craving now shows visitors no review-only button", async ({ page }) => {
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await page.goto("/quit")
+  await page.locator("#app .tile", { hasText: "Nicotine" }).click()
+  // The page's own screen list (part of its hidden review panel) opens the screen directly.
+  await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="sos"]')?.click())
+  await expect(page.getByRole("heading", { name: "Craving now?" })).toBeVisible()
+  await expect(page.getByRole("button", { name: /review only/ })).toBeHidden()
+})
+
+// Same audit: someone quitting weed was offered nicotine patches and gum as something that "helped" on past tries.
+// Nicotine aids are only offered to people quitting nicotine.
+test("@phone a weed user's past tries offer no nicotine patches or gum", async ({ page }) => {
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await page.goto("/quit")
+  const app = page.locator("#app")
+  await app.locator(".tile", { hasText: "Weed" }).click()
+  await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="tries"]')?.click())
+  await expect(app.getByText("What helped, even for a while?").first()).toBeVisible()
+  await expect(app.getByRole("button", { name: "Kept busy" }).first()).toBeVisible()
+  await expect(app.getByRole("button", { name: "Patches, nicotine gum or lozenges" })).toHaveCount(0)
+})
