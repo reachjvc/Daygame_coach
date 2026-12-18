@@ -17,7 +17,7 @@ import java.time.ZoneId;
  *
  * Counts the days by itself, offline, from the quit day the site handed over
  * (QuitWidgetPlugin). It is seen by other people, so it shows no addiction
- * name: only "Day 12" (or "Quit date not set") and the app's own name.
+ * name: only "Day 12" (or "Not started") and the app's own name.
  *
  * Rolls over at the phone's local midnight: an alarm is set for the next
  * midnight on every update, and the phone's own "date changed", "time set" and

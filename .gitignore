@@ -17,6 +17,16 @@ dist
 .env.test.local
 .env.production.local
 
+# Signing keys and store keys of the phone apps (the repo is public: a key committed here is public for good).
+# The Android key lives outside the repo (APP_SIGNING_PROPS, mobile/android/app/build.gradle); these lines catch a slip.
+*.jks
+*.keystore
+*.p12
+*.p8
+*.mobileprovision
+keystore.properties
+signing.properties
+
 # Supabase CLI cache (rewritten on every CLI run)
 supabase/.temp
 
