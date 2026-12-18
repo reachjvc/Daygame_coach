@@ -363,6 +363,18 @@ physical part is mild", and his OK on Claude's words. Check: private `~/.cache/d
 (every line as each user type sees it, from the real page) and `verify.py` (his picks hold); real screens per user type:
 `r3/shoot.cjs`. Next: read his round 3 marks.
 
+**0m. Every user type, round 1 (18 Dec).** His notes on the every-screen page https://claude.ai/artifact/VQNaNH4Dr9EqQiCZqbjfSd
+(db `notes/ql-*`): cost screen words (ql-03) and map (ql-05) live since 18 Dec (57b7a5c1): no "all in", no "Typical in ...",
+no "Pods, liquid, a mix?", no "About $X a week"; no "Show as a list"; a small "Change" link replaces "Not nicotine? ...".
+His ql-14 ("finalize the beliefs and the answers in the book for all of them ... see the differences across all the
+different addictions and their choice of vape") and ql-00 (start screen space, computer look) are on
+https://claude.ai/artifact/Ew5MMFxkDkuMqmLYozeCfh (db `notes/r4-*`, `choice/r4-start`, `choice/r4-line-place`): start screen
+options A/B/C, every screen as each of 14 user types sees it, and the book: until now every non-nicotine user read the
+same words and 10 beliefs had no answer outside nicotine. Not live: Claude's 10 drafts, and each addiction's own line
+(Claude's 1 Dec drafts, his format "one general answer plus a line each") placed after paragraph 1. Found: roll-ups have
+no built-in US price. Source (private): `~/.cache/daygame-research/quit-belief-fit/r4/` (`new-answers.json`,
+`preview.py` = the change to ship on his OK, `walk.cjs`, `build.py`). Next: read his marks.
+
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
 - 2026-11-30, his ask: "make a page where i can look at it, as if it was both on browser and phone, swapping around.
