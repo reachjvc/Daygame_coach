@@ -86,3 +86,20 @@ test("@phone answers given before logging in move into the account", async ({ pa
   await other.goto("/quit")
   await expect.poll(() => answerOn(other)).toBe("moved-into-account")
 })
+
+// His note (2026-12-18): the "In your own words" screen "and beyond" showed only its header. "Start over" built a
+// fresh answer set without the own-words list, so the screen broke on it. Start over, then open that screen.
+test("@phone after Start over, the own-words screen still shows its box", async ({ page }) => {
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await page.goto("/quit")
+  const again = page.getByRole("button", { name: "Start over" })
+  await again.click()
+  await again.click()
+  await page.locator("#app .tile", { hasText: "Nicotine" }).click()
+  // The page's own screen list (part of its hidden review panel) opens the screen directly.
+  await page.evaluate(() => {
+    const go = [...document.querySelectorAll<HTMLButtonElement>(".map button")].find((b) => b.innerText.trim() === "Own words")
+    go?.click()
+  })
+  await expect(page.getByTestId("own8-input")).toBeVisible()
+})
