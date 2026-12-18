@@ -39,6 +39,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(QuitWidgetPlugin.class);
         registerPlugin(AppLockPlugin.class);
         registerPlugin(BuzzPlugin.class);
+        // Download buttons (Time Log export, calendar files) save to the phone.
+        registerPlugin(FileSavePlugin.class);
         super.onCreate(savedInstanceState);
         // dark() = light icons, for a dark background.
         EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT));

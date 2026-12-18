@@ -324,8 +324,9 @@ export function SettingsPage({
             <AppLockRow />
 
             {/* Training is a Life tool: its card takes the Life colour even on You
-                (rule R2, docs/product/look.md). */}
-            <div data-facet={facetFor(ROUTES.training)}>
+                (rule R2, docs/product/look.md). Not in the first app: weights and plates are
+                not core (Plans/app.md), so You there is the account, as the tab list above says. */}
+            <div data-facet={facetFor(ROUTES.training)} data-testid="training-card" {...WEB_ONLY}>
               <TrainingSettingsCard initial={training} onSave={onUpdateTraining} />
             </div>
 

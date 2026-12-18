@@ -69,3 +69,20 @@ test.describe("Home, signed in", { tag: ["@phone"] }, () => {
     })
   })
 })
+
+test.describe("You (settings), signed in", { tag: ["@phone"] }, () => {
+  test("on the website the Training card shows", async ({ page }) => {
+    await page.goto(ROUTES.settings)
+    await expect(page.getByTestId("training-card")).toBeVisible()
+  })
+
+  test.describe("in the app", () => {
+    test.use({ userAgent: APP_UA })
+
+    test("the Training card (weights and plates) is not offered: it is not core", async ({ page }) => {
+      await page.goto(ROUTES.settings)
+      await expect(page.getByTestId("profile-user-email")).toBeVisible()
+      await expect(page.getByTestId("training-card")).toBeHidden()
+    })
+  })
+})

@@ -12,6 +12,7 @@ import { StaleWorkerCleanup } from "@/src/shared/components/StaleWorkerCleanup"
 import { APP_FLAG_SCRIPT } from "@/src/native/appMode"
 import { AppQuitWidget } from "@/src/native/AppQuitWidget"
 import { AppUpdateGate } from "@/src/native/AppUpdateGate"
+import { AppDownloads } from "@/src/native/AppDownloads"
 
 const geistSans = Geist({
   subsets: ["latin"],
@@ -100,6 +101,8 @@ export default function RootLayout({
         <AppQuitWidget />
         {/* phone app only: "Please update" when the app is older than the site allows (src/native/appVersion.ts) */}
         <AppUpdateGate />
+        {/* phone app only: download buttons save to the phone (src/native/AppDownloads.tsx) */}
+        <AppDownloads />
         <HistoryBarrierProvider>
           {/* each page in its part's colour: src/shared/facets.ts */}
           <FacetScope>{children}</FacetScope>
