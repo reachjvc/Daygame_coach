@@ -204,3 +204,14 @@ test("@phone an alcohol user's What you'll feel opens with the doctor line", asy
   await expect(app.getByRole("heading", { name: "What you'll feel, and when" })).toBeVisible()
   await expect(app.getByText("Heavy daily drinkers: see a doctor before you stop.")).toBeVisible()
 })
+
+// Same audit (a fresh check of the review page): before any tile is picked, Craving now showed an empty grey bar where
+// the picked tile's help appears. Nothing shows there until a tile is picked.
+test("@phone Craving now shows no empty box before a tile is picked", async ({ page }) => {
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await page.goto("/quit")
+  await page.locator("#app .tile", { hasText: "Nicotine" }).click()
+  await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="sos"]')?.click())
+  await expect(page.getByRole("heading", { name: "Craving now?" })).toBeVisible()
+  await expect(page.locator("#app .shelf + .box")).toBeHidden()
+})
