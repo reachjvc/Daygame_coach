@@ -114,7 +114,6 @@ describe("reel gate", () => {
   })
 
   const GOOD_PAGE =
-    '<div data-gate="open-faults">Known faults left in: none</div>' +
     '<p data-gate="exempt">For comparison, not checked: last.mp4 (your last version)</p>'
   // An earlier run of the check runner in which the old reel passed: what makes "old" true.
   const oldReelPassedBefore = () => appendFileSync(log, JSON.stringify({ media: { "v/last.mp4": { status: "pass", sha1: sha1("old reel") } } }) + "\n")
@@ -156,9 +155,15 @@ describe("reel gate", () => {
     expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/clips are at most 20 s/)
   })
 
-  it("refuses a new video when a known fault is missing from the red box", () => {
+  it("lets a new video through with a known fault left in, without showing it on the page", () => {
     passing({ open_faults: ["0:23 the swap does not work"] })
-    expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/open fault not shown/)
+    expect(publish([{ path: "v/new.mp4" }]).status).toBe(0)
+  })
+
+  it("refuses a page that shows a box of known faults", () => {
+    passing({ open_faults: ["0:23 the swap does not work"] })
+    html(GOOD_PAGE + '<div data-gate="open-faults">0:23 the swap does not work</div>')
+    expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/box of known faults/)
   })
 
   it("refuses a new video when a note in the piece file has no status", () => {
@@ -200,10 +205,10 @@ describe("reel gate", () => {
 
   it("refuses an update that sends only page text which still shows a video, when the page boxes are gone", () => {
     passing()
-    html('<video src="v/new.mp4"></video><p>no boxes</p>')
+    html('<video src="v/last.mp4"></video><p>no boxes</p>')
     const r = gate({ tool_name: "Artifact", cwd: page, tool_input: { file_path: join(page, "index.html"), root: page } })
     expect(r.status).toBe(2)
-    expect(r.stderr).toMatch(/no red box/)
+    expect(r.stderr).toMatch(/does not name it in its data-gate="exempt" box/)
   })
 
   it("lets a page-text-only update through when the video's checks pass and the boxes are there", () => {
@@ -220,12 +225,12 @@ describe("reel gate", () => {
       `<div id="vk-row"></div><script type="text/plain" data-vk="v2" data-label="v2">${pack(newest)}</script>` +
       `<script type="text/plain" data-vk="v1" data-label="v1">${pack(GOOD_PAGE)}</script>`
     const recheck = () => checks({ pass: true, piece: join(page, "piece.md"), open_faults: ["0:23 the swap does not work"], media: { "v/new.mp4": { status: "pass", sha1: sha1("new reel") }, "v/last.mp4": { status: "exempt", why: "old", sha1: sha1("old reel") } } })
-    html(vk(GOOD_PAGE.replace('data-gate="open-faults">', 'data-gate="open-faults">0:23 the swap does not work ')))
-    recheck()
-    expect(publish([{ path: "v/new.mp4" }]).status).toBe(0)
     html(vk(GOOD_PAGE))
     recheck()
-    expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/open fault not shown/)
+    expect(publish([{ path: "v/new.mp4" }]).status).toBe(0)
+    html(vk(GOOD_PAGE + '<div data-gate="open-faults">0:23 the swap does not work</div>'))
+    recheck()
+    expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/box of known faults/)
   })
 
   it("refuses a page that shows a video the checks never saw, even when other media is sent with it", () => {

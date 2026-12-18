@@ -11,9 +11,10 @@
 //  3. Every exempt file (an old version or a reel we copy) is named on the page itself, inside the element marked
 //     data-gate="exempt", so an excuse is never hidden from him. Only the reasons "old" and "ref" are accepted.
 //  4. A file checked as a short option clip is at most 20 s long.
-//  5. The page shows a red box (data-gate="open-faults") naming every known fault left in, from
-//     <page>/open-faults.json; checks.json names the piece file, and every note in it has a status. (The change list
-//     and notes ledger on the page were dropped 11 Dec 2026: he does not want lists of what Claude did on his page.)
+//  5. checks.json carries the open_faults list (known faults left in, from <page>/open-faults.json) and names the piece
+//     file, and every note in it has a status. Known faults never go on his page: a page with a red box
+//     (data-gate="open-faults") is refused (his SG3-7, 17 Dec 2026: "i dont need all these ... "known weakspots""; it
+//     was required until 18 Dec). The change list and notes ledger were dropped 11 Dec 2026 for the same reason.
 //  A VerKit page is read through its newest version (the one he sees first).
 // Not content (his ask, 16 Dec 2026: "so it doesnt block other work where it is not applicable"): a page outside the content
 // folders, not marked content-piece, that carries <meta name="not-content" content="<what it is>">, passes without content
@@ -80,7 +81,7 @@ if (isAsset) {
 }
 const media = pairs.filter(([k]) => MEDIA.test(k));
 // An update that sends only the page text still shows media published earlier: when the page names a media file,
-// it is judged as a media page (checks.json, red box, change list, notes ledger), not waved through.
+// it is judged as a media page (checks.json, exempt box, piece file), not waved through.
 const MAX_PAGE = 2 * 1024 * 1024;   // the box search is slow on huge pages, and a timeout would let it through
 // A page over 2 MB is not searched in detail. A quick plain scan (no slow pattern) looks for any sign of sound or video:
 // none found = it is not a reel page and passes like any other page; any sign = refused, because it is too big to check.
@@ -229,11 +230,8 @@ if (!isAsset && t.file_path) {
 
 // Lock 5: what he must see on a page with a new video (an asset upload has no page text to check).
 if (newVideo && !isAsset) {
-  const faults = Array.isArray(c.open_faults) ? c.open_faults : null;
-  const red = box("open-faults");
-  if (faults === null) bad.push("checks.json has no open_faults list (run_checks.py too old)");
-  else if (red === null) bad.push('the page has no red box (data-gate="open-faults"); it must show every known fault left in, or say none');
-  else for (const x of faults) if (!red.includes(String(x).slice(0, 40))) bad.push(`open fault not shown in the red box: ${String(x).slice(0, 80)}`);
+  if (!Array.isArray(c.open_faults)) bad.push("checks.json has no open_faults list (run_checks.py too old)");
+  if (box("open-faults") !== null) bad.push('the page shows a box of known faults (data-gate="open-faults"); known faults stay in open-faults.json and the piece file, never on his page');
 
   let piece = "";
   try { piece = c.piece ? fs.readFileSync(c.piece, "utf8") : ""; } catch { /* missing */ }
