@@ -34,7 +34,7 @@ import { sendWaitingAudit, type AuditSendOutcome } from "@/src/audit/sendWaiting
 import { flushPlanPage, unsentPlanChanges } from "@/src/goals/planFlush"
 import { forgetOfflineCopies } from "@/src/shared/offlineCopies"
 import { SendTrackerChanges } from "@/src/timetrack/components/SendTrackerChanges"
-import { sendTrackerChangesNow, unsentTrackerChanges } from "@/src/timetrack/hooks/useTimetrackSync"
+import { sendTrackerChangesNow, unsentTrackerChanges, unsentTrackerWords } from "@/src/timetrack/hooks/useTimetrackSync"
 
 /** How long Log Out waits for waiting changes to go before it asks */
 export const SEND_BEFORE_LOG_OUT_MS = 5_000
@@ -51,6 +51,8 @@ type Phase =
       undoSent: number
       /** Deletes not sent yet: named, since logging out keeps those answers (alpha p9-deletes-04) */
       deletes: ReturnType<typeof unsentAuditDeletes>
+      /** The tracker's waiting changes by name: a lost Stop leaves the timer running on the account */
+      named: string[]
     }
   | { kind: "leaving" }
   /** Signed out here; the front page may not load (no signal), so this page says so itself */
@@ -168,7 +170,8 @@ export function LogOutButton({ children }: { children: (press: { onClick: () => 
       // Nothing left that waiting could send: ask now rather than wait out the seconds.
       if (Date.now() - started >= SEND_BEFORE_LOG_OUT_MS || (named > 0 && left <= named)) {
         const deletes = auditStranger.current ? [] : unsentAuditDeletes()
-        setPhase({ kind: "asking", left, refused, notDeleted, undoSent: auditUndoSent.current, deletes })
+        const named = stranger.current ? [] : unsentTrackerWords()
+        setPhase({ kind: "asking", left, refused, notDeleted, undoSent: auditUndoSent.current, deletes, named })
         return
       }
       sendAudit()
@@ -216,6 +219,7 @@ export function LogOutButton({ children }: { children: (press: { onClick: () => 
   const notDeleted = phase.kind === "asking" ? phase.notDeleted : []
   const undoSent = phase.kind === "asking" ? phase.undoSent : 0
   const deletes = phase.kind === "asking" ? phase.deletes : []
+  const named = phase.kind === "asking" ? phase.named : []
   const left = phase.kind === "asking" ? Math.max(0, phase.left - refused.length - notDeleted.length - deletes.length) : 0
   // a delete left behind loses nothing: the answer stays
   const lost = left + refused.length
@@ -268,6 +272,13 @@ export function LogOutButton({ children }: { children: (press: { onClick: () => 
               </>
             )}
           </DialogDescription>
+          {named.length > 0 && (
+            <ul className="space-y-0.5 text-sm" data-testid="log-out-unsent-named">
+              {named.map((sentence) => (
+                <li key={sentence}>{sentence}</li>
+              ))}
+            </ul>
+          )}
           {refused.length > 0 && (
             <ul className="space-y-0.5 text-sm" data-testid="log-out-not-kept">
               {refused.map(({ answer, reason, stored }) => (

@@ -18,7 +18,7 @@ export function SignedOutBanner({ pending }: { pending: number }) {
           <strong>You have been signed out.</strong> Nothing is lost — everything you have done is saved in
           this browser
           {pending > 0 && <>, including {pending} change{pending === 1 ? "" : "s"} waiting to be saved to your account</>}
-          . Sign in again to carry on where you left off.
+          . Sign in again with the same account to carry on where you left off.
         </p>
         <Button size="sm" asChild>
           <Link href={`/auth/login?next=${encodeURIComponent(typeof window === "undefined" ? ROUTES.time : window.location.pathname)}`}>

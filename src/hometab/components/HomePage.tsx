@@ -11,6 +11,7 @@ import { APP_CORE_TOOLS, coreAttrs } from "@/src/native/appCore"
 import { tileAccess, type ToolViewer } from "../tileAccess"
 import { ToolTile } from "./ToolTile"
 import { CardPlaceholder, FieldCard, PlanCard, TimeCard } from "./HomeCards"
+import { RefreshWhenReopened } from "./RefreshWhenReopened"
 
 /**
  * HOME: THE TOOLS YOU USE, THEN WHAT IS ON TODAY.
@@ -49,6 +50,8 @@ export async function HomePage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-10" data-testid="dashboard-content">
+      {/* back from the Time Log hands this page back as it was: ask again if it is old (Time Log QA v2-r3-01) */}
+      <RefreshWhenReopened renderedAt={new Date().getTime()} />
       <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl" data-testid="home-date">{dateLine}</h1>
       <p className="mb-5 text-sm text-muted-foreground">Your tools, then what is on today.</p>
 

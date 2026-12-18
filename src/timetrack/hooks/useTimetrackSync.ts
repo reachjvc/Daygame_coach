@@ -37,7 +37,7 @@ import {
   type VersionedPushResult,
 } from "@/src/db/timetrackTypes"
 
-import { isSigningOut, ownerChangedUnderneath, startAgain, whenSigningOut } from "../browserOwner"
+import { browserOwner, isSigningOut, ownerChangedUnderneath, startAgain, whenSigningOut } from "../browserOwner"
 import { OFFLINE_BASE_KEY, OFFLINE_OWN_ROWS_KEY, PENDING_BASES_KEY, PENDING_KEY, STATE_VERSION, STORAGE_KEY } from "../config"
 import { copyMatchesProof, proofIsFresh, type OpeningProof } from "../openingProof"
 import { noteServerDate, serverNow, serverNowIso } from "../serverClock"
@@ -63,6 +63,7 @@ import {
   withServerTagLinks,
   withoutSentRows,
 } from "../syncService"
+import { namedUnsentChanges } from "../unsentWordsService"
 import { isBackToBase, olderThan, rebase, versionOf, type BaseRecord, type Bases, type Overruled } from "../syncVersionService"
 import type { TimetrackState } from "../types"
 
@@ -454,6 +455,11 @@ export function unsentTrackerChanges(): number {
     // an unreadable workspace: the queue is all that can be counted
   }
   return count
+}
+
+/** The queued changes in this browser, one sentence each, for Log Out's question (`unsentWordsService`) */
+export function unsentTrackerWords(): string[] {
+  return namedUnsentChanges(readPending(), readPendingBases().bases)
 }
 
 /** The tracker's sync instances mounted in this tab, each able to check and send now */
@@ -2810,8 +2816,17 @@ export function useTimetrackSync({
     pushToast("Left alone. This browser's time stays here until you ask again.")
   }, [pushToast])
 
+  /**
+   * THE FIRST ANSWER SAYS "SIGN IN" TO A BROWSER THAT WAS SIGNED IN HERE: its
+   * session ended while it had no signal (or sat closed). Inside, that stays the
+   * first-contact state `local-only`, which keeps asking until somebody signs in;
+   * what the person is told is "Signed out", with the way back in, as for a session
+   * that ends while the page is open. Only a browser that holds no account's copy,
+   * or whose Log Out cleared it, is "This device only" (Time Log QA u5-r2-05).
+   */
+  const shownStatus: SyncStatus = status === "local-only" && Boolean(browserOwner()) ? "signed-out" : status
   return {
-    status,
+    status: shownStatus,
     pendingCount: pendingCount > 0 || !unwatched ? pendingCount : 1,
     /** what this device knows about the account right now (D2, D6) */
     check,
