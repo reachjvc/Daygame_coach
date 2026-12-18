@@ -1,0 +1,192 @@
+name: App on an emulator
+
+# Does the phone app really open and show the core pages? Builds the debug app,
+# starts it on a phone emulator against the site running on this machine (with
+# the CI's own throwaway test database), and checks what a person would see
+# (Plans/app.md, step 3: the last drift guard). Runs only when something the
+# app is made of changes, every night, or by hand ("Run workflow").
+#
+# NOT part of the gate. Main's two required checks are "CI passed" (ci.yml) and
+# "E2E passed" (e2e.yml); nothing here is named in branch protection, in
+# scripts/ship.mjs or in scripts/ci/commit-checks.mjs, so a red or slow run
+# here never blocks or delays a ship. It is a separate workflow file on purpose:
+# a job added to ci.yml or e2e.yml would join "CI passed" / "E2E passed". Read
+# its result in the Actions tab (or `gh run list --workflow app-emulator.yml`).
+#
+# STANDARD RUNNER ONLY. ubuntu-24.04 is free for a public repository and has the
+# hardware switch (KVM) that makes the emulator fast; a larger runner is billed
+# and never used here (tests/unit/mobile/appBuildWorkflows.test.ts).
+#
+# THE SHAPE OF THE JOB
+#   1. The test backend and the site, started here the way e2e.yml does it. The
+#      database is a throwaway one built from production's schema, never the
+#      live one, and no secret is used.
+#   2. The debug app, built with CAP_SERVER_URL pointing at that site
+#      (capacitor.config.ts). The emulator reaches the machine's ports through
+#      `adb reverse`, so the app opens http://127.0.0.1:3200 and the page's own
+#      calls to the backend reach it at 127.0.0.1 too (scripts/ci/app-emulator-run.sh).
+#   3. The emulator, the app installed, and tests/app-emulator driving the app's
+#      own page through the debug build's WebView debugging.
+#
+# `schedule` only ever fires on the default branch. That is a GitHub rule.
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'mobile/**'
+      - 'capacitor.config.ts'
+      - 'src/native/**'
+      # The app's package versions: the Capacitor packages live in package.json.
+      - 'package.json'
+      - 'package-lock.json'
+      # What the checks look at, beyond the app's own parts: the account gate,
+      # Home's tiles and the test itself.
+      - 'proxy.ts'
+      - 'src/hometab/**'
+      - 'components/navTabs.ts'
+      - 'tests/app-emulator/**'
+      - 'scripts/ci/app-emulator-run.sh'
+      - '.github/workflows/app-emulator.yml'
+  schedule:
+    # 04:47 UTC, nightly, on the default branch only. Not on the hour (GitHub
+    # delays schedules most at the top of the hour), and after e2e.yml's 03:23.
+    - cron: '47 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+
+# A newer push to the same branch stops the older run. Never the nightly run.
+concurrency:
+  group: app-emulator-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+jobs:
+  app-on-emulator:
+    name: App on an emulator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      # FIRST, BEFORE ANYTHING TOUCHES THE NETWORK: the test backend's ports sit
+      # inside Linux's ephemeral range (see e2e.yml, `e2e-fast`, for the story).
+      - name: Keep the test backend's ports out of the ephemeral range
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=55320-55329
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: 'npm'
+
+      - run: npm ci
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.120.0
+
+      # The test backend, started on the runner. Its address and keys, and the
+      # three variables the site is built and started with, go to the next
+      # steps. They are the local stack's own keys, the same on every machine;
+      # they open nothing else.
+      - name: Start the test backend
+        run: |
+          stack="$(node scripts/db/test-stack.mjs up)"
+          {
+            echo "E2E_STACK_ENV=$stack"
+            echo "NEXT_PUBLIC_SUPABASE_URL=$(node -p 'JSON.parse(process.argv[1]).API_URL' "$stack")"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$(node -p 'JSON.parse(process.argv[1]).ANON_KEY' "$stack")"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$(node -p 'JSON.parse(process.argv[1]).SERVICE_ROLE_KEY' "$stack")"
+          } >> "$GITHUB_ENV"
+
+      # The same cache e2e.yml fills: a hit skips most of the compile.
+      - name: Cache the Next build
+        uses: actions/cache@v4
+        with:
+          path: .next-e2e/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
+      - name: Build the site
+        run: npm run build
+        env:
+          NEXT_DIST_DIR: .next-e2e
+
+      # Its own process group (setsid), so the test can stop the whole server
+      # for the "no internet" check: APP_SERVER_PID is the group's id.
+      - name: Start the site
+        run: |
+          setsid nohup npm start -- -p 3200 > app.log 2>&1 &
+          echo "APP_SERVER_PID=$!" >> "$GITHUB_ENV"
+          for _ in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:3200/api/healthz > /dev/null 2>&1 && exit 0
+            sleep 2
+          done
+          cat app.log
+          exit 1
+        env:
+          NEXT_DIST_DIR: .next-e2e
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          # Gradle's downloads and build cache, kept between runs.
+          cache: gradle
+
+      # Writes the app's settings into mobile/android, with the site's address
+      # in them. 127.0.0.1 and not localhost: the app's own files are served
+      # from https://localhost, and cookies ignore the port.
+      - name: Copy the web parts into the Android project
+        run: npx cap sync android
+        env:
+          CAP_SERVER_URL: http://127.0.0.1:3200
+
+      - name: Build the debug app
+        working-directory: mobile/android
+        run: ./gradlew --no-daemon assembleDebug
+
+      # The emulator needs the machine's hardware switch for virtual machines.
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Check the app on the emulator
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: true
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash scripts/ci/app-emulator-run.sh
+        env:
+          APP_URL: http://127.0.0.1:3200
+
+      # Pictures of what the emulator showed, kept even when red. They hold only
+      # throwaway test accounts. No traces: this repository is public.
+      - name: Keep the pictures
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: app-emulator-pictures
+          path: app-emulator-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Keep the site's log
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: app-emulator-site-log
+          path: app.log
+          if-no-files-found: ignore
+          retention-days: 7
