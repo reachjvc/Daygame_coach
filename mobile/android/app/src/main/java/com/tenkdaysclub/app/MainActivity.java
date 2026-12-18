@@ -37,6 +37,7 @@ public class MainActivity extends BridgeActivity {
         // The app's own native part: the running timer on the lock screen.
         registerPlugin(TimerNoticePlugin.class);
         registerPlugin(QuitWidgetPlugin.class);
+        registerPlugin(AppLockPlugin.class);
         super.onCreate(savedInstanceState);
         // dark() = light icons, for a dark background.
         EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT));

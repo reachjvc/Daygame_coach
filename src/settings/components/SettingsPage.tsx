@@ -49,6 +49,7 @@ import { TrainingSettingsCard } from "./TrainingSettingsCard"
 import type { TrainingSettings } from "@/src/programs/trainingSettings"
 import { timeZoneLongName } from "@/src/shared/dateUtils"
 import { WEB_ONLY } from "@/src/native/appMode"
+import { AppLockRow } from "./AppLockRow"
 
 interface SettingsPageClientProps extends SettingsPageProps {
   /** What this account trains with — see TrainingSettingsCard. */
@@ -318,6 +319,9 @@ export function SettingsPage({
                 </div>
               </CardContent>
             </Card>
+
+            {/* The phone app's own lock: shown in the app only (AppLockRow). */}
+            <AppLockRow />
 
             {/* Training is a Life tool: its card takes the Life colour even on You
                 (rule R2, docs/product/look.md). */}
