@@ -8,5 +8,6 @@
     <string name="widget_day_description">Day %1$d</string>
     <string name="widget_empty_title">Not started</string>
     <string name="widget_empty_hint">Tap to begin</string>
+    <string name="widget_name">Days quit counter</string>
     <string name="widget_description">Counts your days, with nothing private on the home screen.</string>
 </resources>

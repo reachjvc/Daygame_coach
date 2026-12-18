@@ -23,6 +23,7 @@ import { undoOrSay } from "../components/neighbourNotice"
 import { newId } from "../idService"
 import { migrateStateToV3, moveLegacyIdleDefault } from "../stateMigrationService"
 import { createEmptyWorkspace } from "../data/emptyWorkspace"
+import { buzz } from "@/src/native/buzz" // phone app only: a small buzz on start and stop
 import { removeDemoData } from "../demoDataService"
 import { layOnto, mergeTabStates } from "../tabMergeService"
 import { dateKey, epochSeconds, formatIdleSpan, formatTimeOfDay, hourIsInWindow, plural } from "../timetrackFormatService"
@@ -925,6 +926,7 @@ export function useTimetrack({ account }: { account?: string } = {}) {
           pushToast(result.violations[0].message, "error")
           return
         }
+        buzz("light")
         setState(layOnto(state, result.state))
         announceDisplacement(result.displaced, result.entry)
       },
@@ -937,6 +939,7 @@ export function useTimetrack({ account }: { account?: string } = {}) {
       stop(at?: string, entryId?: Id | null) {
         const nowIso = at ?? serverNowIso()
         if (entryId === undefined) {
+          buzz("strong")
           setState((current) => stopTimer(current, nowIso).state)
           return
         }
@@ -954,6 +957,7 @@ export function useTimetrack({ account }: { account?: string } = {}) {
             return
           }
         }
+        buzz("strong")
         // and again inside the update, on the copy React hands it, where it is only kept or left
         setState((current) => {
           const result = stopSeen(current, entryId, nowIso)
@@ -976,6 +980,7 @@ export function useTimetrack({ account }: { account?: string } = {}) {
           pushToast(result.violations[0].message, "error")
           return
         }
+        buzz("light")
         setState(layOnto(state, result.state))
         announceDisplacement(result.displaced, result.started)
       },

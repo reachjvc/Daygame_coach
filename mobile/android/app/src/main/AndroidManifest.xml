@@ -37,7 +37,7 @@
         <!-- The "days since quitting" widget (QuitWidgetProvider). Not exported: the phone's own broadcasts (widget update, date and time changes) reach it anyway, and no other app can. -->
         <receiver
             android:name=".QuitWidgetProvider"
-            android:label="@string/title_activity_main"
+            android:label="@string/widget_name"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

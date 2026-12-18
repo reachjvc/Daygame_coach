@@ -38,6 +38,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(TimerNoticePlugin.class);
         registerPlugin(QuitWidgetPlugin.class);
         registerPlugin(AppLockPlugin.class);
+        registerPlugin(BuzzPlugin.class);
         super.onCreate(savedInstanceState);
         // dark() = light icons, for a dark background.
         EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT));

@@ -11,6 +11,7 @@ import { ErrorReporting } from "@/src/shared/components/ErrorReporting"
 import { StaleWorkerCleanup } from "@/src/shared/components/StaleWorkerCleanup"
 import { APP_FLAG_SCRIPT } from "@/src/native/appMode"
 import { AppQuitWidget } from "@/src/native/AppQuitWidget"
+import { AppUpdateGate } from "@/src/native/AppUpdateGate"
 
 const geistSans = Geist({
   subsets: ["latin"],
@@ -97,6 +98,8 @@ export default function RootLayout({
         <ClockSync />
         {/* phone app only: hands the quit day to the home-screen widget (src/native/AppQuitWidget.tsx) */}
         <AppQuitWidget />
+        {/* phone app only: "Please update" when the app is older than the site allows (src/native/appVersion.ts) */}
+        <AppUpdateGate />
         <HistoryBarrierProvider>
           {/* each page in its part's colour: src/shared/facets.ts */}
           <FacetScope>{children}</FacetScope>

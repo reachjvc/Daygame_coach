@@ -17,6 +17,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:includeFontPadding="false"
             android:text="@string/widget_day_label"
             android:textColor="#9ca3af"
             android:textSize="14sp"
@@ -36,6 +37,8 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:layout_marginTop="4dp"
             android:text="@string/app_name"
             android:textColor="#9ca3af"
             android:textSize="11sp" />
@@ -53,6 +56,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
+            android:includeFontPadding="false"
             android:text="@string/widget_empty_title"
             android:textColor="#e0e0e0"
             android:textSize="16sp"
@@ -63,6 +67,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:gravity="center"
+            android:includeFontPadding="false"
             android:text="@string/widget_empty_hint"
             android:textColor="#ff6b35"
             android:textSize="13sp" />
