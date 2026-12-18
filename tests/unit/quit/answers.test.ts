@@ -45,7 +45,7 @@ describe("parseSaveRequest", () => {
 })
 
 describe("parseSignupRequest", () => {
-  const good = { email: "a@example.com", password: "Abcdefg1", answers: { qf4: "{}" }, timezone: "Europe/Copenhagen", consent: "quit-v1" }
+  const good = { email: "a@example.com", password: "Abcdefg1", answers: { qf4: "{}" }, timezone: "Europe/Copenhagen", consent: "site-v1" }
 
   it("accepts the quit sheet's sign-up", () => {
     expect(parseSignupRequest(good)).toEqual({ email: "a@example.com", password: "Abcdefg1", answers: { qf4: "{}" }, timezone: "Europe/Copenhagen" })
@@ -53,7 +53,7 @@ describe("parseSignupRequest", () => {
 
   it("refuses a sign-up without the ticked box's wording", () => {
     expect(parseSignupRequest({ ...good, consent: undefined })).toBeNull()
-    expect(parseSignupRequest({ ...good, consent: "site-v1" })).toBeNull()
+    expect(parseSignupRequest({ ...good, consent: "quit-v1" })).toBeNull()
   })
 
   it("refuses an address that is not an email", () => {

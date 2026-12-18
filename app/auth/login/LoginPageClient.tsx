@@ -26,7 +26,7 @@ const NOTICES: Record<string, string> = {
   missing_code:
     "That confirmation link was incomplete. Try opening it again from your email, or request a new one.",
   confirm_failed:
-    "That link has expired or was already used. Confirmation links work once, within an hour.",
+    "That link has expired or was already used. Confirmation links work once, within an hour. If you tapped it before, your email is confirmed: log in below.",
 }
 
 export default function LoginPageClient() {

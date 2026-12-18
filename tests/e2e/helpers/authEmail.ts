@@ -41,7 +41,11 @@ export async function createUnconfirmedAccount(label: string): Promise<Credentia
 }
 
 export interface EmailedLink {
-  /** The link as it is in the email: the auth service's verify address. */
+  /**
+   * The link as it is in the email. Sign-up: our /auth/confirm with a token
+   * (supabase/templates/confirm-signup.html), so it works in any browser.
+   * Recovery: the auth service's verify address.
+   */
   href: string
   /** Where the auth service will send the browser once the link is opened. */
   redirectTo: string
@@ -54,7 +58,7 @@ export interface EmailedLink {
  */
 export async function emailedAuthLink(to: string, type: 'signup' | 'recovery'): Promise<EmailedLink> {
   const email = await waitForEmail(to)
-  const href = linkIn(email, new RegExp(`/auth/v1/verify\\?.*type=${type}`))
+  const href = linkIn(email, type === 'signup' ? /\/auth\/confirm\?token_hash=[^&]+&type=email/ : /\/auth\/v1\/verify\?.*type=recovery/)
   return { href, redirectTo: new URL(href).searchParams.get('redirect_to') ?? '' }
 }
 

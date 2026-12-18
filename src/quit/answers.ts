@@ -73,13 +73,13 @@ function parseAnswers(answers: unknown): QuitAnswers | null {
 /**
  * What the quit page's sign-up sends (`/api/quit/signup`): the new account's
  * email and password, the answers so far, the browser's time zone, and the
- * wording id of the box the person ticked. Only the quit wording is accepted:
- * that is the box the sheet shows.
+ * wording id of the box the person ticked. Only the site's one wording is
+ * accepted: that is the box the sheet shows.
  */
 export type SignupRequest = { email: string; password: string; answers: QuitAnswers; timezone: string | null }
 
 /** The id of the box on the quit page's sign-up sheet. */
-export const QUIT_SIGNUP_WORDING = "quit-v1"
+export const QUIT_SIGNUP_WORDING = "site-v1"
 
 /** The body of a quit sign-up, or null when it is not one. */
 export function parseSignupRequest(body: unknown): SignupRequest | null {

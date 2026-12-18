@@ -140,13 +140,18 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
   "perhaps after the first belief tool, when you get the book, there should be a popup asking users to sign in, to
   save, or continue. It should be obvious that it is free either way". His go: "You can go ahead and do these things".
 - 2026-12-18, built: answers live in the open tab until a choice;
-  "Keep on this phone only"; or a free account with an unticked box (wording `quit-v1`), recorded in `consents`.
+  "Keep on this phone only"; or a free account with an unticked box, recorded in `consents`.
   The sheet also opens once when the journal is handed over. Delete erases for good and takes back the yes. Visitor
   rows, the cookie and the 400-day job are gone; unconfirmed accounts' answers go after 7 days. Site sign-up has the
   same tick (`site-v1`); signed-in accounts without it are asked once. 18+ accounts.
-  Claude's picks (his to reverse): no choice = open tab only; two kinds of yes ("quit", "tools"); sign-up from the
+  Claude's picks (his to reverse): no choice = open tab only; sign-up from the
   sheet runs on our server so answers are kept at the tap; the account's saved answers win on login; the button keeps
   the word "Save". Risk check and data list (private): `~/research/private-docs/business/data-protection.md`.
+- 2026-12-18, his marks on that page: delete the 3 test rows and go live (yes); no lawyer ("no, flow looks fine");
+  "if they sign up, we should just assume to save everything permanently": now one box and one wording (`site-v1`)
+  on every sign-up, the quit sheet too; the email link "can this be changed?": now a token link that works in any
+  browser (`supabase/templates/confirm-signup.html`, production gets it at go-live). Next: he walks the flow signed
+  out on the local test copy with a made-up email, then it goes live.
 
 ## Now
 

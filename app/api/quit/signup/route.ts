@@ -13,7 +13,7 @@ import { checkRateLimit } from "@/src/timetrack/rateLimitService"
  * SIGN UP FROM THE QUIT PAGE'S SAVE SHEET, AND KEEP THE ANSWERS SO FAR
  * (Plans/save-with-consent.md).
  *
- * POST { email, password, answers, timezone, consent: "quit-v1" }
+ * POST { email, password, answers, timezone, consent: "site-v1" }
  *   -> { pending: true }   the same answer whether the email is new or already has an
  *                          account, so nobody can test which emails are signed up here
  *                          (with the quit tool that would also say who is quitting)

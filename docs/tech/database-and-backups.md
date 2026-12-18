@@ -14,8 +14,11 @@ data under EU law (GDPR Article 9).
 - Never add `net` or `extensions` to the exposed schemas in the Supabase dashboard.
 - No password, passphrase or private key passes through a Claude session. Never take his passwords.
 - RLS is on for all 98 public tables in the production schema copy and in every newer migration that makes a table (checked 2026-11-26).
-- Consent (GDPR Art. 9): `consent_wordings` holds each exact wording (`quit-v1`, `site-v1`); `consents` holds who said yes
+- Consent (GDPR Art. 9): `consent_wordings` holds each exact wording (today one: `site-v1`, on every sign-up box); `consents` holds who said yes
   to which, when, and when they took it back. Only server functions write them. A new wording is a new id, never an edit.
+- The sign-up email lives in `supabase/templates/confirm-signup.html` (a token link, so it works in any browser). The test stack
+  reads it; production gets it by the Management API: PATCH `/v1/projects/<ref>/config/auth` with
+  `mailer_templates_confirmation_content` = the file. Change the file, then send it; the dashboard copy is not the source.
 - Known weak spots: Claude's private notes only, never this repo. (Claude)
 
 ## Backups
