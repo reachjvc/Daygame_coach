@@ -39,6 +39,9 @@ export const plannedStripes = {
 // Popover / dropdown
 // ---------------------------------------------------------------------------
 
+/** how long after the finger lifts a browser may still send the tap's click */
+const TAP_SETTLE_MS = 400
+
 /**
  * `extra` is for a panel that lives outside the wrapper in the DOM — a
  * portalled popover. Without it, clicking inside your own panel counts as a
@@ -51,10 +54,18 @@ export const plannedStripes = {
  * open menu simply stayed open. `pointerdown` is dispatched for every tap on
  * every engine, and fires at the same point in the sequence, so nothing else
  * about the behaviour changes.
+ *
+ * `when: "tapped"` waits until the tap is over. For a panel drawn in the page's flow (the
+ * phone sheet's @ list) closing it moves everything below it. Closed as the finger went
+ * down on the sheet's Start, or as it lifted, the button was no longer under the finger
+ * when the browser made a click of the tap, and the click hit the dim area instead
+ * (time-log fixes, y3-r6-01). So it closes on the click, or, where a touch browser sends
+ * none (a tap on plain text), a moment after the finger lifts.
  */
 export function useClickOutside<T extends HTMLElement>(
   onOutside: () => void,
   extra?: RefObject<HTMLElement | null>,
+  when: "down" | "tapped" = "down",
 ) {
   const ref = useRef<T | null>(null)
   // kept in a ref so an inline callback does not re-register the listener
@@ -71,13 +82,33 @@ export function useClickOutside<T extends HTMLElement>(
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape") latest.current()
     }
+    if (when === "tapped") {
+      let later: ReturnType<typeof setTimeout> | undefined
+      const lifted = (event: PointerEvent) => {
+        clearTimeout(later)
+        later = setTimeout(() => handler(event), TAP_SETTLE_MS)
+      }
+      const clicked = (event: MouseEvent) => {
+        clearTimeout(later)
+        handler(event as unknown as PointerEvent)
+      }
+      document.addEventListener("pointerup", lifted)
+      document.addEventListener("click", clicked)
+      document.addEventListener("keydown", escape)
+      return () => {
+        clearTimeout(later)
+        document.removeEventListener("pointerup", lifted)
+        document.removeEventListener("click", clicked)
+        document.removeEventListener("keydown", escape)
+      }
+    }
     document.addEventListener("pointerdown", handler)
     document.addEventListener("keydown", escape)
     return () => {
       document.removeEventListener("pointerdown", handler)
       document.removeEventListener("keydown", escape)
     }
-  }, [extra])
+  }, [extra, when])
   return ref
 }
 

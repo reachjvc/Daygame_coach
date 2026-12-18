@@ -568,7 +568,8 @@ export function DescriptionField({
   const [token, setToken] = useState<ReturnType<typeof activeToken>>(null)
   const [highlight, setHighlight] = useState(0)
   const isMobile = useIsMobile()
-  const wrapperRef = useClickOutside<HTMLDivElement>(() => setToken(null), panelRef)
+  // on a phone the list is part of the sheet, so closing it moves the sheet: wait until the tap is over
+  const wrapperRef = useClickOutside<HTMLDivElement>(() => setToken(null), panelRef, isMobile ? "tapped" : "down")
   // createPortal needs document, which does not exist during server rendering
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
@@ -639,7 +640,11 @@ export function DescriptionField({
     // A typed `@` means you asked for the list, so the first row is already
     // chosen. Plain text means you were writing, so nothing is chosen yet.
     // (On the inline lists the first row is "No Project", which is a choice too.)
-    setHighlight(found ? 0 : -1)
+    let chosen = found ? 0 : -1
+    // "@gym" and Enter means Gym, not "No Project": once a name is typed the first real
+    // project is the chosen row, and with none matching nothing is (time-log fixes, y3-r6-02)
+    if (inline && found?.kind === "project" && found.query.trim()) chosen = inlineChoices(state, found).findIndex((row) => row.kind === "project")
+    setHighlight(chosen)
   }
 
   useEffect(() => {
@@ -722,6 +727,12 @@ export function DescriptionField({
        * starts your timer would quietly start meaning something else the
        * moment a project happened to match what you were writing.
        */
+      // "@zzz" matching no project: Enter takes nothing and leaves the words as typed
+      if (inline && token?.kind === "project" && token.query.trim() && highlight < 0 && (event.key === "Enter" || event.key === "Tab")) {
+        event.preventDefault()
+        setToken(null)
+        return
+      }
       const picking = token !== null || highlight >= 0
       if (picking && (event.key === "Enter" || event.key === "Tab")) {
         event.preventDefault()
