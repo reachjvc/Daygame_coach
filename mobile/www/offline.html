@@ -18,13 +18,17 @@
   p { color: #9ca3af; margin: 0 0 24px; line-height: 1.5; max-width: 320px; }
   button { background: #ff6b35; color: #121212; border: 0; border-radius: 10px;
     font-size: 16px; font-weight: 600; padding: 12px 28px; }
+  button.second { background: transparent; color: #ff6b35; border: 1px solid #ff6b35; margin-top: 12px; }
+  #timelog-note { font-size: 14px; margin: 16px 0 0; }
 </style>
 </head>
 <body>
 <main>
   <h1>No connection</h1>
-  <p>The app needs the internet to open. It will load by itself when you are back online.</p>
+  <p>Most of the app needs the internet. It will load by itself when you are back online.</p>
   <button id="retry" type="button">Try again</button>
+  <button id="timelog" class="second" type="button" data-path="/time">Open Time Log</button>
+  <p id="timelog-note" hidden>The Time Log is not saved on this phone yet. Open it once with internet and it will work without.</p>
 </main>
 <script>
   // The live site, as in capacitor.config.ts (LIVE_APP_URL). Its front page
@@ -32,6 +36,22 @@
   var SITE = "https://10kdaysclub.com/";
   function open() { window.location.href = SITE; }
   document.getElementById("retry").addEventListener("click", open);
+  // The Time Log works without internet: the site keeps its own copy of the page
+  // (public/sw.js) and answers for it. This page cannot see that copy (it lives
+  // under the site's address, not the app's), so the button just goes there. If
+  // no copy is saved yet, the app lands back on this page within seconds; the
+  // time of the try is remembered so this page can say why.
+  var TRIED = "timelog-tried-at";
+  var timelog = document.getElementById("timelog");
+  timelog.addEventListener("click", function () {
+    try { localStorage.setItem(TRIED, String(Date.now())); } catch (e) {}
+    window.location.href = SITE.replace(/\/$/, "") + timelog.getAttribute("data-path");
+  });
+  try {
+    var triedAt = Number(localStorage.getItem(TRIED));
+    if (triedAt && Date.now() - triedAt < 15000) document.getElementById("timelog-note").hidden = false;
+    localStorage.removeItem(TRIED);
+  } catch (e) {}
   // Inside the app the browser's "online" signal never came (emulator,
   // 2026-12-11: still "No connection" 40 s after the internet was back). So
   // ask the site itself every few seconds; the first answer of any kind means
