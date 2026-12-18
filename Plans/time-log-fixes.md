@@ -1,6 +1,9 @@
 # Time Log fixes (from the 2 Dec phone test)
 
-Status (2 Dec): plan checked against the code; nothing fixed yet. Waiting for his answers to Q1-Q6 and his yes to start batch 1.
+Status (18 Dec): batches 1-4 are live on main (his yes, 18 Dec: "Take all your recommendations"), with Claude's picks for Q1, Q2, Q4, Q5 and Q6. Two pieces were taken back out because they broke locked Time Log browser tests, and need redoing:
+- Batch 3, double tap (y1-r6-01): the 350 ms tap shield (`useTapShield`, reverted in 90948a2f) also swallowed a new deliberate press, so the held-block preview never showed. Redo it so only the leftover second tap is eaten.
+- Batch 4, empty list (x3-r5-01/02): "Loading" / "Could not load" (reverted in 67926cf8) also changed the sync badge from "Not saved" to "Not loaded" on a phone that opened with no signal (`timetrack-sync.spec.ts`). Redo it and keep "Not saved".
+Q3 is not done: it needs his clear yes. Batches 5-7 wait.
 
 Source: phone test of 2 Dec 2026, 200 finds. Report page: https://claude.ai/artifact/FnejAWx5QifS1n9f9g9n6w.
 Raw finds, screenshots and the code check: `~/.cache/daygame-research/timelog-qa-results/` (`final.json`; check results in `verify/merged.json`).
