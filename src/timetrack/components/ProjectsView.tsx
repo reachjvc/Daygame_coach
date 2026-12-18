@@ -28,6 +28,7 @@ import {
   parseDurationInput,
   plural,
 } from "../timetrackFormatService"
+import { useBackCloses } from "../hooks/useBackCloses"
 import { useIsMobile } from "../hooks/useIsMobile"
 
 /** The first of the month `months` from the one `key` is in */
@@ -161,6 +162,8 @@ export function ProjectsView({
   const [editing, setEditing] = useState<Project | "new" | null>(null)
   // a second tap on Create project must not reach the tab bar under the form (y1-r6-02)
   const { shield } = useTapShield(editing !== null)
+  // Back closes the form, not Projects too (time-log fixes, t4-r1-19)
+  useBackCloses(editing !== null, () => setEditing(null))
   const todayKey = dateKey(new Date(nowSec * 1000))
 
   const projects = useMemo(() => {

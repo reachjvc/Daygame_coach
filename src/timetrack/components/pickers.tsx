@@ -16,6 +16,7 @@ import { projectGroups } from "../pickerService"
 import { activeToken, projectsForDescription, removeToken, searchProjects } from "../timetrackService"
 import { inlineChoices, type InlineChoice } from "../inlineChoicesService"
 import type { Id, TimetrackState } from "../types"
+import { useBackCloses } from "../hooks/useBackCloses"
 import { useIsMobile } from "../hooks/useIsMobile"
 import {
   CheckOption,
@@ -623,6 +624,12 @@ export function DescriptionField({
   // would leave it hidden for good, since nothing would re-measure
   const suggestionsOpen = (token !== null || loose) && suggestions.length > 0 && mounted
   const offeringTags = token?.kind === "tag"
+  // on the phone sheet Back closes the open list, not the sheet (time-log fixes, u2-r2-02)
+  useBackCloses(suggestionsOpen && inline !== undefined && isMobile, () => {
+    // the chip's bare "@" was only there to open the list: closed with nothing typed after it, it goes too
+    if (token && token.kind === "project" && !token.query) onChange(removeToken(value, token))
+    setToken(null)
+  })
   const suggestionPosition = usePanelPosition(wrapperRef, panelRef, suggestionsOpen, {
     onDetached: () => setToken(null),
   })

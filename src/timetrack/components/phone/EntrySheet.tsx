@@ -26,6 +26,7 @@ import { useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, t
 
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { useBackCloses } from "../../hooks/useBackCloses"
 import type { PushToast } from "../../hooks/useTimetrack"
 import { MIN_SPLIT_SECONDS } from "../../config"
 import { IconAuto, IconClose, IconDelete, IconEdit, IconMenu, IconStop, IconTag } from "../../icons"
@@ -230,6 +231,9 @@ export function EntrySheet({
   const [namingProject, setNamingProject] = useState<string | null>(null)
   /** ⋮ "Project and task…": the full picker, with tasks, which the inline list does not offer */
   const [pickingProject, setPickingProject] = useState(false)
+  // Back closes the list that is open, not the whole sheet (time-log fixes, u2-r2-02)
+  useBackCloses(tagsOpen, () => setTagsOpen(false))
+  useBackCloses(pickingProject, () => setPickingProject(false))
 
   // what is typed and not yet applied: a ref too, because Enter applies it and the blur that follows must not again
   const [chipText, setChipText] = useState<string | null>(null)
