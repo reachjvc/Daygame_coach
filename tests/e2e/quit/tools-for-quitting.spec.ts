@@ -396,3 +396,18 @@ test("@phone tried before offers his five answers", async ({ page }) => {
   for (const a of ["Not tried", "Tried once", "Tried 2-5 times", "Tried 5-10 times", "Tried 10+ times"])
     await expect(app.getByRole("button", { name: a, exact: true })).toBeVisible()
 })
+
+test("@phone the save sheet closes with its X, a tap beside it, or Escape", async ({ page }) => {
+  await page.goto("/quit")
+  const sheet = await openSaveSheet(page)
+  await sheet.getByTestId("save-close").click()
+  await expect(sheet).toHaveCount(0)
+
+  await openSaveSheet(page)
+  await page.mouse.click(195, 40) // the page above the sheet
+  await expect(sheet).toHaveCount(0)
+
+  await openSaveSheet(page)
+  await page.keyboard.press("Escape")
+  await expect(sheet).toHaveCount(0)
+})

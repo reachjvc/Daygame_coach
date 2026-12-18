@@ -483,11 +483,14 @@
     ".qs-btn::before{content:'';position:absolute;inset:-7px -4px}" +
     ".qs-btn.qs-on{color:var(--ok,#4ade80);border-color:#2f6b45}" +
     ".qs-btn:focus-visible,.qs-sheet button:focus-visible,.qs-sheet input:focus-visible,.qs-sheet a:focus-visible{outline:2px solid var(--accent,#ff6b35);outline-offset:2px}" +
-    ".qs-dim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2147483000}" +
+    ".qs-dim{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:2147483000}" +
     ".qs-sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:92dvh;overflow:auto;background:var(--card2,#171b22);color:var(--ink,#e8e8e8);border:1px solid var(--line,#323a46);border-bottom:0;border-radius:20px 20px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));z-index:2147483001;font:15px/1.45 var(--f,system-ui);box-sizing:border-box}" +
     ".qs-sheet *{box-sizing:border-box}" +
     ".qs-grab{width:36px;height:4px;border-radius:4px;background:#3a414d;margin:0 auto 12px}" +
-    ".qs-sheet h2{font-size:20px;line-height:1.2;margin:0 0 4px}" +
+    ".qs-x{position:absolute;top:8px;right:8px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:transparent;color:var(--muted,#a3abb8);font:400 26px/1 var(--f,system-ui);cursor:pointer}" +
+    ".qs-sheet{transition:transform .2s ease}.qs-sheet.qs-drag{transition:none}" +
+    ".qs-sheet h2{font-size:20px;line-height:1.2;margin:0 0 4px;padding-right:40px}" +
+    ".qs-sheet:focus{outline:none}" +
     ".qs-sub{color:var(--muted,#a3abb8);font-size:14px;margin:0 0 14px}" +
     ".qs-free{color:var(--ok,#4ade80);font-weight:700}" +
     ".qs-opt{display:block;width:100%;text-align:left;background:var(--card,#1d222b);color:inherit;border:1px solid var(--line,#323a46);border-radius:14px;padding:12px 14px;margin:0 0 10px;font:inherit;cursor:pointer;min-height:56px}" +
@@ -579,16 +582,54 @@
     box.setAttribute("aria-modal", "true")
     box.setAttribute("data-testid", "save-sheet")
     dim.addEventListener("click", closeSheet)
+    swipeDownCloses(box)
     sheet = { dim: dim, box: box }
     document.body.append(dim, box)
     document.addEventListener("keydown", onKey, true)
     render(why)
   }
 
+  /** Pulling the sheet down (more than 80 px, from its top or when not scrolled) closes it, as on any phone. */
+  function swipeDownCloses(box) {
+    var y0 = null
+    var dy = 0
+    box.addEventListener(
+      "touchstart",
+      function (e) {
+        y0 = box.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null
+        dy = 0
+      },
+      { passive: true },
+    )
+    box.addEventListener(
+      "touchmove",
+      function (e) {
+        if (y0 === null) return
+        dy = Math.max(0, e.touches[0].clientY - y0)
+        box.classList.add("qs-drag")
+        box.style.transform = dy ? "translateY(" + dy + "px)" : ""
+      },
+      { passive: true },
+    )
+    box.addEventListener("touchend", function () {
+      if (y0 === null) return
+      y0 = null
+      box.classList.remove("qs-drag")
+      if (dy > 80) return closeSheet()
+      box.style.transform = ""
+    })
+  }
+
   function head(title, sub) {
     var box = sheet.box
     box.textContent = ""
     box.append(el("div", "qs-grab"))
+    var x = el("button", "qs-x", "\u00d7")
+    x.type = "button"
+    x.setAttribute("aria-label", "Close")
+    x.setAttribute("data-testid", "save-close")
+    x.addEventListener("click", closeSheet)
+    box.append(x)
     var h = el("h2", "", title)
     h.id = "qs-title"
     box.setAttribute("aria-labelledby", "qs-title")
@@ -645,7 +686,9 @@
     later.type = "button"
     later.addEventListener("click", closeSheet)
     box.append(acct, phone, later)
-    acct.focus()
+    // Focus the sheet, not a choice: no button looks picked before the person picks.
+    box.tabIndex = -1
+    box.focus({ preventScroll: true })
   }
 
   function tickBox(onChange) {
