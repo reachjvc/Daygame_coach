@@ -103,3 +103,33 @@ test("@phone after Start over, the own-words screen still shows its box", async 
   })
   await expect(page.getByTestId("own8-input")).toBeVisible()
 })
+
+// His note (2026-12-18) on the map of tools: drop the big "Not nicotine? Change what you're quitting" button, "we need
+// to find another solution to changing it". A small "Change" link next to the title takes the user back to the start.
+test("@phone the map's Change link goes back to choosing what to quit", async ({ page }) => {
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await page.goto("/quit")
+  const app = page.locator("#app")
+  // The warrior walks between screens and Next waits for him, so each step taps Next until the next screen is there.
+  const nextUntil = async (shown: ReturnType<Page["locator"]>) =>
+    expect(async () => {
+      if (await shown.isVisible()) return
+      await app.getByRole("button", { name: /^Next/ }).click({ timeout: 5000 })
+      await expect(shown).toBeVisible({ timeout: 3000 })
+    }).toPass({ timeout: 30000 })
+  await app.locator(".tile", { hasText: "Nicotine" }).click()
+  await app.locator(".tile", { hasText: "Cigarettes" }).click()
+  await nextUntil(app.getByRole("button", { name: "It is affecting my health" }))
+  await app.getByRole("button", { name: "It is affecting my health" }).click()
+  await nextUntil(app.getByRole("heading", { name: /How much/ }))
+  const tools = app.getByRole("button", { name: "See your tools" })
+  await nextUntil(tools)
+  const change = app.getByRole("button", { name: "Change what you're quitting" })
+  await expect(async () => {
+    if (await change.isVisible()) return
+    await tools.click({ timeout: 5000 })
+    await expect(change).toBeVisible({ timeout: 3000 })
+  }).toPass({ timeout: 30000 })
+  await change.click()
+  await expect(app.getByRole("heading", { name: "What do you want to quit?" })).toBeVisible()
+})
