@@ -88,11 +88,13 @@ describe("the swipe, as rules", () => {
     expect(swipeAction(0.4 * ROW_WIDTH, ROW_WIDTH)).toBe("continue")
     expect(swipeAction(0.4 * ROW_WIDTH - 1, ROW_WIDTH)).toBeNull()
     expect(swipeAction(-0.4 * ROW_WIDTH, ROW_WIDTH)).toBe("delete")
-    // a flick: 60px in 50ms acts; the same 60px over half a second does not
-    expect(swipeAction(60, ROW_WIDTH, 50)).toBe("continue")
-    expect(swipeAction(-60, ROW_WIDTH, 50)).toBe("delete")
-    expect(swipeAction(60, ROW_WIDTH, 500)).toBeNull()
-    expect(swipeAction(30, ROW_WIDTH, 10), "too short to be a flick").toBeNull()
+    // a flick: 130px in 100ms acts; the same 130px over half a second does not
+    expect(swipeAction(130, ROW_WIDTH, 100)).toBe("continue")
+    expect(swipeAction(-130, ROW_WIDTH, 100)).toBe("delete")
+    expect(swipeAction(130, ROW_WIDTH, 500)).toBeNull()
+    // a short, quick brush of the thumb is not a flick (time-log fixes Q1, his yes 2026-12-18: the flick is longer, the drag stays 40%)
+    expect(swipeAction(-60, ROW_WIDTH, 50), "a short brush deleted a row").toBeNull()
+    expect(swipeAction(60, ROW_WIDTH, 50)).toBeNull()
     expect(swipeAxis(4, 3)).toBeNull()
     expect(swipeAxis(40, 10)).toBe("x")
     expect(swipeAxis(30, 40)).toBe("y")

@@ -27,7 +27,8 @@ export const ROW_SLOP_PX = 10
 export const SWIPE_FRACTION = 0.4
 /** A flick: this fast (px per millisecond) and at least this far acts, short of 40% */
 export const FLICK_SPEED = 0.6
-export const FLICK_MIN_PX = 48
+/** 48 px let a brush of the thumb delete a row; 120 px is about a third of a phone (his yes 2026-12-18, Q1) */
+export const FLICK_MIN_PX = 120
 
 export type SwipeAxis = "x" | "y" | null
 export type SwipeAction = "continue" | "delete" | null
