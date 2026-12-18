@@ -92,7 +92,7 @@ function AppLockCard() {
         </p>
         {noLock && (
           <p className="text-sm" data-testid="app-lock-no-lock">
-            This phone has no screen lock yet. Set a fingerprint, PIN or pattern in the phone&apos;s own settings, then
+            This phone has no screen lock yet. Set a passcode, fingerprint or face unlock in the phone&apos;s own settings, then
             come back here.
           </p>
         )}
