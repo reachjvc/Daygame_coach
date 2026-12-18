@@ -179,14 +179,16 @@
           "factRef": "forget_quit_answers; quit_answers.user_id on delete cascade (20261218100000_save_with_consent.sql)"
         },
         {
-          "text": "Your account: there is no delete button yet. Email {email} and we delete your account and everything in it within 30 days. Crash reports are kept without your account id.",
-          "when": "email",
-          "factRef": "12. No delete flow exists; deleting the user removes all rows with a cascade, error_reports.user_id is set to null"
+          "text": "Your account: delete it yourself, in the app or on this website. Open You, then Profile, then Delete my account, and type DELETE. The steps are also on a page that needs no app.",
+          "factRef": "src/account/components/DeleteAccountCard.tsx (in You > Profile, site and app), app/delete-account/page.tsx"
         },
         {
-          "textKey": "askThroughCoaching",
-          "when": "noEmail",
-          "factRef": "12. No delete flow exists; deleting the user removes all rows with a cascade, error_reports.user_id is set to null"
+          "text": "Deleting removes your account and everything in it at once. A paid plan that is running ends at the same moment. Crash reports stay, without your account id.",
+          "factRef": "src/account/deleteAccount.ts: subscriptions ended, then auth.users deleted, every table ON DELETE CASCADE (userDataCascades test); error_reports.user_id set null"
+        },
+        {
+          "text": "We keep encrypted backup copies of our database. A copy made before you deleted your account may still hold your data. If a backup is ever put back, we delete the accounts that had been deleted again.",
+          "factRef": "docs/tech/database-and-backups.md (encrypted nightly copies; After any restore); public.deleted_accounts, written by a trigger (20261218110000_deleted_accounts.sql)"
         }
       ]
     }

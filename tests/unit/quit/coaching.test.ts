@@ -65,4 +65,10 @@ describe("privacy text", () => {
   it("is no longer marked a draft", () => {
     expect(privacyDoc.draftLine).not.toMatch(/draft/i)
   })
+  it("tells you to delete your account yourself, not that there is no delete button", () => {
+    const items = privacyDoc.sections.find((s) => s.id === "delete")!.items
+    const text = items.map((i) => i.text ?? "").join(" ")
+    expect(text).toMatch(/delete it yourself/i)
+    expect(text).not.toMatch(/no delete button/i)
+  })
 })

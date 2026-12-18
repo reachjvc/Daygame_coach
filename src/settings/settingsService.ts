@@ -248,11 +248,12 @@ export async function getSubscriptionDetails(
 }
 
 /**
- * A purchase row is not proof the subscription is his: `purchases` lets a
- * signed-in user insert his own row with any `stripe_subscription_id`. Before
- * changing a subscription at Stripe, check its customer is this user's. The
- * profile stores no Stripe customer id, so the link is the customer's email
- * against the profile email (case-insensitive). Refuses when either is missing.
+ * Before changing at Stripe a subscription the person keeps using, check its
+ * customer is this user's. (Since 20261120150000_purchases_no_client_insert.sql
+ * only the server writes `purchases`, so a forged row is no longer possible;
+ * the check stays as a second lock.) The profile stores no Stripe customer id,
+ * so the link is the customer's email against the profile email
+ * (case-insensitive). Refuses when either is missing.
  */
 async function assertSubscriptionIsUsers(userId: string, subscriptionId: string): Promise<void> {
   const refuse = () =>
@@ -297,6 +298,49 @@ export async function handleCancelSubscription(userId: string): Promise<void> {
     console.error("Error canceling subscription:", err)
     throw createSettingsError("Failed to cancel subscription", "STRIPE_ERROR")
   }
+}
+
+/**
+ * END A SUBSCRIPTION NOW, for an account being deleted (Plans/app.md, step 5b
+ * and Q6). Unlike `handleCancelSubscription` (which keeps access to the end of
+ * the paid period), there is no account left to keep access with, so billing
+ * stops at once; no refund. A subscription Stripe already ended is left alone.
+ *
+ * NO EMAIL MATCH HERE, on purpose. The id comes from the person's own
+ * `purchases` row, which only the server writes (20261120150000), so it is
+ * theirs. The email match `assertSubscriptionIsUsers` does would refuse a
+ * payer who changed his email, and he could then never delete his account:
+ * the stores reject that, and he would go on being charged.
+ *
+ * A TEST-MODE SUBSCRIPTION is left alone too: it never charges real money.
+ * Such a row comes from a test payment (a dev server on test keys writes to
+ * the same database), and failing on it would lock that person out of deleting
+ * their account for good. Stripe names that case in its "not found" answer
+ * ("a similar object exists in test mode"). Any other "not found", such as a
+ * key from the wrong Stripe account, still refuses the delete: a real
+ * subscription may stand behind it.
+ */
+export async function cancelSubscriptionNow(subscriptionId: string): Promise<void> {
+  try {
+    const stripe = getStripe()
+    const subscription = await stripe.subscriptions.retrieve(subscriptionId)
+    if (subscription.status === "canceled" || subscription.status === "incomplete_expired") return
+    await stripe.subscriptions.cancel(subscriptionId)
+  } catch (err) {
+    if (isTestModeSubscriptionSeenWithLiveKey(err)) return
+    console.error("Error ending subscription for a deleted account:", err)
+    throw createSettingsError("Failed to cancel subscription", "STRIPE_ERROR")
+  }
+}
+
+/** Stripe's "not found" for a test-mode object asked for with a live key (see `cancelSubscriptionNow`). */
+function isTestModeSubscriptionSeenWithLiveKey(err: unknown): boolean {
+  const e = err as { code?: unknown; message?: unknown } | null
+  return (
+    e?.code === "resource_missing" &&
+    typeof e.message === "string" &&
+    /similar object exists in test mode/i.test(e.message)
+  )
 }
 
 /**

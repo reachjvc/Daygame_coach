@@ -31,6 +31,8 @@ const SHARED_READS: Record<string, string> = {
 /** Tables with no client policy at all: only the service role writes or reads them. */
 const SERVER_ONLY: Record<string, string> = {
   beta_invites: "invite codes; claimed only through the claim_beta_slot function",
+  deleted_accounts:
+    "ids of deleted accounts and when, kept so a restored backup copy can be cleaned again; written by a trigger, read only by the service role (20261218110000_deleted_accounts.sql)",
   embeddings:
     "the research corpus behind Ask Coach; read only by src/db/embeddingsRepo.ts with the service role (20261218130000_crash_ceiling_and_server_only_corpus.sql)",
   embeddings_test: "pipeline scratch table for embedding experiments",

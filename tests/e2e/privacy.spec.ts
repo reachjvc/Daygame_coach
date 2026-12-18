@@ -39,6 +39,13 @@ test("@phone /privacy says Tools for quitting answers stay in the tab until you 
   await expect(page.getByText(/only in this open tab until you choose/)).toBeVisible()
 })
 
+test("@phone /privacy leads to the delete-your-account page, signed out", async ({ page }) => {
+  await page.goto("/privacy")
+  await page.getByRole("link", { name: "How to delete your account" }).click()
+  await expect(page).toHaveURL(/\/delete-account$/)
+  await expect(page.getByRole("heading", { level: 1, name: /Delete your .* account/ })).toBeVisible()
+})
+
 test("@phone sign-up shows the privacy link", async ({ page }) => {
   await page.goto("/auth/sign-up")
   const link = page.getByTestId("signup-privacy-link")
