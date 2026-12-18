@@ -68,6 +68,7 @@ test.beforeAll(async () => {
   page = await openApp()
 })
 
+// eslint-disable-next-line no-empty-pattern -- Playwright needs the destructuring pattern, even empty
 test.afterEach(async ({}, testInfo) => {
   await picture(`${testInfo.status === 'passed' ? 'ok' : 'FAILED'}-${testInfo.title.replace(/\W+/g, '-').slice(0, 60)}`)
 })

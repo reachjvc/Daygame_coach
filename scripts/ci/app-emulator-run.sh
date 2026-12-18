@@ -11,9 +11,11 @@ set -euo pipefail
 
 mkdir -p app-emulator-results
 
-# What the app said about itself, kept when anything below fails.
+# What the phone said, kept only when something below fails.
 save_log() {
-  adb logcat -d -t 600 -s Capacitor Capacitor/Console chromium AndroidRuntime > app-emulator-results/logcat.txt 2>&1 || true
+  if [ "$?" -ne 0 ]; then
+    adb logcat -d -t 1500 > app-emulator-results/logcat.txt 2>&1 || true
+  fi
 }
 trap save_log EXIT
 
