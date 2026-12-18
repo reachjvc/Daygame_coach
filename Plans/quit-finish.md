@@ -384,7 +384,14 @@ the bricks, book tabs (Answers / Why beliefs matter / Thinking traps, placeholde
 book: beliefs 1-4 with each change, 5-30 not yet read by him, every non-nicotine answer checked so it fits each addiction
 (new "not that bad" answer; one for cigarette, roll-up and cigar users waits for his OK). None of parts 2-9 is live.
 Source (private): `~/.cache/daygame-research/quit-belief-fit/r5/` (`build.py`, `book-r5.json`, `reasons/`, `mock/`).
-Next: read his round 5 marks, then put his picks and the book texts into the tool.
+His round 5 marks (18 Dec), live the same evening (his rule that day: "make the changes we make to the live page
+immediately"): the spend box without − and + ("drop the tapping"); no "book added" screen: after the last belief screen
+the map shows a chest on "Understand it" and the book flies into a bag (top right, in place of the journal icon), which
+opens on the book; health bars open the book; the book's tabs Answers / Why beliefs matter / Thinking traps (the trap
+lines are Claude's, for his OK); "tried before" with the looking-back scene and his five answers; the round 5 book for
+every addiction but nicotine ("ill just assume that they are okay"). Code: `quit-beliefs9/r5ok.js`, `r5ok.css`,
+`data/r5ok-book.json`. Still open: the time animation (none liked), the Why table and belief table (to be made easier),
+the "not that bad" answer for cigarette, roll-up and cigar users.
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
