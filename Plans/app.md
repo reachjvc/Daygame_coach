@@ -37,6 +37,9 @@ feels slow.
    fix to the app, the same minute. (Only the no-internet page lives inside the app.)
 2. **The app-only parts are few and listed.** Only things a website cannot do: notifications when closed, lock-screen
    timer, offline screen, app lock, widget, links that open the app. Each is in the table below; nothing else may differ.
+   The site reaches a native part only through `src/native/nativePart.ts` (asks first; nothing on the website, in an
+   older app or on an iPhone that lacks the part); each part has the same name and calls on Android and iPhone
+   (`nativePartsAreSafe.test.ts`, `iosExtension.test.ts`).
 3. **One switch, one place.** The app adds a mark to its browser name; before a page draws, `<html data-app>` is set
    (`src/native/appMode.ts`), and parts marked `WEB_ONLY` or `APP_ONLY` hide by CSS. No flicker, same page on the
    server. `tests/unit/native/appDifferences.test.ts` counts every use against `src/native/appDifferences.ts`; an
@@ -128,8 +131,9 @@ Android first: his phone is Android, and the build tools are on his PC.
    (the life plan's through its plan), so removing the login removes every row; only error reports stay, without a
    name. A test will prove it table by table. Open: a paying user's Stripe subscription would keep charging (Q6).
 5. **Before testers** (Claude). B1 done (2026-12-17). Time Log batches 1-4 built 2026-12-18; skipped there: the phone
-   clock jump (v3-r3-09, needs a design choice in the sync core). Time Log with no internet in the app built
-   2026-12-18 (the no-internet page offers "Open Time Log", which the site's stored copy answers).
+   clock jump (v3-r3-09, needs a design choice in the sync core). Time Log with no internet in the app:
+   the site's service worker runs inside the app; the no-internet page offers "Open Time Log" (built 2026-12-18).
+   Still to prove on a phone: start and stop a timer offline, then the sync when back online.
 6. **Notifications when closed** (Claude, after his Firebase step H3). Built 2026-12-18 on branch `app-push`, not on
    main: `AppPushPlugin.java`, `AppPushService.java`, `src/native/appPush.ts`, `src/notifications/fcmSender.ts`,
    migration `20261218120000_push_devices_kind.sql`. Before it ships: send generic text to phones (Google can read
