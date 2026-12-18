@@ -9,7 +9,7 @@ import { CONSENT_WORDINGS } from "@/src/shared/consentWordings"
 /**
  * A SIGNED-IN PERSON SAYS YES (Plans/save-with-consent.md).
  *
- * POST { wording: "quit-v1" | "site-v1" } -> { ok }
+ * POST { wording: "site-v1" } -> { ok }
  *
  * Called when the person ticks a box and taps its button: the quit page's
  * save sheet for an account without a "quit" yes, and the one-time ask for

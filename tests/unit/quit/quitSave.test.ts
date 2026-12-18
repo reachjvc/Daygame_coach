@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest"
 import { createRequire } from "node:module"
 import { readFileSync } from "node:fs"
 import path from "node:path"
-import { AGE_LINE, QUIT_WORDING } from "@/src/shared/consentWordings"
+import { AGE_LINE, SITE_WORDING } from "@/src/shared/consentWordings"
 
 const script = createRequire(import.meta.url)(path.join(process.cwd(), "public", "quit-save.js")) as {
   decide: (meta: object, hasLocal: boolean, server: object) => string
@@ -111,9 +111,9 @@ describe("the page's keys", () => {
 })
 
 describe("the words next to the box", () => {
-  it("are the words the database keeps for quit-v1", () => {
-    expect(script.QUIT_WORDING).toBe(QUIT_WORDING.text)
+  it("are the one wording the sign-up page shows and the database keeps", () => {
+    expect(script.QUIT_WORDING).toBe(SITE_WORDING.text)
     expect(script.AGE_LINE).toBe(AGE_LINE)
-    expect(readFileSync(path.join(process.cwd(), "public", "quit-save.js"), "utf8")).toContain(`"${QUIT_WORDING.id}"`)
+    expect(readFileSync(path.join(process.cwd(), "public", "quit-save.js"), "utf8")).toContain(`"${SITE_WORDING.id}"`)
   })
 })

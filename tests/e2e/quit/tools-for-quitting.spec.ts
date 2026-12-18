@@ -110,8 +110,8 @@ test("@phone the account button stays off until the box is ticked", async ({ pag
   await expect(go).toBeEnabled()
 })
 
-test("@phone a sign-up from the sheet keeps the answers; after the email link they are on any phone", async ({ page, browser }) => {
-  test.slow() // a sign-up, an email and two log-ins
+test("@phone a sign-up from the sheet keeps the answers; the email link works in another browser", async ({ page, browser }) => {
+  test.slow() // a sign-up, an email and a log-in
   const email = freshAddress("quit-sheet")
   const password = strongPassword()
   await page.goto("/quit")
@@ -124,19 +124,13 @@ test("@phone a sign-up from the sheet keeps the answers; after the email link th
   await sheet.getByRole("button", { name: "Create free account and save" }).click()
   await expect(sheet.getByRole("heading", { name: "One tap left" })).toBeVisible({ timeout: 15000 })
 
-  // The link opens in a new tab, where this tab's answers are out of reach:
-  // they come from the account. (The link must open in the browser that signed
-  // up: the login service checks a code kept there.)
-  const newTab = await page.context().newPage()
-  expect(await openEmailedLink(newTab, await emailedAuthLink(email, "signup"))).toBe("/quit")
-  await expect.poll(() => answerOn(newTab)).toBe("kept-at-sign-up")
-  await expect(newTab.getByTestId("save-button")).toHaveText("Saved")
-
-  // And on another phone, once logged in.
-  const other = await otherPhone(browser)
-  await signIn(other, { id: "", email, password })
-  await other.goto("/quit")
-  await expect.poll(() => answerOn(other)).toBe("kept-at-sign-up")
+  // People often tap the email link in another browser or the mail app, where
+  // this tab's answers are out of reach. The link signs that browser in, and
+  // the answers come from the account (his note, 2026-12-18).
+  const mailApp = await otherPhone(browser)
+  expect(await openEmailedLink(mailApp, await emailedAuthLink(email, "signup"))).toBe("/quit")
+  await expect.poll(() => answerOn(mailApp)).toBe("kept-at-sign-up")
+  await expect(mailApp.getByTestId("save-button")).toHaveText("Saved")
 })
 
 test("@phone signed in without the quit yes: nothing is sent until the box is ticked, then the answer saves", async ({ page, browser, accountWithoutYes }) => {

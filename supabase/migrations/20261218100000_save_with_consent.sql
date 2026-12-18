@@ -36,7 +36,7 @@ comment on table public.quit_answers is
 -- 2. THE WORDS, AND EVERY YES -------------------------------------------------
 
 create table if not exists public.consent_wordings (
-  -- e.g. 'quit-v1'. A changed wording gets a new id; old ones stay, so every
+  -- e.g. 'site-v1'. A changed wording gets a new id; old ones stay, so every
   -- yes keeps the words it was given to.
   id text primary key check (id ~ '^[a-z]+-v[0-9]+$'),
   -- What a yes to these words allows: 'quit' (Tools for quitting answers),
@@ -70,12 +70,12 @@ comment on table public.consent_wordings is
 comment on table public.consents is
   'Every yes: who, to which words, for which purpose, when, and when taken back. Service-role access only: RLS on, no policies.';
 
--- Claude's wording (Plans/save-with-consent.md). The quit page and the sign-up
--- page show exactly these words; src/shared/consentWordings.ts holds the same
--- text and a test keeps the two in step.
+-- Claude's wording. One box, everywhere: the sign-up page, the quit page's
+-- save sheet and the one-time ask ("if they sign up, we should just assume to
+-- save everything permanently", his note of 2026-12-18). The pages show exactly
+-- these words; src/shared/consentWordings.ts holds the same text and a test
+-- keeps the two in step.
 insert into public.consent_wordings (id, purposes, wording) values
-  ('quit-v1', array['quit'],
-   'Save my answers in Tools for quitting to my account. They are health information. They stay private to me, and I can delete them any time.'),
   ('site-v1', array['tools', 'quit'],
    'Keep what I enter in the tools in my account. This can include health, habit and dating information. It stays private to me, and I can delete it any time.')
 on conflict (id) do nothing;

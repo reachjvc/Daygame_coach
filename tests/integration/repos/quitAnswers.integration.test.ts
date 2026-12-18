@@ -19,10 +19,10 @@ vi.mock("@/src/db/supabase", async (importOriginal) =>
 const first = { qf4: '{"add":"nicotine"}' }
 const second = { qf4: '{"add":"nicotine","why":["money"]}' }
 
-/** A new account that said yes on the quit page. */
+/** A new account that ticked the box (the same box on every sign-up). */
 async function agreedUser(label: string): Promise<string> {
   const user = await newUser(label)
-  await giveConsent(user.id, "quit-v1")
+  await giveConsent(user.id, "site-v1")
   return user.id
 }
 
@@ -83,7 +83,7 @@ describe("quit answers", () => {
         "select wording_id, withdrawn_at is not null as taken_back from public.consents where user_id = $1 and purpose = 'quit'",
         [userId],
       )
-      expect(rows).toEqual([{ wording_id: "quit-v1", taken_back: true }])
+      expect(rows).toEqual([{ wording_id: "site-v1", taken_back: true }])
     } finally {
       await db.end()
     }
@@ -97,10 +97,10 @@ describe("quit answers", () => {
 
   it("saying yes twice keeps one standing yes", async () => {
     const userId = await agreedUser("quit-answers-twice")
-    await giveConsent(userId, "quit-v1")
+    await giveConsent(userId, "site-v1")
     const db = await getClient()
     try {
-      const { rows } = await db.query("select count(*)::int as n from public.consents where user_id = $1 and withdrawn_at is null", [userId])
+      const { rows } = await db.query("select count(*)::int as n from public.consents where user_id = $1 and purpose = 'quit' and withdrawn_at is null", [userId])
       expect(rows[0].n).toBe(1)
     } finally {
       await db.end()
@@ -115,10 +115,10 @@ describe("quit answers", () => {
          values (gen_random_uuid(), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'consent-signup-' || gen_random_uuid() || '@example.com', $1, now(), now()),
                 (gen_random_uuid(), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'consent-signup-' || gen_random_uuid() || '@example.com', $2, now(), now())
          returning id`,
-        [JSON.stringify({ consent: "quit-v1" }), JSON.stringify({ consent: "made-up-v9" })],
+        [JSON.stringify({ consent: "site-v1" }), JSON.stringify({ consent: "made-up-v9" })],
       )
       const [known, unknown] = made.rows.map((r: { id: string }) => r.id)
-      expect([...(await standingConsents(known))]).toEqual(["quit"])
+      expect([...(await standingConsents(known))].sort()).toEqual(["quit", "tools"])
       expect((await standingConsents(unknown)).size).toBe(0)
     } finally {
       await db.end()
