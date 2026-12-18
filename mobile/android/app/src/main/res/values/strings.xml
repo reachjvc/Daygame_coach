@@ -4,4 +4,9 @@
     <string name="title_activity_main">10K Days Club</string>
     <string name="package_name">com.tenkdaysclub.app</string>
     <string name="custom_url_scheme">com.tenkdaysclub.app</string>
+    <string name="widget_day_label">DAY</string>
+    <string name="widget_day_description">Day %1$d</string>
+    <string name="widget_empty_title">Quit date not set</string>
+    <string name="widget_empty_hint">Tap to start</string>
+    <string name="widget_description">Counts your days, with nothing private on the home screen.</string>
 </resources>

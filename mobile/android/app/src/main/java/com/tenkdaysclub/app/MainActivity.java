@@ -1,5 +1,6 @@
 package com.tenkdaysclub.app;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
@@ -35,6 +36,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         // The app's own native part: the running timer on the lock screen.
         registerPlugin(TimerNoticePlugin.class);
+        registerPlugin(QuitWidgetPlugin.class);
         super.onCreate(savedInstanceState);
         // dark() = light icons, for a dark background.
         EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT));
@@ -53,5 +55,22 @@ public class MainActivity extends BridgeActivity {
             // Handled: the page inside sees no insets, so nothing is padded twice.
             return WindowInsetsCompat.CONSUMED;
         });
+        openPageFromWidget(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        openPageFromWidget(intent);
+    }
+
+    /** A tap on the home-screen widget names the page to open (QuitWidgetProvider); the extra is used once. */
+    private void openPageFromWidget(Intent intent) {
+        String path = intent == null ? null : intent.getStringExtra(QuitWidgetProvider.EXTRA_OPEN_PATH);
+        if (path == null || !path.startsWith("/")) return;
+        intent.removeExtra(QuitWidgetProvider.EXTRA_OPEN_PATH);
+        String site = getBridge().getServerUrl();
+        if (site == null) return;
+        getBridge().getWebView().loadUrl(site.replaceAll("/+$", "") + path);
     }
 }

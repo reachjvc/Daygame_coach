@@ -110,10 +110,10 @@ export default [
   },
   {
     /**
-     * The quit page's save script runs in the browser window, and its `decide`
+     * The quit page's save script and the widget script run in the browser window, and its `decide`
      * is also loaded by a node unit test through `module.exports`.
      */
-    files: ["public/quit-save.js"],
+    files: ["public/quit-save.js", "public/app-widget.js"],
     languageOptions: {
       sourceType: "script",
       globals: { ...globals.browser, module: "readonly" },

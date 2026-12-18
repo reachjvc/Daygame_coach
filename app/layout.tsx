@@ -10,6 +10,7 @@ import { FacetScope } from "@/components/FacetScope"
 import { ErrorReporting } from "@/src/shared/components/ErrorReporting"
 import { StaleWorkerCleanup } from "@/src/shared/components/StaleWorkerCleanup"
 import { APP_FLAG_SCRIPT } from "@/src/native/appMode"
+import { AppQuitWidget } from "@/src/native/AppQuitWidget"
 
 const geistSans = Geist({
   subsets: ["latin"],
@@ -94,6 +95,8 @@ export default function RootLayout({
             know which day it is on before any of them draw. Does nothing when
             signed out, and nothing at all if a zone was ever set. */}
         <ClockSync />
+        {/* phone app only: hands the quit day to the home-screen widget (src/native/AppQuitWidget.tsx) */}
+        <AppQuitWidget />
         <HistoryBarrierProvider>
           {/* each page in its part's colour: src/shared/facets.ts */}
           <FacetScope>{children}</FacetScope>
