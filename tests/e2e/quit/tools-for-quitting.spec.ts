@@ -249,3 +249,18 @@ test("@phone the map's Change link goes back to choosing what to quit", async ({
   await change.click()
   await expect(app.getByRole("heading", { name: "What do you want to quit?" })).toBeVisible()
 })
+
+test("@phone the save sheet closes with its X, a tap beside it, or Escape", async ({ page }) => {
+  await page.goto("/quit")
+  const sheet = await openSaveSheet(page)
+  await sheet.getByTestId("save-close").click()
+  await expect(sheet).toHaveCount(0)
+
+  await openSaveSheet(page)
+  await page.mouse.click(195, 40) // the page above the sheet
+  await expect(sheet).toHaveCount(0)
+
+  await openSaveSheet(page)
+  await page.keyboard.press("Escape")
+  await expect(sheet).toHaveCount(0)
+})
