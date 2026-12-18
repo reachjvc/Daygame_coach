@@ -21,6 +21,9 @@ async function exists(userId: string): Promise<boolean> {
   return !!data.user
 }
 
+const quitAnswerRows = (userId: string) =>
+  asOwner(async (q) => Number((await q(`select count(*) as n from public.quit_answers where user_id = $1`, [userId]))[0]!.n))
+
 const profileRows = (userId: string) =>
   asOwner(async (q) => Number((await q(`select count(*) as n from public.profiles where id = $1`, [userId]))[0]!.n))
 
@@ -70,5 +73,17 @@ describe("deleting your account", () => {
 
     expect(await exists(other.id)).toBe(true)
     expect(await profileRows(other.id)).toBe(1)
+  })
+
+  it("removes the quit answers saved to the account (health data)", async () => {
+    const me = await newUser("quit-answers")
+    // Set up with plain SQL: the repo's save may need a stored yes, and this test is about deletion only.
+    await asOwner((q) => q(`insert into public.quit_answers (user_id, answers) values ($1, '{}'::jsonb)`, [me.id]))
+    expect(await quitAnswerRows(me.id)).toBe(1)
+    actAs(me)
+
+    await call(route.POST, "/api/account/delete", { method: "POST", body: { confirm: "DELETE" } })
+
+    expect(await quitAnswerRows(me.id)).toBe(0)
   })
 })
