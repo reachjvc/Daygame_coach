@@ -12,6 +12,16 @@ import { ROUTES } from "@/src/shared/routes"
 const HTML = readFileSync(join(__dirname, "../../../mobile/www/offline.html"), "utf8")
 const TRIED = "timelog-tried-at"
 
+/**
+ * The page replaces the whole document, <head> and <body> included. Testing
+ * Library's `screen` is bound to the body that existed when it was first
+ * imported, and with `isolate: false` every later file in this worker shares that
+ * document: left replaced, their `screen` looks at a body nothing renders into
+ * ("Unable to find ..." on an empty `<body>`). These two are put back after each test.
+ */
+const originalHead = document.head
+const originalBody = document.body
+
 /** Draws the page and runs its script, as the app's WebView does. */
 function openPage() {
   document.documentElement.innerHTML = HTML.replace(/<script>[\s\S]*<\/script>/, "")
@@ -32,6 +42,7 @@ describe("no-internet page: Time Log", () => {
     vi.stubGlobal("fetch", () => new Promise(() => {}))
   })
   afterEach(() => {
+    document.documentElement.replaceChildren(originalHead, originalBody)
     vi.useRealTimers()
     vi.unstubAllGlobals()
   })

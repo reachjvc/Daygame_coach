@@ -11,6 +11,8 @@ import { interceptDownloadClicks, toBase64, type FileSaver } from "@/src/native/
 const save = vi.fn<FileSaver["save"]>(async () => {})
 let undo: () => void
 let original: () => void
+/** The real click, put back after each test: the stand-in must not stay on the prototype for later files in this worker. */
+const realClick = HTMLAnchorElement.prototype.click
 
 /** Waits for the page's read of the file and the call to the phone. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
@@ -26,6 +28,7 @@ beforeEach(() => {
 
 afterEach(() => {
   undo()
+  HTMLAnchorElement.prototype.click = realClick
   vi.unstubAllGlobals()
 })
 
