@@ -386,6 +386,22 @@ book: beliefs 1-4 with each change, 5-30 not yet read by him, every non-nicotine
 Source (private): `~/.cache/daygame-research/quit-belief-fit/r5/` (`build.py`, `book-r5.json`, `reasons/`, `mock/`).
 Next: read his round 5 marks, then put his picks and the book texts into the tool.
 
+**0o. Every addiction, audit (18 Dec).** His ask: "Go through every part of the quit tool ... find wordings or other things
+that do not make sense in different categories of addictions ... build out the next animations needed." Claude walked all 469
+screens as the 14 user types. Live since 18 Dec (7aae1ac2, 32bcb67f, then the Craving now empty-box fix), plain mistakes: the
+review-only "Skip to the 10-minute mark" button hidden; nicotine aids, smoke-break and "video game" swaps only for the types they
+fit; no empty if-then rows; "Today I won't watch porn / gamble / game / scroll"; gamblers' cost line; research notes gone from
+Craving now; the drinkers' doctor line (his fit2-withdraw-alcohol words) on What you'll feel; the US nicotine quit line only for
+nicotine; "Had a slip?"; no empty grey bar on Craving now. Page https://claude.ai/artifact/UQ4GVrAfEVtdJZrKTgazm9 (db
+`choice/aud-*`, `notes/aud-*`, `hl/`): those fixes before/after; the eight craving tools working (breathe, wave, text your
+people, move, an original path puzzle in place of falling blocks, bubble wrap, your reasons) to try in a phone frame; Claude's
+drafts for the seven parts that showed nicotine text to everyone (How people quit, What you'll feel, 17 lessons, days before
+day 1, Craving now, past tries, slip), per addiction, with sources and doubts; 37 book lines that read as written for smokers
+(36 from the round 5 drafts, plus the live "just one" answer), each with a pick; 3 questions. None of the drafts is live.
+Source (private): `~/.cache/daygame-research/quit-audit/` (`content/<add>.json` drafts, `page/build.py`, `walkall.cjs`); the
+draft build is `DRAFT12=1 python3 build.py` in the prototype (`draft12.js`, `sos12.js`, `sos12.css`; writes `out/draft12.html`,
+never `out/index.html`). Next: read his picks, then move the picked drafts from `draft12.js` into the live data.
+
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
 - 2026-11-30, his ask: "make a page where i can look at it, as if it was both on browser and phone, swapping around.
