@@ -4,6 +4,9 @@ Every page for him ends with a box for thoughts on the page itself (ED1-7). Each
 with its code, and is read before building any page. When a note becomes a rule, the rule goes into
 `review-pages.md` and the line here says so.
 
+- 2026-12-17, "Beliefs that may not fit, round 2": what he was deciding was unclear without his own notes; show the
+  screen and the path to it, not words (fit2-page, fit2-withdraw-other). Now in `review-pages.md` ("Show, don't tell").
+
 - 2026-12-06, "Weed Timeline, Round 5": no list of what Claude changed, only what is new or he may have overlooked
   (WT5-1); a format he called good enough to post was dropped (WT5-2). Both now in `review-pages.md`.
 

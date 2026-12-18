@@ -24,6 +24,10 @@ final message, never call Artifact `open` (main.md, "His screen"). He looks on h
 - Show, don't tell: "I cannot really judge anything in just text here, with no clips" (CJ1-17). Names with a link; a
   sound as its own short clip; show only the part that differs between options. The exception is a full script,
   which he reads.
+  For app text: the real screen as that user sees it, the steps that led there, and in plain words what he decides:
+  "It is usually better in general to show me, rather than use words, so that i can easily see the screen, and what
+  would have led them there, and my decisions"; "a lot of these, if i did not leave notes, was unclear to me what i was
+  voting or deciding on. It needs to be clearer" (belief fit round 2, 17 Dec; it listed lines and buttons in words).
 - No time estimates inside the content (for example "about 30 seconds" on a step): "You dont need to say 'about 30
   seconds' or give time estimates in general. I will tell you when we need time estimates, but its definitely not on
   every page" (2026-12-04). The one exception is the review-time line below.

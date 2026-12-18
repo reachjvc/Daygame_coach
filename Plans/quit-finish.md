@@ -352,8 +352,16 @@ addiction shares; "Nicotine pouches help me ..." in place of "Snus helps me ..."
 reworded sit on answer screens the flow does not open today. Round 2 (17 Dec) https://claude.ai/artifact/GuwrXdTkb6AQsbQpBzA9fF
 (db `choice/fit2-*`): his "I only do it a little" (words, place, every screen per user, a draft answer) and 5 new checks
 from a fresh read of every line (alcohol withdrawal safety, "a smoke", "overweight smoker", "Such a belief" openings,
-the "Snus & pouches" button). Check: private `~/.cache/daygame-research/quit-belief-fit/see.cjs` (every line as each
-user type sees it, from the real page) and `verify.py` (his picks hold). Next: read his round 2 marks.
+the "Snus & pouches" button). His marks (17 Dec), live since 18 Dec: "I don't do it that much. It's not a big problem."
+replaces the weekends line for every user, with the draft answer he liked; alcohol's withdrawal answer opens with "Heavy
+daily drinkers: see a doctor before you stop." ("Something else": no warning, "i dont think it is our job"); vape users
+read the step-out line in vape words, pouch users not at all. Also live, from his earlier notes: "You said ..." openings
+for every addiction, the "Nicotine pouches" button. Open: the "stay thin" answer (his note: an honest answer with the
+real weight gain and how to gain less, "open until decided on"). Round 3 (18 Dec) https://claude.ai/artifact/8GSiGEq95Ao76MbHGPoaWD
+(db `choice/fit3-*`): three weight answers with sources (BMJ 2012, Cochrane 2021, JAMA 2013), whether alcohol keeps "So the
+physical part is mild", and his OK on Claude's words. Check: private `~/.cache/daygame-research/quit-belief-fit/see.cjs`
+(every line as each user type sees it, from the real page) and `verify.py` (his picks hold); real screens per user type:
+`r3/shoot.cjs`. Next: read his round 3 marks.
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
