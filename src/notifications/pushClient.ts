@@ -17,6 +17,7 @@
  * never ask again; the person has to undo it in their settings.
  */
 
+import { isApp } from "@/src/native/appMode"
 import { deviceLabel } from "./endpoints"
 
 export type PushSupport = "ready" | "needs-install" | "unsupported" | "dev"
@@ -37,6 +38,10 @@ export function isInstalledApp(): boolean {
 
 export function pushSupport(): PushSupport {
   if (typeof window === "undefined") return "unsupported"
+  // Inside the phone app the browser's own notifications never work (Android's and the iPhone's web view have
+  // none). Above all, the iPhone app must not say "add to Home Screen": it is already an app. Where the app can
+  // send (Firebase), the device hook takes its own path before it asks here.
+  if (isApp()) return "unsupported"
   if (isAppleTouch() && !isInstalledApp()) return "needs-install"
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return "unsupported"
   if (process.env.NODE_ENV !== "production") return "dev"

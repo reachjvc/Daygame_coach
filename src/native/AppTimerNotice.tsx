@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation"
 import { useEffect, useRef } from "react"
-import { isApp } from "./appMode"
+import { nativePart } from "./nativePart"
 import { stopFromNotice } from "./stopFromNotice"
 
 /** The app's native part (mobile/android/.../TimerNoticePlugin.java), as the page sees it. */
@@ -13,11 +13,6 @@ type TimerNoticePlugin = {
   takeStopRequest?(): Promise<{ tappedAt?: number }>
   /** "stopRequested": the app was open when Stop was tapped. Missing on an older app. */
   addListener?(event: "stopRequested", handler: () => void): Promise<{ remove(): Promise<void> }> | { remove(): Promise<void> }
-}
-/** What the app puts on `window` (checked on the emulator, 2026-12-11: `Plugins` holds every native part; `registerPlugin` is not there). */
-type CapacitorGlobal = {
-  isPluginAvailable?: (name: string) => boolean
-  Plugins?: { TimerNotice?: TimerNoticePlugin }
 }
 
 /** How often the page checks the account's timer while the app is open. */
@@ -49,9 +44,8 @@ export function AppTimerNotice() {
   const refreshPage = useRef(router.refresh)
   refreshPage.current = router.refresh
   useEffect(() => {
-    if (!isApp()) return
-    const cap = (window as unknown as { Capacitor?: CapacitorGlobal }).Capacitor
-    const notice = cap?.isPluginAvailable?.("TimerNotice") ? cap.Plugins?.TimerNotice : undefined
+    // The website, an older app and the iPhone (not built there yet): no part, nothing to do.
+    const notice = nativePart<TimerNoticePlugin>("TimerNotice")
     if (!notice) return
 
     let shown = ""
