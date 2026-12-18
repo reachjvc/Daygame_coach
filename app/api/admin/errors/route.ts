@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server"
 
+import { isAdminRequest } from "@/src/shared/adminKey"
+
 import { listErrorReports } from "@/src/db/errorReportRepo"
 
 /** Read crash reports. Gated by the same admin key as the other admin routes. */
 export async function GET(request: Request) {
-  const key = request.headers.get("X-Admin-Key")
-  if (!key || key !== process.env.ADMIN_SECRET_KEY) {
+  if (!isAdminRequest(request)) {
     return NextResponse.json({ error: "Not authorised" }, { status: 401 })
   }
 

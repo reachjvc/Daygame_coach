@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server"
+
+import { isAdminRequest } from "@/src/shared/adminKey"
 import { getDetailedLogs } from "@/src/api_ai/apiAiRepo"
 
 /**
@@ -9,8 +11,7 @@ import { getDetailedLogs } from "@/src/api_ai/apiAiRepo"
  * Requires X-Admin-Key header.
  */
 export async function GET(req: Request) {
-  const adminKey = req.headers.get("X-Admin-Key")
-  if (!adminKey || adminKey !== process.env.ADMIN_SECRET_KEY) {
+  if (!isAdminRequest(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 

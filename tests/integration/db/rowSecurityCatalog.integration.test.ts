@@ -39,6 +39,10 @@ const SERVER_ONLY: Record<string, string> = {
     "notification addresses the server POSTs to; a client-written row would let anyone make the server call any URL (20261030120000_thought_frequencies.sql, created with Thoughts, kept by 20261106 thoughts_out)",
   quit_answers:
     "Tools for quitting answers; visitors without an account save here, so only /api/quit/answers and /auth/confirm reach it, through the service role (20261217100000_quit_answers.sql)",
+  user_storage:
+    "each person's counted bytes against the storage allowance, kept by the count_user_storage trigger (20261219100000_storage_allowance_and_earned_numbers.sql)",
+  user_storage_tables:
+    "which tables count against the storage allowance and how to find each row's owner, for the nightly recount (20261219100000_storage_allowance_and_earned_numbers.sql)",
   waitlist_emails: "sign-ups for the waitlist, written by the server",
 }
 

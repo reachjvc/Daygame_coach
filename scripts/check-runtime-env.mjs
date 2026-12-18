@@ -44,7 +44,7 @@ export const READ_IN_CODE = {
   NODE_ENV: { kind: "platform", why: "set by Next" },
   NEXT_RUNTIME: { kind: "platform", why: "set by Next: \"nodejs\" or \"edge\"; instrumentation.ts reads it" },
   SUPABASE_SERVICE_ROLE_KEY: { kind: "required", why: "error reports, tracking, embeddings and backups write with it" },
-  ADMIN_SECRET_KEY: { kind: "optional", why: "the /api/admin endpoints; unset, every admin request is refused" },
+  ADMIN_SECRET_KEY: { kind: "optional", why: "the /api/admin endpoints; unset or shorter than 32 characters, every admin request is refused" },
   STRIPE_SECRET_KEY: { kind: "optional", why: "payments; unset, src/settings/stripe.ts says Stripe is not configured" },
   GOOGLE_SERVICE_ACCOUNT_JSON: { kind: "optional", why: "Google Calendar sync and the exercise sheet import" },
   GOOGLE_EXERCISE_SHEET_ID: { kind: "optional", why: "the exercise sheet import" },

@@ -73,41 +73,6 @@ export async function hasAccess(userId: string): Promise<boolean> {
 }
 
 /**
- * Update a user's XP and level.
- */
-export async function updateUserProgress(
-  userId: string,
-  xpToAdd: number
-): Promise<{ xp: number; level: number }> {
-  const profile = await getProfile(userId)
-  if (!profile) {
-    throw new Error("Profile not found")
-  }
-
-  const currentXp = profile.xp ?? 0
-  const newXp = currentXp + xpToAdd
-  const newLevel = calculateLevel(newXp)
-
-  const updated = await updateProfile(userId, {
-    xp: newXp,
-    level: newLevel,
-  })
-
-  return {
-    xp: updated.xp ?? 0,
-    level: updated.level ?? 1,
-  }
-}
-
-/**
- * Calculate level from XP.
- * Simple formula: level = floor(xp / 100) + 1
- */
-function calculateLevel(xp: number): number {
-  return Math.floor(xp / 100) + 1
-}
-
-/**
  * Get the currently authenticated user's profile.
  * Returns null if not authenticated or profile doesn't exist.
  */

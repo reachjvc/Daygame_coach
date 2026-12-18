@@ -39,7 +39,6 @@ export {
   getProfile,
   updateProfile,
   hasPurchased,
-  updateUserProgress,
   getCurrentUserProfile,
 } from "./profilesRepo"
 

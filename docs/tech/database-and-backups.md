@@ -14,6 +14,9 @@ data under EU law (GDPR Article 9).
 - Never add `net` or `extensions` to the exposed schemas in the Supabase dashboard.
 - No password, passphrase or private key passes through a Claude session. Never take his passwords.
 - RLS is on for all 98 public tables in the production schema copy and in every newer migration that makes a table (checked 2026-11-26).
+- Storage allowance: 10 MB per person, kept by the database itself (`user_storage`; recount nightly 03:40). A save past
+  it is refused with SQLSTATE 54000; deleting always works. `/api/healthz/storage` says "ok" or not; a daily job in the
+  private `daygame-backups` repo opens an issue assigned to him when it does not (database past 400 MB, or a person past 8 MB).
 - Known weak spots: Claude's private notes only, never this repo. (Claude)
 
 ## Backups

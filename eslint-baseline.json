@@ -1,7 +1,7 @@
 {
   "_comment": "Lint errors that already existed, by file and rule. May only shrink. Regenerate with: node scripts/lint-ratchet.mjs --update (add --accept-new to bless a new one, deliberately).",
   "_format": "eslint-findings-v1",
-  "total": 265,
+  "total": 258,
   "files": {
     "app/api/goals/[id]/route.ts": {
       "@typescript-eslint/no-unused-expressions: Expected an assignment or function call and instead saw an expression.": 1
@@ -259,8 +259,7 @@
       "no-regex-spaces: Spaces are hard to count. Use {2}.": 1
     },
     "src/api_ai/apiAiService.ts": {
-      "@typescript-eslint/no-explicit-any: Unexpected any. Specify a different type.": 8,
-      "@typescript-eslint/no-unused-vars: 'tables' is assigned a value but never used.": 1,
+      "@typescript-eslint/no-explicit-any: Unexpected any. Specify a different type.": 2,
       "@typescript-eslint/no-unused-vars: 'WarningLevel' is defined but never used.": 1
     },
     "src/db/goalRepo.ts": {
