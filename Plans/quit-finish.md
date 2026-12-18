@@ -41,6 +41,7 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
 | later | Talk to a coach | coach | hidden until you set price and guarantee (B3) |
 | new | Our own belief tool, for any area of life | – | clickable draft v2; waits for your picks on the decision page (see "Now") |
 | next | Weed, alcohol, gaming, porn and more (your CLAUDE.md list) | – | not started, hidden (weed, alcohol, porn have data files) |
+| next | Gaming data file `src/quit/data/gaming.json` | – | draft written 18 Dec, hidden like the others (PR #4, waits for CI and your read): 1 hope number, 1 more number, 4 beliefs, the five steps; the rest TODO |
 
 ## Your decisions that still hold
 

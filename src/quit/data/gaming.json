@@ -1,0 +1,570 @@
+{
+  "id": "gaming",
+  "name": "Gaming",
+  "units": "TODO",
+  "costKind": "TODO",
+  "danger": {
+    "level": "none",
+    "line": null,
+    "refs": []
+  },
+  "footerNote": null,
+  "hope": {
+    "kind": "hope-free-now",
+    "big": "76 in 100",
+    "headline": "Of Ontario adults who said gaming caused them significant problems, 76 in 100 said so in only one yearly survey of five.",
+    "mirror": "You think a gaming problem, once it starts, lasts for life.",
+    "severity": "self-hooked",
+    "counted": "adults who said gaming caused them significant problems",
+    "basis": {
+      "design": "a community survey that asked the same adults once a year for five years",
+      "who": "adults from a general Ontario sample (average age 46) who said yes to one question: had their gaming caused them significant problems in the past 12 months; how much they played is not reported",
+      "n": "201 adults who said so at least once (of 4,121 followed); 153 of them said so only once",
+      "where": "Canada (Ontario)",
+      "when": "2006–2011; published 2015",
+      "measured": "In how many of the five yearly surveys each person said gaming had caused them significant problems. Saying so in only one survey does not prove the problem ended: someone who said so only in the last survey may still have it."
+    },
+    "caveat": "One yes-or-no question, not a diagnosis. The survey picked people to study gambling, and the authors say this likely raised the first year's count and made problems look more passing. People with gaming problems missed surveys more often, which the authors say makes the gaming figures less sure.",
+    "projection": false,
+    "weak": "One yes/no question; gamers missed more surveys",
+    "ref": {
+      "cite": "Konkolÿ Thege B, Woodin EM, Hodgins DC, Williams RJ (2015). Natural course of behavioral addictions: a 5-year longitudinal study. BMC Psychiatry 15:4.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4320621/",
+      "pmid": "25608605",
+      "quote": "Video gaming … Total 201 (100) 153 (76.1) 32 (15.9) 9 (4.5) 7 (3.5) 0 (0.0)",
+      "fetched": true,
+      "fetchedOn": "2026-11-27"
+    },
+    "alsoRef": [
+      {
+        "cite": "Konkolÿ Thege B, Woodin EM, Hodgins DC, Williams RJ (2015). Natural course of behavioral addictions: a 5-year longitudinal study. BMC Psychiatry 15:4.",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4320621/",
+        "pmid": "25608605",
+        "quote": "A final possible explanation is that the QLS over-selected for an inherently unstable entity (i.e., problem gambling)",
+        "fetched": true,
+        "fetchedOn": "2026-11-27"
+      },
+      {
+        "cite": "Konkolÿ Thege B, Woodin EM, Hodgins DC, Williams RJ (2015). Natural course of behavioral addictions: a 5-year longitudinal study. BMC Psychiatry 15:4.",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4320621/",
+        "pmid": "25608605",
+        "quote": "This would then produce the same result: artificially high prevalence in the first assessment with accentuated remission in the later assessments.",
+        "fetched": true,
+        "fetchedOn": "2026-11-27"
+      },
+      {
+        "cite": "Konkolÿ Thege B, Woodin EM, Hodgins DC, Williams RJ (2015). Natural course of behavioral addictions: a 5-year longitudinal study. BMC Psychiatry 15:4.",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4320621/",
+        "pmid": "25608605",
+        "quote": "the more frequent occurrence of excessive exercising and video gaming among those not followed through all five data waves reduces the validity of the data concerning these behaviors",
+        "fetched": true,
+        "fetchedOn": "2026-11-27"
+      },
+      {
+        "cite": "Konkolÿ Thege B, Woodin EM, Hodgins DC, Williams RJ (2015). Natural course of behavioral addictions: a 5-year longitudinal study. BMC Psychiatry 15:4.",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4320621/",
+        "pmid": "25608605",
+        "quote": "the present sample rather should be seen as a general population sample (with a mean age of 46.1 years)",
+        "fetched": true,
+        "fetchedOn": "2026-11-27"
+      }
+    ],
+    "check": {
+      "by": "second reviewer source check (gaming)",
+      "on": "2026-11-27",
+      "verdict": "ok",
+      "notes": "Table 3 re-read: 153 of 201 reported a gaming problem once, none in all five years; one yes/no question. Card words written 2026-12-18 and not yet reviewed."
+    }
+  },
+  "numbers": [
+    {
+      "kind": "hope-free-now",
+      "big": "76 in 100",
+      "headline": "Of Ontario adults who said gaming caused them significant problems, 76 in 100 said so in only one yearly survey of five.",
+      "mirror": "You think a gaming problem, once it starts, lasts for life.",
+      "severity": "self-hooked",
+      "counted": "adults who said gaming caused them significant problems",
+      "basis": {
+        "design": "a community survey that asked the same adults once a year for five years",
+        "who": "adults from a general Ontario sample (average age 46) who said yes to one question: had their gaming caused them significant problems in the past 12 months; how much they played is not reported",
+        "n": "201 adults who said so at least once (of 4,121 followed); 153 of them said so only once",
+        "where": "Canada (Ontario)",
+        "when": "2006–2011; published 2015",
+        "measured": "In how many of the five yearly surveys each person said gaming had caused them significant problems. Saying so in only one survey does not prove the problem ended: someone who said so only in the last survey may still have it."
+      },
+      "caveat": "One yes-or-no question, not a diagnosis. The survey picked people to study gambling, and the authors say this likely raised the first year's count and made problems look more passing. People with gaming problems missed surveys more often, which the authors say makes the gaming figures less sure.",
+      "projection": false,
+      "weak": "One yes/no question; gamers missed more surveys",
+      "ref": {
+        "cite": "Konkolÿ Thege B, Woodin EM, Hodgins DC, Williams RJ (2015). Natural course of behavioral addictions: a 5-year longitudinal study. BMC Psychiatry 15:4.",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4320621/",
+        "pmid": "25608605",
+        "quote": "Video gaming … Total 201 (100) 153 (76.1) 32 (15.9) 9 (4.5) 7 (3.5) 0 (0.0)",
+        "fetched": true,
+        "fetchedOn": "2026-11-27"
+      },
+      "alsoRef": [
+        {
+          "cite": "Konkolÿ Thege B, Woodin EM, Hodgins DC, Williams RJ (2015). Natural course of behavioral addictions: a 5-year longitudinal study. BMC Psychiatry 15:4.",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4320621/",
+          "pmid": "25608605",
+          "quote": "A final possible explanation is that the QLS over-selected for an inherently unstable entity (i.e., problem gambling)",
+          "fetched": true,
+          "fetchedOn": "2026-11-27"
+        },
+        {
+          "cite": "Konkolÿ Thege B, Woodin EM, Hodgins DC, Williams RJ (2015). Natural course of behavioral addictions: a 5-year longitudinal study. BMC Psychiatry 15:4.",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4320621/",
+          "pmid": "25608605",
+          "quote": "This would then produce the same result: artificially high prevalence in the first assessment with accentuated remission in the later assessments.",
+          "fetched": true,
+          "fetchedOn": "2026-11-27"
+        },
+        {
+          "cite": "Konkolÿ Thege B, Woodin EM, Hodgins DC, Williams RJ (2015). Natural course of behavioral addictions: a 5-year longitudinal study. BMC Psychiatry 15:4.",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4320621/",
+          "pmid": "25608605",
+          "quote": "the more frequent occurrence of excessive exercising and video gaming among those not followed through all five data waves reduces the validity of the data concerning these behaviors",
+          "fetched": true,
+          "fetchedOn": "2026-11-27"
+        },
+        {
+          "cite": "Konkolÿ Thege B, Woodin EM, Hodgins DC, Williams RJ (2015). Natural course of behavioral addictions: a 5-year longitudinal study. BMC Psychiatry 15:4.",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4320621/",
+          "pmid": "25608605",
+          "quote": "the present sample rather should be seen as a general population sample (with a mean age of 46.1 years)",
+          "fetched": true,
+          "fetchedOn": "2026-11-27"
+        }
+      ],
+      "check": {
+        "by": "second reviewer source check (gaming)",
+        "on": "2026-11-27",
+        "verdict": "ok",
+        "notes": "Table 3 re-read: 153 of 201 reported a gaming problem once, none in all five years; one yes/no question. Card words written 2026-12-18 and not yet reviewed."
+      }
+    },
+    {
+      "kind": "how-with-help",
+      "big": "75 in 100",
+      "headline": "After an 84-hour break from online games, 75 in 100 players with a likely gaming problem had clearly improved 28 days later.",
+      "mirror": "You think a few days off games can’t change anything.",
+      "severity": "screened",
+      "counted": "players whose answers showed a likely gaming problem",
+      "basis": {
+        "design": "a small study with no comparison group: everyone stopped online games for 84 hours (3.5 days), with surveys before, daily during, and 7 and 28 days after",
+        "who": "adults from online gaming communities; 9 of the 24 scored 5 or more on a 9-question checklist for gaming disorder. In the same team's report on what looks like the same 24 people, 3 of the 9 got there only by counting ‘sometimes’ as half a yes, and the 9 played about 38 hours a week",
+        "n": "9 players with a likely gaming problem (of 24 who took the break)",
+        "where": "Australia",
+        "when": "published 2017",
+        "measured": "Gaming-disorder checklist scores 28 days after the break. ‘Clearly improved’ is the authors' ‘clinically significant improvement’: a drop big enough to matter, not stopping gaming for good. Hours of gaming also went down."
+      },
+      "caveat": "Only 9 people with a likely problem, all volunteers who chose the break, and no group that kept playing to compare with. It counts symptoms that eased, not people who stopped gaming.",
+      "projection": false,
+      "weak": "9 people, no comparison group",
+      "ref": {
+        "cite": "King DL, Kaptsis D, Delfabbro PH, Gradisar M (2017). Effectiveness of brief abstinence for modifying problematic internet gaming cognitions and behaviors. Journal of Clinical Psychology 73:1573-1585.",
+        "url": "https://europepmc.org/article/MED/28152189",
+        "pmid": "28152189",
+        "quote": "Clinically significant improvement in IGD symptoms occurred in 75% of the IGD group at 28-day follow-up.",
+        "fetched": true,
+        "fetchedOn": "2026-12-18"
+      },
+      "alsoRef": [
+        {
+          "cite": "King DL, Kaptsis D, Delfabbro PH, Gradisar M (2017). Effectiveness of brief abstinence for modifying problematic internet gaming cognitions and behaviors. Journal of Clinical Psychology 73:1573-1585.",
+          "url": "https://europepmc.org/article/MED/28152189",
+          "pmid": "28152189",
+          "quote": "Twenty-four adults from online gaming communities, including 9 individuals who screened positively for Internet gaming disorder (IGD), abstained from Internet games for 84 hours.",
+          "fetched": true,
+          "fetchedOn": "2026-12-18"
+        },
+        {
+          "cite": "King DL, Kaptsis D, Delfabbro PH, Gradisar M (2017). Effectiveness of brief abstinence for modifying problematic internet gaming cognitions and behaviors. Journal of Clinical Psychology 73:1573-1585.",
+          "url": "https://europepmc.org/article/MED/28152189",
+          "pmid": "28152189",
+          "quote": "Brief voluntary abstinence was successful in reducing hours of gaming, maladaptive gaming cognitions, and IGD symptoms.",
+          "fetched": true,
+          "fetchedOn": "2026-12-18"
+        },
+        {
+          "cite": "Kaptsis D, King DL, Delfabbro PH, Gradisar M (2016). Trajectories of abstinence-induced Internet gaming withdrawal symptoms: a prospective pilot study. Addictive Behaviors Reports 4:24-30.",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5835835/",
+          "pmid": "29511720",
+          "quote": "The half-weighting approach included three individuals (33%) who would be considered only ‘at risk’ (score of 3 or 4) using the binary scoring approach.",
+          "fetched": true,
+          "fetchedOn": "2026-12-18"
+        },
+        {
+          "cite": "Kaptsis D, King DL, Delfabbro PH, Gradisar M (2016). Trajectories of abstinence-induced Internet gaming withdrawal symptoms: a prospective pilot study. Addictive Behaviors Reports 4:24-30.",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5835835/",
+          "pmid": "29511720",
+          "quote": "Gaming (M, SD) Hours per week 14.63 (9.21) 38.22 (31.10)",
+          "fetched": true,
+          "fetchedOn": "2026-12-18"
+        }
+      ],
+      "check": {
+        "by": "second reviewer source check (gaming)",
+        "on": "2026-11-27",
+        "verdict": "ok",
+        "notes": "75% of the IGD group (9 of 24) re-read; the reviewer notes these are likely the same 24 people as the 84-hour withdrawal study (same n, same mean age). Card words written 2026-12-18 and not yet reviewed."
+      }
+    }
+  ],
+  "keyFacts": "TODO",
+  "beliefs": [
+    {
+      "id": "b1",
+      "kind": "stuck",
+      "scene": "TODO",
+      "short": "TODO",
+      "need": "TODO",
+      "limiting": "I’ve gamed most of my life. It’s who I am. I’m stuck with it.",
+      "counterpart": "Gaming problems often pass. I’m ending mine now.",
+      "whenThought": "Write the thought down, and next to it: “Gaming problems often pass.” Then read the proof under it once and do the next step of the plan below.",
+      "test": "Pick one day this week and live it as a man already getting free: no games from waking to bed, with the evening planned before it starts. Before you sleep, name one thing the day gave you.",
+      "proof": "Of 201 Ontario adults who said gaming caused them significant problems in some year, none said so in all five yearly surveys.",
+      "severity": "self-hooked",
+      "counted": "201 adults who said gaming caused them significant problems",
+      "refs": [
+        {
+          "cite": "Konkolÿ Thege B, Woodin EM, Hodgins DC, Williams RJ (2015). Natural course of behavioral addictions: a 5-year longitudinal study. BMC Psychiatry 15:4.",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4320621/",
+          "pmid": "25608605",
+          "quote": "Video gaming … Total 201 (100) 153 (76.1) 32 (15.9) 9 (4.5) 7 (3.5) 0 (0.0)",
+          "fetched": true,
+          "fetchedOn": "2026-11-27"
+        },
+        {
+          "cite": "Konkolÿ Thege B, Woodin EM, Hodgins DC, Williams RJ (2015). Natural course of behavioral addictions: a 5-year longitudinal study. BMC Psychiatry 15:4.",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4320621/",
+          "pmid": "25608605",
+          "quote": "a cohort of 4,121 adults from Ontario, Canada was followed for 5 years (2006 to 2011).",
+          "fetched": true,
+          "fetchedOn": "2026-11-27"
+        }
+      ],
+      "weak": "One yes/no question, not a diagnosis; people with gaming problems missed more surveys",
+      "n": "201 adults (of 4,121 followed)",
+      "check": {
+        "by": "second reviewer source check (gaming)",
+        "on": "2026-11-27",
+        "verdict": "ok",
+        "notes": "Table 3 re-read (0 of 201 in all five years). Belief words written 2026-12-18 and not yet reviewed."
+      }
+    },
+    {
+      "id": "b2",
+      "kind": "hard",
+      "scene": "TODO",
+      "short": "TODO",
+      "need": "TODO",
+      "limiting": "If I stop, I’ll be irritable and miserable for weeks.",
+      "counterpart": "The pull is strongest at the start, and it eases if I don’t feed it.",
+      "whenThought": "Write the thought down, and next to it: “The pull is strongest at the start, and it eases if I don’t feed it.” Still gaming? Do the next step of the plan, not the whole quit. Already off it? Text one person who knows you’ve stopped that today is hard.",
+      "test": "Take one full day off games this week. Every few hours, rate the pull from 0 to 10 and write it down. That evening, look at which way the scores went.",
+      "proof": "In 24 online game players on an 84-hour break, urges, low mood and stress went down, not up. In the 9 with a likely gaming problem, urges fell most in the first day.",
+      "severity": "screened",
+      "counted": "online game players, 9 of 24 with a likely gaming problem",
+      "refs": [
+        {
+          "cite": "Kaptsis D, King DL, Delfabbro PH, Gradisar M (2016). Trajectories of abstinence-induced Internet gaming withdrawal symptoms: a prospective pilot study. Addictive Behaviors Reports 4:24-30.",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5835835/",
+          "pmid": "29511720",
+          "quote": "Both the IGD group and the non-IGD group experienced an abstinence-induced decline in withdrawal symptomatology, negative affect, and psychological distress.",
+          "fetched": true,
+          "fetchedOn": "2026-12-18"
+        },
+        {
+          "cite": "Kaptsis D, King DL, Delfabbro PH, Gradisar M (2016). Trajectories of abstinence-induced Internet gaming withdrawal symptoms: a prospective pilot study. Addictive Behaviors Reports 4:24-30.",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5835835/",
+          "pmid": "29511720",
+          "quote": "The IGD group experienced its largest decline in withdrawal symptomatology within the first 24 h of abstinence.",
+          "fetched": true,
+          "fetchedOn": "2026-12-18"
+        },
+        {
+          "cite": "Kaptsis D, King DL, Delfabbro PH, Gradisar M (2016). Trajectories of abstinence-induced Internet gaming withdrawal symptoms: a prospective pilot study. Addictive Behaviors Reports 4:24-30.",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5835835/",
+          "pmid": "29511720",
+          "quote": "A total of 24 participants (20 males, 4 females) aged 18 to 36 (M = 24.6, SD = 5.1) were recruited.",
+          "fetched": true,
+          "fetchedOn": "2026-12-18"
+        },
+        {
+          "cite": "Kaptsis D, King DL, Delfabbro PH, Gradisar M (2016). Trajectories of abstinence-induced Internet gaming withdrawal symptoms: a prospective pilot study. Addictive Behaviors Reports 4:24-30.",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5835835/",
+          "pmid": "29511720",
+          "quote": "There were 9 participants who met the criteria for Internet Gaming Disorder (IGD) and 15 who did not (i.e., non-IGD group)",
+          "fetched": true,
+          "fetchedOn": "2026-12-18"
+        }
+      ],
+      "weak": "24 volunteers, 84 hours only, no group that kept playing; likely the same people as the 75 in 100 card",
+      "n": "24 players, 9 with a likely gaming problem",
+      "check": {
+        "by": "second reviewer source check (gaming)",
+        "on": "2026-11-27",
+        "verdict": "ok",
+        "notes": "Biggest drop within the first 24 h, n=24, re-read. Belief words written 2026-12-18 and not yet reviewed."
+      }
+    },
+    {
+      "id": "b3",
+      "kind": "need",
+      "scene": "TODO",
+      "short": "TODO",
+      "need": "TODO",
+      "limiting": "Gaming is the only way I can switch off after a long day.",
+      "counterpart": "Gaming to get away from my day is the kind that hooks me. I can switch off another way.",
+      "whenThought": "When the thought comes at the end of the day, write next to it: “I can switch off another way.” Then do one swap from step 2 for that hour: a walk, a shower or a call.",
+      "test": "On three evenings this week, at the moment you’d reach for a game to switch off, switch off another way instead: a walk, a shower, a call. No games those evenings. Rate the pull 0–10 before and after.",
+      "proof": "Across 86 groups of gamers, playing to escape was the reason most tied to a gaming problem, more than playing for in-game rewards, to get lost in the game world, or for friends.",
+      "severity": "users",
+      "counted": "52,254 gamers in 86 groups, 68 in 100 of them men",
+      "refs": [
+        {
+          "cite": "Wang HY, Cheng C (2022). The associations between gaming motivation and internet gaming disorder: systematic review and meta-analysis. JMIR Mental Health 9(2):e23700.",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8895288/",
+          "pmid": "35175204",
+          "quote": "a stronger association with achievement motivation (r=0.32) than with immersion (r=0.22) or social motivation (r=0.20), but the strongest such association was found to be with escapism motivation (r=0.40)",
+          "fetched": true,
+          "fetchedOn": "2026-12-18"
+        },
+        {
+          "cite": "Wang HY, Cheng C (2022). The associations between gaming motivation and internet gaming disorder: systematic review and meta-analysis. JMIR Mental Health 9(2):e23700.",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8895288/",
+          "pmid": "35175204",
+          "quote": "The aggregate number of participants in the meta-analysis of this study was 52,254 … The participants were recruited from 86 independent samples.",
+          "fetched": true,
+          "fetchedOn": "2026-12-18"
+        },
+        {
+          "cite": "Wang HY, Cheng C (2022). The associations between gaming motivation and internet gaming disorder: systematic review and meta-analysis. JMIR Mental Health 9(2):e23700.",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8895288/",
+          "pmid": "35175204",
+          "quote": "and 68% of the participants were men.",
+          "fetched": true,
+          "fetchedOn": "2026-12-18"
+        }
+      ],
+      "weak": "Links in one-time surveys, not causes; most of the gamers had no gaming problem",
+      "n": "52,254 gamers in 86 groups",
+      "check": {
+        "by": "second reviewer source check (gaming)",
+        "on": "2026-11-27",
+        "verdict": "ok",
+        "notes": "Escapism r=0.40 re-read; sample size and share of men read from the full text 2026-12-18. Belief words written 2026-12-18 and not yet reviewed."
+      }
+    },
+    {
+      "id": "b4",
+      "kind": "hard",
+      "scene": "TODO",
+      "short": "TODO",
+      "need": "TODO",
+      "limiting": "I’m too low right now. Gaming is the only thing keeping me going.",
+      "counterpart": "Feeling low doesn’t decide whether I can stop. I can work on both.",
+      "whenThought": "Write the thought down, and next to it: “Feeling low doesn’t decide whether I can stop.” Then do one swap from step 2 for the next hour: a walk outside, a shower, a message to a friend.",
+      "test": "On one low day this week, skip games for the evening and note your mood out of 10 at 6 pm and again at bedtime. Do the same on an evening you game. Compare the two.",
+      "proof": "Of 186 adults with gaming problems who contacted an online help service, 40 in 100 had mood symptoms. Mood symptoms did not predict who stayed off games a week later.",
+      "severity": "treatment",
+      "counted": "186 adults with gaming problems seeking help online",
+      "refs": [
+        {
+          "cite": "King DL, Adair C, Saunders JB, Delfabbro PH (2018). Clinical predictors of gaming abstinence in help-seeking adult problematic gamers. Psychiatry Research 261:581-588.",
+          "url": "https://europepmc.org/article/MED/29407726",
+          "pmid": "29407726",
+          "quote": "A total of 186 adult gamers with gaming-related problems were recruited online.",
+          "fetched": true,
+          "fetchedOn": "2026-12-18"
+        },
+        {
+          "cite": "King DL, Adair C, Saunders JB, Delfabbro PH (2018). Clinical predictors of gaming abstinence in help-seeking adult problematic gamers. Psychiatry Research 261:581-588.",
+          "url": "https://europepmc.org/article/MED/29407726",
+          "pmid": "29407726",
+          "quote": "Participants with mood symptoms (40% of the total) reported significantly more IGD symptoms … However, mood symptoms did not predict abstinence from or continuation of gaming.",
+          "fetched": true,
+          "fetchedOn": "2026-12-18"
+        }
+      ],
+      "weak": "One week of follow-up only; volunteers found online",
+      "n": "186 adults",
+      "check": {
+        "by": "second reviewer source check (gaming)",
+        "on": "2026-11-27",
+        "verdict": "ok",
+        "notes": "Mood did not predict abstinence, re-read. Belief words written 2026-12-18 and not yet reviewed."
+      }
+    }
+  ],
+  "facts": "TODO",
+  "needs": "TODO",
+  "endings": "TODO",
+  "helped": "TODO",
+  "riskyMoments": "TODO",
+  "momentSwaps": [],
+  "responses": "TODO",
+  "clearOut": "TODO",
+  "symptomWords": {
+    "craving": "Cravings",
+    "anxious": "Anxiety",
+    "low-mood": "Low mood",
+    "sleep": "Bad sleep",
+    "tired": "Tiredness",
+    "brain-fog": "Brain fog",
+    "stomach-appetite": "Stomach / appetite",
+    "sweats-shakes": "Sweats or shakes",
+    "headache": "Headaches",
+    "restless": "Restlessness",
+    "bored": "Boredom",
+    "lonely": "Loneliness",
+    "body-pain": "Aches",
+    "libido-low": "No sex drive",
+    "libido-high": "Strong sexual urges",
+    "irritable": "Short temper",
+    "dreams": "Vivid dreams",
+    "better-mood": "Better mood",
+    "better-sleep": "Better sleep",
+    "clear-head": "A clearer head",
+    "body-health": "Feeling healthier",
+    "energy": "More energy",
+    "confidence": "More confidence",
+    "proud": "Feeling proud",
+    "libido-back": "Sex drive back",
+    "money": "Money saved",
+    "relationships": "Better relationships"
+  },
+  "symptomHelp": "TODO",
+  "symptomCourse": "TODO",
+  "symptomCourseNote": "TODO",
+  "tapeForward": "TODO",
+  "costSwaps": "TODO",
+  "besides": "TODO",
+  "felt": "TODO",
+  "lessons": "TODO",
+  "bands": "TODO",
+  "catch": "TODO",
+  "planSteps": [
+    {
+      "title": "Name what it does for you",
+      "text": "Identify what beliefs are driving your gaming. Find a positive reframe (the table above).",
+      "do": [
+        "Still gaming? Don’t quit yet. For the next few days, play the way you normally do.",
+        "When one of the thoughts above comes up, do the step under it. Don’t go looking for it.",
+        "Already stopped? Don’t start playing again to do this step: write it from memory.",
+        "Before each session, write one line: the hour, where you are, what you felt just before.",
+        "After, one more line: how long you played, what it gave you, and what it cost.",
+        "Look up your total hours played in your game library or account, and write the number down.",
+        "Then write down what gaming does for you: switching off, getting away, progress you can see, a challenge, friends.",
+        "Circle what repeats. Those hours and feelings are what your swaps are for."
+      ]
+    },
+    {
+      "title": "Find your 80% swaps",
+      "text": "Find “80%” alternatives: if you think gaming relaxes you, find something that meets 80% of that need, like reading, a show, or talking to a friend.",
+      "do": [
+        "Getting away: a walk or the gym with a podcast, or a film with a set end.",
+        "Progress you can see: a skill with levels, like an instrument, a language or numbers in the gym.",
+        "A challenge: climbing, a martial art, chess, any sport with a score.",
+        "Friends: meet the people you game with somewhere else: a match, the gym, a call without the game.",
+        "Evenings after work and days off: plan one easy and one hard thing for each, before the day comes.",
+        "A swap only has to cover 80% of the need. It doesn’t have to feel as good."
+      ]
+    },
+    {
+      "title": "Pick the date. Three months, one thing.",
+      "text": "Set a date (some days or weeks ahead) and make this the one thing for the next three months. Every day you keep that promise to yourself is a complete success. If you slip, go back through steps 1–3.",
+      "do": [
+        "Pick the date, a few days or weeks out, and tell one person. Already off it? Today is your date.",
+        "Before that day, uninstall the games and launchers, and log out of every game account.",
+        "Sell, give away or lend out the console or gaming PC for the three months.",
+        "Unsubscribe from gaming channels and streamers, and mute the names of big upcoming games on your feeds.",
+        "Tell the friends you game with: “I’m taking three months off games. Still up for meeting in person?”",
+        "Mark every kept day on a calendar.",
+        "Slip? The same day, go back through steps 1–3 on paper: what came just before it, a swap for that hour, your promise renewed. Don’t start the three months over."
+      ]
+    },
+    {
+      "title": "Live as if you’ve already quit",
+      "text": "From that day on, act, think and feel as if you have already quit. Ask yourself: “why would I game, when I’ve been game-free for a year already and I enjoy my life so much more now?”",
+      "do": [
+        "When a friend asks for one game, say “I don’t play any more”, not “I’m taking a break”.",
+        "When a trailer or a new release pulls at you, answer the way someone who doesn’t game would: “I don’t play that.”",
+        "When the urge comes, name it: “there is a craving.” Not “I want to.” Never “I need to.”",
+        "Don’t fight the thought. Let the craving sit there and carry on with what you were doing.",
+        "Days off are the riskiest days: have the step 2 plan ready the night before.",
+        "If phone, video or porn time climbs after you stop, treat it as the same pull and use the same swaps.",
+        "Count the evenings you get back, not the days you missed."
+      ]
+    },
+    {
+      "title": "Get help that works (optional)",
+      "text": "Get help (optional): friends, family, therapy, rehab, 12-step groups, or 1-on-1 help from me.",
+      "do": [
+        "Look for a therapist who uses CBT (cognitive behavioural therapy): a talk therapy that works on the habit and the urges.",
+        "Low mood or anxiety under the gaming? Say so: the therapy can work on both.",
+        "Help is a tool for steps 1 to 4, not a replacement for them.",
+        "Embarrassed to ask? A therapist who works with this has heard it all before.",
+        "Try a group, online or in a room. Go a few times, and keep going only while it helps."
+      ],
+      "proof": {
+        "text": "In 21 controlled trials with 1,360 people, treatment for gaming problems, such as talk therapy (CBT), cut symptoms and gaming time, and the drop still held at a 90-day check.",
+        "refs": [
+          {
+            "cite": "Harpas I, Stevens M, Radunz M, Williamson P, Hamamura T, Svendsen O, King DL (2025). Treatment of gaming disorder: a systematic review and meta-analysis. Psychiatry Research 354:116783.",
+            "url": "https://europepmc.org/article/MED/41187384",
+            "pmid": "41187384",
+            "quote": "Effects were sustained at 90-day follow-up for GD symptoms (g = 1.15, p<.001) and gaming time (g = 0.79, p=.025).",
+            "fetched": true,
+            "fetchedOn": "2026-12-18"
+          },
+          {
+            "cite": "Harpas I, Stevens M, Radunz M, Williamson P, Hamamura T, Svendsen O, King DL (2025). Treatment of gaming disorder: a systematic review and meta-analysis. Psychiatry Research 354:116783.",
+            "url": "https://europepmc.org/article/MED/41187384",
+            "pmid": "41187384",
+            "quote": "Eligible studies (n = 21) used validated GD assessments, included control groups, and reported effect sizes at post-intervention and/or follow-up.",
+            "fetched": true,
+            "fetchedOn": "2026-12-18"
+          },
+          {
+            "cite": "Harpas I, Stevens M, Radunz M, Williamson P, Hamamura T, Svendsen O, King DL (2025). Treatment of gaming disorder: a systematic review and meta-analysis. Psychiatry Research 354:116783.",
+            "url": "https://europepmc.org/article/MED/41187384",
+            "pmid": "41187384",
+            "quote": "Across 1360 participants, interventions significantly reduced GD symptoms (g = 1.38, p<.001) and gaming time (g = 0.90, p=.002)",
+            "fetched": true,
+            "fetchedOn": "2026-12-18"
+          },
+          {
+            "cite": "Harpas I, Stevens M, Radunz M, Williamson P, Hamamura T, Svendsen O, King DL (2025). Treatment of gaming disorder: a systematic review and meta-analysis. Psychiatry Research 354:116783.",
+            "url": "https://europepmc.org/article/MED/41187384",
+            "pmid": "41187384",
+            "quote": "with moderate reductions in depression (g = 0.65, p=.001) and anxiety (g = 0.66, p=.001) at post-intervention",
+            "fetched": true,
+            "fetchedOn": "2026-12-18"
+          },
+          {
+            "cite": "Harpas I, Stevens M, Radunz M, Williamson P, Hamamura T, Svendsen O, King DL (2025). Treatment of gaming disorder: a systematic review and meta-analysis. Psychiatry Research 354:116783.",
+            "url": "https://europepmc.org/article/MED/41187384",
+            "pmid": "41187384",
+            "quote": "The GD treatment literature has methodological limitations including inconsistent diagnostic approaches, relatively short follow-ups, and high between-studies heterogeneity.",
+            "fetched": true,
+            "fetchedOn": "2026-12-18"
+          },
+          {
+            "cite": "Harpas I, Stevens M, Radunz M, Williamson P, Hamamura T, Svendsen O, King DL (2025). Treatment of gaming disorder: a systematic review and meta-analysis. Psychiatry Research 354:116783.",
+            "url": "https://europepmc.org/article/MED/41187384",
+            "pmid": "41187384",
+            "quote": "Comorbidity did not moderate outcomes. Adolescents displayed larger treatment effects than adults.",
+            "fetched": true,
+            "fetchedOn": "2026-12-18"
+          }
+        ],
+        "severity": "treatment",
+        "counted": "people treated for gaming problems in 21 controlled trials",
+        "weak": "Trials varied a lot, follow-ups were short, and teens gained more than adults"
+      }
+    }
+  ]
+}
