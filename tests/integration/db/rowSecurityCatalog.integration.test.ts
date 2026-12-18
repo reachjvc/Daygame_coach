@@ -26,12 +26,13 @@ import { getClient } from "../setup"
 const SHARED_READS: Record<string, string> = {
   "core_values:SELECT": "the values catalogue everyone picks from; holds no one's data",
   "values:SELECT": "the same catalogue, read by listValues",
-  "embeddings:SELECT": "the coach's research corpus, shared content for Ask Coach; holds no one's data",
 }
 
 /** Tables with no client policy at all: only the service role writes or reads them. */
 const SERVER_ONLY: Record<string, string> = {
   beta_invites: "invite codes; claimed only through the claim_beta_slot function",
+  embeddings:
+    "the research corpus behind Ask Coach; read only by src/db/embeddingsRepo.ts with the service role (20261218130000_crash_ceiling_and_server_only_corpus.sql)",
   embeddings_test: "pipeline scratch table for embedding experiments",
   error_reports: "crash reports, written by the server's error route",
   push_devices:

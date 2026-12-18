@@ -40,8 +40,18 @@ export interface StoredReport {
 }
 
 /**
+ * What the table answers when it is full: 200 new faults in the last hour, or
+ * 5,000 kept (the `error_reports_ceiling` trigger,
+ * 20261218130000_crash_ceiling_and_server_only_corpus.sql).
+ */
+const TABLE_FULL = "54000"
+
+/**
  * Record a fault. The same fault reported again bumps a counter rather than
  * adding a row — one broken render loop must not write ten thousand of them.
+ *
+ * A new fault the table refuses as full is skipped, not thrown: the rest of the
+ * batch (repeats still count) goes on, and the answer counts only what was kept.
  */
 export async function recordErrorReports(reports: IncomingReport[]): Promise<number> {
   if (reports.length === 0) return 0
@@ -75,6 +85,7 @@ export async function recordErrorReports(reports: IncomingReport[]): Promise<num
         severity: report.severity,
         user_id: report.userId,
       })
+      if (error?.code === TABLE_FULL) continue
       if (error) throw new Error(`Could not record the report: ${error.message}`)
     }
     stored++
