@@ -32,6 +32,7 @@ import { MIN_SPLIT_SECONDS } from "../../config"
 import { IconAuto, IconClose, IconDelete, IconEdit, IconMenu, IconStop, IconTag } from "../../icons"
 import {
   SHEET_DURATION_HINT,
+  typedDurationPreview,
   changesBetween,
   createFromSheet,
   edgeBounds,
@@ -800,7 +801,10 @@ export function EntrySheet({
                 onKeyDown={keys(commitTyping, () => putTyping(null))}
                 className="w-full bg-transparent text-3xl font-semibold tabular-nums outline-none"
               />
-              <p className="text-xs text-muted-foreground">{SHEET_DURATION_HINT}</p>
+              {/* what the box will read, before Enter; or why it cannot be used */}
+              <p className="text-xs text-muted-foreground" aria-live="polite" data-testid="tt-duration-preview">
+                {typedDurationPreview(typing.raw) ?? SHEET_DURATION_HINT}
+              </p>
             </div>
           ) : (
             <button

@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import type { MomentChip } from "../timeFixService"
-import { momentBounds, momentChips, momentRefusal } from "../timeFixService"
+import { momentBounds, momentChips, momentRefusal, momentTooShort } from "../timeFixService"
 import {
   LONG_ENTRY_SECONDS,
   dateKey,
@@ -236,7 +236,7 @@ export function MomentDialog({
   }
   const [description, setDescription] = useState(draft.description)
   const { running, earliest, latest } = momentBounds(state, openedAt)
-  const refusal = momentRefusal(state, value, openedAt)
+  const refusal = momentRefusal(state, value, openedAt) ?? momentTooShort(state, value, kind)
   const format = state.user.timeFormat
   const time = formatTimeOfDay(value, format)
   const quoted = (text: string) => `“${text.trim() || "(no description)"}”`

@@ -43,6 +43,7 @@ export const SHEET_REFUSALS = {
   stopBeforeStart: "Stop time must be after Start time!",
   startInFuture: "Start time must be before current time!",
   tooLong: "Duration can't exceed 999 hours!",
+  zeroLength: "A time entry can't be 0 long. Type at least 1 minute.",
 } as const
 
 /** Shown while a length is typed into the big duration */
@@ -103,9 +104,16 @@ export function startingDraft(base: EntryDraft, openedAt: IsoDateTime): SheetDra
   return { ...base, tagIds: [...base.tagIds], start: openedAt, stop: null, duronly: false }
 }
 
-/** A past entry from ⊕: 30 minutes ending now [V1 0:14, 2:52, 5:45] */
+/**
+ * A past entry from ⊕: 30 minutes ending now [V1 0:14, 2:52, 5:45].
+ *
+ * "Now" is the whole minute it falls in. The sheet shows times without seconds, so an end of
+ * 07:14:55 looked like 07:14 and made a "5 seconds overlap" with an entry typed to start at
+ * 07:14 (Time Log fixes, t2-r1-05). Seconds belong to the live timer only.
+ */
 export function manualDraft(base: EntryDraft, nowIso: IsoDateTime): SheetDraft {
-  return { ...base, tagIds: [...base.tagIds], start: isoAt(ms(nowIso) - 30 * 60_000), stop: nowIso, duronly: false }
+  const stop = isoAt(Math.floor(ms(nowIso) / 60_000) * 60_000)
+  return { ...base, tagIds: [...base.tagIds], start: isoAt(ms(stop) - 30 * 60_000), stop, duronly: false }
 }
 
 export function shownDraft(base: SheetDraft, changes: SheetChanges): SheetDraft {
@@ -297,6 +305,7 @@ export const END_IS_NOW_MS = 60_000
 export function withDuration(draft: SheetDraft, seconds: number, nowIso: IsoDateTime, opts: { isNew?: boolean } = {}): SheetResult {
   if (seconds > MAX_SHEET_SECONDS) return { refusal: SHEET_REFUSALS.tooLong }
   if (seconds < 0) return { refusal: UNREADABLE_DURATION }
+  if (seconds === 0) return { refusal: SHEET_REFUSALS.zeroLength }
   if (draft.stop !== null && opts.isNew && Math.abs(ms(draft.stop) - ms(nowIso)) <= END_IS_NOW_MS) {
     return { draft: { ...draft, start: isoAt(ms(draft.stop) - seconds * 1000) } }
   }
@@ -304,6 +313,25 @@ export function withDuration(draft: SheetDraft, seconds: number, nowIso: IsoDate
   const ran = Math.floor((ms(nowIso) - ms(draft.start)) / 1000)
   if (seconds >= ran) return { draft: { ...draft, start: isoAt(ms(nowIso) - seconds * 1000) } }
   return { draft: { ...draft, stop: isoAt(ms(draft.start) + seconds * 1000) } }
+}
+
+/**
+ * What the length box will read, in words, under it while it is typed: "= 1 h 25 min".
+ * Null while nothing is typed; the reason in the sheet's own words when it cannot be used.
+ * "1.25" and "1.50" are hours and minutes (1 h 25, 1 h 50), as the hint says: the line makes that
+ * visible before Enter instead of after (Time Log fixes, t2-r1-02; the rule is unchanged).
+ */
+export function typedDurationPreview(raw: string): string | null {
+  if (!raw.trim()) return null
+  const seconds = readTypedDuration(raw)
+  if (seconds === null) return UNREADABLE_DURATION
+  if (seconds > MAX_SHEET_SECONDS) return SHEET_REFUSALS.tooLong
+  if (seconds === 0) return SHEET_REFUSALS.zeroLength
+  const minutes = Math.round(seconds / 60)
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  if (h === 0) return `= ${m} min`
+  return m === 0 ? `= ${h} h` : `= ${h} h ${m} min`
 }
 
 export function typeDurationInto(draft: SheetDraft, raw: string, nowIso: IsoDateTime, opts: { isNew?: boolean } = {}): SheetResult {
@@ -401,6 +429,9 @@ export function saveEdit(state: TimetrackState, entryId: Id, changes: SheetChang
   }
   const times = pick(changes, TIME_KEYS)
   if (!times) return { state: next, violations: [], moved: [], held: [] }
+  // an end on or before the start would save an entry of 0 seconds: refused with its reason
+  const endsAt = times.stop === undefined ? entry.stop : times.stop
+  if (endsAt && ms(endsAt) <= ms(times.start ?? entry.start)) return nothing([{ field: "time", message: SHEET_REFUSALS.stopBeforeStart }])
   // a running entry stays running unless the sheet ended it: a start alone is no end
   const patch = times.stop === null || times.stop === undefined ? { start: times.start ?? entry.start } : times
   const timed = withNeighbours(next, entryId, nowIso, (base) => updateEntry(base, entryId, patch, nowIso))
@@ -450,6 +481,7 @@ export function createFromSheet(state: TimetrackState, draft: SheetDraft, nowIso
     const begun = switchAt(state, words, start, nowIso)
     return { state: begun.state, violations: begun.violations, created: begun.started, stopped: begun.stopped }
   }
+  if (ms(draft.stop) <= ms(draft.start)) return { state, violations: [{ field: "time", message: SHEET_REFUSALS.stopBeforeStart }], created: null, stopped: null }
   const made = createManualEntry(state, { draft: words, start: draft.start, stop: draft.stop }, nowIso)
   return { state: made.state, violations: made.violations, created: made.entry, stopped: null }
 }

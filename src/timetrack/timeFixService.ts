@@ -82,6 +82,20 @@ export function momentRefusal(state: TimetrackState, atIso: IsoDateTime, nowIso:
 }
 
 /**
+ * A moment that gives the running timer no length: its own start. "Stop at…" on a timer left running
+ * since yesterday, with "Yesterday" picked on the day wheel, snapped the end back to the start, and
+ * the Stop button saved an entry of 0 seconds (Time Log fixes, u1-r2-04). Null when the moment is fine.
+ */
+export function momentTooShort(state: TimetrackState, atIso: IsoDateTime, kind: "stop" | "switch" | "start"): string | null {
+  if (kind === "start") return null
+  const { running } = momentBounds(state, atIso)
+  if (!running || epochSeconds(atIso) > epochSeconds(running.start)) return null
+  return `That is when ${quotedName(running)} started. Pick a later time.`
+}
+
+const quotedName = (entry: TimeEntry) => `“${named(entry)}”`
+
+/**
  * Inside the minute of grace, a moment just ahead of the clock is now. And a
  * moment in the running timer's own second, a fraction before its start, is
  * the start: `momentRefusal` counts whole seconds, a timer's start has
