@@ -117,8 +117,10 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
   redirects. The app's separate Beliefs tile left with them (the belief test is inside the flow). The old pages
   (`app/quit`) and the lab (`src/quit/lab`) are deleted; the old tools' parts in `src/quit/tools` and
   `src/quit/components` stay until the rebuild below deletes them. Addresses served by a file in `public/` are listed
-  in `src/shared/staticPages.mjs`. Known flaw of the stopgap page: the back and restart buttons and one link are
-  40px tall, under the 44px phone minimum; the rebuild fixes it. Also fixed: the first live copy carried his review notes in its data.
+  in `src/shared/staticPages.mjs`; pages link to them with `components/SiteLink.tsx`, a plain link (`next/link`
+  fetches them in the background and gets 404, which kept the live check red from 16 Dec). Known flaw of the
+  stopgap page: the back and restart buttons and one link are 40px tall, under the 44px phone minimum; the rebuild
+  fixes it. Also fixed: the first live copy carried his review notes in its data.
   He asked "why are we not just automatically making it so that it saves to the database? is what we're doing
   here what a good developer would do?" Answer: no. Next live job: rebuild the flow as real pages of the site that
   save every answer to the account (B1), with tests, then delete the old tool code and `public/quit-tool.html`.

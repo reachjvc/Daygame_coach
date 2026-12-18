@@ -97,7 +97,10 @@ export const ROUTES = {
    * production links into the archive.
    */
   quitVice: "/plan/quit-vice",
-  /** "Tools for quitting": the whole quit flow, `public/quit-tool.html` (next.config.mjs, Plans/quit-finish.md). */
+  /**
+   * "Tools for quitting": the whole quit flow, `public/quit-tool.html` (next.config.mjs, Plans/quit-finish.md).
+   * A plain file, not a page of the app: link to it with `components/SiteLink.tsx`, never `next/link`.
+   */
   quit: "/quit",
   /** The role model library (Plans/role-models.md); each person at `/plan/role-models/<id>`. */
   roleModels: "/plan/role-models",
