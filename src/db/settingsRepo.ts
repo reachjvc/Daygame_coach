@@ -335,6 +335,21 @@ export async function updateCurveStyle(userId: string, style: string): Promise<v
 }
 
 /**
+ * Every Stripe subscription id on the person's purchases, any status: an
+ * account being deleted ends them all, not only the newest (src/account/deleteAccount.ts).
+ */
+export async function getAllSubscriptionIds(userId: string): Promise<string[]> {
+  const supabase = await createServerSupabaseClient()
+  const { data, error } = await supabase
+    .from("purchases")
+    .select("stripe_subscription_id")
+    .eq("user_id", userId)
+    .not("stripe_subscription_id", "is", null)
+  if (error) throw new Error(`Failed to read subscriptions: ${error.message}`)
+  return [...new Set((data ?? []).map((r) => r.stripe_subscription_id as string))]
+}
+
+/**
  * Get the user's active subscription purchase.
  */
 export async function getActiveSubscriptionPurchase(

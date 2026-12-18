@@ -7,8 +7,9 @@ lock-screen timer (Android) and the iPhone lock-screen timer, email links that o
 save to the phone, "Please update", a small buzz, the Time Log with no internet, three GitHub checks (Android build,
 iPhone build, the real app on an emulator), Time Log fix batches 1-4, safety fixes (no cloud backup of app data, the
 site can't be framed), the privacy page's app section, store drafts in `mobile/store/`.
-Waiting: delete account (step 5b; PR #2, owned by the "Delete account" session; needs his own yes to its live
-database change); notifications when closed (step 6; branch `app-push`, waits for his Firebase step H3).
+Waiting: delete account (step 5b; branch `delete-account-5b` and its pull request, owned by the "Delete account"
+session; needs his word on Q6 and his own yes to its live database change); notifications when closed (step 6;
+branch `app-push`, waits for his Firebase step H3).
 His steps, in order, on one page: https://claude.ai/artifact/THXNGaHrimV1htzVcJYQXU (D-U-N-S first: up to 30 days).
 Store review page: https://claude.ai/artifact/BKKZPpsuGmngeJAS2cnRxQ.
 
@@ -129,7 +130,9 @@ Android first: his phone is Android, and the build tools are on his PC.
    rows, plus a web page for the store link. Tested on the test database only; never run on a real account by Claude.
    Found 2026-12-11 (test-database schema): all 98 tables link back to the account with delete-together links
    (the life plan's through its plan), so removing the login removes every row; only error reports stay, without a
-   name. A test will prove it table by table. Open: a paying user's Stripe subscription would keep charging (Q6).
+   name. The table-by-table proof: `tests/integration/db/userDataCascades.integration.test.ts` reads every table's
+   links from the database itself, so a new table is checked the day it is made. Built 2026-12-18 (status line
+   above). Q7 (backup copies) answered with his "take all your recommendations"; Q6 needs his word (below).
 5. **Before testers** (Claude). B1 done (2026-12-17). Time Log batches 1-4 built 2026-12-18; skipped there: the phone
    clock jump (v3-r3-09, needs a design choice in the sync core). Time Log with no internet in the app:
    the site's service worker runs inside the app; the no-internet page offers "Open Time Log" (built 2026-12-18).
@@ -192,9 +195,11 @@ dashboard, you can make placeholders. q5, if they install, they have to make an 
 
 ## Open questions
 
-6. **Q6. Delete account while paying.** Recommend: deleting the account also cancels the Stripe subscription that
-   same moment, no refund, and the screen says so before the last tap. Cost if wrong: a deleted user keeps being
-   charged (complaints, chargebacks), or loses days he paid for.
+6. **Q6. Delete account while paying: needs his word.** The built code follows the recommendation: deleting the
+   account ends the Stripe subscription that same moment, no refund, and the screen says so before the last tap. One
+   session read his "Take all your recommendations" (2026-12-18, 18:52) as a yes to this; his message to a later
+   session the same evening says Q6 stays open. Step 5b ships only after he says which. Other choice: refund the
+   unused days. Cost if wrong: a deleted user keeps being charged (complaints, chargebacks), or loses days he paid for.
 
 ## Risks
 

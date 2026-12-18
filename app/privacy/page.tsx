@@ -26,6 +26,12 @@ export default function PrivacyPage() {
                 </li>
               ))}
             </ul>
+            {/* The steps, signed out, on their own page: the web link the Play Store asks for (Plans/app.md, step 5b). */}
+            {s.id === "delete" && (
+              <Link href="/delete-account" className="mt-2 inline-flex min-h-11 items-center underline underline-offset-4">
+                {t.deleteLink}
+              </Link>
+            )}
           </section>
         ))}
       </main>
