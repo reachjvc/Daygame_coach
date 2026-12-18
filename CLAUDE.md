@@ -24,7 +24,7 @@ Eight main docs steer Claude; each points to its own sub-docs. Keep them short a
 Rules live in these docs, never in Claude's memory (memory holds private facts only).
 1. This file.
 2. `MEMORY.md` (Claude's memory): private facts only, where things live.
-3. How we work: `docs/how-we-work.md` (answers, asks, money, honesty; review pages; reading my notes).
+3. How we work (private): `~/research/private-docs/how-we-work.md` (answers, asks, money, honesty; review pages; reading my notes).
 4. Business (private): `~/research/private-docs/business/README.md`. Brand and look: `docs/product/look.md`.
 5. Tech (building, tests, shipping, database, backups, the app plan): `docs/tech.md`.
 6. Quit tools: `Plans/quit-finish.md`.
