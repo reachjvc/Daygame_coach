@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Compass, Heart, Unlink, type LucideIcon } from "lucide-react"
 
+import { SiteLink } from "@/components/SiteLink"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { PublicShell } from "@/src/home/components/PublicShell"
@@ -106,7 +107,7 @@ export function HomePage({ isLoggedIn = false }: HomePageProps) {
                 </div>
                 <p className="flex-1 leading-relaxed text-muted-foreground">{d.text}</p>
                 <Button asChild className="min-h-11 self-start">
-                  <Link href={d.href}>{d.button}</Link>
+                  <SiteLink href={d.href}>{d.button}</SiteLink>
                 </Button>
               </Card>
             ))}

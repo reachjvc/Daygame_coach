@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { SiteLink } from "@/components/SiteLink"
 import { privacyDoc, privacyEmail, tooltextDoc, visibleItems } from "@/src/quit/privacyText"
 import { ROUTES } from "@/src/shared/routes"
 
@@ -9,9 +9,9 @@ export default function PrivacyPage() {
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <main className="mx-auto max-w-[640px] px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
-        <Link href={ROUTES.quit} className="flex min-h-11 items-center text-sm text-muted-foreground">
+        <SiteLink href={ROUTES.quit} className="flex min-h-11 items-center text-sm text-muted-foreground">
           {t.backToTools}
-        </Link>
+        </SiteLink>
         <h1 className="mt-1 text-2xl font-semibold leading-tight">{privacyDoc.title}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{privacyDoc.draftLine}</p>
         {privacyDoc.sections.map((s) => (

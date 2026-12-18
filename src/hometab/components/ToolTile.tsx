@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { SiteLink } from "@/components/SiteLink"
 import { Lock } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import type { TileState } from "../tileAccess"
@@ -18,7 +18,7 @@ import { facetFor } from "@/src/shared/facets"
 export function ToolTile({ id, label, icon: Icon, access, href, where }: { id: string; label: string; icon: LucideIcon; access: TileState; href: string; where?: Record<string, string> }) {
   const locked = access.state !== "open"
   return (
-    <Link
+    <SiteLink
       href={access.href}
       className="group relative flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-1 py-3 text-center transition-colors hover:border-primary"
       data-testid={`home-tile-${id}`}
@@ -30,6 +30,6 @@ export function ToolTile({ id, label, icon: Icon, access, href, where }: { id: s
       <Icon className="size-6 text-primary" aria-hidden />
       <span className="text-xs leading-tight text-foreground">{label}</span>
       {locked && <Lock className="absolute right-1.5 top-1.5 size-3.5 text-muted-foreground" aria-hidden />}
-    </Link>
+    </SiteLink>
   )
 }
