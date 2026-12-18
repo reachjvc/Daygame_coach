@@ -631,7 +631,9 @@ export function PhoneTracker({ lab }: { lab: PhoneLab }) {
                 setState={setState}
                 pomodoro={lab.pomodoro}
                 running={running !== null}
-                onStart={() => lab.startTracking()}
+                description={lab.nextDraft.description}
+                onDescription={(description) => lab.setNextDraft({ ...lab.nextDraft, description })}
+                onStart={() => lab.startTracking({ ...lab.nextDraft })}
                 requestNotificationPermission={lab.requestNotificationPermission}
               />
             )}

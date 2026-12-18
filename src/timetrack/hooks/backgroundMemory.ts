@@ -28,6 +28,11 @@ export interface PomodoroMemory {
   workEntryId: Id | null
   /** what a break's auto-continue continues */
   lastEntryId: Id | null
+  /**
+   * The round was begun by Start on the Pomodoro tab, not by the "Use Pomodoro"
+   * setting: it follows that one timer and ends with its break (t1-r1-04).
+   */
+  byHand: boolean
 }
 
 export interface BackgroundMemory {
@@ -59,6 +64,7 @@ export function readBackgroundMemory(): BackgroundMemory {
               cycles: typeof pomodoro.cycles === "number" ? pomodoro.cycles : 0,
               workEntryId: typeof pomodoro.workEntryId === "string" ? pomodoro.workEntryId : null,
               lastEntryId: typeof pomodoro.lastEntryId === "string" ? pomodoro.lastEntryId : null,
+              byHand: pomodoro.byHand === true,
             }
           : null,
       lastReminderAt: typeof parsed.lastReminderAt === "number" ? parsed.lastReminderAt : 0,

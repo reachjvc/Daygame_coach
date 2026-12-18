@@ -17,13 +17,15 @@ import { serverNow, serverNowIso, serverOffset } from "../serverClock"
 import { browserOwner, ownerChangedUnderneath } from "../browserOwner"
 import { STATE_VERSION, STORAGE_KEY, WORKSPACE_SIZE_TRIPWIRE } from "../config"
 import { readBackgroundMemory, rememberBackground } from "./backgroundMemory"
+import { playRoundEnd } from "../pomodoroAlert"
+import { AWAY_AFTER_SECONDS, focusEndsAtFromStart, secondsLate, stopMomentIso } from "../pomodoroService"
 import { undoOrSay } from "../components/neighbourNotice"
 import { newId } from "../idService"
 import { migrateStateToV3, moveLegacyIdleDefault } from "../stateMigrationService"
 import { createEmptyWorkspace } from "../data/emptyWorkspace"
 import { removeDemoData } from "../demoDataService"
 import { layOnto, mergeTabStates } from "../tabMergeService"
-import { dateKey, epochSeconds, formatIdleSpan, hourIsInWindow, plural } from "../timetrackFormatService"
+import { dateKey, epochSeconds, formatIdleSpan, formatTimeOfDay, hourIsInWindow, plural } from "../timetrackFormatService"
 import {
   continueEntry,
   dropIdleTime,
@@ -55,6 +57,8 @@ export type PushToast = (
   undo?: () => void,
   undoLabel?: string,
   second?: ToastChoice,
+  /** stays until tapped away, for news about something that happened while he was not looking */
+  stays?: boolean,
 ) => void
 
 export interface ToastMessage {
@@ -208,6 +212,8 @@ export function useTimetrack({ account }: { account?: string } = {}) {
   const [pomodoroPhase, setPomodoroPhase] = useState<PomodoroPhase>(() => memory.pomodoro?.phase ?? "idle")
   const [pomodoroEndsAt, setPomodoroEndsAt] = useState<number | null>(() => memory.pomodoro?.endsAt ?? null)
   const [pomodoroCycles, setPomodoroCycles] = useState(() => memory.pomodoro?.cycles ?? 0)
+  /** Start on the Pomodoro tab: one round for one timer, without turning "Use Pomodoro" on for every timer after it (t1-r1-04) */
+  const [pomodoroByHand, setPomodoroByHand] = useState(() => memory.pomodoro?.byHand ?? false)
 
   const toastId = useRef(1)
   const lastInteraction = useRef(Date.now())
@@ -333,9 +339,11 @@ export function useTimetrack({ account }: { account?: string } = {}) {
   newest.current = state
 
   const pushToast = useCallback(
-    (text: string, tone: "info" | "error" = "info", undo?: () => void, undoLabel?: string, second?: ToastChoice) => {
+    (text: string, tone: "info" | "error" = "info", undo?: () => void, undoLabel?: string, second?: ToastChoice, stays = false) => {
       const id = toastId.current++
       setToasts((current) => [...current, { id, text, tone, undo, undoLabel, second }])
+      // `stays`: gone only when he taps it away, for news he may not have been there to see
+      if (stays) return
       window.setTimeout(() => setToasts((current) => current.filter((t) => t.id !== id)), second ? QUESTION_MS : TOAST_MS)
     },
     [],
@@ -518,8 +526,8 @@ export function useTimetrack({ account }: { account?: string } = {}) {
     pendingLoadNotice.current = null
   }, [state, pushToast])
 
-  const notify = useCallback((title: string, body: string) => {
-    pushToast(`${title} — ${body}`)
+  const notify = useCallback((title: string, body: string, stays = false) => {
+    pushToast(`${title} — ${body}`, "info", undefined, undefined, undefined, stays)
     if (typeof Notification === "undefined" || Notification.permission !== "granted") return
     try {
       new Notification(title, { body })
@@ -634,32 +642,62 @@ export function useTimetrack({ account }: { account?: string } = {}) {
   )
 
   // --- pomodoro -----------------------------------------------------------
+  /**
+   * WHICH TIMERS GET A ROUND (t1-r1-04, v3-r3-02).
+   *
+   * "Use Pomodoro" (the setting) gives every timer a round, counted from that timer's own
+   * start; a timer already older than the focus length gets none. Start on the Pomodoro
+   * tab gives ONE round to the timer it starts, counted from the tap, and leaves the
+   * setting as it was: it used to switch the setting on, and every plain timer after it
+   * was cut off 25 minutes in.
+   */
+  const roundsOn = !!state && (state.pomodoro.enabled || pomodoroByHand)
   useEffect(() => {
     // Not before the workspace is read: a focus period carried over from the
     // last visit must not be reset by the first render, which has no state yet.
     if (!state) return
-    if (!state.pomodoro.enabled) {
+    if (!roundsOn) {
       setPomodoroPhase("idle")
       setPomodoroEndsAt(null)
       return
     }
+    const everyTimer = state.pomodoro.enabled
     if (running && pomodoroPhase === "idle") {
-      setPomodoroPhase("work")
-      setPomodoroEndsAt(Date.now() + state.pomodoro.workMinutes * 60_000)
-      pomodoroWorkEntry.current = running.id
+      if (everyTimer) {
+        const endsAt = focusEndsAtFromStart(running.start, serverNow(), state.pomodoro.workMinutes, serverOffset())
+        if (endsAt !== null) {
+          setPomodoroPhase("work")
+          setPomodoroEndsAt(endsAt)
+          pomodoroWorkEntry.current = running.id
+        }
+      } else {
+        setPomodoroPhase("work")
+        setPomodoroEndsAt(Date.now() + state.pomodoro.workMinutes * 60_000)
+        pomodoroWorkEntry.current = running.id
+      }
     }
     // A focus period carried over belongs to the timer it was started for. If
     // another one runs now — stopped and restarted on another device — it gets
-    // its own 25 minutes rather than the end of somebody else's.
+    // its own round (the setting) or the round is over (one started by hand).
     if (running && pomodoroPhase === "work" && pomodoroWorkEntry.current !== null && pomodoroWorkEntry.current !== running.id) {
-      setPomodoroEndsAt(Date.now() + state.pomodoro.workMinutes * 60_000)
-      pomodoroWorkEntry.current = running.id
+      if (everyTimer) {
+        const endsAt = focusEndsAtFromStart(running.start, serverNow(), state.pomodoro.workMinutes, serverOffset())
+        pomodoroWorkEntry.current = running.id
+        setPomodoroEndsAt(endsAt)
+        if (endsAt === null) setPomodoroPhase("idle")
+      } else {
+        setPomodoroPhase("idle")
+        setPomodoroEndsAt(null)
+        setPomodoroByHand(false)
+        pomodoroWorkEntry.current = null
+      }
     }
     if (!running && pomodoroPhase === "work") {
       setPomodoroPhase("idle")
       setPomodoroEndsAt(null)
+      setPomodoroByHand(false)
     }
-  }, [running, state?.pomodoro.enabled, state?.pomodoro.workMinutes, pomodoroPhase, state])
+  }, [running, roundsOn, state?.pomodoro.enabled, state?.pomodoro.workMinutes, pomodoroPhase, state])
 
   // Kept for the next visit: see `backgroundMemory.ts`
   useEffect(() => {
@@ -673,30 +711,63 @@ export function useTimetrack({ account }: { account?: string } = {}) {
               cycles: pomodoroCycles,
               workEntryId: pomodoroWorkEntry.current,
               lastEntryId: pomodoroLastEntry.current,
+              byHand: pomodoroByHand,
             },
     })
-  }, [pomodoroPhase, pomodoroEndsAt, pomodoroCycles])
+  }, [pomodoroPhase, pomodoroEndsAt, pomodoroCycles, pomodoroByHand])
 
   useEffect(() => {
-    if (!state?.pomodoro.enabled || pomodoroEndsAt === null) return
+    if (!state || !roundsOn || pomodoroEndsAt === null) return
     if (Date.now() < pomodoroEndsAt) return
 
     const nowIso = serverNowIso()
     if (pomodoroPhase === "work") {
-      const lastId = running?.id ?? null
+      const own = running !== null && running.id === pomodoroWorkEntry.current ? running : null
+      const late = secondsLate(pomodoroEndsAt, Date.now())
       // set before the phase changes, so the memory written for the break carries it
-      pomodoroLastEntry.current = lastId
-      setState((current) => stopTimer(current, nowIso).state)
+      pomodoroLastEntry.current = own?.id ?? null
+      if (!own) {
+        // the timer this round was for is gone: nothing of his is stopped
+        setPomodoroPhase("idle")
+        setPomodoroEndsAt(null)
+        setPomodoroByHand(false)
+        return
+      }
+      /**
+       * STOP WHERE THE ROUND ENDED (v3-r3-01). A locked phone pauses the page, so the end is
+       * noticed when he unlocks, maybe hours late. Stopping "now" saved a 25-minute round as
+       * the whole time the phone was locked; the timer stops at the round's own end and the
+       * break counts from there.
+       */
+      const stopAt = stopMomentIso(pomodoroEndsAt, serverOffset(), own.start, serverNow())
+      setState((current) => {
+        const result = stopSeen(current, own.id, stopAt)
+        return result.refused ? current : result.state
+      })
       setPomodoroCycles((c) => c + 1)
       setPomodoroPhase("break")
-      setPomodoroEndsAt(Date.now() + state.pomodoro.breakMinutes * 60_000)
-      if (state.pomodoro.notify) notify("Pomodoro complete", `Timer stopped. Take ${plural(state.pomodoro.breakMinutes, "minute")}.`)
+      setPomodoroEndsAt(pomodoroEndsAt + state.pomodoro.breakMinutes * 60_000)
+      if (late >= AWAY_AFTER_SECONDS) {
+        pushToast(
+          `You were away when the Pomodoro ended, so the timer stopped at ${formatTimeOfDay(stopAt, state.user.timeFormat)}, where the round ended.`,
+          "info",
+          undefined,
+          undefined,
+          undefined,
+          true,
+        )
+      } else if (state.pomodoro.notify) {
+        notify("Pomodoro complete", `Timer stopped. Take ${plural(state.pomodoro.breakMinutes, "minute")}.`, true)
+        playRoundEnd()
+      }
       return
     }
 
     if (pomodoroPhase === "break") {
       setPomodoroPhase("idle")
       setPomodoroEndsAt(null)
+      const byHand = pomodoroByHand && !state.pomodoro.enabled
+      setPomodoroByHand(false)
       /**
        * A BREAK THAT ENDED WHILE YOU WERE AWAY ENDS QUIETLY.
        *
@@ -706,23 +777,27 @@ export function useTimetrack({ account }: { account?: string } = {}) {
        * late, so a minute tells the two apart.
        */
       if (Date.now() - pomodoroEndsAt > 60_000) return
-      if (state.pomodoro.autoContinue && pomodoroLastEntry.current !== null) {
+      // a timer he started himself during the break is his answer: it is not swapped for the old one
+      if (running) return
+      if (state.pomodoro.notify) playRoundEnd()
+      // a round he began by hand ends with its break; only the setting carries on by itself
+      if (!byHand && state.pomodoro.autoContinue && pomodoroLastEntry.current !== null) {
         // Same failure as the idle prompt one screen away: this used to take
         // `.state` and then announce "Continued your last time entry" whether
         // or not it had. The break is over either way; what did not happen is
         // not announced.
         const result = continueEntry(state, pomodoroLastEntry.current, nowIso)
         if (result.violations.length > 0) {
-          if (state.pomodoro.notify) notify("Break over", `Could not continue: ${result.violations[0].message}`)
+          if (state.pomodoro.notify) notify("Break over", `Could not continue: ${result.violations[0].message}`, true)
         } else {
           setState(layOnto(state, result.state))
-          if (state.pomodoro.notify) notify("Break over", "Continued your last time entry.")
+          if (state.pomodoro.notify) notify("Break over", "Continued your last time entry.", true)
         }
       } else if (state.pomodoro.notify) {
-        notify("Break over", "Ready when you are.")
+        notify("Break over", "Ready when you are.", true)
       }
     }
-  }, [nowSec, pomodoroEndsAt, pomodoroPhase, running, state, notify, setState])
+  }, [nowSec, pomodoroEndsAt, pomodoroPhase, running, state, roundsOn, pomodoroByHand, notify, setState, pushToast])
 
   // --- tracking reminders -------------------------------------------------
   useEffect(() => {
@@ -987,6 +1062,8 @@ export function useTimetrack({ account }: { account?: string } = {}) {
       phase: pomodoroPhase,
       endsAt: pomodoroEndsAt,
       cycles: pomodoroCycles,
+      /** Start on the Pomodoro tab: gives the timer that starts next (or the one running) one round, and leaves "Use Pomodoro" as it is */
+      begin: () => setPomodoroByHand(true),
       /**
        * FLOOR, not round. `nowSec` is floored to the second while `endsAt` carries
        * milliseconds, so this difference runs up to 999 ms LONG — and rounding turned a

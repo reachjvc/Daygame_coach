@@ -63,7 +63,8 @@ afterEach(() => {
 describe("Pomodoro", () => {
   test("five minutes away from a 25-minute focus leaves 20 minutes, not a fresh 25", async () => {
     const pomodoro = { enabled: true, workMinutes: 25, breakMinutes: 5, autoContinue: false, notify: false }
-    store(running(baseState({ pomodoro }), "writing", new Date(2026, 10, 3, 14, 59)))
+    // the round counts from the timer's own start (Plans/time-log-fixes.md v3-r3-02), so the timer starts as the page first opens
+    store(running(baseState({ pomodoro }), "writing", new Date(2026, 10, 3, 15, 0)))
     const first = await arrive()
     expect(header()).toContain("Focus 0:25:00")
     first.unmount()

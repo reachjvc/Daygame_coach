@@ -13,7 +13,8 @@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { IconBreak, IconStart, IconTimer } from "../../icons"
-import { clampSetting, formatClock } from "../../timetrackFormatService"
+import { unlockRoundAlert } from "../../pomodoroAlert"
+import { clampSetting, formatClock, plural } from "../../timetrackFormatService"
 import type { TimetrackState } from "../../types"
 import { Field, SectionCard, ToggleRow } from "../primitives"
 import type { SetState } from "./landOnCurrent"
@@ -22,6 +23,13 @@ export interface PomodoroNow {
   phase: "idle" | "work" | "break"
   secondsLeft: number
   cycles: number
+  /** gives the timer that starts next, or the one running, one round, without switching "Use Pomodoro" on */
+  begin: () => void
+}
+
+/** the phone said no to pop-ups (or has none): the switch says so rather than staying quietly on */
+function notificationsBlocked(): boolean {
+  return typeof Notification !== "undefined" && Notification.permission === "denied"
 }
 
 export function PomodoroPanel({
@@ -29,6 +37,8 @@ export function PomodoroPanel({
   setState,
   pomodoro,
   running,
+  description,
+  onDescription,
   onStart,
   requestNotificationPermission,
 }: {
@@ -36,6 +46,9 @@ export function PomodoroPanel({
   setState: SetState
   pomodoro: PomodoroNow
   running: boolean
+  /** the name the next timer gets, shared with the bar at the bottom */
+  description: string
+  onDescription: (description: string) => void
   onStart: () => void
   requestNotificationPermission: () => Promise<boolean>
 }) {
@@ -52,30 +65,49 @@ export function PomodoroPanel({
         </span>
         <span className="text-5xl font-semibold tabular-nums">{formatClock(left)}</span>
         {pomodoro.cycles > 0 && <span className="text-xs text-muted-foreground">{pomodoro.cycles} done</span>}
-        {/* ONE CLEAR START (Plans/time-log-phone.md 6.7). Off, it used to say "turn
-            on Pomodoro below"; Start now turns it on and starts the focus period. */}
+        {/* ONE CLEAR START (Plans/time-log-phone.md 6.7). Start gives the timer it starts ONE
+            round and leaves "Use Pomodoro" as it was: it used to switch it on, and every plain
+            timer after it was stopped 25 minutes in (Plans/time-log-fixes.md t1-r1-04). The name
+            is asked here, above Start (t1-r1-06). */}
         {running && settings.enabled ? (
           <p className="max-w-xs text-xs text-muted-foreground">The running timer stops when the focus period ends.</p>
         ) : running ? (
-          <Button className="mt-1 h-12 min-w-[200px] text-base" onClick={() => set({ enabled: true })}>
+          <Button
+            className="mt-1 h-12 min-w-[200px] text-base"
+            onClick={() => {
+              unlockRoundAlert()
+              pomodoro.begin()
+            }}
+          >
             <IconStart className="size-4" /> Start Pomodoro
           </Button>
         ) : (
-          <Button
-            className="mt-1 h-12 min-w-[200px] text-base"
-            onClick={async () => {
-              if (!settings.enabled) {
-                if (settings.notify) await requestNotificationPermission()
-                set({ enabled: true })
-              }
-              onStart()
-            }}
-          >
-            <IconStart className="size-4" /> Start
-          </Button>
+          <>
+            <Input
+              value={description}
+              onChange={(event) => onDescription(event.target.value)}
+              placeholder="What are you working on?"
+              aria-label="What are you working on?"
+              className="mt-1 max-w-xs text-center"
+            />
+            <Button
+              className="h-12 min-w-[200px] text-base"
+              onClick={() => {
+                unlockRoundAlert()
+                pomodoro.begin()
+                onStart()
+                if (settings.notify) void requestNotificationPermission()
+              }}
+            >
+              <IconStart className="size-4" /> Start
+            </Button>
+            {settings.notify && typeof Notification !== "undefined" && Notification.permission === "default" && (
+              <p className="max-w-xs text-xs text-muted-foreground">Start asks your phone to allow a ping when the round ends.</p>
+            )}
+          </>
         )}
         <p className="max-w-xs text-xs text-muted-foreground">
-          {settings.workMinutes} minutes of focus, then a {settings.breakMinutes}-minute break.
+          {plural(settings.workMinutes, "minute")} of focus, then a {settings.breakMinutes}-minute break.
         </p>
       </div>
 
@@ -123,6 +155,7 @@ export function PomodoroPanel({
             />
           </Field>
         </div>
+        {pomodoro.phase === "work" && <p className="text-xs text-muted-foreground">A new focus length counts from the next round.</p>}
         <ToggleRow label="Continue the last entry when the break ends" checked={settings.autoContinue} onChange={(autoContinue) => set({ autoContinue })} />
         <ToggleRow
           label="Notifications"
@@ -132,6 +165,9 @@ export function PomodoroPanel({
             set({ notify })
           }}
         />
+        {settings.notify && notificationsBlocked() && (
+          <p className="text-xs text-muted-foreground">Blocked in your phone’s settings, so no pop-up. The sound, the buzz and the message here still come.</p>
+        )}
       </SectionCard>
         </div>
       </details>
