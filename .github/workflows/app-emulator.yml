@@ -92,9 +92,19 @@ jobs:
       # three variables the site is built and started with, go to the next
       # steps. They are the local stack's own keys, the same on every machine;
       # they open nothing else.
+      #
+      # One retry: a start refused with "address already in use" (a port on the
+      # runner taken by something else, seen on the first dispatch of this job,
+      # 2026-12-18) stops its own containers, so a second start is tried. What held
+      # the port is printed, so a repeat can be traced.
       - name: Start the test backend
         run: |
-          stack="$(node scripts/db/test-stack.mjs up)"
+          if ! stack="$(node scripts/db/test-stack.mjs up)"; then
+            echo "First start failed. Who holds the backend's ports:"
+            sudo ss -ltnp | grep -E ':5532[0-9]' || echo "(nobody now)"
+            sleep 10
+            stack="$(node scripts/db/test-stack.mjs up)"
+          fi
           {
             echo "E2E_STACK_ENV=$stack"
             echo "NEXT_PUBLIC_SUPABASE_URL=$(node -p 'JSON.parse(process.argv[1]).API_URL' "$stack")"
