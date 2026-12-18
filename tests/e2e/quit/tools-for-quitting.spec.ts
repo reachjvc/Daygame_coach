@@ -121,7 +121,7 @@ test("@phone the map's Change link goes back to choosing what to quit", async ({
   await app.locator(".tile", { hasText: "Cigarettes" }).click()
   await nextUntil(app.getByRole("button", { name: "It is affecting my health" }))
   await app.getByRole("button", { name: "It is affecting my health" }).click()
-  await nextUntil(app.getByRole("heading", { name: /How much/ }))
+  await nextUntil(app.getByRole("heading", { name: "What do you spend on it?" }))
   const tools = app.getByRole("button", { name: "See your tools" })
   await nextUntil(tools)
   const change = app.getByRole("button", { name: "Change what you're quitting" })
@@ -132,4 +132,38 @@ test("@phone the map's Change link goes back to choosing what to quit", async ({
   }).toPass({ timeout: 30000 })
   await change.click()
   await expect(app.getByRole("heading", { name: "What do you want to quit?" })).toBeVisible()
+})
+
+// His note (2026-12-18, round 4 page) on "How much, and what does it cost?": "just have them input a price, with the
+// toggles for days and week remaining". One box per product: what he spends, a day or a week; no count x price.
+test("@phone the cost question takes one spend, a day or a week, and the big number follows it", async ({ page }) => {
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await page.goto("/quit")
+  const app = page.locator("#app")
+  const nextUntil = async (shown: ReturnType<Page["locator"]>) =>
+    expect(async () => {
+      if (await shown.isVisible()) return
+      await app.getByRole("button", { name: /^Next/ }).click({ timeout: 5000 })
+      await expect(shown).toBeVisible({ timeout: 3000 })
+    }).toPass({ timeout: 30000 })
+  await app.locator(".tile", { hasText: "Nicotine" }).click()
+  await app.locator(".tile", { hasText: "Cigarettes" }).click()
+  await nextUntil(app.getByRole("heading", { name: "What do you spend on it?" }))
+  const spend = app.getByRole("textbox", { name: "What you spend on cigarettes" })
+  await expect(spend).not.toHaveValue("")
+  await expect(app.getByText(/Price for one/)).toHaveCount(0)
+  await spend.fill("70")
+  await app.getByRole("button", { name: "a week" }).click()
+  await nextUntil(app.getByText("$3,650", { exact: true }).first())
+})
+
+// His note (2026-12-18, round 1 page) on the start screen: "i dont like the empty space at the bottom". His pick: the
+// scene grows into it. On a phone the start screen fills the whole screen.
+test("@phone the start screen leaves no empty space at the bottom", async ({ page }) => {
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await page.goto("/quit")
+  await expect(page.locator("#app .tile", { hasText: "Nicotine" })).toBeVisible()
+  // Before his pick the choices ended about 190px above the bottom of a 390x844 phone; now the scene takes that space.
+  const gap = await page.evaluate(() => window.innerHeight - document.querySelector("#app .grid")!.getBoundingClientRect().bottom)
+  expect(gap).toBeLessThan(60)
 })
