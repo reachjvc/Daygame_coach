@@ -140,6 +140,23 @@ jobs:
           mkdir -p "$RUNNER_TEMP/shots"
           xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/shots/ios-app-open.png"
 
+      # The app lock (mobile/ios/App/App/AppLockPlugin.swift): the simulator gets Face ID enrolled, the
+      # app is started with the lock switched on (a launch argument stands in for the page's switch, which
+      # needs a signed-in account), and the lock screen is photographed. Then a matching face is shown to
+      # the simulator and the app must open on the site.
+      - name: App lock screen, then unlock with Face ID
+        run: |
+          set -eux
+          xcrun simctl terminate "$UDID" com.tenkdaysclub.app
+          xcrun simctl spawn "$UDID" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1
+          xcrun simctl spawn "$UDID" notifyutil -p com.apple.BiometricKit.enrollmentChanged
+          xcrun simctl launch "$UDID" com.tenkdaysclub.app -app_lock_on YES
+          sleep 10
+          xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/shots/ios-app-lock.png"
+          xcrun simctl spawn "$UDID" notifyutil -p com.apple.BiometricKit_Sim.pearl.match
+          sleep 12
+          xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/shots/ios-app-unlocked.png"
+
       - name: Keep the screenshot
         if: always()
         uses: actions/upload-artifact@v4

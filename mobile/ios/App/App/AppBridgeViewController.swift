@@ -24,6 +24,7 @@ final class AppBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(QuitWidgetPlugin())
         bridge?.registerPluginInstance(TimerNoticePlugin())
+        bridge?.registerPluginInstance(AppLockPlugin())
         NotificationCenter.default.addObserver(self, selector: #selector(showWaitingPage), name: Self.openPageNotice, object: nil)
     }
 
