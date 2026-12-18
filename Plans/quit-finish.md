@@ -375,6 +375,17 @@ same words and 10 beliefs had no answer outside nicotine. Not live: Claude's 10 
 no built-in US price. Source (private): `~/.cache/daygame-research/quit-belief-fit/r4/` (`new-answers.json`,
 `preview.py` = the change to ship on his OK, `walk.cjs`, `build.py`). Next: read his marks.
 
+**0n. Round 5 (18 Dec).** His round 4 notes (db `notes/r4-*`, `hl/`): live since 18 Dec (2ea84b10): start screen A (the
+scene fills the phone, a wider 4-across computer column) and one spend box per product ("What do you spend on it?", a day or
+a week). Page https://claude.ai/artifact/XJMX519bLjcodkNhTwUoqC (db `notes/r5-*`, `choice/r5-*`): the Why screen as a table
+(fresh research per user type: keep / add / drop, how common, sources), time-number animations T1-T3, the belief screens as
+a table, the book arriving on the map (B1-B3, ending in a bag that takes the book icon's place), 5 book pictures instead of
+the bricks, book tabs (Answers / Why beliefs matter / Thinking traps, placeholders), two scenes for "tried before", and the
+book: beliefs 1-4 with each change, 5-30 not yet read by him, every non-nicotine answer checked so it fits each addiction
+(new "not that bad" answer; one for cigarette, roll-up and cigar users waits for his OK). None of parts 2-9 is live.
+Source (private): `~/.cache/daygame-research/quit-belief-fit/r5/` (`build.py`, `book-r5.json`, `reasons/`, `mock/`).
+Next: read his round 5 marks, then put his picks and the book texts into the tool.
+
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
 - 2026-11-30, his ask: "make a page where i can look at it, as if it was both on browser and phone, swapping around.
