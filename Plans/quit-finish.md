@@ -1,11 +1,8 @@
 # Quit tools: finish them one by one
 
-**Status 2026-12-17:** "Tools for quitting" (the prototype flow) is live at /quit and saves every answer to the
-database as you go, with or without an account; /quit/nicotine and every old quit address answer "not found"; the old
-tools live on only in the archive page. Before that (2026-12-03): 13 nicotine tools were live. None is "done" yet. Your notes up to 3 Dec are applied in a
-clickable prototype of the whole flow, "Quit Flow, Start to Finish" (see "Now"; newest: 0e, Beliefs on three screens
-with answers close to r1); nothing on the live site changed. The 28 Nov fix round still sits unshipped in
-`~/.cache/daygame-research/quit-fixes-1128`. Your next move: click through the prototype and mark it.
+**Status 2026-12-19:** "Tools for quitting" is live at /quit; nicotine has its own content, the other 7 addictions are
+open with shared text. Nothing is "done" yet. Every open decision, from all the quit chats, is on one page (see "Now",
+first entry); a chat that owns a part reads his marks there as well as on its own round page.
 
 ## What this is
 
@@ -157,6 +154,16 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
   had gone live on 18 Dec ahead of the code; no sign-ups came in between. The silent save is off.
 
 ## Now
+
+**Open decisions, one page (19 Dec).** His ask (chat "Quit overlap", after several chats ran rounds on the same steps):
+"make one page for me to look at. At the top of the page, include the tool with the skip feature, and then have a list of
+all the different decisions, variatns and so on". Page https://claude.ai/artifact/6aSpR7Qdm7B1SkLetT2kqV: the live tool
+with "Skip this part" (fills and passes every screen of the part on screen, stops on the next part's first screen), then
+"Start here: the 10 that hold up the next build", then the other 36 by step, each with a pick, 👍, note and a link to the
+page where it is built. db `choice/hub-<id>`, `notes/hub-<id>`, `hl/`. Source (private): `~/.cache/daygame-research/quit-hub/`
+(`mkdec.py` holds the cards, `python3 build.py`, `node test.cjs`, `node test2.cjs` for the skip). Add a new round's open
+questions there, and move answered ones off it. Pages it lists as skippable: round 10, quit steps 1-2, 5 steps, Your
+story 1-2, rounds 5-9, hero round 2, belief test 2 and book v7.
 
 **0. The whole flow as one prototype (2026-12-01).** Your ask: "make the changes, and let me see the tools as you've
 intended it from start to finish". Page "Quit Flow, Start to Finish" https://claude.ai/artifact/Ug6LyTzbZuAeSTPMjn9To8
@@ -356,7 +363,7 @@ brave warrior named [x]..." (his idea); old answer words kept, the "You believe.
 coaching is not baked into the beliefs; it sits further down or is clickable from somewhere. No video here.
 Next: read his v2 marks (X wording, book voice), then write the whole book.
 
-**0h. Treasure map order, then the five open items (2026-12-04).** His note: a level started from the top, and "What it
+**0h2. Treasure map order, then the five open items (2026-12-04).** His note: a level started from the top, and "What it
 costs you" was already answered. Quit Flow v5 (same link): every place climbs from the bottom; "What it costs you" left
 the map (the campfire price scene is that screen; "Change the amounts" is on Your record); a "Next" glow; a place with
 more than 5 tools scrolls. Order: Understand it = Beliefs, Your past attempts, How people quit; Plan it = If-then plan,
@@ -531,11 +538,11 @@ questions, B inside the tools, C quiz), 153 facts for 8 addictions, each with it
 `notes/ovf-*`, `notes/how-*`, `hl/`. Source (private): `~/.cache/daygame-research/quit-steps/r2/` (`python3 build.py`,
 `pagetest.cjs`, `shot.cjs`); research `~/research/quit-steps-2026-12-19/round2/`. His marks (19 Dec): How people quit as B
 (inside the tools) look, facts bunched into the book too, "i dont want to build a slip into the tool"; the decision as a page
-(the weight page, 0s below); What you'll feel before the decision; help last is fine; build out rewards toward a Home where
+(the weight page, 0s2 below); What you'll feel before the decision; help last is fine; build out rewards toward a Home where
 the warrior lives (with the inventory, tracking, a second character for dating XP; mind the app work); a "how hooked am i"
 early and "noticing the urge with curiosity" somewhere; build a daily check-in. All placed on round 10 (0t).
 
-**0o. Every addiction, audit (18 Dec).** His ask: "Go through every part of the quit tool ... find wordings or other things
+**0o2. Every addiction, audit (18 Dec).** His ask: "Go through every part of the quit tool ... find wordings or other things
 that do not make sense in different categories of addictions ... build out the next animations needed." Claude walked all 469
 screens as the 14 user types. Live since 18 Dec (7aae1ac2, 32bcb67f, then the Craving now empty-box fix), plain mistakes: the
 review-only "Skip to the 10-minute mark" button hidden; nicotine aids, smoke-break and "video game" swaps only for the types they
@@ -553,7 +560,7 @@ never `out/index.html`). Next: read his picks, then move the picked drafts from 
 19 Dec, his note on that page (before any mark): "too many choices for me. I need to see stuff more sequentially". He picked
 "walk as one user", drinkers first; the audit page stays as the reference, unmarked.
 
-**0p. Walk as a drinker (19 Dec).** Page https://claude.ai/artifact/SFuqAAAHbanV5fQridJwYb: every screen a drinker meets,
+**0p2. Walk as a drinker (19 Dec).** Page https://claude.ai/artifact/SFuqAAAHbanV5fQridJwYb: every screen a drinker meets,
 in order (52: start, beliefs, the book's 5 changed answers, past tries, how people quit, plan, craving now, all 17 lessons,
 check-ins, slip), each the real screen with Claude's new words boxed yellow, a Draft / Today switch, 👍 and a note, and the
 6 picks under their screen (timeline look, quit-group line, craving tools live, puzzle tile, voice, where numbers are kept).
@@ -562,7 +569,7 @@ sees all three timeline looks (A, B, C) in a row, a leftover of the look choice;
 `~/.cache/daygame-research/quit-audit/walk-r1/` (README = rebuild steps). Next: read his marks; put each 👍 screen live for
 drinkers; carry his notes to the other six addictions and show him only where they differ.
 
-**0q. Your story, round 1 (19 Dec).** Page https://claude.ai/artifact/HVNncoUXkZNKmob6A2hYw3: the past-tries part redone
+**0q2. Your story, round 1 (19 Dec).** Page https://claude.ai/artifact/HVNncoUXkZNKmob6A2hYw3: the past-tries part redone
 to his brief (more visual, no useless typing, ages optional, a picture of the habit growing, a range for how long he stayed
 quit, what made him quit, how, what pulled him back, all feeding the if-then plan). On the page: today's part, 9 picture
 looks, 7 screens each with variants in working phones (switch the addiction at the top), the chip lists with Delete, 5
@@ -587,7 +594,7 @@ live switches only for how long a try lasted (3) and what pulled you back (3), e
 db `choice/s3-*`, `notes/s3-*`, `thumbs/s3-*`, `hl/`. Source (private): `~/.cache/daygame-research/quit-story/r3/`
 (`../r2/mk.sh` builds the draft, `python3 build.py`, `node test.cjs`). Next: his marks, then put Your story live.
 
-**0s. What will help you → Give your decision weight, round 1 (19 Dec).** His ask: the page should follow his book, a
+**0s2. What will help you → Give your decision weight, round 1 (19 Dec).** His ask: the page should follow his book, a
 committed decision and what makes it stronger. Draft: 3 screens (5 weight cards: tell someone, money, real help, make it
 hard to get, something new; then "If you slip"; then the decision with its weight), every addiction, no quit-pill numbers.
 Page https://claude.ai/artifact/Lnqdo84orULeWA8btfDdy6 (db `choice/w1-*`, `notes/w1-*`, `hl/`). Source (private):
@@ -605,7 +612,7 @@ charity timing asked only on the hub page (https://claude.ai/artifact/6aSpR7Qdm7
 build2.py`, `node test2.cjs`; `research2.json`: loop, slip actions, charity stakes). Charity hold: charge only on failure
 (stickK's way) so we never hold money; legal check and payment service need his OK first. Nothing live. Next: his marks.
 
-**0u. Things to do instead, round 2 (19 Dec).** Round 1 (research list, https://claude.ai/artifact/SrPfJwyF7UpfPD9PGike93;
+**0u2. Things to do instead, round 2 (19 Dec).** Round 1 (research list, https://claude.ai/artifact/SrPfJwyF7UpfPD9PGike93;
 private `~/.cache/daygame-research/quit-insteads/`) got his OK: "it looks good to me", then "bunch them up a little bit, make sure
 users can add their own", a line like "having 2-5 alternatives is great", a page with Claude's pick and a few variations. Page
 https://claude.ai/artifact/DXsRevu2bwkr5aVBGFtrr8 (db `choice/iv2-pick`, `notes/iv2-*`, `thumbs/iv2-*`, `hl/`): the real tool on its
