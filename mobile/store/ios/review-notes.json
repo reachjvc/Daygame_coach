@@ -1,0 +1,166 @@
+{
+  "about": "What we tell App Review (App Store Connect > App Review Information: sign-in info and Notes). Drafted 2026-12-19; guidelines read on developer.apple.com the same day (page 'last updated October 16, 2026'). Every native part named in the notes is a row in nativeParts below with the file that proves it; tests/unit/mobile/iosStoreListing.test.ts checks that the file exists and holds the marker, and that the notes name the part. Placeholders in angle brackets need the owner or the lead. Keep notes under 4000 characters (the test enforces it).",
+  "reviewAccounts": {
+    "needed": "Rule 2.1(a): demo account info is required if the app has a login. Not created yet (the plan: a separate reviewer test account, Plans/app.md step 9). Needs the owner's yes to create it in the live database, never by Claude on a real account.",
+    "pick": "Two accounts: one to look around in, one to delete when testing deletion (so the first one survives). Both already email-confirmed, consent box ticked, adult, with no real person's data. The first has Nicotine as its addiction and a quit date a few days back so the widget shows a day number and the Time Log has a few entries. Passwords only in App Store Connect and the owner's private notes, never in this repo.",
+    "placeholders": [
+      "<REVIEWER_EMAIL>",
+      "<REVIEWER_PASSWORD>",
+      "<REVIEWER_EMAIL_2>",
+      "<REVIEWER_PASSWORD_2>",
+      "<SUPPORT_EMAIL>"
+    ]
+  },
+  "notesForReview": "10K Days Club helps adults quit nicotine and other habits and keep a Time Log. It is a free app with no purchases. Nothing is sold inside the app, and the app has no buy buttons or links to pay.\n\nSIGN IN\nOpen the app, tap Log in on the first screen, and use:\nEmail: <REVIEWER_EMAIL>\nPassword: <REVIEWER_PASSWORD>\nThis account is already confirmed and has a quit date set, so the widget shows a day number. It uses email and password only; there is no Apple, Google or social sign-in (rule 4.8 does not apply). The sign-up form needs an email confirmation, which is why we give you a ready account. A second account for testing deletion: <REVIEWER_EMAIL_2> / <REVIEWER_PASSWORD_2>.\n\nWHAT THE APP DOES BEYOND A WEBSITE (4.2)\nThe screens come from our own server so a fix reaches everyone at once. The app adds what a web page cannot do:\n1. Live Activity timer: Time Log tab, start a timer, then lock the phone. A running clock shows on the lock screen and in the Dynamic Island. The phone counts it by itself, so it stays right with the app closed. Locked, it shows only \"Timer running\", not the timer's name.\n2. Home screen widget \"Days since quitting\": touch and hold the Home Screen, tap +, search 10K Days Club, add the small widget. It shows \"DAY\" and a number, never what is being quit, and counts by itself with no internet. A tap opens the quit tools.\n3. App lock: You (person icon), then Profile, then App lock. Turn it on (asks for Face ID, Touch ID or passcode once). From then on the app asks every time it opens or comes back after a minute away, and a cover hides the app in the app switcher.\n4. No-internet screen: turn on Airplane Mode and open the app. It shows its own \"No connection\" screen, retries every 4 seconds, and offers Open Time Log.\n5. The widget link tenkdaysclub://quit opens the quit tools inside the app.\n\nPURCHASES (3.1)\nNothing is for sale in the app and no feature is locked behind payment. Prices, buy buttons and billing screens are hidden inside the app. The website sells some separate coaching services, outside the app, and the app does not link to them.\n\nACCOUNT DELETION (5.1.1(v))\nYou (person icon), then Profile, then Delete my account. Type DELETE and confirm. The account and everything in it is removed at once. Also at https://10kdaysclub.com/delete-account.\n\nPRIVACY\nPrivacy policy: https://10kdaysclub.com/privacy (also inside the app, no login needed). We do not track people, show ads or sell data. Answers about habits are saved only after the person ticks a consent box at sign-up. The app is for adults (18 and over). It is a self-help tool, not a medical device, and says so; it tells people to see a doctor, and warns that stopping alcohol suddenly can be dangerous. It never encourages use of any substance.\n\nPERMISSIONS\nFace ID: only for the app lock. Microphone: asked only by a voice note on the website's Training pages, which the app's Home does not offer.\n\nContact: <SUPPORT_EMAIL>",
+  "nativeParts": [
+    {
+      "name": "Live Activity timer",
+      "rule": "lock screen and Dynamic Island clock for a running Time Log timer",
+      "files": [
+        {
+          "path": "mobile/ios/App/App/TimerNoticePlugin.swift",
+          "contains": "jsName = \"TimerNotice\""
+        },
+        {
+          "path": "mobile/ios/App/QuitWidget/TimerLiveActivity.swift",
+          "contains": "DynamicIsland"
+        },
+        {
+          "path": "mobile/ios/App/App/Info.plist",
+          "contains": "NSSupportsLiveActivities"
+        }
+      ]
+    },
+    {
+      "name": "Home screen widget",
+      "rule": "small widget 'Days since quitting', day number only, counts offline",
+      "files": [
+        {
+          "path": "mobile/ios/App/QuitWidget/QuitDayWidget.swift",
+          "contains": "Days since quitting"
+        },
+        {
+          "path": "mobile/ios/App/App/QuitWidgetPlugin.swift",
+          "contains": "jsName = \"QuitWidget\""
+        },
+        {
+          "path": "mobile/ios/App/App/App.entitlements",
+          "contains": "group.com.tenkdaysclub.app"
+        }
+      ]
+    },
+    {
+      "name": "App lock",
+      "rule": "Face ID, Touch ID or passcode; off by default; cover in the app switcher",
+      "files": [
+        {
+          "path": "mobile/ios/App/App/AppLockPlugin.swift",
+          "contains": "deviceOwnerAuthentication"
+        },
+        {
+          "path": "src/settings/components/AppLockRow.tsx",
+          "contains": "App lock"
+        },
+        {
+          "path": "mobile/ios/App/App/Info.plist",
+          "contains": "NSFaceIDUsageDescription"
+        }
+      ]
+    },
+    {
+      "name": "No-internet screen",
+      "rule": "own screen, retries every 4 seconds, offers the Time Log",
+      "files": [
+        {
+          "path": "mobile/www/offline.html",
+          "contains": "Open Time Log"
+        },
+        {
+          "path": "capacitor.config.ts",
+          "contains": "errorPath: \"offline.html\""
+        }
+      ]
+    },
+    {
+      "name": "tenkdaysclub://quit",
+      "rule": "the widget's link opens the quit tools in the app",
+      "files": [
+        {
+          "path": "mobile/ios/App/App/Info.plist",
+          "contains": "<string>tenkdaysclub</string>"
+        },
+        {
+          "path": "mobile/ios/App/App/AppBridgeViewController.swift",
+          "contains": "url.host == \"quit\""
+        }
+      ]
+    }
+  ],
+  "guidelineCases": [
+    {
+      "rule": "4.2 Minimum functionality",
+      "text": "Apple: the app 'should include features, content, and UI that elevate it beyond a repackaged website'. 4.2.2 names 'marketing materials, web clippings, content aggregators or a collection of links'. Ours is none of those: it is a working tool with an account, saved answers, a timer and a countdown. On top it has five parts a web page cannot do (the nativeParts list). Honest weakness: most screens do come from our server, and Apple's forum reports (2026) show rejections of that shape even with native extras. The notes therefore lead with how to SEE each native part in under a minute.",
+      "sure": false
+    },
+    {
+      "rule": "3.1.1 and 3.1.3 Payments",
+      "text": "Nothing in the app unlocks anything for money, so in-app purchase is not needed. The buy buttons and the Prices link are hidden inside the app (src/home/components/CheckoutButton.tsx, PublicShell.tsx; the app's Home holds only quit tools and Time Log). The website's coaching is person-to-person and paid outside the app; the app has no link to it. The quit tools' offer file has no payment link (src/quit/data/offer.json paymentLinkUrl is null). The quit page's menu lists a 'Talk to a coach, 30 days, one to one' entry that is not live (no tool behind it). The day it goes live, its buy button must be hidden inside the app (WEB_ONLY) or paid with Apple's purchase: daily check-ins by text are not a real-time person-to-person service under 3.1.3(d) (Plans/app.md says the same). tests/unit/mobile/iosStoreListing.test.ts fails when offer.json gets a payment link, so this cannot slip by.",
+      "sure": false,
+      "unsureWhy": "Rule 3.1.3(b) lets an app open features bought elsewhere only if they can also be bought in the app. A member who paid on the website could reach a paid page (an AI chat) in the app by a link. Fix to consider before submitting: hide those pages in the app too, or make sure the reviewer account is free and the first app has no paid page reachable. Today they are reachable by direct address only, not offered."
+    },
+    {
+      "rule": "5.1.1(v) Account deletion",
+      "text": "Built, live since 2026-12-19: You, Profile, Delete my account (type DELETE). Removes every row, ends a subscription at once. Also a signed-out web page (Apple does not need it; Google does).",
+      "sure": true
+    },
+    {
+      "rule": "5.1.1(i), 5.1.2 Privacy policy and data use",
+      "text": "Privacy link is in the metadata and inside the app, open without login (src/native/appGate.ts). App Privacy answers: app-privacy.json. The privacy page must name the support contact; today it has none (contact.json privacyEmail null).",
+      "sure": false,
+      "unsureWhy": "Blocker: needs the owner's support email."
+    },
+    {
+      "rule": "5.1.1(ix) Highly regulated fields",
+      "text": "Apps in health-like fields 'should be submitted by a legal entity ... not by an individual developer'. We submit as the company (his Q1), with its D-U-N-S number (H1b).",
+      "sure": true
+    },
+    {
+      "rule": "1.4 Physical harm, 1.4.1 and 1.4.3",
+      "text": "Not a medical app: no measurements, no diagnosis, says so and tells people to see a doctor, warns that stopping alcohol suddenly can be dangerous. The app never encourages use of tobacco, vapes, drugs or alcohol; it helps people stop.",
+      "sure": true
+    },
+    {
+      "rule": "4.8 Login services",
+      "text": "Own email-and-password login only. No Google, Facebook or other social login, so 'Sign in with Apple' is not required. If a social login is ever added, Apple's own button must be added with it.",
+      "sure": true
+    },
+    {
+      "rule": "2.1 App completeness",
+      "text": "Live site up, reviewer accounts working, no placeholder text, the build opens https://10kdaysclub.com (tests/unit/mobile/capacitorConfig.test.ts fails on any other address).",
+      "sure": true
+    },
+    {
+      "rule": "2.3.3 and 2.3.7 Metadata",
+      "text": "Screenshots show the app in use. Keywords hold no brand names.",
+      "sure": true
+    }
+  ],
+  "permissions": [
+    {
+      "key": "NSFaceIDUsageDescription",
+      "why": "App lock"
+    },
+    {
+      "key": "NSMicrophoneUsageDescription",
+      "why": "Voice note on the website's Training pages. Not offered on the app's Home. If Apple asks why the app has a microphone line, this is the answer. Option: remove the line from Info.plist and the voice note then simply cannot record in the app (the page asks, iOS refuses). Left alone here; the native project is not mine."
+    }
+  ],
+  "risks": [
+    "4.2 'just a website': the biggest risk. Mitigation: five native parts, each easy to see (notes), the real iPhone widget and Live Activity in the screenshots, and a short plain answer in the reply if Apple pushes back. Fallback in Plans/app.md R1.",
+    "No reviewer account yet, and no support email or support page: both block submitting. Both need the owner.",
+    "iPhone has no notifications and no Stop button on the lock-screen timer yet; the listing and notes say nothing about either, so a reviewer cannot be disappointed by them.",
+    "Paid pages reachable by direct address (3.1.3(b)). See guidelineCases.",
+    "Privacy label must match reality on submission day; it changes when step 6 (iPhone notifications) lands.",
+    "The coaching offer ('Talk to a coach') goes live later: its payment link must not show in the app (3.1.1). A test fails when the link is set until this is decided."
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "about": "Answers for App Store Connect > Age Rating. Drafted 2026-12-19. Apple's page 'Age ratings values and definitions' (read 2026-12-19) names the topics below and the tier each answer lands in, but not the exact wording or the answer labels of the form (it is only shown inside App Store Connect), so check each row against the real form. Apple's 2025 scheme has tiers 4+, 9+, 13+, 16+, 18+.",
+  "result": {
+    "expected": "18+",
+    "why": "The app's whole subject is alcohol, tobacco and drugs (quitting them). Apple puts 'frequent' references at 18+. We answer honestly rather than try to land lower. It also matches our own sign-up line 'You must be 18 or older to make an account' (src/shared/consentWordings.ts AGE_LINE): Apple says that when the terms set a minimum age above the calculated rating, the rating must be raised to match.",
+    "sure": true
+  },
+  "madeForKids": "No. Never tick it.",
+  "overrideToHigherRating": "Only if the form's calculation comes out under 18+. Then override to 18+ to match the sign-up line.",
+  "rows": [
+    { "topic": "Parental controls", "answer": "No", "why": "None built.", "sure": true },
+    { "topic": "Age assurance", "answer": "No", "why": "Only a sentence at sign-up, no check of age.", "sure": true },
+    { "topic": "Unrestricted web access", "answer": "No", "why": "The app opens our own site only; the phone app loads https://10kdaysclub.com. Outside source links should open in Safari, not inside the app.", "sure": false, "unsureWhy": "Not tested on an iPhone. Answering Yes would raise the tier to 16+, which 18+ already covers." },
+    { "topic": "User-generated content", "answer": "No", "why": "Everything a person types stays private to the account. No feed, no profiles other people see.", "sure": true },
+    { "topic": "Social media", "answer": "No", "why": "None.", "sure": true },
+    { "topic": "Messaging and chat", "answer": "No", "why": "None between people. (Paid AI chats exist on the website, not in the app's Home.)", "sure": false, "unsureWhy": "A paying member can reach an AI practice chat by a link. If Apple asks, it is a chat with software, not with other people." },
+    { "topic": "Shared location", "answer": "No", "why": "No location is read.", "sure": true },
+    { "topic": "Advertising", "answer": "No", "why": "No ads.", "sure": true },
+    { "topic": "Profanity or crude humor", "answer": "None", "why": "A search of the quit tools' text found no swear words (same as the Google answer).", "sure": false, "unsureWhy": "The search covered the quit tool text, not every page." },
+    { "topic": "Horror or fear themes", "answer": "None", "why": "None.", "sure": true },
+    { "topic": "Alcohol, tobacco or drug use or references", "answer": "Frequent", "why": "Every tool is about quitting nicotine, alcohol, weed or similar. The app never shows or encourages use (rule 1.4.3 is about apps that encourage it; ours does the opposite).", "sure": true },
+    { "topic": "Dating and relationships", "answer": "None", "why": "The app does not match people or facilitate dating. The site has a dating part for training; it is hidden in the app's Home. If the form words this as 'contains dating content', answer Infrequent and keep 18+.", "sure": false, "unsureWhy": "Apple puts this topic at 18+ and our rating is 18+ anyway, so the answer cannot lower it." },
+    { "topic": "Medical or treatment information", "answer": "Infrequent", "why": "The quit tools give general health facts (for example symptoms when quitting). The app says it is not a medical device and tells people to talk to a doctor.", "sure": false, "unsureWhy": "Frequent would give 16+, which 18+ already covers." },
+    { "topic": "Health or wellness topics", "answer": "Yes", "why": "Habits, quitting, mental wellbeing.", "sure": true },
+    { "topic": "Mature or suggestive themes", "answer": "Infrequent", "why": "The porn tool discusses porn use as an addiction in plain, non-graphic text.", "sure": false, "unsureWhy": "How Apple scores a text mention is theirs to say." },
+    { "topic": "Sexual content or nudity", "answer": "None", "why": "No pictures; text only, non-graphic. If the form asks about references, answer Infrequent.", "sure": false, "unsureWhy": "Same as above." },
+    { "topic": "Graphic sexual content and nudity", "answer": "None", "why": "None. Any 'Yes' makes the app Unrated, which Apple cannot publish.", "sure": true },
+    { "topic": "Violence (cartoon or fantasy, realistic, prolonged graphic), guns or other weapons", "answer": "None", "why": "No violence shown or described. A small cartoon knight with a sword sits in the quit tools' top picture; it fights nothing.", "sure": false, "unsureWhy": "If the form counts the sword as 'cartoon or fantasy violence' or weapons, answer Infrequent. The tier stays 18+." },
+    { "topic": "Gambling, simulated gambling, contests, loot boxes", "answer": "No / None", "why": "A quit-gambling topic exists; no gambling game or bets anywhere. Any 'Yes' to Gambling is also 18+.", "sure": true }
+  ],
+  "note": "Apple may change the rating on review. If it does, re-answer and resubmit. Apple's age suitability URL field is optional; leave empty."
+}
