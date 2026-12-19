@@ -182,6 +182,14 @@ public class AppLockPlugin extends Plugin {
 
     // ---- the cover ---------------------------------------------------------------------------
 
+    @Override
+    protected void handleOnDestroy() {
+        // The cover belonged to the activity that is going: a new one starts uncovered until the lock asks again.
+        covering = false;
+        cover = null;
+        super.handleOnDestroy();
+    }
+
     private void showCover() {
         FragmentActivity activity = getActivity();
         if (activity == null) return;
