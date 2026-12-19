@@ -17,7 +17,8 @@
  *     a login on another device), when the page opens and when the app comes
  *     back to the front.
  * A server answer of "no answers" (signed out, or none saved) clears the
- * widget, so a logged-out phone shows no one's date. A failed request changes
+ * widget, so a logged-out phone shows no one's date. Signed in with saving off
+ * (no "quit" yes) is not "none saved": the widget is left as it is. A failed request changes
  * nothing.
  *
  * Loaded by src/native/AppQuitWidget.tsx (every page) and by the quit page.
@@ -60,6 +61,9 @@
       .then(function (res) {
         if (!res.ok) return undefined
         return res.json().then(function (server) {
+          // Signed in, but saving is off (the person did not say yes): the server holds nothing for them,
+          // which says nothing about the day on this phone. Leave the widget as it is; a log out empties it.
+          if (server && server.account && server.consent === false) return undefined
           var saved = server && server.answers && typeof server.answers[KEY] === "string" ? server.answers[KEY] : null
           return send(env, saved === null ? null : startOf(saved))
         })
