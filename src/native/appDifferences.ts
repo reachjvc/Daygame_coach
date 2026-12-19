@@ -14,7 +14,7 @@
  * `mobile/` and are listed in Plans/app.md.
  */
 export const APP_DIFFERENCES: readonly { file: string; uses: number; what: string }[] = [
-  { file: "proxy.ts", uses: 1, what: "An account is needed in the app: signed out, every page but sign-up, log in and privacy goes to sign-up; the front page goes to Home or sign-up (his Q5)" },
+  { file: "proxy.ts", uses: 1, what: "An account is needed in the app: signed out, every page but sign-up, log in and privacy goes to sign-up; the front page goes to Home or sign-up (his Q5). Pages that sell, show prices or need a paid plan (prices, Life, Dating, Scenarios, Ask Coach, Inner Game) show a plain \"lives on the website\" screen with a way back Home, no buy wording (his Q2; store rules)" },
   { file: "src/hometab/components/HomePage.tsx", uses: 8, what: "Home in the app: tiles for the quit tools, the 12 lies test and Time Log only (app-only Quit and Beliefs tiles; his Q4); no Black Box, Dating or All tools tile; no Plan, Training or Field card" },
   { file: "components/MobileTabBar.tsx", uses: 1, what: "No Plan tab in the app" },
   { file: "components/AppFrame.tsx", uses: 1, what: "No Plan link in the app's wide-screen header (tablets)" },
