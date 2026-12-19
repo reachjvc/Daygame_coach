@@ -65,14 +65,33 @@ export async function emailedAuthLink(to: string, type: 'signup' | 'recovery'): 
 
 /**
  * Opens an emailed link the way a person does, and says where the browser
- * ended up — path and query, so a failure reads `/auth/login?error=…`. Every
- * hop (the auth service's verify, /auth/confirm, /redirect) is a server
- * redirect, so the address is settled once the navigation is.
+ * ended up — path and query, so a failure reads `/auth/login?error=…`.
+ *
+ * A token link opens on the "Continue" page and checks nothing until the
+ * button is tapped (so a mail scanner that opens links first cannot use it up).
+ * This taps it, as the person does. The old code links and the refused kinds
+ * go straight on with a redirect, so there is nothing to tap.
  */
 export async function openEmailedLink(page: Page, link: EmailedLink): Promise<string> {
-  await page.goto(link.href, { timeout: 15000 })
+  await openEmailedLinkOnly(page, link)
+  if (new URL(page.url()).pathname === CONTINUE_PATH) await tapContinue(page)
   const landed = new URL(page.url())
   return `${landed.pathname}${landed.search}`
+}
+
+const CONTINUE_PATH = '/auth/confirm/continue'
+
+/** A visit to the link and nothing more: what a mail scanner does. */
+export async function openEmailedLinkOnly(page: Page, link: EmailedLink): Promise<void> {
+  await page.goto(link.href, { timeout: 15000 })
+}
+
+/** The one big button on the Continue page. Every hop after it is a server redirect, so the address is settled once the navigation is. */
+export async function tapContinue(page: Page): Promise<void> {
+  await Promise.all([
+    page.waitForURL((url) => !url.pathname.startsWith('/auth/confirm'), { timeout: 15000 }),
+    page.getByTestId('confirm-continue').click({ timeout: 5000 }),
+  ])
 }
 
 /**

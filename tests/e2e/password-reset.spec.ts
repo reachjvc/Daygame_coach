@@ -1,7 +1,7 @@
 import type { Browser } from '@playwright/test'
 import { test, expect, signIn, SIGNED_OUT } from './fixtures/test'
 import { ROUTES } from "@/src/shared/routes"
-import { createUnconfirmedAccount, emailedAuthLink, openEmailedLink, resetLinkFor, strongPassword } from './helpers/authEmail'
+import { createUnconfirmedAccount, emailedAuthLink, openEmailedLink, openEmailedLinkOnly, resetLinkFor, strongPassword, tapContinue } from './helpers/authEmail'
 import { waitForHydration } from './helpers/hydration'
 import { fillSecret } from './helpers/secret'
 import { SELECTORS } from './helpers/selectors'
@@ -123,6 +123,22 @@ test.describe('A reset link opened in another browser', { tag: '@phone' }, () =>
     await mailApp.waitForURL(/\/auth\/login\?reset=1/, { timeout: AUTH_TIMEOUT })
 
     await signIn(mailApp, { ...throwawayAccount, password: newPassword })
+  })
+
+  test('a plain visit to the link uses nothing up: a second visit and a tap still sets the password', async ({ browser, baseURL, throwawayAccount }) => {
+    // What a mail scanner does: open the link before the person. Before the
+    // Continue page, that spent the token and the person saw "expired".
+    const link = await resetLinkFor(throwawayAccount.email, baseURL!)
+    const scanner = await freshBrowser(browser)
+    await openEmailedLinkOnly(scanner, link)
+    await expect(scanner.getByTestId('confirm-continue')).toBeVisible({ timeout: AUTH_TIMEOUT })
+    await expect(scanner.getByText('Set a new password')).toBeVisible({ timeout: AUTH_TIMEOUT })
+
+    const person = await freshBrowser(browser)
+    await openEmailedLinkOnly(person, link)
+    await tapContinue(person)
+    expect(new URL(person.url()).pathname, 'where the tap on a link a scanner had visited leads').toBe('/auth/reset-password')
+    await expect(person.getByTestId('reset-form')).toBeVisible({ timeout: AUTH_TIMEOUT })
   })
 
   test('a link used once says it is used up, and offers a new one', async ({ browser, baseURL, throwawayAccount }) => {

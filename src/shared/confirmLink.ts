@@ -42,6 +42,22 @@ export function confirmTokenType(value: string | null): ConfirmTokenType | null 
   return (CONFIRM_TOKEN_TYPES as readonly string[]).includes(value ?? "") ? (value as ConfirmTokenType) : null
 }
 
+/**
+ * THE "CONTINUE" PAGE A TOKEN LINK OPENS ON.
+ *
+ * A token link is used up the moment the auth service checks it. Some mail
+ * programs (Outlook's safe links and the like) open every link in a mail
+ * before the person does, so a link that checked itself on a page visit was
+ * spent before they ever tapped it ("expired"). So a visit only shows this
+ * page; the check happens when the person taps its one button (a POST to
+ * /auth/confirm). The old `?code=` links are not token links and still check
+ * on the visit (they only work in the browser that asked, which a scanner is not).
+ */
+export const CONFIRM_CONTINUE_PATH = "/auth/confirm/continue"
+
+/** The fields a token link carries through the Continue page to the tap. */
+export const CONFIRM_FORM_FIELDS = ["token_hash", "type", "redirect_to", "next"] as const
+
 /** The set-a-new-password page. */
 export const RESET_PASSWORD_PATH = "/auth/reset-password"
 

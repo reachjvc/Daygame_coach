@@ -118,6 +118,15 @@ Found by reading the code on 2026-12-11; each has its fix in the steps.
   browser; used-up link; refused link types). Emails already in inboxes (old `?code=` links) still open, in the browser
   that asked. **Not live until the live step below.**
 
+  Mail scanners (fixed 2026-12-19, found in review): a token link used to be used up by a plain page visit, so a work
+  mail scanner that opens links first (Outlook safe links and the like) could burn it and the person saw "expired". Now
+  a visit to `/auth/confirm?token_hash=…` checks nothing: it shows a small page ("Confirm your email" or "Set a new
+  password") with one Continue button (`app/auth/confirm/continue/page.tsx`), and the link is checked only on that tap
+  (a form post to `/auth/confirm`, same-site only). Old `?code=` links still check on the visit. The app opens
+  `/auth/confirm` through the Android App Link and lands on the same page. Proved by `confirmRoute.test.ts`,
+  `appGate*.test.ts`, and `password-reset.spec.ts` (a plain visit leaves the link unused; a second visit and a tap
+  still works). The live template switch below still waits for his yes.
+
   **Live step (a live auth setting: Claude applies it only with his yes, or he does it by hand, after this code is live).**
   Order matters: code first, then the two templates, or a new email would point at a page that does not know it yet.
   1. Confirm email. Subject `Confirm Your Signup`, body = `supabase/templates/confirm-signup.html`. Its link:
@@ -130,7 +139,6 @@ Found by reading the code on 2026-12-11; each has its fix in the steps.
   `/v1/projects/<ref>/config/auth` with `mailer_subjects_confirmation`, `mailer_templates_confirmation_content`,
   `mailer_subjects_recovery`, `mailer_templates_recovery_content`, `site_url` (the files are the source; the dashboard copy is not).
   Check afterwards: sign up and reset with a fresh address, open each emailed link in a second browser.
-  Known limit: some mail programs open links to scan them, which uses up a one-time link; the person then sees "already used" and asks again.
 - **Laptop-first pages** (life plan, scenarios, articles, backstage): not in the first app.
 - **Quit flow redesign** (Quit Flow v5, `Plans/quit-finish.md`) is still a prototype. The app shows whatever is live, so
   no extra work; but store screenshots wait until the new flow is live.

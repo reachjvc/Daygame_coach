@@ -50,6 +50,10 @@ describe("the proxy and the phone app's account gate", () => {
     expect(redirectedTo(await proxy(req("/auth/login", APP_UA)))).toBeNull()
   })
 
+  it("opens the Continue page of an email link in the app, signed out", async () => {
+    expect(redirectedTo(await proxy(req("/auth/confirm/continue", APP_UA)))).toBeNull()
+  })
+
   it("leaves the website's front page and quit tools open to everyone", async () => {
     expect(redirectedTo(await proxy(req("/", WEB_UA)))).toBeNull()
     expect(redirectedTo(await proxy(req(ROUTES.quit, WEB_UA)))).toBeNull()

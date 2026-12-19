@@ -126,7 +126,8 @@ test("@phone a sign-up from the sheet keeps the answers; the email link works in
 
   // People often tap the email link in another browser or the mail app, where
   // this tab's answers are out of reach. The link signs that browser in, and
-  // the answers come from the account (his note, 2026-12-18).
+  // the answers come from the account (his note, 2026-12-18). The link opens on
+  // a Continue page; the helper taps it, as the person does.
   const mailApp = await otherPhone(browser)
   expect(await openEmailedLink(mailApp, await emailedAuthLink(email, "signup"))).toBe("/quit")
   await expect.poll(() => answerOn(mailApp)).toBe("kept-at-sign-up")

@@ -32,6 +32,10 @@ describe("the phone app's account gate", () => {
     }
   })
 
+  it("lets a signed-out user open an email link and its Continue page (the app opens /auth/confirm)", () => {
+    for (const page of ["/auth/confirm", "/auth/confirm/continue"]) expect(appGate(page, false)).toBeNull()
+  })
+
   it("leaves private pages to the proxy's own log-in rule", () => {
     expect(appGate(ROUTES.dashboard, false)).toBeNull()
   })
