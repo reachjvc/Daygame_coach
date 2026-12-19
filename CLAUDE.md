@@ -10,6 +10,7 @@
 ## Rules
 
 - Mobile first: build every screen for phone width, then widen for desktop.
+- Every screen fits one phone screen, no scrolling, small phones too (his ask, 19 Dec: "All screens should preferably be on one phone screen without scrolling down. we should have a rule for that"). Only long reading screens scroll.
 - We ALWAYS prioritize long-term quality over short-term function.
 - It is cheap for you to "boil the ocean". Search more, investigate more, do more, before you get back to me. Check the data, the real site, real articles etc., rather than rely on memory or assumptions.
 - Assumptions are the enemy. Go deeper.

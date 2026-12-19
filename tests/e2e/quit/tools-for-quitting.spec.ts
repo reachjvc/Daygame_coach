@@ -387,7 +387,8 @@ test("@phone the book opens from the bag with three tabs", async ({ page }) => {
   const book = page.getByRole("dialog", { name: "Your book" })
   await expect(book.getByRole("tab")).toHaveText(["Answers", "Why beliefs matter", "Thinking traps"])
   await book.getByRole("tab", { name: "Thinking traps" }).click()
-  await expect(book.getByText("All or nothing")).toBeVisible()
+  // His yes on round 8 (choice r8-traps): the tab holds our 12 traps, each a fold with its name.
+  await expect(book.locator("summary", { hasText: "All or nothing thinking" })).toBeVisible()
 })
 
 // His 👍 and note (2026-12-18, round 5 page) on "Have you tried to stop before?": "not tried, tried once, tried 2-5
@@ -648,6 +649,46 @@ test("@phone the book ends with Back to the map and names no next step", async (
   await book.getByRole("button", { name: "Back to the map" }).click()
   await expect(book).toHaveCount(0)
   await expect(page.getByRole("button", { name: "Open your bag" })).toBeVisible()
+})
+
+// His round 8 note: "after reading the book, and going back to the map, it should go straight to the understand it steps,
+// with the character moving, not to the whole map where they have to click understand it"
+test("@phone back from the book the map opens inside Understand it", async ({ page }) => {
+  await startAs(page, "Nicotine", "Cigarettes")
+  await openScreen(page, "own8")
+  await backToMap(page)
+  await page.getByRole("button", { name: "Open your bag" }).click()
+  await page.getByTestId("read-book").click()
+  await page.getByRole("dialog", { name: "Your book" }).getByRole("button", { name: "Back to the map" }).click()
+  await expect(page.locator("#app .w-region").getByText("Understand it", { exact: true })).toBeVisible()
+  await expect(page.locator("#app .w-region").getByRole("button", { name: "← Map" })).toBeVisible()
+})
+
+// His round 8 note on "How often do you watch porn?": "this screen is just slightly too long to fit on the phone screen".
+test("@phone the porn How often screen fits one phone screen", async ({ page }) => {
+  test.skip(page.viewportSize()!.width >= 720, "a phone-screen check; the computer layout is its own")
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await page.goto("/quit")
+  const app = page.locator("#app")
+  await app.locator(".tile", { hasText: "Porn" }).first().click()
+  await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="qamt"]')?.click())
+  await expect(app.getByRole("heading", { name: "How often do you watch porn?" })).toBeVisible()
+  await app.getByRole("button", { name: "Once a day", exact: true }).click()
+  await app.getByRole("button", { name: "10–20 minutes" }).click()
+  const over = await page.evaluate(() => {
+    const nx = [...document.querySelectorAll<HTMLElement>("#app button")].filter((b) => b.textContent?.trim() === "Next").pop()!
+    return Math.max(document.scrollingElement!.scrollHeight - window.innerHeight, nx.getBoundingClientRect().bottom - window.innerHeight)
+  })
+  expect(over).toBeLessThanOrEqual(1)
+})
+
+// Found 19 Dec (round 8): selecting words on /quit showed our review kit's "✎ Note on this" button to visitors.
+test("@phone selecting words shows visitors no note button", async ({ page }) => {
+  await page.goto("/quit")
+  const title = page.locator("#app").getByRole("heading", { name: "What do you want to quit?" })
+  await title.click({ clickCount: 3 })
+  await page.waitForTimeout(400)
+  await expect(page.getByRole("button", { name: /Note on this/ })).toBeHidden()
 })
 
 // Rate every belief 5 (fully believe), so the book holds every answer this user can read.
