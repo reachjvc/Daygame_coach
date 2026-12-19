@@ -1,7 +1,7 @@
 import { ROLE_MODEL_CATEGORY_MAP, type RoleModelCategoryId } from "./categories"
 import { PEOPLE } from "./data/index.generated"
 import type { RoleModelPerson } from "./types"
-import { type RoleModelCardData, yearsLabel } from "./format"
+import { type GalleryCardData, type RoleModelCardData, yearsLabel } from "./format"
 import { canonicalValueWord } from "./valueWords"
 import { VALUE_COLOR } from "@/src/goals/data/northStar"
 
@@ -45,6 +45,21 @@ export function cardOf(p: RoleModelPerson): RoleModelCardData {
   }
 }
 
+/**
+ * What the gallery page sends the browser: cards without the fields it can work out (`GalleryCardData`), and the one
+ * list of value word to colour the cards' words need. Size matters here: the phone's first screen is held under 300 KB.
+ */
+export function galleryOf(cards: readonly RoleModelCardData[]): { cards: GalleryCardData[]; valueColors: Record<string, string> } {
+  const valueColors: Record<string, string> = {}
+  const slim = cards.map((c) => {
+    c.values.forEach((w, i) => {
+      valueColors[w] = c.valueColors[i]
+    })
+    const { id, name, years, tagline, category, values, moreWords } = c
+    return { id, name, years, tagline, category, values, moreWords }
+  })
+  return { cards: slim, valueColors }
+}
 
 /** One person offered in a life area: who, where he started, and his profile. */
 export interface AreaPerson {

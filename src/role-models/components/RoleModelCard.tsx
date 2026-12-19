@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 
-import { initialsOf, type RoleModelCardData } from "../format"
+import { type GalleryCardData, initialsOf } from "../format"
 import { useRoleModelHref } from "../RoleModelsHome"
 
 /**
@@ -14,9 +14,17 @@ import { useRoleModelHref } from "../RoleModelsHome"
  * only on hover (D7). The picture itself is still the one placeholder until
  * the look is decided (D6): when it is, the band is where it goes.
  */
-export function RoleModelCard({ card }: { card: RoleModelCardData }) {
+export function RoleModelCard({
+  card,
+  category,
+  valueColors,
+}: {
+  card: GalleryCardData
+  category: { label: string; color: string }
+  valueColors: Record<string, string>
+}) {
   const roleModelHref = useRoleModelHref()
-  const c = card.color
+  const c = category.color
   return (
     <Link
       href={roleModelHref(card.id)}
@@ -40,12 +48,12 @@ export function RoleModelCard({ card }: { card: RoleModelCardData }) {
       <div className="flex flex-1 flex-col p-4 pt-3">
         <span className="text-base font-bold text-white">{card.name}</span>
         <span className="text-xs" style={{ color: c }}>
-          {card.categoryLabel}
+          {category.label}
         </span>
         <span className="mt-2 line-clamp-2 text-sm italic leading-snug text-white/60">{card.tagline}</span>
         <span className="mt-auto flex flex-wrap gap-1.5 pt-3">
-          {card.values.map((v, i) => {
-            const vc = card.valueColors[i] ?? "#94a3b8"
+          {card.values.map((v) => {
+            const vc = valueColors[v] ?? "#94a3b8"
             return (
               <span
                 key={v}
