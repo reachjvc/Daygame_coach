@@ -23,9 +23,10 @@ const WORDS = {
  * browser and in a mail app's. The same page opens in the app (the Android
  * App Link is /auth/confirm, which lands here).
  */
-export default async function ConfirmContinuePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+// The names are written out (not a Record) so the junk-URL sweep (tests/e2e/sweep/junk-params.spec.ts) can derive them. Keep them equal to CONFIRM_FORM_FIELDS.
+export default async function ConfirmContinuePage({ searchParams }: { searchParams: Promise<{ token_hash?: string | string[]; type?: string | string[]; redirect_to?: string | string[]; next?: string | string[] }> }) {
   const params = await searchParams
-  const field = (name: string) => (typeof params[name] === "string" ? (params[name] as string) : undefined)
+  const field = (name: keyof typeof params) => (typeof params[name] === "string" ? (params[name] as string) : undefined)
   const type = confirmTokenType(field("type") ?? null)
   // Typed by hand or cut off: nothing to continue with. Say so where a failed link says it.
   if (!field("token_hash") || !type) redirect(failurePath(field("token_hash") ? "link_not_supported" : "missing_code", type === "recovery"))
