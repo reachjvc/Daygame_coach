@@ -470,7 +470,17 @@ step" research matched to the user, its tools, "I've done this already"), and "W
 feel and Had a slip? speak of nicotine to weed, alcohol and porn users; If-then plan has nothing to tap for them.
 Page https://claude.ai/artifact/EWYnYCgnS4Jcon3DfPo8Cp (db `choice/st-q1`..`st-q6`, notes `st-*`, `hl/`). Source (private):
 `~/.cache/daygame-research/quit-steps/` (proto = the draft on quit-beliefs9, page, stills); research
-`~/research/quit-steps-2026-12-19/`. Next: his marks.
+`~/research/quit-steps-2026-12-19/`. His marks (19 Dec): "This page has not been very helpful in givign me a better overview"; keep his
+order; everyone writes beliefs first; don't simplify to 5 (his book: the tools are the steps); think before cutting How people
+quit; 10 papers, not one; no drug comparison trials; decision after awareness; quit date later; Get help (coaching) last; a
+daily tracker; no "already quit" path; fix the wrong-addiction words as we go.
+
+**0q. Quit steps, round 2 (19 Dec).** Page https://claude.ai/artifact/Qo1msurSVPgddXGZWwLG4Y: at-a-glance cards and a table of
+his steps in his order next to 21 programs (by addiction), and three versions of How people quit inside the live tool (A six
+questions, B inside the tools, C quiz), 153 facts for 8 addictions, each with its studies. db `choice/how-pick`, `notes/ov-*`,
+`notes/ovf-*`, `notes/how-*`, `hl/`. Source (private): `~/.cache/daygame-research/quit-steps/r2/` (`python3 build.py`,
+`pagetest.cjs`, `shot.cjs`); research `~/research/quit-steps-2026-12-19/round2/`. Next: his marks, then the flow draft from
+his round 1 notes.
 
 **0o. Every addiction, audit (18 Dec).** His ask: "Go through every part of the quit tool ... find wordings or other things
 that do not make sense in different categories of addictions ... build out the next animations needed." Claude walked all 469
