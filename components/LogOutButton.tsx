@@ -30,6 +30,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } f
 import { unsentAuditChanges, unsentAuditDeletes } from "@/src/audit/auditQueue"
 import { forgetSessionInThisBrowser } from "@/src/db/authCookies"
 import { forgetThisDevice } from "@/src/notifications/pushClient"
+import { clearTimerNotice } from "@/src/native/clearTimerNotice"
 import { sendWaitingAudit, type AuditSendOutcome } from "@/src/audit/sendWaitingAudit"
 import { flushPlanPage, unsentPlanChanges } from "@/src/goals/planFlush"
 import { forgetOfflineCopies } from "@/src/shared/offlineCopies"
@@ -99,6 +100,8 @@ export function LogOutButton({ children }: { children: (press: { onClick: () => 
       // The plan page holds edits for a few seconds before sending. Sign-out
       // comes next and a send after it is refused, so it goes first.
       await Promise.race([flushPlanPage(), new Promise((done) => setTimeout(done, SEND_BEFORE_LOG_OUT_MS))])
+      // The phone app's lock-screen timer is this person's: it must not outlive the session.
+      await clearTimerNotice()
       await forgetThisDevice()
       await Promise.race([signOut().catch(() => null), new Promise((done) => setTimeout(done, SEND_BEFORE_LOG_OUT_MS))])
       forgetSessionInThisBrowser()
