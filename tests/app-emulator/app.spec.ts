@@ -61,8 +61,13 @@ test.beforeAll(async () => {
   // A confirmed account in the CI's own test backend (never the live one:
   // stackAdmin() reads E2E_STACK_ENV, which names the throwaway stack).
   const created = { email: `app-emulator-${randomUUID()}@test.local`, password: randomUUID() }
-  const { error } = await stackAdmin().auth.admin.createUser({ ...created, email_confirm: true })
-  if (error) throw new Error(`could not create the test account: ${error.message}`)
+  const { data, error } = await stackAdmin().auth.admin.createUser({ ...created, email_confirm: true })
+  if (error || !data.user) throw new Error(`could not create the test account: ${error?.message}`)
+  // Every new account has said yes on the sign-up page (`site-v1`); without it
+  // the one-time ask (src/profile/components/ConsentGate.tsx) stands in front of
+  // Home. Recorded the way tests/e2e/fixtures/test.ts does.
+  const yes = await stackAdmin().rpc('give_consent', { p_user: data.user.id, p_wording: 'site-v1' })
+  if (yes.error) throw new Error(`could not record the test account's yes: ${yes.error.message}`)
   account = created
 
   page = await openApp()
