@@ -266,8 +266,15 @@ turns to sunrise by level 10 with the camp growing into a castle, grander moment
 moment by itself, level name and next-look outline in the bar (his yeses). Source (private) `hero-up/r2/`
 (`python3 build.py`; checks `node twice.cjs` = every moment twice, all at rest after; `node looptest.cjs`). Videos of each
 moment are recorded (`rec2.cjs` -> `vid/`) but the content gate lets through only video cut from his recordings, so
-they wait for his OK. Live waits for his moment pick on round 2: his yeses (levels 6-10, names, next look, hall,
-monster) go into the prototype (`anim.js` heroSvg + levelUp) and live together with the new drawings.
+they wait for his OK. His round 2 marks (19 Dec): moment A ("the forge looks fucking awesome"), 👍 on level 10; then
+"the hero page looks very awesome. Lets put that into the live tool." Live 19 Dec: the new hero and fox everywhere he
+was drawn, the landscape of his level behind the start steps, the forge on its own screen at every level-up (tap skips;
+reduced motion keeps the old banner), the level's name and the next look in the strip, levels 6-10 from clean days
+(day 3, 7, 30, 90, 365, counted from his day 1), a tap on the strip opens "Your heroes" (all 10 looks, locked ones say
+what unlocks them), "Gone, or almost" on Craving now shows him beating a smoke monster and counts once. Claude's calls,
+his to reverse: day levels come after level 5 (every tool done) and never drop; the forge also plays over the map.
+Code: prototype `quit-beliefs9/hero10/` (`patch_build.py` adds it to `build.py`; `test-build.sh` = a test build), a
+few lines in `warrior.js` (marked "Hero live"); tests `tests/e2e/quit/hero.spec.ts`.
 Open, his ideas, not built: reasons as badges on a shield on the main dashboard; another gear upgrade for a second
 addiction; whether porn's price should lead with something other than hours (our saved forum study: 15 of 32 checked
 accounts were about cost, 10 about shame, 7 mixed). The cost tool inside the menu still shows the old sums.
