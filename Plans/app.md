@@ -163,6 +163,8 @@ Android first: his phone is Android, and the build tools are on his PC.
     widget and Live Activity, on GitHub's Mac machines. Needs his Apple account (H7): App Group
     `group.com.tenkdaysclub.app`, app ids `com.tenkdaysclub.app` and `com.tenkdaysclub.app.QuitWidget`, two signing
     profiles. Tested via Apple's TestFlight (Q3).
+    App Store drafts (listing, App Privacy answers, review notes with the rule 4.2 case, age rating, screenshot sizes)
+    are in `mobile/store/ios/`, guarded by `iosStoreListing.test.ts`. Blockers that need him: a support email, reviewer accounts, the company name.
 
 Rough effort (Claude's guess): steps 2-4 two or three sessions; step 5 is the quit plan's and Time Log plan's own work;
 steps 6-8 a few sessions; Play Store about 3 weeks mostly waiting (H5); iPhone a few sessions plus Apple's review rounds.
