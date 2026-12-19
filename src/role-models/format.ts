@@ -71,3 +71,6 @@ export function filterCards<T extends Pick<RoleModelCardData, "category" | "name
 export function possessiveOf(p: Pick<RoleModelPerson, "pronoun">): { lower: string; title: string; subject: string } {
   return p.pronoun === "she" ? { lower: "her", title: "Her", subject: "she" } : { lower: "his", title: "His", subject: "he" }
 }
+
+/** A card whose category is missing from the list draws in this grey (the catalog uses the same). */
+export const NO_CATEGORY_COLOR = "#555555"

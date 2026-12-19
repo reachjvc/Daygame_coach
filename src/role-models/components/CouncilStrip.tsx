@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 
-import type { GalleryCardData } from "../format"
+import { NO_CATEGORY_COLOR, type GalleryCardData } from "../format"
 import { useCouncil } from "../hooks/useCouncil"
 import { useRoleModelHref } from "../RoleModelsHome"
 import { CouncilSettings } from "./CouncilSettings"
@@ -37,7 +37,7 @@ export function CouncilStrip({ cards, categories }: { cards: GalleryCardData[]; 
           const c = byId.get(m.roleModelId)!
           return (
             <li key={m.roleModelId} className="flex items-center gap-3" data-testid={`council-member-${m.roleModelId}`}>
-              <RoleModelVisual name={c.name} years={c.years} color={colorOf.get(c.category) ?? "#555555"} size="small" />
+              <RoleModelVisual name={c.name} years={c.years} color={colorOf.get(c.category) ?? NO_CATEGORY_COLOR} size="small" />
               <Link href={roleModelHref(c.id)} prefetch={false} className="min-w-0 flex-1">
                 <span className="block text-sm font-medium text-foreground">{c.name}</span>
                 <span className="block truncate text-xs text-muted-foreground">You take: {m.takenValues.join(", ")}</span>
