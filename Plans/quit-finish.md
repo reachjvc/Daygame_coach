@@ -249,6 +249,15 @@ see it ... swap to alternative views ... or explicitly say 'this is a test page 
   Claude kept bottom, any place can be tapped first).
 - Belief answers open on what the user sees (the 1 Dec draft) under an amber "Test page only" strip; his option
   cards are one tap away on that strip.
+Warrior upgrades: his marks on the Quit Flow page's "Warrior upgrade: 5 variants" (11 Dec, db `thumbs/v6-wv-*`,
+`notes/v6-wv-*`): 👍 1 armour tiers, 👍 4 the fox that grows ("yes, lets give him a pet that grows, with nr 1 og 5
+too"), 👍 5 the camp grows ("add this too"). Not built until 19 Dec (missed). 19 Dec his ask: "right now too little is
+happening ... creative ways of having him become more and more cool, so that we gamify the system more".
+Page "Hero upgrades" https://claude.ai/artifact/3cTfghrcaJnNXqxHZvqyCZ (db `choice/hu-*`, `notes/hu-*`, `thumbs/hu-*`,
+`hl/`): his three picks combined, ten looks (6-10 from clean days, Claude's proposal), five level-up moments (today's,
+A forge, B light beam, C reveal card, D treasure chest), four ideas (a name per level, the next look in the XP bar,
+a hall of heroes, a craving monster). Source (private) `~/.cache/daygame-research/hero-up/` (`python3 build.py`,
+`node walk.cjs`). Next: read his taps, then build his picks into the prototype (`anim.js` heroSvg + levelUp) and live.
 Open, his ideas, not built: reasons as badges on a shield on the main dashboard; another gear upgrade for a second
 addiction; whether porn's price should lead with something other than hours (our saved forum study: 15 of 32 checked
 accounts were about cost, 10 about shame, 7 mixed). The cost tool inside the menu still shows the old sums.
