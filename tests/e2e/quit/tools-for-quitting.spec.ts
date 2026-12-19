@@ -723,6 +723,7 @@ const CUT_LINES = [
   "Same people. Same genes", // "try a rewrite, sounds a little too AI"
   "Quit thinking “poor me”", // "this sentence does not make sense"
   "What are you waiting for?", // "defer it to a later step in the flow"
+  "And notice how the rewards spread", // round 9, "Cut it for them too?": yes
 ]
 for (const [add, product] of [["Nicotine", "Cigarettes"], ["Nicotine", "Vape"], ["Alcohol", undefined], ["Porn", undefined]] as const) {
   test(`@phone the book for ${product ?? add} has none of the lines he cut`, async ({ page }) => {
@@ -761,6 +762,9 @@ test("@phone Not ready yet on Your quit date asks what you are waiting for", asy
 for (const [add, screen, label] of [
   ["Porn", "g-fun", "find something new and exciting"],
   ["Something else", "g-body", "deal with pain"],
+  // round 9, his yes on two new body-and-head beliefs
+  ["Gaming", "g-body", "Gaming quiets my head"],
+  ["Phone & social media", "g-body", "Scrolling turns my brain off"],
 ] as const) {
   test(`@phone ${add} users rate "${label}" and read an answer to it`, async ({ page }) => {
     const app = await startAs(page, add)
@@ -787,4 +791,73 @@ test("@phone a gamer's time cost shows the year month by month", async ({ page }
   await expect(months).toHaveCount(12)
   await expect(months.first()).toHaveText("Jan")
   await expect(months.last()).toHaveText("Dec")
+})
+
+// ---- His round 9 marks (2026-12-19) ----
+// Open the map as this user, past the start screens (the page keeps its answers under "qf4"; rv 2 = ratings 5 is "agree").
+async function mapAs(page: Page, add: string, extra: Record<string, unknown> = {}) {
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await skipSaveOffer(page)
+  await page.goto("/quit")
+  await page.evaluate(
+    ({ add, extra }) => localStorage.setItem("qf4", JSON.stringify({ add, prods: [], at: "menu", amtDone: true, rv: 2, ...extra })),
+    { add, extra },
+  )
+  await page.reload()
+  return page.locator("#app")
+}
+
+// choice r9-merge-4 = a: "not that bad" and "not that much" are one line, so step 4 rates 4 beliefs.
+test("@phone belief step 4 rates four beliefs, with not that bad and not that much as one", async ({ page }) => {
+  const app = await startAs(page, "Porn")
+  await openScreen(page, "og-harm")
+  await expect(app.locator(".rrow").first()).toBeVisible()
+  await expect(app.locator(".rrow")).toHaveCount(4)
+  await expect(app.locator(".rrow", { hasText: "It is not that bad. I don’t do it that much." })).toHaveCount(1)
+})
+
+// notes/r9-merge: "lets bunch quitting will feel awful, i dont have the willpower together instead. Lets drop the ", and
+// cannot quit" from the addictive personality"
+test("@phone belief step 5 rates four beliefs, with feel awful and willpower as one", async ({ page }) => {
+  const app = await startAs(page, "Alcohol")
+  await openScreen(page, "og-hard")
+  await expect(app.locator(".rrow").first()).toBeVisible()
+  await expect(app.locator(".rrow")).toHaveCount(4)
+  await expect(app.locator(".rrow", { hasText: "Quitting will feel awful, and I don’t have the willpower." })).toHaveCount(1)
+  await expect(app.locator(".rrow", { hasText: "I have an addictive personality." })).toHaveCount(1)
+  await expect(app.locator(".rrow", { hasText: "cannot quit" })).toHaveCount(0)
+})
+
+// Someone who rated the two old beliefs before the merge keeps the higher rating on the merged line, so its answer is in his book.
+test("@phone a rating saved on an old belief carries over to the merged line in the book", async ({ page }) => {
+  await mapAs(page, "alcohol", { orate: { safer: 2, onlywhen: 5 }, bookReady: true })
+  await page.getByRole("button", { name: "Open your bag" }).click()
+  await page.getByTestId("read-book").click()
+  const answer = page.getByRole("dialog", { name: "Your book" }).locator("article", { hasText: "It is not that bad. I don’t do it that much." })
+  await expect(answer).toBeAttached()
+  await expect(answer.getByLabel(/You said 5 of 5/)).toBeAttached()
+})
+
+// notes/r9-good, his words "the need for porn"
+test("@phone the porn book says what goes is the need for porn", async ({ page }) => {
+  test.setTimeout(90_000)
+  const book = await bookWithEveryAnswer(page, "Porn")
+  await expect(book.getByText("What goes is the need for porn", { exact: false }).first()).toBeAttached()
+})
+
+// choice r9-map = c: under the map, the next step, one tap away.
+test("@phone under the map the next step opens in one tap", async ({ page }) => {
+  await mapAs(page, "porn")
+  const next = page.getByTestId("next-step")
+  await expect(next).toContainText("Beliefs")
+  await next.click()
+  await expect(page.locator("#app").getByRole("heading", { name: "What do you believe about porn?" })).toBeVisible()
+})
+
+// The map fit a 360x740 phone with no scrolling before the next step came under it; it still does.
+test("@phone the map and its next step fit a 360x740 phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await mapAs(page, "porn")
+  await expect(page.getByTestId("next-step")).toBeVisible()
+  await expect.poll(() => page.evaluate(() => document.scrollingElement!.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(1)
 })
