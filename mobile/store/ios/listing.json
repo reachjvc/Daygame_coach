@@ -33,8 +33,8 @@
   "price": "Free",
   "inAppPurchases": "None",
   "devices": {
-    "now": "iPhone and iPad (the Xcode project says TARGETED_DEVICE_FAMILY = 1,2)",
-    "pick": "Ship iPhone only for 1.0: set TARGETED_DEVICE_FAMILY to 1 in mobile/ios/App/App.xcodeproj. The site is built phone-first; an iPad build forces a required iPad screenshot set (13 inch) and a reviewer who tries the app on an iPad, where the layout was never checked. Not changed here (the native project is not mine); left for the lead."
+    "now": "iPhone only (TARGETED_DEVICE_FAMILY = 1 since 2026-12-19)",
+    "pick": "Ship iPhone only for 1.0: set TARGETED_DEVICE_FAMILY to 1 in mobile/ios/App/App.xcodeproj. The site is built phone-first; an iPad build forces a required iPad screenshot set (13 inch) and a reviewer who tries the app on an iPad, where the layout was never checked. Done 2026-12-19."
   },
   "minimumIos": "16.0 (project setting). Live Activities need 16.2; below that the timer is simply not shown."
 }
