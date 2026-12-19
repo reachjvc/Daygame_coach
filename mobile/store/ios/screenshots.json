@@ -1,0 +1,29 @@
+{
+  "about": "Screenshot checklist for App Store Connect. Sizes read on developer.apple.com (App Store Connect help, 'Screenshot specifications') on 2026-12-19. Nothing is taken yet. Rules: at least 1, up to 10 per device size; .jpg, .jpeg or .png; no alpha channel or transparency.",
+  "iphone": {
+    "required": "At least one for 'iPhone with Dynamic Island, medium display': 1179 x 2556 (iPhone 15/16 class) or 1206 x 2622, portrait.",
+    "alsoRequiredIf": "A set for 'iPhone with Face ID, large display' (1284 x 2778 or 1242 x 2688) is required only if no set is given for 'Dynamic Island, large display' (1290 x 2796, 1320 x 2868, 1260 x 2736). Pick: take the large Dynamic Island size (1290 x 2796 or 1320 x 2868) and the medium one (1179 x 2556); Apple scales sizes we leave out from a larger one.",
+    "sizes": [[1179, 2556], [1206, 2622], [1290, 2796], [1320, 2868], [1260, 2736]],
+    "pick": "Take 6 shots at 1290 x 2796 from the iPhone 15 Pro Max or 16 Plus simulator (or a real phone), plus the same 6 at 1179 x 2556. Same six scenes as the Play Store set so both stores tell one story."
+  },
+  "ipad": {
+    "required": "Only if the app runs on iPad: 13-inch, 2064 x 2752 or 2048 x 2732. The project says it does (TARGETED_DEVICE_FAMILY = 1,2).",
+    "pick": "Make the app iPhone-only for 1.0 (see listing.json devices), so no iPad shots are needed."
+  },
+  "scenes": [
+    "Home: the quit tools and Time Log tiles",
+    "Tools for quitting: pick what to quit",
+    "Your quit date and the day counter",
+    "Craving now? countdown",
+    "Time Log with a running timer",
+    "Lock screen with the running timer (Live Activity) next to the home screen widget 'DAY n'"
+  ],
+  "rules": [
+    "Show the real app, no mock-ups of features that do not exist (rule 2.3.3: screenshots must show the app in use). No notification shots: iPhone notifications are not built.",
+    "Use a test account with made-up answers, never the owner's real data. No real name or email on screen.",
+    "Retake after Quit Flow v5 goes live (Plans/app.md: store shots wait for the new flow).",
+    "No other store's name or phone brand in the picture.",
+    "Scene 6 needs a real phone or a simulator with Live Activities: the widget and the lock screen timer are the proof for rule 4.2."
+  ],
+  "appPreview": "None for 1.0. Optional."
+}

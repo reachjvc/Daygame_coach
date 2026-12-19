@@ -1,0 +1,40 @@
+{
+  "about": "App Store Connect listing text for the iPhone app (Plans/app.md step 10). Drafted 2026-12-19 from the code. Limits read on developer.apple.com on 2026-12-19 (App Store Connect help, 'Platform version information' and 'App information'): name 2-30 characters, subtitle 30, promotional text 170, description 4000, keywords 100 BYTES, what's new 4000. Same voice and same facts as ../listing.json (Google Play), minus anything the iPhone app cannot do yet. Guarded by tests/unit/mobile/iosStoreListing.test.ts.",
+  "bundleId": "com.tenkdaysclub.app",
+  "name": "10K Days Club",
+  "subtitle": "Quit tools and a daily timer",
+  "promotionalText": "Plan day 1, beat the craving, count your clean days. Tools for quitting, a Time Log, and a widget that counts your days. Free to use.",
+  "description": {
+    "opening": "You already know you should quit. Knowing was never the problem. What is missing is a plan for day 1, an answer for the moment a craving hits, and proof that you are getting somewhere. 10K Days Club gives you all three, one day at a time.",
+    "rest": "What is inside\n\nTools for quitting\nPick what you want to quit: nicotine, alcohol, weed, porn, gambling, gaming, or your phone and social media. Then work through short tools, each with one job:\n- Beliefs: rate what you believe about it, then read a short personal book that answers the beliefs you rated high.\n- What it costs you: your spend by the week, month, year and over ten years.\n- Your quit date: pick day 1 and see the hard days on your calendar.\n- If-then plan: your riskiest moments, and what you will do there instead.\n- Craving now? A ten-minute countdown and things to do until it eases.\n- Daily check-in and today's lesson: one small step each day.\n- Your record: every clean day counts. Had a slip? Save it, keep your days, and find what set it off.\nNicotine has the most tools today. The other addictions are being built out.\n\nTime Log\nA simple timer for your day. Start it, stop it, and see where your hours went, by project. A running timer also shows on your lock screen and in the Dynamic Island.\n\nOn your phone\n- A home screen widget counts your days since you quit. It shows only the day number, never what you quit, so nobody next to you learns anything.\n- App lock: ask for Face ID, Touch ID or your passcode every time the app opens. Off until you turn it on in You.\n- No internet? The app shows a clear screen and keeps trying.\n\nHome\nOne screen that opens your quit tools and your Time Log.\n\nYour account and your data\n\nYou need an account, so your answers are saved and follow you to any device. We never sell your data, we show no ads, and we never show your answers to anyone. You can delete your account and everything in it from inside the app, any time.\n\nNothing is sold inside the app. For adults, 18 and over.\n\nGood to know\n\n10K Days Club is a self-help tool. It is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. Talk to a doctor or other healthcare professional about your health. Stopping alcohol suddenly can be dangerous if you drink heavily, so talk to a doctor before you quit."
+  },
+  "keywords": "quit,nicotine,vape,alcohol,sober,craving,habit,streak,timer,time log,clean days,addiction",
+  "keywordsWhy": "Comma-separated, no spaces after commas, under 100 bytes. Left out on purpose: the app's own name (Apple already searches it), the category names (Health, Fitness, Productivity), and other apps' names or brands (rule 2.3.7 forbids them). 'weed' and 'porn' are left out of the searchable keywords: both are in the description, and a keyword list that is mostly drug and porn words invites a closer look for little gain. Revisit after the first weeks of real search data.",
+  "supportUrl": {
+    "url": "https://10kdaysclub.com/support",
+    "live": false,
+    "blocker": "No support page exists yet, and the site has no public contact email (src/quit/data/contact.json has privacyEmail: null). Apple wants a support URL with real contact details. Needs the owner: one email address for support and privacy. Then add the page (a few lines) and the same address on /privacy. Until then use https://10kdaysclub.com/privacy ONLY if it shows that address."
+  },
+  "marketingUrl": "https://10kdaysclub.com",
+  "privacyPolicyUrl": "https://10kdaysclub.com/privacy",
+  "privacyPolicyNote": "Opens in the app and signed out (src/native/appGate.ts appOpenToAll). Before submitting: its line 'Updated 2026-12-18' is fine, but the contact email must be there (same blocker as the support URL).",
+  "userPrivacyChoicesUrl": "https://10kdaysclub.com/delete-account",
+  "categories": {
+    "primary": "Health & Fitness",
+    "secondary": "Productivity",
+    "why": "Health & Fitness fits quitting and habits. Productivity fits the Time Log. Not 'Medical': that category draws the extra checks of rule 1.4.1 and the app is a self-help tool, not a medical one."
+  },
+  "copyright": {
+    "text": "2026 <the company's legal name>",
+    "needsOwner": true
+  },
+  "version": "1.0",
+  "whatsNew": "First release for iPhone. Tools for quitting, Time Log, a days widget, a lock screen timer, and app lock.",
+  "price": "Free",
+  "inAppPurchases": "None",
+  "devices": {
+    "now": "iPhone and iPad (the Xcode project says TARGETED_DEVICE_FAMILY = 1,2)",
+    "pick": "Ship iPhone only for 1.0: set TARGETED_DEVICE_FAMILY to 1 in mobile/ios/App/App.xcodeproj. The site is built phone-first; an iPad build forces a required iPad screenshot set (13 inch) and a reviewer who tries the app on an iPad, where the layout was never checked. Not changed here (the native project is not mine); left for the lead."
+  },
+  "minimumIos": "16.0 (project setting). Live Activities need 16.2; below that the timer is simply not shown."
+}
