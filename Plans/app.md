@@ -90,13 +90,28 @@ Found by reading the code on 2026-12-11; each has its fix in the steps.
 - **Time Log.** The 2 Dec phone test found 119 real bugs (`Plans/time-log-fixes.md`). Batches 1-4 built 2026-12-18
   (his Q1, Q2, Q4-Q6 = Claude's recommendations; Q3 untouched).
 - **Top bar.** Pages draw under the phone's clock and battery. Fixed in the site (step 2).
-- **Email links.** Sign-up and reset use a one-time code that only works in the browser that asked for it (PKCE). A
-  sign-up started in the app and confirmed in the phone's browser fails, and the error wrongly says "expired" (the
-  website has the same problem across two browsers). Fix: the email links point at the site (`token_hash`, built on
-  the quit-save-consent branch, with its sign-up email template), and the app opens `/auth/confirm` (step 8). Still to
-  do after that branch lands: `recovery` in `CONFIRM_TOKEN_TYPES` (`src/shared/confirmLink.ts`), both Supabase email
-  templates set to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=<email|recovery>&redirect_to={{ .RedirectTo }}`
-  (a live auth setting), Site URL exactly `https://10kdaysclub.com`.
+- **Email links.** Sign-up and reset emails now carry a token link to the site (`/auth/confirm?token_hash=…&type=email|recovery`),
+  which works in any browser, in the mail app, and in the app (step 8). Built 2026-12-19: `recovery` is accepted in
+  `CONFIRM_TOKEN_TYPES` (`src/shared/confirmLink.ts`); a reset link always ends on the set-a-new-password page; a link of
+  any other kind (magic link, invite, address change) is refused; a failed link says why ("expired" only when the auth
+  service said so; wrong browser, busy service and unknown cause have their own words). Proved by unit tests
+  (`confirmLink.test.ts`, `confirmRoute.test.ts`) and `tests/e2e/password-reset.spec.ts` (reset link opened in a fresh
+  browser; used-up link; refused link types). Emails already in inboxes (old `?code=` links) still open, in the browser
+  that asked. **Not live until the live step below.**
+
+  **Live step (a live auth setting: Claude applies it only with his yes, or he does it by hand, after this code is live).**
+  Order matters: code first, then the two templates, or a new email would point at a page that does not know it yet.
+  1. Confirm email. Subject `Confirm Your Signup`, body = `supabase/templates/confirm-signup.html`. Its link:
+     `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&redirect_to={{ .RedirectTo }}`
+  2. Reset email. Subject `Reset Your Password`, body = `supabase/templates/recovery.html`. Its link:
+     `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&redirect_to={{ .RedirectTo }}`
+  3. Site URL exactly `https://10kdaysclub.com` (no slash, no `www`). The allowed redirect list keeps `https://10kdaysclub.com/**`
+     (check it is there: without it Supabase drops the sign-up's `next=/quit`).
+  By hand: Supabase dashboard, Authentication, Emails (templates) and URL Configuration. By Claude: PATCH
+  `/v1/projects/<ref>/config/auth` with `mailer_subjects_confirmation`, `mailer_templates_confirmation_content`,
+  `mailer_subjects_recovery`, `mailer_templates_recovery_content`, `site_url` (the files are the source; the dashboard copy is not).
+  Check afterwards: sign up and reset with a fresh address, open each emailed link in a second browser.
+  Known limit: some mail programs open links to scan them, which uses up a one-time link; the person then sees "already used" and asks again.
 - **Laptop-first pages** (life plan, scenarios, articles, backstage): not in the first app.
 - **Quit flow redesign** (Quit Flow v5, `Plans/quit-finish.md`) is still a prototype. The app shows whatever is live, so
   no extra work; but store screenshots wait until the new flow is live.
@@ -207,6 +222,6 @@ dashboard, you can make placeholders. q5, if they install, they have to make an 
   Our answer: real notifications, lock-screen timer, offline screen, app lock, widget. Fallback: store the screens
   inside the app (a big job, only if needed).
 - R2. **Google's 14-day test** sets the earliest Play Store date about 3 weeks after the first test build (H5).
-- R4. **Sign-up email opens the phone's browser** (until step 8). A new user signs up in the app, confirms in the
+- R4. **Sign-up email opens the phone's browser** (until step 8 and the live step under "Email links"). A new user signs up in the app, confirms in the
   browser, then must come back and log in in the app. Expect some to drop off here; step 8 removes it.
 - R3. **A broken ship breaks site and app at once.** The CI gates already stop most of that; that is the price of no drift.
