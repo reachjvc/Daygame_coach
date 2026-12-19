@@ -422,6 +422,10 @@ Live 19 Dec (his round 6 taps, db `choice/r6-*`): Why screen: added partner/kids
 roll-up users), "Stop vaping in secret" and "Stop hiding it" tiles per user type; dropped "Boost my energy", "Stop planning my day around it" and
 "Get in shape" (gaming) and the line "Pick all that fit"; it fits a 390x844 phone for all 14 user types (not a 360x740 one). "It is not that bad":
 his four paragraphs for cigarette, roll-up and cigar/pipe users, vape and pouch users keep theirs. Source (private): `quit-beliefs9/` (`data/why.json`, `why.js`, `r6ok.js`, `whyfit.css`).
+Round 7 (19 Dec) https://claude.ai/artifact/CeQXnkZMFCXBCFUvp21zjB (db `choice/r7-*`, `notes/r7-*`, `hl/`): only what he had not
+marked: 22 Why changes grouped per addiction (name stays on screen while scrolling; "today" read from the live page), every belief
+with "Delete this belief entirely" (`choice/r7-bel-del-*`), time animations, thinking traps. Source (private): `quit-belief-fit/r7/`.
+Next: read his round 7 marks and put each yes live the same session.
 
 **0o. Every addiction, audit (18 Dec).** His ask: "Go through every part of the quit tool ... find wordings or other things
 that do not make sense in different categories of addictions ... build out the next animations needed." Claude walked all 469
