@@ -344,12 +344,16 @@ test("@phone the spend box is typed into, with no − and + buttons", async ({ p
   await expect(app.getByRole("button", { name: "More" })).toHaveCount(0)
 })
 
+// The page offers saving once per tab, as the book lands (tested above); a test about something else marks it as shown.
+const skipSaveOffer = (page: Page) => page.addInitScript(() => sessionStorage.setItem("quit-offer", "1"))
+
 // The page ignores a tap in the first moment a screen shows (so a double tap cannot skip it): tap until the map is there.
 const backToMap = async (page: Page) =>
   expect(async () => {
     const bag = page.getByRole("button", { name: "Open your bag" })
     if (await bag.isVisible()) return
-    await page.locator("#app").getByRole("button", { name: "Back to the menu" }).click({ timeout: 5000 })
+    // The last Beliefs screen says "Next" (his round 7 note); other tools end with "Back to the menu".
+    await page.locator("#app").getByRole("button", { name: /^(Back to the menu|Next)$/ }).click({ timeout: 5000 })
     await expect(bag).toBeVisible({ timeout: 3000 })
   }).toPass({ timeout: 30000 })
 
@@ -357,6 +361,7 @@ const backToMap = async (page: Page) =>
 // the book is in his bag, top right, where the journal icon was.
 test("@phone after the last belief screen the book is in the bag", async ({ page }) => {
   await page.route("**/api/quit/answers", (r) => r.abort())
+  await skipSaveOffer(page)
   await page.goto("/quit")
   const app = page.locator("#app")
   await app.locator(".tile", { hasText: "Nicotine" }).click()
@@ -371,6 +376,7 @@ test("@phone after the last belief screen the book is in the bag", async ({ page
 // His 👍 (2026-12-18, round 5 page) on the book's tabs: Answers, Why beliefs matter, Thinking traps.
 test("@phone the book opens from the bag with three tabs", async ({ page }) => {
   await page.route("**/api/quit/answers", (r) => r.abort())
+  await skipSaveOffer(page)
   await page.goto("/quit")
   const app = page.locator("#app")
   await app.locator(".tile", { hasText: "Nicotine" }).click()
@@ -479,8 +485,20 @@ const WHY_TILES: [add: string, product: string | undefined, sees: string[], not:
   ["Nicotine", "Vape", ["Calm my head and my heart", "Stop vaping in secret"], ["To look and smell better", "Breathe and run again"]],
   ["Nicotine", "Nicotine pouches", ["Less anxiety"], ["Stop vaping in secret", "Calm my head and my heart", "To look and smell better"]],
 ]
+// His round 7 taps (2026-12-19): yes = do what the research says. "I was high all day" only for pen and cart users.
+// His notes on "Feel like myself again" and "Like myself better": covered inside a reason already there.
+WHY_TILES.push(
+  ["Porn", undefined, ["Stop it getting more extreme", "No more shame after"], ["Look women in the eye"]],
+  ["Gambling", undefined, ["Stop chasing my losses"], []],
+  ["Gaming", undefined, ["It's not even fun anymore"], ["Get my evenings back"]],
+  ["Phone & social media", undefined, ["Stop feeling played by the apps"], []],
+  ["Weed", "Vape pen", ["I was high all day"], []],
+  ["Weed", "Joints", [], ["I was high all day"]],
+  ["Weed", "Edibles", [], ["I was high all day"]],
+  ["Nicotine", "Cigarettes", ["Take back control, feel like myself", "Be more attractive to women"], ["To take back control"]],
+)
 for (const [add, product, sees, not] of WHY_TILES) {
-  test(`@phone the Why tiles for ${product ?? add} follow his round 6 taps`, async ({ page }) => {
+  test(`@phone the Why tiles for ${product ?? add} follow his taps (${[...sees, ...not].join(", ").slice(0, 60)})`, async ({ page }) => {
     const app = await openWhy(page, add, product)
     const tiles = await whyTiles(app).allTextContents()
     for (const t of sees) expect(tiles.map((x) => x.trim())).toContain(t)
@@ -489,16 +507,18 @@ for (const [add, product, sees, not] of WHY_TILES) {
 }
 
 // His tap (2026-12-19) on "It is not that bad": cigarette, roll-up and cigar/pipe users read his four paragraphs; vape and
-// pouch users keep the answer they had.
+// pouch users keep the answer they had, but it opens with what they said (his round 7 note on "You said you use a lighter
+// version th...": "this seems like a leftover").
 for (const [product, startsWith, notThis] of [
   ["Cigarettes", "You said it is not that bad", "lighter version"],
   ["Roll-ups", "You said it is not that bad", "lighter version"],
   ["Cigars or pipe", "You said it is not that bad", "lighter version"],
-  ["Vape", "You said you use a lighter version", "You said it is not that bad"],
-  ["Nicotine pouches", "You said you use a lighter version", "You said it is not that bad"],
+  ["Vape", "You said it is not that bad", "You said you use a lighter version"],
+  ["Nicotine pouches", "You said it is not that bad", "You said you use a lighter version"],
 ] as const) {
   test(`@phone the "not that bad" answer for ${product}`, async ({ page }) => {
     await page.route("**/api/quit/answers", (r) => r.abort())
+    await skipSaveOffer(page)
     await page.goto("/quit")
     const app = page.locator("#app")
     await app.locator(".tile", { hasText: "Nicotine" }).click()
@@ -590,4 +610,138 @@ test("@phone every belief rating screen fits on one phone screen", async ({ page
   }
   expect(checked, "rating screens were measured").toBeGreaterThan(100)
   expect(tooTall, "belief rating screens that need scrolling on a phone").toEqual([])
+})
+
+// ---- His round 7 marks (2026-12-19) ----
+async function startAs(page: Page, add: string, product?: string) {
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await skipSaveOffer(page)
+  await page.goto("/quit")
+  const app = page.locator("#app")
+  await app.locator(".tile", { hasText: add }).first().click()
+  if (product) await app.locator(".tile", { hasText: product }).first().click()
+  return app
+}
+const openScreen = (page: Page, key: string) =>
+  page.evaluate((k) => document.querySelector<HTMLButtonElement>(`.map button[data-k="${k}"]`)?.click(), key)
+
+// "in step 6/6, it should say next, and not next past attempts or back to the menu. It should just go to the menu with the book"
+test("@phone the last belief screen has one Next button, and it goes to the map", async ({ page }) => {
+  const app = await startAs(page, "Nicotine", "Cigarettes")
+  await openScreen(page, "own8")
+  await expect(page.getByTestId("own8-input")).toBeVisible()
+  await expect(app.getByRole("button", { name: /Back to the menu|Next: / })).toHaveCount(0)
+  await expect(app.getByRole("button", { name: "Next", exact: true })).toBeVisible()
+  await backToMap(page) // taps that Next (the only way off this screen besides Back) until the map shows
+  await expect(page.getByRole("button", { name: "Open your bag" })).toBeVisible()
+})
+
+// "the book says a next step, but it should not do so, it should just go back to the map with the actual next step"
+test("@phone the book ends with Back to the map and names no next step", async ({ page }) => {
+  await startAs(page, "Nicotine", "Cigarettes")
+  await openScreen(page, "own8")
+  await backToMap(page)
+  await page.getByRole("button", { name: "Open your bag" }).click()
+  await page.getByTestId("read-book").click()
+  const book = page.getByRole("dialog", { name: "Your book" })
+  await expect(book.getByRole("button", { name: /^Next/ })).toHaveCount(0)
+  await book.getByRole("button", { name: "Back to the map" }).click()
+  await expect(book).toHaveCount(0)
+  await expect(page.getByRole("button", { name: "Open your bag" })).toBeVisible()
+})
+
+// Rate every belief 5 (fully believe), so the book holds every answer this user can read.
+async function bookWithEveryAnswer(page: Page, add: string, product?: string) {
+  const app = await startAs(page, add, product)
+  const screens = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLButtonElement>(".map button[data-k]")].map((b) => b.dataset.k!).filter((k) => /^(g-|og-)/.test(k)),
+  )
+  for (const k of screens) {
+    await openScreen(page, k)
+    const rows = app.locator(".rrow")
+    await expect(rows.first()).toBeVisible()
+    for (let i = 0; i < (await rows.count()); i++) await rows.nth(i).locator("button", { hasText: /^5$/ }).click()
+  }
+  await openScreen(page, "own8")
+  await backToMap(page)
+  await page.getByRole("button", { name: "Open your bag" }).click()
+  await page.getByTestId("read-book").click()
+  const book = page.getByRole("dialog", { name: "Your book" })
+  await expect(book.getByRole("heading").first()).toBeAttached()
+  return book
+}
+
+// The lines he cut "for all": none is left in any answer.
+const CUT_LINES = [
+  "Take a second and name it", // "just delete this ... for all the answers"
+  "Keep the moment. It was never", // "delete this line for all"
+  "Ask someone who stopped years ago", // "many cigarette smokers mentions always missing it"
+  "The feeling of company was the itch", // "remove this for all"
+  "Same people. Same genes", // "try a rewrite, sounds a little too AI"
+  "Quit thinking “poor me”", // "this sentence does not make sense"
+  "What are you waiting for?", // "defer it to a later step in the flow"
+]
+for (const [add, product] of [["Nicotine", "Cigarettes"], ["Nicotine", "Vape"], ["Alcohol", undefined], ["Porn", undefined]] as const) {
+  test(`@phone the book for ${product ?? add} has none of the lines he cut`, async ({ page }) => {
+    test.setTimeout(90_000)
+    const book = await bookWithEveryAnswer(page, add, product)
+    for (const line of CUT_LINES) await expect(book.getByText(line, { exact: false }), line).toHaveCount(0)
+  })
+}
+
+// "this doesnt work for vape, it would be "the next hit of the vape""; ""finish one" is not applicable to vaping"
+test("@phone a vape user's answers speak of a hit of the vape, not of finishing one", async ({ page }) => {
+  test.setTimeout(90_000)
+  const book = await bookWithEveryAnswer(page, "Nicotine", "Vape")
+  await expect(book.getByText("The next hit of the vape ends it", { exact: false }).first()).toBeAttached()
+  await expect(book.getByText("The next one ends it", { exact: false })).toHaveCount(0)
+  await expect(book.getByText("finish one", { exact: false })).toHaveCount(0)
+  // "vaping would probably feel good immediately": the first-one line is not for vape users
+  await expect(book.getByText("Think back to your very first one", { exact: false })).toHaveCount(0)
+})
+
+test("@phone a smoker's answers keep the first-one line", async ({ page }) => {
+  test.setTimeout(90_000)
+  const book = await bookWithEveryAnswer(page, "Nicotine", "Cigarettes")
+  await expect(book.getByText("Think back to your very first one", { exact: false }).first()).toBeAttached()
+})
+
+// "What are you waiting for?": "lets not have this, but defer it to a later step in the flow". It sits under "Not ready yet".
+test("@phone Not ready yet on Your quit date asks what you are waiting for", async ({ page }) => {
+  const app = await startAs(page, "Nicotine", "Cigarettes")
+  await openScreen(page, "date")
+  await app.getByRole("button", { name: "Not ready yet" }).click()
+  await expect(app.getByRole("heading", { name: "What are you waiting for?" })).toBeVisible()
+})
+
+// notes r7-bel-new "probably also porn" and r7-bel-pain "should probably come up to something else too, since that could be opiods"
+for (const [add, screen, label] of [
+  ["Porn", "g-fun", "find something new and exciting"],
+  ["Something else", "g-body", "deal with pain"],
+] as const) {
+  test(`@phone ${add} users rate "${label}" and read an answer to it`, async ({ page }) => {
+    const app = await startAs(page, add)
+    await openScreen(page, screen)
+    const row = app.locator(".rrow", { hasText: label })
+    await expect(row).toBeVisible()
+    await row.locator("button", { hasText: /^5$/ }).click()
+    await openScreen(page, "own8")
+    await backToMap(page)
+    await page.getByRole("button", { name: "Open your bag" }).click()
+    await page.getByTestId("read-book").click()
+    const book = page.getByRole("dialog", { name: "Your book" })
+    const answer = book.locator("article", { hasText: label })
+    await expect(answer).toBeAttached()
+    expect((await answer.innerText()).length, "a written answer, not an empty card").toBeGreaterThan(200)
+  })
+}
+
+// His 👍 on round 7's time picture B, "Your year, month by month": hours show as the months of a year emptying.
+test("@phone a gamer's time cost shows the year month by month", async ({ page }) => {
+  await startAs(page, "Gaming")
+  await openScreen(page, "qcost")
+  const months = page.locator(".w-months i")
+  await expect(months).toHaveCount(12)
+  await expect(months.first()).toHaveText("Jan")
+  await expect(months.last()).toHaveText("Dec")
 })

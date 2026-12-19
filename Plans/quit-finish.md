@@ -425,7 +425,14 @@ his four paragraphs for cigarette, roll-up and cigar/pipe users, vape and pouch 
 Round 7 (19 Dec) https://claude.ai/artifact/CeQXnkZMFCXBCFUvp21zjB (db `choice/r7-*`, `notes/r7-*`, `hl/`): only what he had not
 marked: 22 Why changes grouped per addiction (name stays on screen while scrolling; "today" read from the live page), every belief
 with "Delete this belief entirely" (`choice/r7-bel-del-*`), time animations, thinking traps. Source (private): `quit-belief-fit/r7/`.
-Next: read his round 7 marks and put each yes live the same session.
+Live 19 Dec (his round 7 marks): Why screen (weed pen users "I was high all day"; porn "Stop it getting more extreme" and "No more shame after", no
+"Look women in the eye"; gambling "Stop chasing my losses"; gaming "It's not even fun anymore", no "Get my evenings back"; phone "Stop feeling
+played by the apps"; the women tiles stay, "his target audience"; "To take back control" reads "Take back control, feel like myself"); the lines he cut
+are gone for every user; vape and pouch words in every nicotine answer; the last Beliefs screen says "Next" and goes to the map; the book ends with
+"Back to the map"; "What are you waiting for?" sits under "Not ready yet" in Your quit date; porn users see "new and exciting", "Something else"
+users see pain (opioid doctor line); the time number for hours is the months of a year (his 👍 on option B). Code: `quit-beliefs9/r7ok.js` and the
+files it names. Round 8 page (Claude's own changes for his OK, new wordings in script view, the belief rewrite step draft, our Thinking traps page
+against FreeCBT's guide; FreeCBT is GPL-3.0, the round 5/6 "app list" was the Clarity app): source `quit-belief-fit/r8/`. Next: his round 8 marks.
 
 **0o. Every addiction, audit (18 Dec).** His ask: "Go through every part of the quit tool ... find wordings or other things
 that do not make sense in different categories of addictions ... build out the next animations needed." Claude walked all 469
