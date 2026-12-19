@@ -622,6 +622,16 @@ box, the 2-5 line with 5 dots; B most-said first; C kinds as tabs; D one go-to l
 in A's phone on a switch. Found: today only smokers get moments; others get none. Source (private): `quit-insteads/r2/`
 (`python3 mkdata.py`, `python3 build.py`, `node test.cjs`; `patch.js` is the new screen). Nothing live. Next: his pick.
 
+**0v. Part by part (19-20 Dec).** His note on the hub page (6aSpR7Qdm7B1SkLetT2kqV): too hard to see the differences, "a
+bunch of text boxes", the Your story revamp not visible; "I need to see the different choices, while being able to understand
+what each tool currently is, what it is meant to do, and then swap the order around"; skips must jump, not tap. Page
+https://claude.ai/artifact/QtAaJG25mbgdZHsP2NALiK (db `order/parts` = his order, `choice/qp-*`, `notes/qp-*`, `hl/`): every
+part in his round 10b order with ↑ ↓, what it is meant to do, today's screen, every built version as a full-size phone that
+turns into the working tool; "Next part ⏭" opens the next part in his order at once (the tool's own functions, no taps). It
+replaces the hub and the Your story round 3 page for review. Source (private): `~/.cache/daygame-research/quit-parts/`
+(`python3 build.py --files`, `node shots.cjs`, `python3 build.py`, `node test.cjs`). Live the same night (his ask): the hero
+levels have no names ("Level 2", the level-up says "Level up"); Your heroes no longer says "NaN tools done".
+
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
 - 2026-11-30, his ask: "make a page where i can look at it, as if it was both on browser and phone, swapping around.
