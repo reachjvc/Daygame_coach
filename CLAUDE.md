@@ -16,6 +16,7 @@
 - Assumptions are the enemy. Go deeper.
 - No technical jargon. ELI5, concisely.
 - Content work (videos, scripts, articles): everything is in `~/research/private-docs/content/` (private, not in this repo). When I say "let's continue with content creation": read `~/research/private-docs/content/README.md` and do what its "Every content session" says, then tell me where each track stands.
+- Night work: a content chat started after 20:00 with a page link or a reel's name works on it all night, no morning deadline (his ask, 19 Dec; how: content README, "Every content session" step 9).
 - "Felix" always means one thing: our content creation loop that learns from my notes (every note filed under its part, checked against before the next piece, so I stop repeating myself). Named after Felix Rieseberg's interview. Its home: `~/research/private-docs/content/README.md`; its plan and my words on it: `~/research/ai-workflow/`.
 - Clean up after yourself, but only where nothing can be lost. When a plan or other .md you wrote has done its job, delete it (git keeps every old version) and leave 1-3 lines in the matching doc below. Remove the worktrees, branches, servers and temporary files you made: only yours, only once their commits are on main, nothing is unsaved and no other session uses them. Files outside git that hold my words, my marks or results we may need are moved to a backup folder, never deleted.
 
