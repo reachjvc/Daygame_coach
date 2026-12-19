@@ -3,8 +3,10 @@
  *
  * His ask on the Hero upgrades round 2 page: "the hero page looks very awesome. Lets put that into the live tool."
  * His picks there and on round 1: the forge as the level-up moment, a name per level in the strip, the next look as an
- * outline at its end, levels 6 to 10 from clean days, a hall of heroes, a craving monster. Built in the prototype's
+ * outline at its end, a hall of heroes, a craving monster. Built in the prototype's
  * `hero10/` files; the page is `public/quit-tool.html`.
+ * Later the same day: "lets upgrade him faster, and have lvl 8 be 30 days, 9 be 100 days and lvl 10 be 1 year", and his
+ * pick: levels 2 to 7 come from the tools (level 3 after the first one, 7 when every tool is done).
  */
 import type { Page } from "@playwright/test"
 import { test, expect, SIGNED_OUT } from "../fixtures/test"
@@ -31,7 +33,7 @@ test("@phone a tap on the strip opens Your heroes: ten looks, the locked ones sa
   const hall = page.getByRole("dialog", { name: "Your heroes" })
   await expect(hall).toBeVisible()
   await expect(hall.locator(".hx-hc")).toHaveCount(10)
-  await expect(hall.getByText("365 clean days")).toBeVisible()
+  await expect(hall.getByText("1 year clean")).toBeVisible()
   await page.keyboard.press("Escape")
   await expect(hall).toBeHidden()
 })
@@ -59,28 +61,45 @@ test("@phone reaching level 2 plays the forge, and a tap skips it", async ({ pag
   await expect(page.getByRole("button", { name: /^Your heroes/ })).toContainText("Squire")
 })
 
-test("@phone every tool done and 10 clean days make level 7", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" })   // the level, not the moment
+/** Jump to the map, then mark the first `tools` open tools done and day 1 `days` days ago; reload. Reduced motion: the level, not the moment. */
+async function progress(page: Page, tools: number | "all", days: number) {
+  await page.emulateMedia({ reducedMotion: "reduce" })
   await open(page)
   await page.locator("#app .tile", { hasText: "Nicotine" }).click()
   await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="menu"]')?.click())
   await expect(page.locator("#app [data-tool]").first()).toBeAttached()
-  await page.evaluate(() => {
+  await page.evaluate(([tools, days]) => {
+    const ids = [...new Set([...document.querySelectorAll<HTMLElement>("#app [data-tool]")].map((e) => e.dataset.tool!))]
     const a = JSON.parse(localStorage.getItem("qf4") || "{}")
-    a.seen = a.seen || {}
-    document.querySelectorAll<HTMLElement>("#app [data-tool]").forEach((e) => { a.seen[e.dataset.tool!] = true })
-    const d = new Date(); d.setDate(d.getDate() - 10); a.start = d.toISOString().slice(0, 10)
+    a.seen = {}
+    ids.slice(0, tools === "all" ? ids.length : tools).forEach((id) => { a.seen[id] = true })
+    const d = new Date(); d.setDate(d.getDate() - days); a.start = days ? d.toISOString().slice(0, 10) : ""
     localStorage.setItem("qf4", JSON.stringify(a))
     // the XP of the start steps this test jumped past (why, how much, the price)
     const w = JSON.parse(localStorage.getItem("qfw3") || "{}")
     w.got = Object.assign(w.got || {}, { why: true, qamt: true, qcost: true })
     localStorage.setItem("qfw3", JSON.stringify(w))
-  })
+  }, [tools, days] as const)
   await page.reload()
-  const strip = page.getByRole("button", { name: /^Your heroes/ })
+  return page.getByRole("button", { name: /^Your heroes/ })
+}
+
+test("@phone the first tool done makes level 3", async ({ page }) => {
+  const strip = await progress(page, 1, 0)
+  await expect(strip).toContainText("Lv 3")
+  await expect(strip).toContainText("Knight")
+})
+
+test("@phone every tool done makes level 7, and the strip counts toward 30 clean days", async ({ page }) => {
+  const strip = await progress(page, "all", 10)
   await expect(strip).toContainText("Lv 7")
-  await expect(strip).toContainText("Flamebearer")
   await expect(strip).toContainText("Day 10 / 30")
+})
+
+test("@phone 30 clean days make level 8 before every tool is done", async ({ page }) => {
+  const strip = await progress(page, 1, 30)
+  await expect(strip).toContainText("Lv 8")
+  await expect(strip).toContainText("Day 30 / 100")
 })
 
 test("@phone a craving ridden out shows him beating the monster, counted once", async ({ page }) => {

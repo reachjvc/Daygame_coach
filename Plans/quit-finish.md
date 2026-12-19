@@ -269,10 +269,13 @@ moment are recorded (`rec2.cjs` -> `vid/`) but the content gate lets through onl
 they wait for his OK. His round 2 marks (19 Dec): moment A ("the forge looks fucking awesome"), 👍 on level 10; then
 "the hero page looks very awesome. Lets put that into the live tool." Live 19 Dec: the new hero and fox everywhere he
 was drawn, the landscape of his level behind the start steps, the forge on its own screen at every level-up (tap skips;
-reduced motion keeps the old banner), the level's name and the next look in the strip, levels 6-10 from clean days
-(day 3, 7, 30, 90, 365, counted from his day 1), a tap on the strip opens "Your heroes" (all 10 looks, locked ones say
-what unlocks them), "Gone, or almost" on Craving now shows him beating a smoke monster and counts once. Claude's calls,
-his to reverse: day levels come after level 5 (every tool done) and never drop; the forge also plays over the map.
+reduced motion keeps the old banner), the level's name and the next look in the strip, levels from the tools and from clean days
+(counted from his day 1; steps below), a tap on the strip opens "Your heroes" (all 10 looks, locked ones say
+what unlocks them), "Gone, or almost" on Craving now shows him beating a smoke monster and counts once. Claude's call,
+his to reverse: the forge also plays over the map. Same evening, his ask "lets upgrade him faster, and have lvl 8 be 30
+days, 9 be 100 days and lvl 10 be 1 year" and his pick "levels 2-7 from the tools": level 2 after the start steps, 3
+after 1 tool, 4 after 3, 5 after 6, 6 after 10, 7 when all 14 are done (nicotine); 8, 9, 10 at 30, 100, 365 clean days,
+also before every tool is done; the most clean days ever reached count (a new day 1 takes no level away).
 Code: prototype `quit-beliefs9/hero10/` (`patch_build.py` adds it to `build.py`; `test-build.sh` = a test build), a
 few lines in `warrior.js` (marked "Hero live"); tests `tests/e2e/quit/hero.spec.ts`.
 Open, his ideas, not built: reasons as badges on a shield on the main dashboard; another gear upgrade for a second
