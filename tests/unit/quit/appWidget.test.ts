@@ -83,6 +83,19 @@ describe("what the widget is told", () => {
     expect(setStart).toHaveBeenCalledWith({ start: null })
   })
 
+  it("signed in with no saved answers because the person did not say yes: the widget keeps its day", async () => {
+    // The server holds nothing for this account (saving is off), so "none saved" says nothing about the phone's own day.
+    const { e, setStart } = env({ get: async () => ({ ok: true, json: async () => ({ account: "a", consent: false, answers: null, savedAt: null }) }) })
+    await sync(e)
+    expect(setStart).not.toHaveBeenCalled()
+  })
+
+  it("signed out: the widget is emptied even though the answers are null too", async () => {
+    const { e, setStart } = env({ get: async () => ({ ok: true, json: async () => ({ account: null, consent: false, answers: null, savedAt: null }) }) })
+    await sync(e)
+    expect(setStart).toHaveBeenCalledWith({ start: null })
+  })
+
   it("the server cannot be reached: the widget keeps what it has", async () => {
     const { e, setStart } = env({ get: async () => { throw new Error("offline") } })
     await sync(e)
