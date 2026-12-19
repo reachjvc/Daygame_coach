@@ -63,6 +63,12 @@ describe("the widget part of the iPhone app", () => {
     }
   })
 
+  it("targets iPhone only for version 1.0 (an iPad build would need its own store screenshots)", () => {
+    const families = [...project.matchAll(/TARGETED_DEVICE_FAMILY = ([^;]+);/g)].map((m) => m[1])
+    expect(families.length).toBe(4)
+    expect(new Set(families)).toEqual(new Set(["1"]))
+  })
+
   it("carries the widget part inside the app", () => {
     expect(project).toContain("com.apple.product-type.app-extension")
     expect(project).toContain("QuitWidgetExtension.appex in Embed Foundation Extensions")
