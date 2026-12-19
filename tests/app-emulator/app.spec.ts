@@ -98,6 +98,24 @@ test('log in with the test account reaches Home', async () => {
   await expect(page.getByTestId(SELECTORS.dashboard.content)).toBeVisible()
 })
 
+test('closed right after the login, the app opens again still signed in', async () => {
+  // Found on the emulator 2026-12-19: the WebView writes new cookies (the login)
+  // to disk only about every 30 seconds, so an app closed sooner opened again
+  // signed out. MainActivity.onPause now writes them. This runs straight after
+  // the login above, well inside those 30 seconds. Closed the way a person does:
+  // the app leaves the screen, then Android ends it.
+  await device.shell('input keyevent KEYCODE_HOME')
+  await expect
+    .poll(async () => (await device.shell('dumpsys activity activities | grep topResumedActivity')).toString(), {
+      message: 'the app is still in front after Home',
+      timeout: 15_000,
+    })
+    .not.toContain(PACKAGE)
+  page = await openApp()
+  await page.goto(url(ROUTES.dashboard))
+  await expect(page.getByTestId(SELECTORS.dashboard.content)).toBeVisible()
+})
+
 test('Home shows only the core tiles: Tools for quitting and Time Log', async () => {
   await page.goto(url(ROUTES.dashboard))
   const tiles = page.getByTestId('home-tiles').locator('a:visible')
@@ -107,11 +125,13 @@ test('Home shows only the core tiles: Tools for quitting and Time Log', async ()
   await expect(page.getByTestId(SELECTORS.dashboard.tile('dating'))).toBeHidden()
 })
 
-test('a page with a Prices link on the website has none in the app', async () => {
-  await page.goto(url('/life'))
-  // The footer is there (Privacy shows), so the page loaded; only Prices is gone.
-  await expect(page.getByTestId('public-footer').getByRole('link', { name: 'Privacy' })).toBeVisible()
-  await expect(page.getByTestId('public-footer').getByRole('link', { name: 'Prices' })).toBeHidden()
+test('Prices cannot be opened in the app: the plain "Not available" screen shows instead', async () => {
+  // Store rules: no selling inside the app (his Q2, src/native/appGate.ts). This
+  // checked a Prices link on /life until 2026-12-19, when the app became the
+  // launch site and /life stopped opening in it at all.
+  await page.goto(url('/pricing'))
+  await expect(page).toHaveURL(/\/web-only/)
+  await expect(page.getByRole('heading', { name: /Not available in the app/ })).toBeVisible()
 })
 
 test('Tools for quitting opens at /quit', async () => {

@@ -191,10 +191,13 @@ Android first: his phone is Android, and the build tools are on his PC.
    Proven on the emulator 2026-12-19 (debug app, production site, test database; `tests/app-emulator/offline-time-log.spec.ts`,
    manual): the Time Log opens signed in and its offline copy is stored; with no internet a timer starts, runs and
    stops in the open page, and a timer started offline survives closing the app and opening it cold through the
-   no-internet page's "Open Time Log". Sync back online: passed in 1 of 2 full runs (both entries on the account once, right
-   length); in the other the app showed "You have been signed out" after the cold start (nothing lost, both entries still
-   on the phone, a "Sign in again" button). Open: find why (guess: the app was killed in the middle of a screen, before
-   the phone wrote its login to disk; real closing pauses the app first). Not proven until that is understood.
+   no-internet page's "Open Time Log". Sync back online: proven 2026-12-19, 3 of 3 full runs green (both entries on the account
+   once, right length). The "You have been signed out" seen earlier was the login being lost: the phone's WebView writes
+   new cookies to disk only about every 30 seconds, so an app closed sooner after a login opened again signed out (also
+   when closed the normal way: a cookie set just before Home and a kill was lost 3 of 3, kept 5 of 5 with the fix). Fix:
+   `MainActivity.onPause` writes the cookies the moment the app leaves the screen. Same proof without the fix: signed
+   out in 2 of 3 runs. Guarded in CI by `app.spec.ts` ("closed right after the login..."), which fails on the old app.
+   A kill while the app is on screen (a crash) can still lose a login made in the last 30 s. iPhone not checked.
 6. **Notifications when closed** (Claude, after his Firebase step H3). Built 2026-12-18 on branch `app-push`, not on
    main: `AppPushPlugin.java`, `AppPushService.java`, `src/native/appPush.ts`, `src/notifications/fcmSender.ts`,
    migration `20261218120000_push_devices_kind.sql`. Before it ships: send generic text to phones (Google can read

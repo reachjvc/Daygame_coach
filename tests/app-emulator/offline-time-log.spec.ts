@@ -56,7 +56,17 @@ async function picture(name: string): Promise<void> {
   await device.screenshot({ path: path.join(PICTURES, `${name}.png`) })
 }
 
+/**
+ * Closes the app and opens it from nothing. Closed the way a person does: it
+ * leaves the screen first (Home), and only then does Android end it. A kill
+ * while it is on screen skips onPause, where the app writes the login to disk
+ * (MainActivity.onPause), and opened again it was signed out (2026-12-19).
+ */
 async function openApp(): Promise<Page> {
+  await device.shell('input keyevent KEYCODE_HOME')
+  await expect
+    .poll(async () => (await device.shell('dumpsys activity activities | grep topResumedActivity')).toString(), { timeout: 15_000 })
+    .not.toContain(PACKAGE)
   await device.shell(`am force-stop ${PACKAGE}`)
   await device.shell(`am start -n ${PACKAGE}/.MainActivity`)
   const webView = await device.webView({ pkg: PACKAGE }, { timeout: 60_000 })

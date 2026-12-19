@@ -5,6 +5,7 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.CookieManager;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
@@ -75,6 +76,23 @@ public class MainActivity extends BridgeActivity {
                 }
             }
         });
+    }
+
+    /**
+     * THE LOGIN IS WRITTEN TO DISK WHEN THE APP LEAVES THE SCREEN.
+     *
+     * The login lives in the site's cookies, and the WebView writes new cookies
+     * to disk only about every 30 seconds. An app closed sooner than that after
+     * a login (or after the site renewed it) was opened again signed out: on the
+     * emulator (2026-12-19) a cookie set just before Home and a kill was lost
+     * every time, and kept every time with this flush. Android may end a
+     * backgrounded app at any moment, so the write happens here, the last call
+     * the app is sure to get. Proved by tests/app-emulator/app.spec.ts.
+     */
+    @Override
+    public void onPause() {
+        super.onPause();
+        CookieManager.getInstance().flush();
     }
 
     @Override

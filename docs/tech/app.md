@@ -22,5 +22,7 @@ Linked from `docs/tech.md`. The app is "one of the next big priorities" (his CLA
   must also remove the two ports and switch the open page's network off; the debug app's no-internet page opens the LIVE
   site's Time Log unless its built copy is changed to the local site; a page killed within a few seconds of a change can lose
   it (the browser writes to disk late); a phone's WebView keeps the previous account's Time Log copy unless `pm clear`.
-  The offline run is flaky in two places (2026-12-19): sometimes the app's page is not found 60 s after `pm clear` + start, and
-  once in two runs "Signed out" appeared after the cold start (see step 5 in `Plans/app.md`). It stays manual until both are understood.
+  The "Signed out" after the cold start was the login cookie not yet on disk; fixed by `MainActivity.onPause` (step 5 in
+  `Plans/app.md`), and the spec now closes the app as a person does (Home, then the kill): 3 of 3 green on 2026-12-19. The
+  other flake (the app's page not found 60 s after `pm clear` + start) did not show in 6 runs that day. It stays manual
+  (it needs a production build and the patched no-internet page).
