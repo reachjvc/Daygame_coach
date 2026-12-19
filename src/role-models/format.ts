@@ -46,13 +46,23 @@ export interface RoleModelCardData {
   moreWords: string[]
 }
 
+/**
+ * The card the browser gets for the gallery: no category label, category colour or value colours. Those are worked out on
+ * the page from the category list and one word-to-colour list sent once (`galleryOf`), so 232 cards do not each carry them.
+ */
+export type GalleryCardData = Omit<RoleModelCardData, "categoryLabel" | "color" | "valueColors">
+
 /** Everything a search looks at on a card: the name and every value word, lower case. */
 export function searchTextOf(c: Pick<RoleModelCardData, "name" | "values" | "moreWords">): string {
   return [c.name, ...c.values, ...c.moreWords].join(" ").toLowerCase()
 }
 
 /** Cards matching a search (name or any value word) and a category; an empty query matches all. */
-export function filterCards(cards: readonly RoleModelCardData[], query: string, category: string | null): RoleModelCardData[] {
+export function filterCards<T extends Pick<RoleModelCardData, "category" | "name" | "values" | "moreWords">>(
+  cards: readonly T[],
+  query: string,
+  category: string | null,
+): T[] {
   const q = query.trim().toLowerCase()
   return cards.filter((c) => (!category || c.category === category) && (!q || searchTextOf(c).includes(q)))
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 
-import type { RoleModelCardData } from "../format"
+import type { GalleryCardData } from "../format"
 import { useCouncil } from "../hooks/useCouncil"
 import { useRoleModelHref } from "../RoleModelsHome"
 import { CouncilSettings } from "./CouncilSettings"
@@ -12,11 +12,12 @@ import { RoleModelVisual } from "./RoleModelVisual"
  * "Your council" on top of the gallery, when it has members: each person with
  * the values you take from him, in your order. Move up, move down, remove.
  */
-export function CouncilStrip({ cards }: { cards: RoleModelCardData[] }) {
+export function CouncilStrip({ cards, categories }: { cards: GalleryCardData[]; categories: { id: string; color: string }[] }) {
   const roleModelHref = useRoleModelHref()
   const { state, error, busy, remove, reorder } = useCouncil()
   if (state.status !== "ready" || state.members.length === 0) return null
   const byId = new Map(cards.map((c) => [c.id, c]))
+  const colorOf = new Map(categories.map((c) => [c.id, c.color]))
   const members = state.members.filter((m) => byId.has(m.roleModelId))
   const order = members.map((m) => m.roleModelId)
   const move = (i: number, by: -1 | 1) => {
@@ -36,7 +37,7 @@ export function CouncilStrip({ cards }: { cards: RoleModelCardData[] }) {
           const c = byId.get(m.roleModelId)!
           return (
             <li key={m.roleModelId} className="flex items-center gap-3" data-testid={`council-member-${m.roleModelId}`}>
-              <RoleModelVisual name={c.name} years={c.years} color={c.color} size="small" />
+              <RoleModelVisual name={c.name} years={c.years} color={colorOf.get(c.category) ?? "#555555"} size="small" />
               <Link href={roleModelHref(c.id)} prefetch={false} className="min-w-0 flex-1">
                 <span className="block text-sm font-medium text-foreground">{c.name}</span>
                 <span className="block truncate text-xs text-muted-foreground">You take: {m.takenValues.join(", ")}</span>
