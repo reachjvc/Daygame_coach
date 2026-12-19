@@ -160,7 +160,10 @@ Android first: his phone is Android, and the build tools are on his PC.
 5. **Before testers** (Claude). B1 done (2026-12-17). Time Log batches 1-4 built 2026-12-18; skipped there: the phone
    clock jump (v3-r3-09, needs a design choice in the sync core). Time Log with no internet in the app:
    the site's service worker runs inside the app; the no-internet page offers "Open Time Log" (built 2026-12-18).
-   Still to prove on a phone: start and stop a timer offline, then the sync when back online.
+   Proven on the emulator 2026-12-19 (debug app, production site, test database; `tests/app-emulator/offline-time-log.spec.ts`,
+   manual): the Time Log opens signed in and its offline copy is stored; with no internet a timer starts, runs and
+   stops in the open page, and a timer started offline survives closing the app and opening it cold through the
+   no-internet page's "Open Time Log". Not yet proven: the sync when back online (see docs/tech/app.md).
 6. **Notifications when closed** (Claude, after his Firebase step H3). Built 2026-12-18 on branch `app-push`, not on
    main: `AppPushPlugin.java`, `AppPushService.java`, `src/native/appPush.ts`, `src/notifications/fcmSender.ts`,
    migration `20261218120000_push_devices_kind.sql`. Before it ships: send generic text to phones (Google can read
