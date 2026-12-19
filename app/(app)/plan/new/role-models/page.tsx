@@ -1,6 +1,6 @@
 import { BackLink } from "@/components/BackLink"
 import { ROUTES } from "@/src/shared/routes"
-import { cardOf, shownPeople } from "@/src/role-models/catalog"
+import { cardOf, galleryOf, shownPeople } from "@/src/role-models/catalog"
 import { ROLE_MODEL_CATEGORIES } from "@/src/role-models/categories"
 import { CouncilStrip } from "@/src/role-models/components/CouncilStrip"
 import { RoleModelGallery } from "@/src/role-models/components/RoleModelGallery"
@@ -15,7 +15,7 @@ import { RoleModelGallery } from "@/src/role-models/components/RoleModelGallery"
 export const metadata = { title: "Role models" }
 
 export default function PlanNewRoleModelsPage() {
-  const cards = shownPeople().map(cardOf)
+  const { cards, valueColors } = galleryOf(shownPeople().map(cardOf))
   const categories = ROLE_MODEL_CATEGORIES.map((c) => ({ id: c.id, label: c.label, description: c.description, color: c.color }))
   return (
     <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8" data-testid="role-models-page">
@@ -31,8 +31,8 @@ export default function PlanNewRoleModelsPage() {
           place, where he started, and his shadow.
         </p>
       </header>
-      <CouncilStrip cards={cards} />
-      <RoleModelGallery cards={cards} categories={categories} />
+      <CouncilStrip cards={cards} categories={categories} />
+      <RoleModelGallery cards={cards} categories={categories} valueColors={valueColors} />
     </main>
   )
 }
