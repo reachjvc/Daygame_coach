@@ -7,8 +7,8 @@
     "pick": "Take 6 shots at 1290 x 2796 from the iPhone 15 Pro Max or 16 Plus simulator (or a real phone), plus the same 6 at 1179 x 2556. Same six scenes as the Play Store set so both stores tell one story."
   },
   "ipad": {
-    "required": "Only if the app runs on iPad: 13-inch, 2064 x 2752 or 2048 x 2732. The project says it does (TARGETED_DEVICE_FAMILY = 1,2).",
-    "pick": "Make the app iPhone-only for 1.0 (see listing.json devices), so no iPad shots are needed."
+    "required": "Only if the app runs on iPad: 13-inch, 2064 x 2752 or 2048 x 2732. The project is iPhone-only since 2026-12-19 (TARGETED_DEVICE_FAMILY = 1), so none are needed.",
+    "pick": "Done 2026-12-19: iPhone-only for 1.0 (see listing.json devices), so no iPad shots are needed."
   },
   "scenes": [
     "Home: the quit tools and Time Log tiles",
