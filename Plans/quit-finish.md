@@ -556,6 +556,10 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
   `public/`, ship. Checks: `node walk2.cjs` (door to the last belief screen, phone and computer). The build blanks the
   prototype's `review` data (his notes per screen) since 2026-12-16. Review parts the prototype adds later must join the hidden list in its
   `<style id="public">` (17 Dec: the yellow "look here" box `.lh` showed to visitors; a browser test now guards it). Stopgap until the rebuild (see 2026-12-16 above).
+  Belief rating screens fit every phone (his ask 19 Dec: "it should be on all phones ... app or a browser"): `fit13.css`
+  and `fit13.js` in the prototype tighten each screen in up to 6 steps until Back and Next are on screen. Hard check: the
+  test "every belief rating screen fits on one phone screen" (14 user types x 10 phone sizes). Any new rating screen or
+  belief wording must pass it.
 - Quit tools archive (2026-12-16, his ask before the belief tool takes /quit/nicotine): the live menu and all 13 tools,
   clickable, frozen at 854703fa, https://claude.ai/artifact/2YSQccLoWSTC7Z53hTjVTV. Source and rebuild steps:
   `~/.cache/daygame-research/quit-archive-2026-12-16/build/` (build.mjs, test.cjs).

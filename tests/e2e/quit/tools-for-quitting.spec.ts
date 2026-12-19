@@ -516,3 +516,78 @@ for (const [product, startsWith, notThis] of [
     await expect(book.getByText(notThis, { exact: false })).toHaveCount(0)
   })
 }
+
+// His notes (2026-12-19): "on the phone belief page, it no longer fits on one phone screen ... This is something we
+// should make a hard failure check against", then "it should be on all phones, and it should work whether i use the app
+// or a browser on my phone". Round 9 (16 Dec) brought back the 1-5 buttons under each belief, and five such rows ran up
+// to 96px past a phone screen. The page now measures each rating screen on the phone it is on and tightens it step by
+// step until it fits. Every rating screen, for every user type the page knows (read from the page's own data, so a new
+// type is checked without editing this test), must show its Back and Next buttons without scrolling on each phone below.
+// Heights are what a browser leaves for the page (Playwright's phone list); the app shows the same page with more room.
+const PHONES = [
+  { name: "iPhone SE, 1st", width: 320, height: 568 },
+  { name: "iPhone SE 2/3 in Safari", width: 375, height: 548 },
+  { name: "small Android", width: 360, height: 640 },
+  { name: "iPhone 13 mini", width: 375, height: 629 },
+  { name: "iPhone 14", width: 390, height: 664 },
+  { name: "iPhone 15", width: 393, height: 659 },
+  { name: "Pixel 4", width: 353, height: 745 },
+  { name: "iPhone 15 Pro Max", width: 430, height: 739 },
+  { name: "Pixel 7", width: 412, height: 839 },
+  { name: "iPhone 14, whole screen (the app)", width: 390, height: 844 },
+]
+
+test("@phone every belief rating screen fits on one phone screen", async ({ page }) => {
+  test.setTimeout(240_000)
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await page.goto("/quit")
+  const types = await page.evaluate(() => {
+    const data = JSON.parse(document.getElementById("qfdata")!.textContent!) as {
+      add: Record<string, { prods?: { id: string }[] }>
+    }
+    return Object.entries(data.add).flatMap(([add, a]) =>
+      a.prods?.length ? a.prods.map((p) => ({ add, prods: [p.id] })) : [{ add, prods: [] as string[] }],
+    )
+  })
+  expect(types.length, "the page lists its user types").toBeGreaterThan(5)
+
+  const tooTall: string[] = []
+  let checked = 0
+  for (const t of types) {
+    // The page keeps its answers under "qf4"; picking the addiction and the way of taking it there opens the page
+    // for that user without walking the screens before the beliefs.
+    await page.setViewportSize(PHONES[0])
+    await page.evaluate(({ add, prods }) => {
+      const saved = JSON.parse(localStorage.getItem("qf4") || "{}")
+      localStorage.setItem("qf4", JSON.stringify({ ...saved, add, prods, at: "menu" }))
+    }, t)
+    await page.reload()
+    await page.evaluate(() => document.fonts.ready)
+    // The page's own screen list (part of its hidden review panel) names every rating screen this user gets.
+    const screens = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLButtonElement>(".map button[data-k]")]
+        .map((b) => b.dataset.k!)
+        .filter((k) => /^(g-|og-)/.test(k)),
+    )
+    expect(screens.length, `${t.add} ${t.prods.join("")} has rating screens`).toBeGreaterThan(0)
+    for (const phone of PHONES) {
+      await page.setViewportSize(phone)
+      for (const k of screens) {
+        await page.evaluate((key) => {
+          window.scrollTo(0, 0)
+          document.querySelector<HTMLButtonElement>(`.map button[data-k="${key}"]`)!.click()
+        }, k)
+        await expect(page.locator("#app .rlist .rrow").first()).toBeVisible()
+        // Where the Back and Next row ends, against the bottom of the screen (positive = he has to scroll).
+        const over = await page.evaluate(() => {
+          const foot = document.querySelector("#app .foot")!.getBoundingClientRect()
+          return Math.ceil(foot.bottom + window.scrollY - window.innerHeight)
+        })
+        checked++
+        if (over > 0) tooTall.push(`${phone.name} (${phone.width}x${phone.height}) ${t.add}/${t.prods.join("+") || "-"} ${k}: ${over}px too tall`)
+      }
+    }
+  }
+  expect(checked, "rating screens were measured").toBeGreaterThan(100)
+  expect(tooTall, "belief rating screens that need scrolling on a phone").toEqual([])
+})
