@@ -453,6 +453,18 @@ users see pain (opioid doctor line); the time number for hours is the months of 
 files it names. Round 8 page https://claude.ai/artifact/8Ky99dyjZDpxE7YFipB6mt (db `choice/r8-*`, `notes/r8-*`, `hl/`; Claude's own changes for his OK, new wordings in script view, the belief rewrite step draft, our Thinking traps page
 against FreeCBT's guide; FreeCBT is GPL-3.0, the round 5/6 "app list" was the Clarity app): source `quit-belief-fit/r8/`. Next: his round 8 marks.
 
+**0p. The plan as 5 steps (19 Dec, proposal).** His ask: "How people quit" feels useless (a vaper got smoker numbers); "When i
+think about how to quit, i think about a plan with steps"; make the steps sequential, let users feel they move through them,
+and let them skip a step they have done. Proposal: the map's five places become his 5 steps in order (1 Name it: Beliefs,
+Your past attempts; 2 Your swaps: If-then plan; 3 Your date: Your quit date + a new "Write your decision", What will help
+you, Free help, Soon ones; 4 Live it; 5 Stay free). A step bar over the map, a step panel under it (what to do, "Why this
+step" research matched to the user, its tools, "I've done this already"), and "Where are you now?" before the map.
+"How people quit" is cut; its numbers move into the steps. Found while testing, live today too: Today's lesson, What you'll
+feel and Had a slip? speak of nicotine to weed, alcohol and porn users; If-then plan has nothing to tap for them.
+Page https://claude.ai/artifact/EWYnYCgnS4Jcon3DfPo8Cp (db `choice/st-q1`..`st-q6`, notes `st-*`, `hl/`). Source (private):
+`~/.cache/daygame-research/quit-steps/` (proto = the draft on quit-beliefs9, page, stills); research
+`~/research/quit-steps-2026-12-19/`. Next: his marks.
+
 **0o. Every addiction, audit (18 Dec).** His ask: "Go through every part of the quit tool ... find wordings or other things
 that do not make sense in different categories of addictions ... build out the next animations needed." Claude walked all 469
 screens as the 14 user types. Live since 18 Dec (7aae1ac2, 32bcb67f, then the Craving now empty-box fix), plain mistakes: the
