@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react"
 
-import { filterCards, type RoleModelCardData } from "../format"
+import { filterCards, type GalleryCardData } from "../format"
 import { RoleModelCard } from "./RoleModelCard"
 
 type GalleryCategory = { id: string; label: string; description: string; color: string }
@@ -15,9 +15,11 @@ type GalleryCategory = { id: string; label: string; description: string; color: 
 export function RoleModelGallery({
   cards,
   categories,
+  valueColors,
 }: {
-  cards: RoleModelCardData[]
+  cards: GalleryCardData[]
   categories: GalleryCategory[]
+  valueColors: Record<string, string>
 }) {
   const [query, setQuery] = useState("")
   const [category, setCategory] = useState<string | null>(null)
@@ -68,7 +70,7 @@ export function RoleModelGallery({
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {people.map((c) => (
-                <RoleModelCard key={c.id} card={c} />
+                <RoleModelCard key={c.id} card={c} category={cat} valueColors={valueColors} />
               ))}
             </div>
           </section>
