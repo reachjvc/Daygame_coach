@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { DELETE_CONFIRM_WORD } from "@/src/account/confirmWord"
 import { forgetSessionInThisBrowser } from "@/src/db/authCookies"
+import { clearTimerNotice } from "@/src/native/clearTimerNotice"
 import { forgetThisDevice } from "@/src/notifications/pushClient"
 import { forgetOfflineCopies } from "@/src/shared/offlineCopies"
 
@@ -51,6 +52,8 @@ export function DeleteAccountCard({ paying }: { paying: boolean }) {
     // Only now, once the account is gone: a failed delete must leave notifications on.
     // The server rows went with the account; this stops the browser's own subscription.
     await forgetThisDevice().catch(() => undefined)
+    // The phone app's lock-screen timer belonged to this account.
+    await clearTimerNotice()
     await forgetOfflineCopies({ deviceForgotten: true }).catch(() => undefined)
     try {
       window.localStorage.clear()
