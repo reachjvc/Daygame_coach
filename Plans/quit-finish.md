@@ -434,6 +434,17 @@ day 1, Craving now, past tries, slip), per addiction, with sources and doubts; 3
 Source (private): `~/.cache/daygame-research/quit-audit/` (`content/<add>.json` drafts, `page/build.py`, `walkall.cjs`); the
 draft build is `DRAFT12=1 python3 build.py` in the prototype (`draft12.js`, `sos12.js`, `sos12.css`; writes `out/draft12.html`,
 never `out/index.html`). Next: read his picks, then move the picked drafts from `draft12.js` into the live data.
+19 Dec, his note on that page (before any mark): "too many choices for me. I need to see stuff more sequentially". He picked
+"walk as one user", drinkers first; the audit page stays as the reference, unmarked.
+
+**0p. Walk as a drinker (19 Dec).** Page https://claude.ai/artifact/SFuqAAAHbanV5fQridJwYb: every screen a drinker meets,
+in order (52: start, beliefs, the book's 5 changed answers, past tries, how people quit, plan, craving now, all 17 lessons,
+check-ins, slip), each the real screen with Claude's new words boxed yellow, a Draft / Today switch, 👍 and a note, and the
+6 picks under their screen (timeline look, quit-group line, craving tools live, puzzle tile, voice, where numbers are kept).
+db `thumbs/walk-alc-<step>`, `notes/walk-alc-<step>`, `choice/walk-alc-*`, `hl/`. Found on the way, live today: every user
+sees all three timeline looks (A, B, C) in a row, a leftover of the look choice; his pick is on the page. Source (private):
+`~/.cache/daygame-research/quit-audit/walk-r1/` (README = rebuild steps). Next: read his marks; put each 👍 screen live for
+drinkers; carry his notes to the other six addictions and show him only where they differ.
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
