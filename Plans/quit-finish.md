@@ -152,8 +152,9 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
 - 2026-12-18, his marks on that page: delete the 3 test rows and go live (yes); no lawyer ("no, flow looks fine");
   "if they sign up, we should just assume to save everything permanently": now one box and one wording (`site-v1`)
   on every sign-up, the quit sheet too; the email link "can this be changed?": now a token link that works in any
-  browser (`supabase/templates/confirm-signup.html`, production gets it at go-live). Next: he walks the flow signed
-  out on the local test copy with a made-up email, then it goes live.
+  browser (`supabase/templates/confirm-signup.html`).
+- 2026-12-19, live on his "change #2" (in place of his own walk of the flow). The migration and the email template
+  had gone live on 18 Dec ahead of the code; no sign-ups came in between. The silent save is off.
 
 ## Now
 
