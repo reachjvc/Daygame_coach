@@ -11,7 +11,8 @@
  * The build number is the app's `versionCode` (mobile/android/app/build.gradle).
  * Raise MIN_APP_BUILD ONLY when the site truly stops working for older apps, and
  * only after the newer app is live in the store. It may never be above the
- * newest build in build.gradle (tests/unit/native/appVersion.test.ts).
+ * newest build in build.gradle, and the iPhone's CURRENT_PROJECT_VERSION (mobile/ios,
+ * project.pbxproj) must be at least it too (tests/unit/native/appUpdateGate.test.tsx).
  */
 export const MIN_APP_BUILD = 2
 

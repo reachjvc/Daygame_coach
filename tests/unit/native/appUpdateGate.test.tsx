@@ -97,4 +97,11 @@ describe("the build number check", () => {
     const shipped = Number(/versionCode\s+(\d+)/.exec(gradle)?.[1])
     expect(MIN_APP_BUILD).toBeLessThanOrEqual(shipped)
   })
+
+  it("the iPhone build number is not below the minimum either, or the iPhone app would show Please update with a Play Store link", () => {
+    const project = readFileSync(join(__dirname, "../../../mobile/ios/App/App.xcodeproj/project.pbxproj"), "utf8")
+    const builds = [...project.matchAll(/CURRENT_PROJECT_VERSION = (\d+);/g)].map((m) => Number(m[1]))
+    expect(builds.length).toBeGreaterThan(0)
+    for (const build of builds) expect(build).toBeGreaterThanOrEqual(MIN_APP_BUILD)
+  })
 })
