@@ -431,7 +431,7 @@ played by the apps"; the women tiles stay, "his target audience"; "To take back 
 are gone for every user; vape and pouch words in every nicotine answer; the last Beliefs screen says "Next" and goes to the map; the book ends with
 "Back to the map"; "What are you waiting for?" sits under "Not ready yet" in Your quit date; porn users see "new and exciting", "Something else"
 users see pain (opioid doctor line); the time number for hours is the months of a year (his 👍 on option B). Code: `quit-beliefs9/r7ok.js` and the
-files it names. Round 8 page (Claude's own changes for his OK, new wordings in script view, the belief rewrite step draft, our Thinking traps page
+files it names. Round 8 page https://claude.ai/artifact/8Ky99dyjZDpxE7YFipB6mt (db `choice/r8-*`, `notes/r8-*`, `hl/`; Claude's own changes for his OK, new wordings in script view, the belief rewrite step draft, our Thinking traps page
 against FreeCBT's guide; FreeCBT is GPL-3.0, the round 5/6 "app list" was the Clarity app): source `quit-belief-fit/r8/`. Next: his round 8 marks.
 
 **0o. Every addiction, audit (18 Dec).** His ask: "Go through every part of the quit tool ... find wordings or other things
