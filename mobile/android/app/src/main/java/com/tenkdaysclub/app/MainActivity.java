@@ -5,7 +5,9 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.SystemBarStyle;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -60,6 +62,19 @@ public class MainActivity extends BridgeActivity {
             return WindowInsetsCompat.CONSUMED;
         });
         openPageFromWidget(getIntent());
+        // The phone's Back button: one step back in the site, and from the first page out of the app.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                WebView page = getBridge() == null ? null : getBridge().getWebView();
+                if (BackStep.goesBack(page != null && page.canGoBack(), page == null ? null : page.getUrl(), AppLockPlugin.isCovering())) {
+                    page.goBack();
+                } else {
+                    // Leave the app but keep it alive (a running timer, the lock): what Android's own apps do.
+                    moveTaskToBack(true);
+                }
+            }
+        });
     }
 
     @Override

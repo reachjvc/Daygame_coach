@@ -125,6 +125,21 @@ test('the Time Log opens', async () => {
   await expect(page.getByRole('heading', { name: 'Time Log', exact: true })).toBeVisible()
 })
 
+test('Back on Home leaves the app, and the app opens again after it', async () => {
+  // Found on the emulator 2026-12-19: on Home the phone's Back button did nothing.
+  await page.goto(url(ROUTES.dashboard))
+  await expect(page.getByTestId(SELECTORS.dashboard.content)).toBeVisible()
+  await device.shell('input keyevent KEYCODE_BACK')
+  await expect
+    .poll(async () => (await device.shell('dumpsys activity activities | grep topResumedActivity')).toString(), {
+      message: 'the app is still in front after Back on Home',
+      timeout: 15_000,
+    })
+    .not.toContain(PACKAGE)
+  page = await openApp()
+  await expect(page.getByTestId(SELECTORS.dashboard.content)).toBeVisible()
+})
+
 test('with the site gone, the app shows its own No connection screen', async () => {
   const pid = Number(process.env.APP_SERVER_PID)
   if (!Number.isInteger(pid) || pid <= 1) throw new Error('APP_SERVER_PID is unset: the job starts the site in its own process group.')

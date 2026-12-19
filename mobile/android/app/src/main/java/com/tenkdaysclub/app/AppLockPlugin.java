@@ -64,6 +64,12 @@ public class AppLockPlugin extends Plugin {
     private static final int SITE_BACKGROUND = 0xFF121212;
 
     private FrameLayout cover;
+    /** Is the cover up right now? MainActivity's Back button reads it (BackStep). */
+    private static volatile boolean covering = false;
+
+    static boolean isCovering() {
+        return covering;
+    }
     private boolean locked = false;
     private boolean asking = false;
     /** When the app left the screen (elapsed-realtime ms), or -1 while it is in front. */
@@ -185,6 +191,7 @@ public class AppLockPlugin extends Plugin {
             content.addView(cover, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
         cover.bringToFront();
+        covering = true;
         // Screen readers must not read the page that is hidden behind the cover.
         if (getBridge() != null && getBridge().getWebView() != null) {
             getBridge().getWebView().setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
@@ -192,6 +199,7 @@ public class AppLockPlugin extends Plugin {
     }
 
     private void hideCover() {
+        covering = false;
         if (cover != null && cover.getParent() != null) ((ViewGroup) cover.getParent()).removeView(cover);
         if (getBridge() != null && getBridge().getWebView() != null) {
             getBridge().getWebView().setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);

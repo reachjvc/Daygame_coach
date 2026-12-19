@@ -83,11 +83,15 @@ export default function LoginPageClient() {
         clearTimeout(timer)
       }
 
-      // isLoading deliberately stays true. router.push() returns immediately,
+      // isLoading deliberately stays true. router.replace() returns immediately,
       // long before the browser has gone anywhere, so clearing it here flipped
       // the button back to "Login" while the user was still sitting on this
       // page -- it looked like the click had done nothing.
-      router.push(destination)
+      //
+      // replace, not push: Home takes the login page's place in the history. With
+      // push, Back on Home (the phone app's Back button, 2026-12-19) showed the
+      // login page again to a signed-in person.
+      router.replace(destination)
     } catch (error: unknown) {
       setIsLoading(false)
       // Supabase answers an unconfirmed account with the bare words "Email not
