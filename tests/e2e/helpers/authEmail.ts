@@ -30,12 +30,19 @@ export function strongPassword(): string {
  * An account that signed up and never clicked its link: it exists, and the
  * auth service refuses to sign it in ("Email not confirmed"). Made through the
  * admin API, which sends no email, so its first email is the one the test asks
- * for.
+ * for. It carries the sign-up box's yes in its metadata, as the sign-up page
+ * sends it (app/auth/sign-up/page.tsx), so the account is not stopped by the
+ * one-time consent ask once its link has signed it in.
  */
 export async function createUnconfirmedAccount(label: string): Promise<Credentials> {
   const email = freshAddress(label)
   const password = strongPassword()
-  const { data, error } = await stackAdmin().auth.admin.createUser({ email, password, email_confirm: false })
+  const { data, error } = await stackAdmin().auth.admin.createUser({
+    email,
+    password,
+    email_confirm: false,
+    user_metadata: { consent: 'site-v1' },
+  })
   if (error || !data.user) throw new Error(`could not create the unconfirmed account ${email}: ${error?.message}`)
   return { id: data.user.id, email, password }
 }
@@ -59,8 +66,24 @@ export interface EmailedLink {
  */
 export async function emailedAuthLink(to: string, type: 'signup' | 'recovery'): Promise<EmailedLink> {
   const email = await waitForEmail(to)
-  const href = linkIn(email, type === 'signup' ? /\/auth\/confirm\?token_hash=[^&]+&type=email/ : /\/auth\/confirm\?token_hash=[^&]+&type=recovery|\/auth\/v1\/verify\?.*type=recovery/)
+  const found = linkIn(email, type === 'signup' ? /\/auth\/confirm\?token_hash=[^&]+&type=email/ : /\/auth\/confirm\?token_hash=[^&]+&type=recovery|\/auth\/v1\/verify\?.*type=recovery/)
+  const href = onTheAppUnderTest(found)
   return { href, redirectTo: new URL(href).searchParams.get('redirect_to') ?? '' }
+}
+
+/**
+ * The email names the site by the auth service's fixed Site URL (localhost:3200),
+ * not by wherever this run's app is. A run pointed at another address
+ * (`PW_BASE_URL`) would open the link on whatever else answers on :3200 -- an
+ * older checkout's server -- and pass or fail by what that server knows. So the
+ * link is opened on the app under test. Same address (the default): no change.
+ */
+function onTheAppUnderTest(href: string): string {
+  const app = process.env.PW_BASE_URL
+  if (!app) return href
+  const url = new URL(href)
+  if (url.pathname.startsWith('/auth/confirm')) url.href = `${new URL(app).origin}${url.pathname}${url.search}`
+  return url.href
 }
 
 /**
@@ -90,7 +113,7 @@ export async function openEmailedLinkOnly(page: Page, link: EmailedLink): Promis
 export async function tapContinue(page: Page): Promise<void> {
   await Promise.all([
     page.waitForURL((url) => !url.pathname.startsWith('/auth/confirm'), { timeout: 15000 }),
-    page.getByTestId('confirm-continue').click({ timeout: 5000 }),
+    page.getByTestId('confirm-continue').click({ timeout: 15000 }),
   ])
 }
 

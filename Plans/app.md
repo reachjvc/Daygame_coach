@@ -127,6 +127,12 @@ Found by reading the code on 2026-12-11; each has its fix in the steps.
   `appGate*.test.ts`, and `password-reset.spec.ts` (a plain visit leaves the link unused; a second visit and a tap
   still works). The live template switch below still waits for his yes.
 
+  Resend (2026-12-19): the resent confirmation email uses the same token link, so its link signs the account in; the
+  old "known bug" mark on that test is gone and the test asserts it. Why it looked flaky: the test's account lacked the
+  sign-up box's yes (so a signed-in page stopped on the one-time consent ask), the Continue tap had a 5 s limit that a
+  cold dev server overran, and the email's link always names `localhost:3200`, so a run on another address opened it on
+  whatever else answered there. All three fixed in the test helpers.
+
   **Live step (a live auth setting: Claude applies it only with his yes, or he does it by hand, after this code is live).**
   Order matters: code first, then the two templates, or a new email would point at a page that does not know it yet.
   1. Confirm email. Subject `Confirm Your Signup`, body = `supabase/templates/confirm-signup.html`. Its link:
