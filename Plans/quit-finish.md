@@ -470,6 +470,15 @@ sees all three timeline looks (A, B, C) in a row, a leftover of the look choice;
 `~/.cache/daygame-research/quit-audit/walk-r1/` (README = rebuild steps). Next: read his marks; put each 👍 screen live for
 drinkers; carry his notes to the other six addictions and show him only where they differ.
 
+**0q. Your story, round 1 (19 Dec).** Page https://claude.ai/artifact/HVNncoUXkZNKmob6A2hYw3: the past-tries part redone
+to his brief (more visual, no useless typing, ages optional, a picture of the habit growing, a range for how long he stayed
+quit, what made him quit, how, what pulled him back, all feeding the if-then plan). On the page: today's part, 9 picture
+looks, 7 screens each with variants in working phones (switch the addiction at the top), the chip lists with Delete, 5
+changes that wait for his OK, 2 questions. db `choice/s1-*`, `notes/s1-*`, `thumbs/s1-*`, `hl/`. Source (private):
+`~/.cache/daygame-research/quit-story/r1/` (`./mk.sh` builds the draft, `python3 build.py` the page; the prototype build
+writes `out/story1.html` only, never `out/index.html`). Nothing live yet. Next: read his marks and put his picks live the
+same session.
+
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
 - 2026-11-30, his ask: "make a page where i can look at it, as if it was both on browser and phone, swapping around.
