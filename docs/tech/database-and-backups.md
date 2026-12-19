@@ -22,7 +22,7 @@ data under EU law (GDPR Article 9).
 - The sign-up and reset emails live in `supabase/templates/confirm-signup.html` and `recovery.html` (token links, so they work in any
   browser). The test stack reads both; production gets them by the Management API: PATCH `/v1/projects/<ref>/config/auth` with
   `mailer_templates_confirmation_content` / `mailer_templates_recovery_content` = the files. Change the file, then send it; the
-  dashboard copy is not the source. The reset one is not live yet: `Plans/app.md`, "Email links".
+  dashboard copy is not the source. Both are live (sign-up 2026-12-18, reset 2026-12-19).
 - Known weak spots: Claude's private notes only, never this repo. (Claude)
 
 ## Backups

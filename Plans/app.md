@@ -116,7 +116,7 @@ Found by reading the code on 2026-12-11; each has its fix in the steps.
   service said so; wrong browser, busy service and unknown cause have their own words). Proved by unit tests
   (`confirmLink.test.ts`, `confirmRoute.test.ts`) and `tests/e2e/password-reset.spec.ts` (reset link opened in a fresh
   browser; used-up link; refused link types). Emails already in inboxes (old `?code=` links) still open, in the browser
-  that asked. **Not live until the live step below.**
+  that asked. **Live:** sign-up email since 2026-12-18, reset email since 2026-12-19 (see "Live step" below).
 
   Mail scanners (fixed 2026-12-19, found in review): a token link used to be used up by a plain page visit, so a work
   mail scanner that opens links first (Outlook safe links and the like) could burn it and the person saw "expired". Now
@@ -125,7 +125,7 @@ Found by reading the code on 2026-12-11; each has its fix in the steps.
   (a form post to `/auth/confirm`, same-site only). Old `?code=` links still check on the visit. The app opens
   `/auth/confirm` through the Android App Link and lands on the same page. Proved by `confirmRoute.test.ts`,
   `appGate*.test.ts`, and `password-reset.spec.ts` (a plain visit leaves the link unused; a second visit and a tap
-  still works). The live template switch below still waits for his yes.
+  still works).
 
   Resend (2026-12-19): the resent confirmation email uses the same token link, so its link signs the account in; the
   old "known bug" mark on that test is gone and the test asserts it. Why it looked flaky: the test's account lacked the
@@ -133,8 +133,12 @@ Found by reading the code on 2026-12-11; each has its fix in the steps.
   cold dev server overran, and the email's link always names `localhost:3200`, so a run on another address opened it on
   whatever else answered there. All three fixed in the test helpers.
 
-  **Live step (a live auth setting: Claude applies it only with his yes, or he does it by hand, after this code is live).**
-  Order matters: code first, then the two templates, or a new email would point at a page that does not know it yet.
+  **Live step: done.** Checked 2026-12-19 by reading the live auth settings: the sign-up template already matched
+  `confirm-signup.html` (live since 18 Dec); with his yes Claude sent `recovery.html` the same day (only that one setting
+  changed); Site URL and the redirect list were already right. The old reset template is kept outside the repo
+  (`~/.cache/daygame-research/email-templates-backup/`); sending it back as `mailer_templates_recovery_content` undoes
+  the switch. Still open: his own check, one fresh sign-up and one reset, each link opened in a second browser.
+  How it is done, for a future template change: order matters: code first, then the two templates, or a new email would point at a page that does not know it yet.
   1. Confirm email. Subject `Confirm Your Signup`, body = `supabase/templates/confirm-signup.html`. Its link:
      `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&redirect_to={{ .RedirectTo }}`
   2. Reset email. Subject `Reset Your Password`, body = `supabase/templates/recovery.html`. Its link:
@@ -296,6 +300,6 @@ dashboard, you can make placeholders. q5, if they install, they have to make an 
   Our answer: real notifications, lock-screen timer, offline screen, app lock, widget. Fallback: store the screens
   inside the app (a big job, only if needed).
 - R2. **Google's 14-day test** sets the earliest Play Store date about 3 weeks after the first test build (H5).
-- R4. **Sign-up email opens the phone's browser** (until step 8 and the live step under "Email links"). A new user signs up in the app, confirms in the
+- R4. **Sign-up email opens the phone's browser** (the email side is done 2026-12-19; on Android the link opens the app only once Play's signing key is in `assetlinks.json`, step 8). A new user signs up in the app, confirms in the
   browser, then must come back and log in in the app. Expect some to drop off here; step 8 removes it.
 - R3. **A broken ship breaks site and app at once.** The CI gates already stop most of that; that is the price of no drift.
