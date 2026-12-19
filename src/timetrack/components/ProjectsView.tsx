@@ -69,6 +69,7 @@ import {
   Segmented,
   StatTile,
   ToggleRow,
+  useLeftoverTapGuard,
 } from "./primitives"
 
 
@@ -159,6 +160,8 @@ export function ProjectsView({
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState<ProjectTab>("active")
   const [editing, setEditing] = useState<Project | "new" | null>(null)
+  // a second tap on Create project must not reach the tab bar under the form (y1-r6-02)
+  useLeftoverTapGuard(editing !== null)
   // Back closes the form, not Projects too (time-log fixes, t4-r1-19)
   useBackCloses(editing !== null, () => setEditing(null))
   const todayKey = dateKey(new Date(nowSec * 1000))

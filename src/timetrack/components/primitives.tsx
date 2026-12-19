@@ -43,6 +43,61 @@ export const plannedStripes = {
 const TAP_SETTLE_MS = 400
 
 /**
+ * ONLY THE LEFTOVER SECOND TAP OF A DOUBLE TAP IS EATEN (time-log fixes, y1-r6-01).
+ *
+ * The first tap on Done or Start closes the sheet and the second lands on whatever sits
+ * at the same spot, often a row's round play button: a timer he never chose. For a moment
+ * after a tap closes a sheet (or an Undo bar, via `arm`), a CLICK that lands within a thumb's
+ * width of that tap is taken. A click anywhere else, or later, goes through, and so does a
+ * press that is not a click yet (a held finger making a block): an earlier version put a
+ * clear layer over the whole screen for 350 ms and ate those too.
+ *
+ * Give it the sheet's `open`, or call `arm()` from a button that goes away on its tap.
+ * Call it once per screen. A click with no pointer (the keyboard's Enter) never arms it.
+ */
+const LEFTOVER_TAP_MS = 350
+const LEFTOVER_TAP_REACH_PX = 40
+/** the closing tap must be this fresh, or something else closed the sheet */
+const CLOSING_TAP_MAX_AGE_MS = 500
+
+export function useLeftoverTapGuard(open = false): { arm: () => void } {
+  const lastTap = useRef<{ x: number; y: number; at: number } | null>(null)
+  const armed = useRef<{ x: number; y: number; until: number } | null>(null)
+
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      const now = performance.now()
+      const spot = armed.current
+      if (spot && now < spot.until && Math.hypot(event.clientX - spot.x, event.clientY - spot.y) <= LEFTOVER_TAP_REACH_PX) {
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        return
+      }
+      // a click without a pointer (Enter on a button) has detail 0: nothing to aim a leftover tap at
+      lastTap.current = event.detail > 0 ? { x: event.clientX, y: event.clientY, at: now } : null
+    }
+    document.addEventListener("click", onClick, true)
+    return () => document.removeEventListener("click", onClick, true)
+  }, [])
+
+  const arm = useCallback(() => {
+    const now = performance.now()
+    const tap = lastTap.current
+    if (!tap || now - tap.at > CLOSING_TAP_MAX_AGE_MS) return
+    armed.current = { x: tap.x, y: tap.y, until: now + LEFTOVER_TAP_MS }
+  }, [])
+
+  const was = useRef(open)
+  // before the browser paints, or a second tap 60 ms after the first could still get through
+  useLayoutEffect(() => {
+    if (was.current && !open) arm()
+    was.current = open
+  }, [open, arm])
+
+  return { arm }
+}
+
+/**
  * `extra` is for a panel that lives outside the wrapper in the DOM — a
  * portalled popover. Without it, clicking inside your own panel counts as a
  * click outside and closes it.
