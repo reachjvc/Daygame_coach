@@ -575,7 +575,7 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
   Rebuild: `python3 build.py`, `node test.cjs`, copy `out/index.html` to the scratchpad and publish to the same URL.
   Research behind it (private): `~/research/quit-flow-2026-12-01/` (craving and quit date in real apps, what quitters
   say each addiction gives them plus 248 alternatives, the stats rewrite, the part-2 answers).
-- Live quit tool (2026-12-16): `public/quit-tool.html`, served at /quit by a rewrite in `next.config.mjs`; it loads `public/quit-save.js` (saving).
+- Live quit tool (2026-12-16): `public/quit-tool.html`, served at /quit by a rewrite in `next.config.mjs`; it loads `public/quit-save.js` (saving), `public/app-widget.js` and `public/app-buzz.js` (app only; `build_public.py` adds all three tags, a test fails if one is lost).
   Update it: `python3 build_public.py` in `~/.cache/daygame-research/quit-tool-live/` (reads the prototype's built page,
   `quit-beliefs9/out/index.html`; prints LEFT: with any private name still in it), copy `out/quit-tool.html` to
   `public/`, ship. Checks: `node walk2.cjs` (door to the last belief screen, phone and computer). The build blanks the
