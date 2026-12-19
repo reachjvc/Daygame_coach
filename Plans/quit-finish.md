@@ -594,6 +594,16 @@ Page https://claude.ai/artifact/Lnqdo84orULeWA8btfDdy6 (db `choice/w1-*`, `notes
 `~/.cache/daygame-research/quit-weight/r1/` (`python3 build.py`, `node test.cjs`; research per card in `research.json`).
 Nothing live yet. Next: his marks.
 
+**0u. Things to do instead, round 2 (19 Dec).** Round 1 (research list, https://claude.ai/artifact/SrPfJwyF7UpfPD9PGike93;
+private `~/.cache/daygame-research/quit-insteads/`) got his OK: "it looks good to me", then "bunch them up a little bit, make sure
+users can add their own", a line like "having 2-5 alternatives is great", a page with Claude's pick and a few variations. Page
+https://claude.ai/artifact/DXsRevu2bwkr5aVBGFtrr8 (db `choice/iv2-pick`, `notes/iv2-*`, `thumbs/iv2-*`, `hl/`): the real tool on its
+If-then plan in a phone, per addiction; A (Claude's pick): one risky moment per tab, 6 kinds as tiles (Move, Eat or drink, Keep your
+hands busy, Calm your mind, Reach out, Something else) plus "For this moment" (smokers) and "Your own", a sheet per kind, picks in a
+box, the 2-5 line with 5 dots; B most-said first; C kinds as tabs; D one go-to list. Each fits a 360x640 phone. Today's screen
+in A's phone on a switch. Found: today only smokers get moments; others get none. Source (private): `quit-insteads/r2/`
+(`python3 mkdata.py`, `python3 build.py`, `node test.cjs`; `patch.js` is the new screen). Nothing live. Next: his pick.
+
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
 - 2026-11-30, his ask: "make a page where i can look at it, as if it was both on browser and phone, swapping around.
