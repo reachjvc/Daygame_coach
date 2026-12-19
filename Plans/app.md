@@ -69,7 +69,7 @@ feels slow.
 | Small buzz on the quit tool's key moments: craving ridden out (strong), slip saved (light), milestone day 1, 7, 14, 30, 60, 90, 180, 365 (strong, once each) | `public/app-buzz.js` (only looks at the quit page's `qf4` answers; rebuilds of `public/quit-tool.html` must keep its script tag, `tests/unit/quit/appBuzz.test.ts` fails if lost), same `BuzzPlugin.java`; iPhone: not yet | a page can't read the phone's touch feedback |
 | Site parts shown in only one of the two | `src/native/appDifferences.ts` (its own list, test-checked) | store rules (no selling) and the core-first app |
 | Account first: signed out, only sign-up, log in and privacy open | `src/native/appGate.ts`, applied in `proxy.ts` | his Q5 |
-| Pages that sell, show prices or need a paid plan show a plain "lives on the website" screen, no buy wording | `src/native/appGate.ts`, applied in `proxy.ts`; screen `app/(app)/web-only/page.tsx` | his Q2: store rules forbid selling or steering to a purchase in the app |
+| Pages that sell, show prices or need a paid plan show a plain "Not available in the app" screen, no buy wording | `src/native/appGate.ts`, applied in `proxy.ts`; screen `app/(app)/web-only/page.tsx` | his Q2: store rules forbid selling or steering to a purchase in the app |
 
 ## Core first: what the first app holds (his Q4)
 
@@ -84,7 +84,7 @@ Found by reading the code on 2026-12-11; each has its fix in the steps.
 - **Selling.** The front page's Life and Dating doors lead to a page with buy buttons. Apple and Google ban buy buttons
   for digital things in an app unless their own payment (and their cut) is used. Fix: inside the app, buy buttons are
   hidden (Q2). Also, a member who paid on the website cannot open a paid or price page inside the app: Prices, Life,
-  Dating, Scenarios, Ask Coach and Inner Game show a plain "This part lives on the website for now" screen with a way
+  Dating, Scenarios, Ask Coach and Inner Game show a plain "Not available in the app" screen with a way
   back Home and no word about buying (`src/native/appGate.ts`, `app/(app)/web-only`; a test finds any new paid page in
   the code). The quit tools' coaching offer is not live yet; Apple allows outside payment for live 1:1 sessions
   (rule 3.1.3(d)), not for coaching by messages.
@@ -103,6 +103,10 @@ Found by reading the code on 2026-12-11; each has its fix in the steps.
   (`confirmLink.test.ts`, `confirmRoute.test.ts`) and `tests/e2e/password-reset.spec.ts` (reset link opened in a fresh
   browser; used-up link; refused link types). Emails already in inboxes (old `?code=` links) still open, in the browser
   that asked. **Not live until the live step below.**
+
+  Before the reset template goes live (Claude, found in review 2026-12-19): a token link is used up by a plain page
+  visit, so a work mail scanner that opens links first (Outlook SafeLinks and the like) can burn it and the person sees
+  "expired". The fix is a "Continue" button page that checks the link only on a tap. Sign-up links have the same risk today.
 
   **Live step (a live auth setting: Claude applies it only with his yes, or he does it by hand, after this code is live).**
   Order matters: code first, then the two templates, or a new email would point at a page that does not know it yet.

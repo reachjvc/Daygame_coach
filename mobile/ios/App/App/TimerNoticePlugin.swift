@@ -124,6 +124,8 @@ public class TimerNoticePlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func hide(_ call: CAPPluginCall) {
+        // A Stop tap nobody used belongs to the timer that just ended: it must not stop the next one (log out, then in).
+        Self.stopTappedAt = nil
         guard #available(iOS 16.2, *) else { return call.resolve() }
         Task { @MainActor in
             await TimerActivity.hide()
