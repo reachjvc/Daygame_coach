@@ -15,6 +15,8 @@ final class AppBridgeViewController: CAPBridgeViewController {
 
     /// Called by App.swift for every link the app is opened with.
     static func open(_ url: URL) {
+        // The lock-screen timer's Stop button opens the app with its own link (TimerNoticePlugin.swift).
+        if TimerNoticePlugin.handleStopLink(url) { return }
         // Only the live quit page ("Tools for quitting") may be asked for, same as MainActivity.java.
         guard url.scheme == "tenkdaysclub", url.host == "quit" else { return }
         waitingPath = "/quit"

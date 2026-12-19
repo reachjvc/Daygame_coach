@@ -34,5 +34,13 @@ final class QuitViewsPictureTests: XCTestCase {
     func testLockScreenTimerDraws() throws {
         try draw(TimerLockScreenView(startedAt: Date().addingTimeInterval(-4_325)), "live-activity-lock-screen", width: 360, height: 76)
     }
+    func testLockScreenTimerWithStopButtonDraws() throws {
+        let stop = try XCTUnwrap(TimerRules.stopURL(token: "x"))
+        try draw(TimerLockScreenView(startedAt: Date().addingTimeInterval(-4_325), stopURL: stop), "live-activity-lock-screen-stop", width: 360, height: 118)
+    }
+    func testStaleLockScreenTimerDraws() throws {
+        let stop = try XCTUnwrap(TimerRules.stopURL(token: "x"))
+        try draw(TimerLockScreenView(startedAt: Date().addingTimeInterval(-28_000), stopURL: stop, isStale: true), "live-activity-lock-screen-stale", width: 360, height: 76)
+    }
 }
 #endif
