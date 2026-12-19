@@ -46,3 +46,9 @@ describe("what the Android app lets leave the phone", () => {
     expect(manifest).not.toMatch(/android:debuggable="true"/)
   })
 })
+
+describe("what the Android app asks the phone for", () => {
+  it("takes out the exact-alarm permission the notifications plugin brings, which Google Play allows only alarm and calendar apps", () => {
+    expect(manifest).toMatch(/<uses-permission android:name="android\.permission\.SCHEDULE_EXACT_ALARM" tools:node="remove" \/>/)
+  })
+})

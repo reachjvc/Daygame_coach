@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <!-- allowBackup is off: the app's private data (the sign-in cookie, the quit answers in the page's storage, the widget's quit day) must not leave the phone in a Google backup or a phone-to-phone copy. Everything that matters is kept on the server, so a new phone loses nothing by logging in again. -->
     <application
         android:allowBackup="false"
@@ -62,4 +62,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- The running timer's notification (TimerNoticePlugin); Android 13+ asks the user once. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- The local-notifications plugin (a dependency) adds this one. Nothing in the app sets an exact alarm (the widget uses an inexact one), and Google Play lets only alarm and calendar apps keep it, so it is taken out of the built app. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 </manifest>
