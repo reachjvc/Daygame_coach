@@ -482,7 +482,15 @@ notes on 0p and 0q; questions on how hooked, watch the urge, daily tracker, his 
 home vs inventory first), the round 9 words now live in script view, which porn belief moves, the step 7 draft in a
 working phone (not live: `quit-beliefs9/step7.js`, `step7.css`, `./step7build.sh`, `node test-step7.cjs`), Thinking traps
 v2 + 3 quitting traps of Claude's, the 3 open round 8 questions. Source (private): `quit-belief-fit/r10/` (`fmap.py`,
-`mktexts.py`, `python3 build.py`, `node look.cjs`). Next: his marks.
+`mktexts.py`, `python3 build.py`, `node look.cjs`). His verdict (19 Dec, before marking): "you made your usual mistake, of not
+showing me what it would look like on the quit tools page, and the page is way too long. Youre asking me to like so many
+things, that already are as they are." Redone as **round 10b**: https://claude.ai/artifact/Ad9QUSzuBH8jdvGB8BcMJw (db
+`choice/r10b-slip`, `choice/r10b-check`, `notes/r10b-*`, `hl/`): the live tool beside the same tool with its map in the new
+order (6 places, a new "Decide" with What you'll feel + Your decision; quit date last in Plan it; Watch the urge new in
+Understand it; How people quit off the map; Had a slip? into Get through it), "Show me" per move, How hooked in the first
+screens, 2 questions that change the phone (Had a slip? keep or cut; daily check-in from day 1 or the first visit). Source
+(private): `quit-belief-fit/r10b/` (`python3 build.py`, `mknew.py` patches the map, `node test.cjs`). Left for a later page:
+Thinking traps v2, step 7, the porn Body and head move, the round 8 questions, Home vs inventory. Next: his marks.
 
 **0p. The plan as 5 steps (19 Dec, proposal).** His ask: "How people quit" feels useless (a vaper got smoker numbers); "When i
 think about how to quit, i think about a plan with steps"; make the steps sequential, let users feel they move through them,
