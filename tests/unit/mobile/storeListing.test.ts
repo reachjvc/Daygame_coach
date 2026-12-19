@@ -123,3 +123,41 @@ describe("form answers", () => {
     expect(ds.types.flatMap((t) => t.items).filter((i) => i.shared !== "No")).toEqual([])
   })
 })
+
+/**
+ * THE FORM ANSWERS MUST BE TRUE OF WHAT IS BUILT (Plans/app.md step 9, checked
+ * 2026-12-19). Google can remove an app whose Data safety form misstates what
+ * it does. Each test ties one answer to the code it describes, so the answer
+ * cannot stay behind when the code moves.
+ */
+describe("form answers match the built app", () => {
+  const ROOT = join(DIR, "..", "..")
+  const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8")
+  const ds = JSON.parse(readFileSync(join(DIR, "data-safety.json"), "utf8")) as {
+    deleteAccountUrl: string
+    top: { id: string; answer: string }[]
+    types: { items: { type: string; collected: string }[] }[]
+  }
+  const item = (type: string) => ds.types.flatMap((t) => t.items).find((i) => i.type === type)
+
+  it("the delete-account web link points at a page that exists", () => {
+    const path = new URL(ds.deleteAccountUrl).pathname
+    expect(existsSync(join(ROOT, "app", path, "page.tsx"))).toBe(true)
+  })
+
+  it("the in-app way to delete is a button that exists, under the name the answer uses", () => {
+    const answer = ds.top.find((r) => r.id === "deletion")!.answer
+    expect(answer).toContain("Delete my account")
+    expect(read("src/account/components/DeleteAccountCard.tsx")).toContain("Delete my account")
+  })
+
+  it("the sign-up page carries the 18-or-older line the content rating relies on", () => {
+    expect(read("app/auth/sign-up/page.tsx")).toContain("{AGE_LINE}")
+    expect(read("src/shared/consentWordings.ts")).toMatch(/AGE_LINE = "You must be 18 or older/)
+  })
+
+  it("says no phone notification address is collected while notifications when closed are not built", () => {
+    const pushBuilt = existsSync(join(ROOT, "src", "native", "appPush.ts"))
+    expect(item("Device or other IDs")?.collected.startsWith("Yes")).toBe(pushBuilt)
+  })
+})

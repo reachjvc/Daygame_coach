@@ -5,7 +5,7 @@
     "restrictMinorAccess": "Tick it (Google then hides the app from people it knows are under 18)",
     "why": [
       "The app deals with addiction, porn, gambling and alcohol, and keeps answers about them. That is not for children.",
-      "The porn tool inside is marked 18+. The sign-up page has no \"18 or older\" line yet, though the data-protection note says it has one: add one short line there before the store opens.",
+      "The porn tool inside is marked 18+. The sign-up page says \"You must be 18 or older to make an account.\" (live, checked 2026-12-19), so the data-protection note's 18+ line is true.",
       "Any age group that includes children pulls in Google's Families policy (more rules, more checks, ads limits). Adults only keeps the app out of it.",
       "Google also rejects an app whose store page looks aimed at children. Ours is dark, plain and adult."
     ],
