@@ -11,6 +11,7 @@ import { ErrorReporting } from "@/src/shared/components/ErrorReporting"
 import { StaleWorkerCleanup } from "@/src/shared/components/StaleWorkerCleanup"
 import { APP_FLAG_SCRIPT } from "@/src/native/appMode"
 import { FULL_FLAG_SCRIPT } from "@/src/shared/siteScope"
+import { ScopeFlagSync } from "@/src/shared/components/ScopeFlagSync"
 import { AppQuitWidget } from "@/src/native/AppQuitWidget"
 import { AppUpdateGate } from "@/src/native/AppUpdateGate"
 import { AppDownloads } from "@/src/native/AppDownloads"
@@ -92,6 +93,8 @@ export default function RootLayout({
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
         <ErrorReporting />
+        {/* Shows or hides the links to the whole site after a move inside it, as after signing in (src/shared/siteScope.ts). */}
+        <ScopeFlagSync />
         {/* Development only: a worker left over from a production build on this
             same address serves stale styles and fonts over the dev server. It
             used to be cleared only on the two pages that mount the tracker. */}

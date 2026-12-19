@@ -12,7 +12,7 @@ import { everyoneSeesFull, inLaunchScope, isFullAccount, SCOPE_COOKIE, scopeRedi
 function markScope(request: NextRequest, response: NextResponse, full: boolean): NextResponse {
   const now = request.cookies.get(SCOPE_COOKIE)?.value
   if (full && now !== "full") {
-    response.cookies.set(SCOPE_COOKIE, "full", { path: "/", sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 365 })
+    response.cookies.set(SCOPE_COOKIE, "full", { path: "/", sameSite: "lax", secure: request.nextUrl.protocol === "https:", maxAge: 60 * 60 * 24 * 365 })
   } else if (!full && now === "full") {
     response.cookies.delete(SCOPE_COOKIE)
   }
@@ -216,7 +216,8 @@ export async function proxy(request: NextRequest) {
      * there is none, so an ordinary path is unchanged.
      */
     redirectUrl.searchParams.set("next", pathname + search)
-    return NextResponse.redirect(redirectUrl)
+    // Signed out: the links to the whole site go too (src/shared/siteScope.ts).
+    return markScope(request, NextResponse.redirect(redirectUrl), allFull)
   }
 
   return response

@@ -4,6 +4,7 @@ import { APP_PAID_PAGES } from "@/src/native/appGate"
 import { ROUTES } from "@/src/shared/routes"
 import {
   everyoneSeesFull,
+  hasFullCookie,
   FULL_ONLY,
   inLaunchScope,
   isFullAccount,
@@ -110,5 +111,23 @@ describe("where a page outside the launch site sends you", () => {
 
   it("a page in the launch site: nowhere", () => {
     expect(scopeRedirect(ROUTES.time, { signedIn: true, isPublic: false, full: false })).toBeNull()
+  })
+})
+
+describe("reading the whole-site mark", () => {
+  it("finds it among other cookies", () => {
+    expect(hasFullCookie("a=1; site_scope=full; b=2")).toBe(true)
+  })
+
+  it("finds it first in the list", () => {
+    expect(hasFullCookie("site_scope=full")).toBe(true)
+  })
+
+  it("the launch value is not the mark", () => {
+    expect(hasFullCookie("site_scope=launch")).toBe(false)
+  })
+
+  it("a cookie whose name only ends the same is not the mark", () => {
+    expect(hasFullCookie("my_site_scope=full")).toBe(false)
   })
 })

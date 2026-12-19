@@ -243,6 +243,7 @@ describe("infra/write-env-file.sh", () => {
         `USE_CLAUDE_CODE=true`,
         `CLAUDE_PATH=/somewhere/claude`,
         `ENABLE_TEST_ROUTES=true`,
+        `SITE_SCOPE=full`,
       ].join("\n"),
     )
     return path
@@ -266,7 +267,7 @@ describe("infra/write-env-file.sh", () => {
     expect(runtime).toContain(`SUPABASE_SERVICE_ROLE_KEY='service-${SECRET}'`)
     expect(runtime).toContain(`ANTHROPIC_API_KEY='anthropic-${SECRET}'`)
     expect(runtime).toMatch(/^NEXT_SERVER_ACTIONS_ENCRYPTION_KEY='[A-Za-z0-9+/]{43}='$/m)
-    for (const left of ["TEST_USER_PASSWORD", "USE_CLAUDE_CODE", "CLAUDE_PATH", "ENABLE_TEST_ROUTES"]) {
+    for (const left of ["TEST_USER_PASSWORD", "USE_CLAUDE_CODE", "CLAUDE_PATH", "ENABLE_TEST_ROUTES", "SITE_SCOPE"]) {
       expect(runtime, left).not.toContain(left)
     }
     const pub = readFileSync(join(dir, "cfg", "build-public.env"), "utf8")

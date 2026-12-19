@@ -113,6 +113,21 @@ export const SCOPE_COOKIE = "site_scope"
  */
 export const FULL_FLAG_SCRIPT = `if(("; "+document.cookie).indexOf(${JSON.stringify(`; ${SCOPE_COOKIE}=full`)})>-1)document.documentElement.setAttribute("data-full","")`
 
+/** True when a `document.cookie` string carries the whole-site mark. The same test as `FULL_FLAG_SCRIPT`. */
+export function hasFullCookie(cookies: string): boolean {
+  return `; ${cookies}`.includes(`; ${SCOPE_COOKIE}=full`)
+}
+
+/**
+ * AFTER A MOVE INSIDE THE SITE, ASK AGAIN. The head script runs once per full
+ * page load, but signing in ends with a move inside the site, whose answer is
+ * the first to carry the cookie. `ScopeFlagSync` calls this on every move.
+ */
+export function syncFullFlag(): void {
+  if (typeof document === "undefined") return
+  document.documentElement.toggleAttribute("data-full", hasFullCookie(document.cookie))
+}
+
 /** Shown only to accounts that see the whole site, never in the app (app/globals.css). */
 export const FULL_ONLY = { "data-full-only": "" } as const
 /** Shown only in the launch site (everyone else, and always in the app). */

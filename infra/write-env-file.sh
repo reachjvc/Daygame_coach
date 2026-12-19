@@ -60,7 +60,7 @@ const dotenv = require("dotenv")
 const { ALL } = await import(pathToFileURL(join(repo, "scripts/check-runtime-env.mjs")).href)
 
 const local = dotenv.parse(readFileSync(source))
-const NEVER = new Set(["ENABLE_TEST_ROUTES", "USE_CLAUDE_CODE", "CLAUDE_PATH", "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY"])
+const NEVER = new Set(["ENABLE_TEST_ROUTES", "SITE_SCOPE", "USE_CLAUDE_CODE", "CLAUDE_PATH", "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY"])
 const fail = (msg) => {
   console.error(`write-env-file: ERROR: ${msg}`)
   process.exit(1)
