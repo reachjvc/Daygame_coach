@@ -499,6 +499,17 @@ off the map. His order so far: Understand it → Plan it (If-then, What will hel
 decision, its weight, the quit date) → Watch the urge (if the date is later) → day 1; slip, check-in, Craving now? in a menu
 outside the steps. Nothing moved live yet. He says the belief tool is "mostly done now".
 
+**0u. Map: start close, then zoom out (19 Dec).** His ask: "start by only showing the start here area, and be more zoomed
+in, then zoom out once the 2 steps are done, so that at least the next step can be seen ... the area can then become much
+higher quality, and the map can evolve into looking cooler over time. The name of the game here is to output high quality.
+Give me a few variations." Claude read "the 2 steps" as Beliefs + Your past attempts; the next step shown is whatever tool
+is next on the live map (How people quit today; once his 10b order is live, If-then plan). Page
+https://claude.ai/artifact/S4WxPL2hoDEUsmnbAUUZpo (db `choice/mz-pick`, `notes/mz-*`, `hl/`): the live map, then 4 looks
+inside the real tool, each with "Finish both steps" to play the zoom-out: 1 Fog lifts, 2 The map unfolds (paper),
+3 Campfire light (torches), 4 Floating islands. Not live. Source (private): `~/.cache/daygame-research/map-zoom/`
+(`core.js` swaps the map drawing, `v1..v4.js/css`, `python3 build.py`, `node pagetest.cjs`, `node see.cjs vN 1|2 W H`).
+Next: his pick, then build it into the prototype.
+
 **0p. The plan as 5 steps (19 Dec, proposal).** His ask: "How people quit" feels useless (a vaper got smoker numbers); "When i
 think about how to quit, i think about a plan with steps"; make the steps sequential, let users feel they move through them,
 and let them skip a step they have done. Proposal: the map's five places become his 5 steps in order (1 Name it: Beliefs,
