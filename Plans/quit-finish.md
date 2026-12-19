@@ -257,7 +257,17 @@ Page "Hero upgrades" https://claude.ai/artifact/3cTfghrcaJnNXqxHZvqyCZ (db `choi
 `hl/`): his three picks combined, ten looks (6-10 from clean days, Claude's proposal), five level-up moments (today's,
 A forge, B light beam, C reveal card, D treasure chest), four ideas (a name per level, the next look in the XP bar,
 a hall of heroes, a craving monster). Source (private) `~/.cache/daygame-research/hero-up/` (`python3 build.py`,
-`node walk.cjs`). Next: read his taps, then build his picks into the prototype (`anim.js` heroSvg + levelUp) and live.
+`node walk.cjs`). His taps (19 Dec): moment A, levels 6-10 yes, all four ideas yes with a 👍. His note: "your A B C D i
+cannot view, so make a viewer where i can see it. Try to make the animation, the landscape, the character even better,
+even grander." Cause found: the Level up button sat under a tall player, so on a phone the moment played off screen;
+and a held animation "fill" left the camera zoomed (D's stuck world). Round 2 https://claude.ai/artifact/H6L8g6vSfHyo35JAGTwc8L
+(db `choice/r2-moment`, `notes/r2-*`): a new shaded hero (face at 1-2, real sword and shield), a landscape whose night
+turns to sunrise by level 10 with the camp growing into a castle, grander moments, one viewer that loops the chosen
+moment by itself, level name and next-look outline in the bar (his yeses). Source (private) `hero-up/r2/`
+(`python3 build.py`; checks `node twice.cjs` = every moment twice, all at rest after; `node looptest.cjs`). Videos of each
+moment are recorded (`rec2.cjs` -> `vid/`) but the content gate lets through only video cut from his recordings, so
+they wait for his OK. Live waits for his moment pick on round 2: his yeses (levels 6-10, names, next look, hall,
+monster) go into the prototype (`anim.js` heroSvg + levelUp) and live together with the new drawings.
 Open, his ideas, not built: reasons as badges on a shield on the main dashboard; another gear upgrade for a second
 addiction; whether porn's price should lead with something other than hours (our saved forum study: 15 of 32 checked
 accounts were about cost, 10 about shame, 7 mixed). The cost tool inside the menu still shows the old sums.
