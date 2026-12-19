@@ -666,7 +666,7 @@ test("@phone back from the book the map opens inside Understand it", async ({ pa
 
 // His round 8 note on "How often do you watch porn?": "this screen is just slightly too long to fit on the phone screen".
 test("@phone the porn How often screen fits one phone screen", async ({ page }) => {
-  test.skip(page.viewportSize()!.width >= 720, "a phone-screen check; the computer layout is its own")
+  await page.setViewportSize({ width: 390, height: 844 }) // a phone in every project; the computer layout is its own
   await page.route("**/api/quit/answers", (r) => r.abort())
   await page.goto("/quit")
   const app = page.locator("#app")
@@ -687,8 +687,9 @@ test("@phone selecting words shows visitors no note button", async ({ page }) =>
   await page.goto("/quit")
   const title = page.locator("#app").getByRole("heading", { name: "What do you want to quit?" })
   await title.click({ clickCount: 3 })
-  await page.waitForTimeout(400)
-  await expect(page.getByRole("button", { name: /Note on this/ })).toBeHidden()
+  await expect.poll(() => page.evaluate(() => getSelection()?.toString().length ?? 0)).toBeGreaterThan(0)
+  // the kit's button is on the page from the start; visitors must never see it, selection or not
+  await expect(page.locator(".hl-btn")).toHaveCSS("display", "none")
 })
 
 // Rate every belief 5 (fully believe), so the book holds every answer this user can read.
