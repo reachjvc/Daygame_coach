@@ -515,7 +515,14 @@ https://claude.ai/artifact/S4WxPL2hoDEUsmnbAUUZpo (db `choice/mz-pick`, `notes/m
 inside the real tool, each with "Finish both steps" to play the zoom-out: 1 Fog lifts, 2 The map unfolds (paper),
 3 Campfire light (torches), 4 Floating islands. Not live. Source (private): `~/.cache/daygame-research/map-zoom/`
 (`core.js` swaps the map drawing, `v1..v4.js/css`, `python3 build.py`, `node pagetest.cjs`, `node see.cjs vN 1|2 W H`).
-Next: his pick, then build it into the prototype.
+His mark (19 Dec, on look 4): "I like this idea the most, but prefer the look of number 3. I really like your work here." Built
+and live: the islands in the campfire night (dark islands, the fire lights the camp, a lantern lights by each done step,
+torches and lanterns light one by one along the new bridge, a fire basket lights the next island). Claude's additions: an
+"All places" link by "Change" shows the old place map (the islands hide the other places, and Craving now? must stay one tap
+away); the zoom-out plays once per person (saved with the answers); back from a tool the warrior walks to the next step.
+Source: `quit-beliefs9/map5.js`, `map5.css` (drawing), `mapzoom.js`, `mapzoom.css` (wiring); check `node livecheck.cjs
+chromium|webkit` in `map-zoom/` (MZ_URL = a local http server; file:// can lose storage on reload). Browser tests: "The map
+starts close" in `tools-for-quitting.spec.ts`.
 
 **0p. The plan as 5 steps (19 Dec, proposal).** His ask: "How people quit" feels useless (a vaper got smoker numbers); "When i
 think about how to quit, i think about a plan with steps"; make the steps sequential, let users feel they move through them,

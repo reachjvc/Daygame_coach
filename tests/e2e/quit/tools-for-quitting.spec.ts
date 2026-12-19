@@ -653,16 +653,18 @@ test("@phone the book ends with Back to the map and names no next step", async (
 })
 
 // His round 8 note: "after reading the book, and going back to the map, it should go straight to the understand it steps,
-// with the character moving, not to the whole map where they have to click understand it"
-test("@phone back from the book the map opens inside Understand it", async ({ page }) => {
+// with the character moving, not to the whole map where they have to click understand it". Since the map starts close on
+// the start camp (19 Dec), that camp is the Understand it steps: back from the book it shows, Your past attempts next.
+test("@phone back from the book the map shows the Understand it camp with the next step marked", async ({ page }) => {
   await startAs(page, "Nicotine", "Cigarettes")
   await openScreen(page, "own8")
   await backToMap(page)
   await page.getByRole("button", { name: "Open your bag" }).click()
   await page.getByTestId("read-book").click()
   await page.getByRole("dialog", { name: "Your book" }).getByRole("button", { name: "Back to the map" }).click()
-  await expect(page.locator("#app .w-region").getByText("Understand it", { exact: true })).toBeVisible()
-  await expect(page.locator("#app .w-region").getByRole("button", { name: "← Map" })).toBeVisible()
+  const map = page.locator("#app .w-map")
+  await expect(map.locator(".mz5-title")).toHaveText(/Understand it/)
+  await expect(map.locator('.mz5-stop.mz5-main[data-tool="past"]')).toBeVisible()
 })
 
 // His round 8 note on "How often do you watch porn?": "this screen is just slightly too long to fit on the phone screen".
@@ -860,4 +862,47 @@ test("@phone the map and its next step fit a 360x740 phone", async ({ page }) =>
   await mapAs(page, "porn")
   await expect(page.getByTestId("next-step")).toBeVisible()
   await expect.poll(() => page.evaluate(() => document.scrollingElement!.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(1)
+})
+
+// ---- The map starts close, then zooms out (his ask and pick, 2026-12-19) ----
+// "start by only showing the start here area, and be more zoomed in, then zoom out once the 2 steps are done, so that at
+// least the next step can be seen". His pick: the floating islands idea in the campfire look.
+async function markDone(page: Page, tools: string[]) {
+  await page.evaluate((tools) => {
+    const w = JSON.parse(localStorage.getItem("qfw3") || "{}")
+    w.tools = Object.fromEntries(tools.map((t) => [t, true]))
+    localStorage.setItem("qfw3", JSON.stringify(w))
+    const f = JSON.parse(localStorage.getItem("qf4") || "{}")
+    f.seen = Object.fromEntries(tools.map((t) => [t, true]))
+    localStorage.setItem("qf4", JSON.stringify(f))
+  }, tools)
+  await page.reload()
+}
+
+test("@phone the map starts close on the start camp, with only its two steps", async ({ page }) => {
+  await mapAs(page, "nicotine")
+  const map = page.locator("#app .w-map")
+  await expect(map.locator(".mz5-s1")).toBeVisible()
+  await expect(map.locator(".mz5-stop")).toHaveCount(2)
+  await expect(map.locator('.mz5-stop.mz5-main[data-tool="beliefs"]')).toBeVisible()
+})
+
+test("@phone after both start steps the map zooms out once, to show the next step", async ({ page }) => {
+  await mapAs(page, "nicotine")
+  await markDone(page, ["beliefs", "past"])
+  const map = page.locator("#app .w-map")
+  await expect(map.locator(".mz5-rev")).toHaveCount(1)
+  await expect(map.locator(".mz5-stop.mz5-main")).toHaveAttribute("data-tool", "how")
+  await page.reload()
+  await expect(map.locator(".mz5-s2")).toBeVisible()
+  await expect(map.locator(".mz5-rev")).toHaveCount(0)
+})
+
+// The islands show the start, the next step and the place after it; every other tool stays one tap away.
+test("@phone All places shows every place, and Craving now? opens from it", async ({ page }) => {
+  await mapAs(page, "nicotine")
+  await page.getByTestId("map-all").click()
+  const map = page.locator("#app .w-map")
+  await map.locator(".w-lm", { hasText: "Get through it" }).click()
+  await expect(map.locator(".w-region").getByRole("button", { name: /Craving now\?/ })).toBeVisible()
 })
