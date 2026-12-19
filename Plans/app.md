@@ -116,14 +116,7 @@ Found by reading the code on 2026-12-11; each has its fix in the steps.
   service said so; wrong browser, busy service and unknown cause have their own words). Proved by unit tests
   (`confirmLink.test.ts`, `confirmRoute.test.ts`) and `tests/e2e/password-reset.spec.ts` (reset link opened in a fresh
   browser; used-up link; refused link types). Emails already in inboxes (old `?code=` links) still open, in the browser
-  that asked. **Not on main (2026-12-19):** taken out of that day's ship because, with it, the locked-in known bug
-  "resent confirmation link fails" (`tests/e2e/password-reset.spec.ts:174`) passed some runs and failed others. The work
-  waits on branch `app19-email-links`, with the "Continue" tap page on `app19-continue` (worktrees in
-  `~/.cache/daygame-research/app-1219/`). To ship: find why resend became flaky, fix it, then ship both together.
-
-  Before the reset template goes live (Claude, found in review 2026-12-19): a token link is used up by a plain page
-  visit, so a work mail scanner that opens links first (Outlook SafeLinks and the like) can burn it and the person sees
-  "expired". The fix is a "Continue" button page that checks the link only on a tap. Sign-up links have the same risk today.
+  that asked. **Not live until the live step below.**
 
   **Live step (a live auth setting: Claude applies it only with his yes, or he does it by hand, after this code is live).**
   Order matters: code first, then the two templates, or a new email would point at a page that does not know it yet.
@@ -289,6 +282,6 @@ dashboard, you can make placeholders. q5, if they install, they have to make an 
   Our answer: real notifications, lock-screen timer, offline screen, app lock, widget. Fallback: store the screens
   inside the app (a big job, only if needed).
 - R2. **Google's 14-day test** sets the earliest Play Store date about 3 weeks after the first test build (H5).
-- R4. **Sign-up email opens the phone's browser** (until step 8). A new user signs up in the app, confirms in the
+- R4. **Sign-up email opens the phone's browser** (until step 8 and the live step under "Email links"). A new user signs up in the app, confirms in the
   browser, then must come back and log in in the app. Expect some to drop off here; step 8 removes it.
 - R3. **A broken ship breaks site and app at once.** The CI gates already stop most of that; that is the price of no drift.
