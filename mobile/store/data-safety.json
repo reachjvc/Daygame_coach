@@ -1,5 +1,5 @@
 {
-  "about": "Answers for Google Play's Data safety form (Play Console, App content), drafted from the code on 2026-12-18. Google's questions and options were read from its help pages the same day. Rows with sure=false are the ones to look at first.",
+  "about": "Answers for Google Play's Data safety form (Play Console, App content), drafted from the code on 2026-12-18 and checked claim by claim against the code and the live site on 2026-12-19. Google's questions and options were read from its help pages on 2026-12-18. Rows with sure=false are the ones to look at first.",
   "privacyPolicyUrl": "https://10kdaysclub.com/privacy",
   "deleteAccountUrl": "https://10kdaysclub.com/delete-account",
   "top": [
@@ -21,17 +21,16 @@
       "id": "deletion",
       "question": "Do you provide a way for users to request that their data is deleted?",
       "answer": "Yes. In the app: You, then Profile, then Delete my account (type DELETE). On the web, for people without the app: https://10kdaysclub.com/delete-account",
-      "why": "Built and reviewed, not live yet. Google checks the web page: it must work without errors, name the app as the store lists it, and let a person delete without the app. Ours asks them to log in on the website first, which Google allows. Do not submit this answer until that page is live.",
-      "sure": false,
-      "unsureWhy": "The answer is only true once the delete-account page is live."
+      "why": "Live since 2026-12-19, checked on the live site: the button is in You, then Profile; the web page https://10kdaysclub.com/delete-account opens without a login (also inside the app), is titled with the app's name, and lets a person delete from the website. Ours asks them to log in first, which Google allows.",
+      "sure": true
     },
     {
       "id": "policy",
       "question": "Privacy policy link (separate field in Play Console)",
       "answer": "https://10kdaysclub.com/privacy",
-      "why": "Exists and opens in the app without a login. It still carries the line \"Draft, 2026-11-18. Not legal advice\" and says \"there is no delete button yet\". Both must go before submitting. It must also say what we keep for security reasons (crash reports; backups for a short time).",
-      "sure": false,
-      "unsureWhy": "The privacy page wording is yours to settle; the delete-account work already changes its delete lines."
+      "why": "Live and opens in the app without a login. The draft line and the \"no delete button yet\" line are gone (page says \"Updated 2026-12-18\"). It says what we keep for security reasons: crash reports (kept without the account id) and encrypted backup copies.",
+      "sure": true,
+      "legalNote": "Not a lawyer's check. If he wants one, that is his call."
     }
   ],
   "types": [
@@ -73,9 +72,8 @@
           "shared": "No",
           "required": "Required",
           "purposes": "App functionality",
-          "why": "The time zone of the browser is saved with the profile.",
-          "sure": false,
-          "unsureWhy": "A time zone may not need a box at all. Declaring it is the safe side."
+          "why": "The sign-up page sends the browser's time zone and it is saved with the profile (checked in the sign-up code).",
+          "sure": true
         },
         {
           "type": "Address, Phone number, Race and ethnicity, Political or religious beliefs, Sexual orientation",
@@ -122,7 +120,7 @@
           "shared": "No",
           "required": "-",
           "purposes": "-",
-          "why": "Workouts and training exist on the website only; the app's Home does not offer them.",
+          "why": "Workouts and training exist on the website only; the app's Home and tab bar do not offer them, so the app never asks for or shows them.",
           "sure": false,
           "unsureWhy": "Change to Yes the day the Training tool joins the app."
         }
@@ -137,7 +135,7 @@
           "shared": "No",
           "required": "-",
           "purposes": "-",
-          "why": "The app asks for two permissions only: internet and notifications. Nothing reads photos, files, contacts or location.",
+          "why": "Nothing reads photos, files, contacts or location. The built app asks the phone for: internet; notifications (the lock-screen timer); the phone's fingerprint or face check (the optional app lock; the app only hears yes or no); and two ordinary background permissions that a notification add-on brings (keep the phone awake briefly, start after a restart). The exact-alarm permission the add-on also brings is removed from the build, because Google allows it only for alarm and calendar apps.",
           "sure": false,
           "unsureWhy": "Our host keeps ordinary request logs with IP addresses. Google counts an IP address as location only if we use it to work out where someone is. We do not."
         }
@@ -152,7 +150,7 @@
           "shared": "No",
           "required": "Optional",
           "purposes": "App functionality",
-          "why": "The Time Log can read a calendar address the person pastes in and shows it next to his time entries.",
+          "why": "The Time Log (in the app) can read a calendar address the person pastes in under Integrations, and shows it next to the time entries.",
           "sure": false,
           "unsureWhy": "Optional feature, so one could answer No. Yes is the safer side."
         }
@@ -163,13 +161,12 @@
       "items": [
         {
           "type": "App interactions",
-          "collected": "Yes",
+          "collected": "No",
           "shared": "No",
-          "required": "Required (cannot be turned off)",
-          "purposes": "Analytics",
-          "why": "When a tool is opened or a step finished, the site counts it: which addiction, which tool, which step. No answers. Our own count; no analytics company.",
-          "sure": false,
-          "unsureWhy": "I could not confirm from the code whether these counts are tied to the account."
+          "required": "-",
+          "purposes": "-",
+          "why": "Checked 2026-12-19: no analytics and no tracking scripts. The site's step counter (/api/quit/count) checks the request and stores nothing, no cookie, no IP, no log; no live page calls it. Its answer is empty (204). If a stored count table is ever added (the code comment says \"Phase 8\"), answer Yes, Analytics then, and say so on the privacy page. Note: the privacy page's line \"the site counts it\" overstates today's code.",
+          "sure": true
         },
         {
           "type": "Other user-generated content",
@@ -200,9 +197,9 @@
           "shared": "No",
           "required": "Required",
           "purposes": "App functionality, Analytics",
-          "why": "When the site crashes it sends a short error report: page address, build number, account id if signed in. Typed text and emails are scrubbed first.",
+          "why": "When the site crashes it sends a short error report: page path, build number, the phone or browser's name text (user agent), and the account id if signed in. Typed text, emails and address parts are scrubbed first (checked in app/api/errors/route.ts).",
           "sure": false,
-          "unsureWhy": "Google files crash reports under Analytics or App functionality; both ticked."
+          "unsureWhy": "Google files crash reports under Analytics or App functionality; both ticked. The user-agent text is a device description, not an id."
         },
         {
           "type": "Diagnostics, Other app performance data",
@@ -220,20 +217,20 @@
       "items": [
         {
           "type": "Device or other IDs",
-          "collected": "Yes, only if the person turns on notifications",
+          "collected": "No",
           "shared": "No",
-          "required": "Optional",
-          "purposes": "App functionality",
-          "why": "A notification address for the phone is saved with the account so reminders can arrive when the app is closed. The phone-notification part is another session's work ; keep this row only if it ships in the first store build.",
-          "sure": false,
-          "unsureWhy": "Depends on the notification work. If it ships, Google's own notification service (Firebase) also has its own disclosure; check Google's Firebase page against this row then."
+          "required": "-",
+          "purposes": "-",
+          "why": "Notifications when the app is closed are NOT live (step 6 waits for his Firebase step). Browser notifications are never offered inside the app (appDifferences, pushClient), so no notification address leaves a phone. The permission the app does hold is only for the lock-screen timer, which the phone draws itself.",
+          "sure": true,
+          "unsureWhy": "Change to Yes (Optional, App functionality) in the same change that ships step 6, and add Google's Firebase disclosure then."
         }
       ]
     }
   ],
   "sharing": {
     "answer": "Nothing is shared with third parties.",
-    "why": "Supabase (database and login) and Vercel (hosting) only handle the data for us, on our instructions. Google's rules say that is not \"sharing\". Stripe sees payments made on the website only, never in the app. The AI features (paying members, Dating part) are not in the app. We never sell data, show no ads and run no analytics scripts (the privacy page says so).",
+    "why": "Supabase (database and login) and Vercel (hosting) only handle the data for us, on our instructions. Google's rules say that is not \"sharing\". Stripe sees payments made on the website only, never in the app (buy buttons are hidden in it). The AI features (paying members, Dating part) are not offered in the app: Home and the tab bar list only the quit tools and the Time Log. We never sell data, show no ads and run no analytics scripts (the privacy page says so).",
     "sure": false,
     "unsureWhy": "This is the standard reading of Google's definition. If the AI features ever join the app, the text people type goes to an AI company and this answer changes."
   },
@@ -251,10 +248,11 @@
   ],
   "otherForms": [
     "Ads: No ads.",
-    "App access: the app needs a login, so Google's reviewers need a test account (email and password) typed into App access. Only he decides which account; I will not create one.",
+    "App access: the app needs a login, so Google's reviewers need a test account (email and password) typed into App access. The exact plan is in Plans/app.md, step 9. Claude does not create it; he decides when.",
     "Health apps declaration: declare Mental and behavioral health (Google lists addiction recovery programs there). Not a medical device.",
-    "Advertising ID: the app does not use it.",
-    "Target audience: 18 and over only (see the content rating section).",
+    "Advertising ID: the app does not use it. Declare No.",
+    "Exact alarms: the built app does not ask for the exact-alarm permission (removed on 2026-12-19), so no declaration is needed.",
+    "Target audience: 18 and over only (see the content rating section). The sign-up page says \"You must be 18 or older to make an account.\"",
     "News app: No. Government app: No. Financial features: none."
   ]
 }
