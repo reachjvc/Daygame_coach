@@ -468,7 +468,21 @@ the live tool on top, the rewritten lines in script view for his pick, a discuss
 head beliefs, variants for merging belief steps 4 and 5 into 3-4 items, variants for the map's empty space, 3 clickable
 mocks of step 7 (pick up to 5 beliefs rated 4-5, own words too), Thinking traps version 2 (14 traps) beside FreeCBT and
 Clarity, and the 3 round 8 questions he left open. Source (private): `~/.cache/daygame-research/quit-belief-fit/r9/`
-(`python3 build.py` builds `page.html` from the live page on origin/main). Next: read his marks and put his picks live.
+(`python3 build.py` builds `page.html` from the live page on origin/main). Live 19 Dec (his round 9 marks, a36307cb):
+"rewards spread" cut for everyone; belief steps 4 and 5 have 4 lines each ("It is not that bad. I don't do it that much."
+and his own merge "Quitting will feel awful, and I don't have the willpower."; "I have an addictive personality." without
+"and cannot quit"; merged lines take the higher old rating, answers joined from both); "Your next step" card under the map
+(his pick C); gamers and phone users get a second Body and head belief; porn "feel good" ends on "the need for porn".
+Code: `quit-beliefs9/r9ok.js`, `r9ok.css`. He did not look at Thinking traps v2 or the round 8 questions: carried to round 10.
+
+**0t. Round 10 (19 Dec).** His ask: "decide on what features goes where + work on fixing the issues in my notes", plus
+the round 9 parts he had not read. Page https://claude.ai/artifact/XcP9eXPYVhEUgdEsZxQTfM (db `choice/r10-*`,
+`notes/r10-*`, `thumbs/r10-*`, `hl/`): "Where each part goes" (30 rows in his order with a new place "Decide", from his
+notes on 0p and 0q; questions on how hooked, watch the urge, daily tracker, his "dont want to build a slip into the tool",
+home vs inventory first), the round 9 words now live in script view, which porn belief moves, the step 7 draft in a
+working phone (not live: `quit-beliefs9/step7.js`, `step7.css`, `./step7build.sh`, `node test-step7.cjs`), Thinking traps
+v2 + 3 quitting traps of Claude's, the 3 open round 8 questions. Source (private): `quit-belief-fit/r10/` (`fmap.py`,
+`mktexts.py`, `python3 build.py`, `node look.cjs`). Next: his marks.
 
 **0p. The plan as 5 steps (19 Dec, proposal).** His ask: "How people quit" feels useless (a vaper got smoker numbers); "When i
 think about how to quit, i think about a plan with steps"; make the steps sequential, let users feel they move through them,
@@ -489,8 +503,11 @@ daily tracker; no "already quit" path; fix the wrong-addiction words as we go.
 his steps in his order next to 21 programs (by addiction), and three versions of How people quit inside the live tool (A six
 questions, B inside the tools, C quiz), 153 facts for 8 addictions, each with its studies. db `choice/how-pick`, `notes/ov-*`,
 `notes/ovf-*`, `notes/how-*`, `hl/`. Source (private): `~/.cache/daygame-research/quit-steps/r2/` (`python3 build.py`,
-`pagetest.cjs`, `shot.cjs`); research `~/research/quit-steps-2026-12-19/round2/`. Next: his marks, then the flow draft from
-his round 1 notes.
+`pagetest.cjs`, `shot.cjs`); research `~/research/quit-steps-2026-12-19/round2/`. His marks (19 Dec): How people quit as B
+(inside the tools) look, facts bunched into the book too, "i dont want to build a slip into the tool"; the decision as a page
+(the weight page, 0s below); What you'll feel before the decision; help last is fine; build out rewards toward a Home where
+the warrior lives (with the inventory, tracking, a second character for dating XP; mind the app work); a "how hooked am i"
+early and "noticing the urge with curiosity" somewhere; build a daily check-in. All placed on round 10 (0t).
 
 **0o. Every addiction, audit (18 Dec).** His ask: "Go through every part of the quit tool ... find wordings or other things
 that do not make sense in different categories of addictions ... build out the next animations needed." Claude walked all 469
