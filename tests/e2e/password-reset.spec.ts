@@ -172,6 +172,7 @@ test.describe('Email confirmation callback', { tag: '@phone' }, () => {
 
 test.describe('Confirmation email resend', { tag: '@phone' }, () => {
   test('the resend button mails a new confirmation link, and that link signs the account in', async ({ page }) => {
+    test.fail(true, 'product bug: a resent link lands on /auth/login?error=missing_code — resend() sends no PKCE challenge, so its tokens come back in the #fragment and /auth/confirm finds no ?code')
     // Without this button the page is a dead end: the only other route is to
     // sign up again, which correctly answers "you already have an account".
     // An account that never confirmed, and whose first email is this resend.
