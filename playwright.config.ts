@@ -332,6 +332,8 @@ export default defineConfig({
     // The CI build alone measured ~90 s on a 4-CPU runner, and every shard
     // builds; 120 s left a shard one slow runner away from failing unbuilt.
     timeout: process.env.CI ? 300_000 : 120_000,
-    env: { NEXT_DIST_DIR: '.next-e2e' },
+    // SITE_SCOPE=full: the tests see the whole site, hidden pages included; a
+    // test of the launch site asks for it with a cookie (src/shared/siteScope.ts).
+    env: { NEXT_DIST_DIR: '.next-e2e', SITE_SCOPE: 'full' },
   },
 })

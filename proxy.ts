@@ -3,6 +3,21 @@ import { NextResponse, type NextRequest } from "next/server"
 import { isPublicPage, legacyRedirect } from "@/src/shared/routes"
 import { checkSignIn, couldNotTellPage, refreshSafeFetch, withoutUnreadableSession } from "@/src/db/authResilience"
 import { appGate, appGateApplies, appOpenToAll } from "@/src/native/appGate"
+import { everyoneSeesFull, inLaunchScope, isFullAccount, SCOPE_COOKIE, scopeRedirect } from "@/src/shared/siteScope"
+
+/**
+ * Tell the page whether to show the links to the whole site (src/shared/siteScope.ts).
+ * Written only when it changes, so an ordinary page answer carries no cookie.
+ */
+function markScope(request: NextRequest, response: NextResponse, full: boolean): NextResponse {
+  const now = request.cookies.get(SCOPE_COOKIE)?.value
+  if (full && now !== "full") {
+    response.cookies.set(SCOPE_COOKIE, "full", { path: "/", sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 365 })
+  } else if (!full && now === "full") {
+    response.cookies.delete(SCOPE_COOKIE)
+  }
+  return response
+}
 
 /**
  * Next 16 renamed middleware.ts to proxy.ts. This is the edge guard: it decides
@@ -55,7 +70,17 @@ export async function proxy(request: NextRequest) {
   // Except in the phone app, where every page needs an account (appGate);
   // there only sign-up, log in and privacy skip the check.
   const fromApp = !path.startsWith("/api/") && appGateApplies(request.headers.get("user-agent"))
-  if (isPublicPage(pathname) && (!fromApp || appOpenToAll(pathname))) return NextResponse.next()
+  /**
+   * THE LAUNCH SITE (src/shared/siteScope.ts). Tests and development see the
+   * whole site; the phone app never does. A public page outside the launch
+   * site goes on to the sign-in check below: a listed account may open it.
+   */
+  const allFull = !fromApp && everyoneSeesFull(process.env.SITE_SCOPE, request.cookies.get(SCOPE_COOKIE)?.value)
+  const inScope = allFull || inLaunchScope(pathname)
+  if (isPublicPage(pathname) && inScope && (!fromApp || appOpenToAll(pathname))) {
+    const next = NextResponse.next()
+    return allFull && !path.startsWith("/api/") ? markScope(request, next, true) : next
+  }
 
   const response = NextResponse.next({
     request: {
@@ -161,8 +186,22 @@ export async function proxy(request: NextRequest) {
       for (const { name, value, options } of written) away.cookies.set(name, value, options)
       return away
     }
-    if (isPublicPage(pathname)) return response
   }
+
+  /**
+   * THE LAUNCH SITE: a page outside it opens only for the listed accounts
+   * (src/shared/siteScope.ts). Carries this request's cookies, as above.
+   */
+  const full = allFull || (!fromApp && isFullAccount(user?.id, process.env.FULL_SITE_ACCOUNTS))
+  const outOfScope = scopeRedirect(pathname, { signedIn: user !== null, isPublic: isPublicPage(pathname), full })
+  if (outOfScope) {
+    const away = NextResponse.redirect(new URL(outOfScope, request.url))
+    for (const { name, value, options } of written) away.cookies.set(name, value, options)
+    return away
+  }
+  if (user || allFull) markScope(request, response, full)
+
+  if (fromApp && isPublicPage(pathname)) return response
 
   if (!user) {
     const redirectUrl = new URL("/auth/login", request.url)

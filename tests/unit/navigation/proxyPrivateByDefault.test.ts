@@ -99,7 +99,8 @@ describe("a signed-out visitor", () => {
     expect(to.searchParams.get("next")).toBe(`${page}?keep=1`)
   })
 
-  it.each(["/", "/auth/login", "/auth/sign-up", "/test/goals"])("may open %s", async (page) => {
+  // The lab (/test) is public too, but outside the launch site: proxyLaunchScope.test.ts.
+  it.each(["/", "/auth/login", "/auth/sign-up", "/quit", "/privacy"])("may open %s", async (page) => {
     stubSupabaseEnv()
 
     const res = await proxy(req(page))

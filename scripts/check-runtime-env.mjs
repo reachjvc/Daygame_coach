@@ -54,6 +54,8 @@ export const READ_IN_CODE = {
   USE_CLAUDE_CODE: { kind: "optional", why: "local Claude CLI for scenarios; cannot work in a container" },
   CLAUDE_PATH: { kind: "optional", why: "where the local Claude CLI is; cannot work in a container" },
   ENABLE_TEST_ROUTES: { kind: "optional", why: "test-only routes that write real data; refused on a server, below" },
+  FULL_SITE_ACCOUNTS: { kind: "optional", why: "account ids that see the whole site, not only the launch site (src/shared/siteScope.ts); unset, nobody does" },
+  SITE_SCOPE: { kind: "optional", why: "\"full\" shows everyone the whole site, for tests and development only; refused on a server, below" },
 }
 
 /** @type {Record<string, Variable & { readBy: string }>} */
@@ -94,6 +96,9 @@ export const SELF_CONFIGURING_SDKS = {
 
 export const ALL = { ...READ_IN_CODE, ...IMPLICIT }
 
+/** Settings for test servers only: their absence is not "not configured". */
+const NEVER_ON_A_SERVER = ["ENABLE_TEST_ROUTES", "SITE_SCOPE"]
+
 /**
  * @param {Record<string, string | undefined>} env
  * @returns {{ missing: string[], refused: string[], unconfigured: string[] }}
@@ -106,8 +111,13 @@ export function checkRuntimeEnv(env) {
     // The /api/test routes read and write real data with no login. proxy.ts
     // answers them in production only when this is "true", so a server with
     // it set is a server with an open door.
-    refused: env.ENABLE_TEST_ROUTES === "true" ? ["ENABLE_TEST_ROUTES"] : [],
-    unconfigured: names.filter((n) => ALL[n].kind === "optional" && n !== "ENABLE_TEST_ROUTES" && !set(n)),
+    // SITE_SCOPE=full shows every visitor the pages the launch site hides
+    // (src/shared/siteScope.ts): for test servers, never a real one.
+    refused: [
+      ...(env.ENABLE_TEST_ROUTES === "true" ? ["ENABLE_TEST_ROUTES"] : []),
+      ...(env.SITE_SCOPE === "full" ? ["SITE_SCOPE"] : []),
+    ],
+    unconfigured: names.filter((n) => ALL[n].kind === "optional" && !NEVER_ON_A_SERVER.includes(n) && !set(n)),
   }
 }
 
@@ -117,7 +127,11 @@ function main() {
     console.error(`check-runtime-env: ${name} is required and not set — ${ALL[name].why}.`)
   }
   for (const name of refused) {
-    console.error(`check-runtime-env: ${name}=true opens the /api/test routes, which write real data. Never on a server.`)
+    console.error(
+      name === "SITE_SCOPE"
+        ? "check-runtime-env: SITE_SCOPE=full shows every visitor the pages the launch site hides. Never on a server."
+        : `check-runtime-env: ${name}=true opens the /api/test routes, which write real data. Never on a server.`,
+    )
   }
   if (missing.length > 0 || refused.length > 0) {
     console.error("check-runtime-env: refusing to start. The list and its reasons: scripts/check-runtime-env.mjs.")

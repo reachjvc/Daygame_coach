@@ -9,7 +9,7 @@ import { APP_DIFFERENCES } from "@/src/native/appDifferences"
  * every use of the switch in the code and compares it with that list.
  */
 const ROOT = join(__dirname, "../../..")
-const SWITCH = /\b(WEB_ONLY|APP_ONLY|coreAttrs|isApp|APP_CORE_TOOLS|appGate)\b/g
+const SWITCH = /\b(WEB_ONLY|APP_ONLY|isApp|appGate)\b/g
 const FOLDERS = ["app", "components", "src"]
 /** Files outside those folders that may use the switch: the proxy holds the app's account rule (src/native/appGate.ts). */
 const ROOT_FILES = ["proxy.ts"]

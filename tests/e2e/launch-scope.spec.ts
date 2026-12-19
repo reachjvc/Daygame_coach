@@ -1,0 +1,66 @@
+import { test, expect, SIGNED_OUT } from "./fixtures/test"
+import type { BrowserContext, Page } from "@playwright/test"
+import { ROUTES } from "@/src/shared/routes"
+import { inLaunchScope, SCOPE_COOKIE } from "@/src/shared/siteScope"
+
+/**
+ * THE LAUNCH SITE, AS A VISITOR SEES IT (src/shared/siteScope.ts): the quit
+ * tools and the Time Log, nothing else. The test server shows the whole site
+ * (SITE_SCOPE=full in playwright.config.ts); this browser asks for the launch
+ * site with the cookie, which is what every visitor in production gets.
+ */
+async function asVisitor(context: BrowserContext, baseURL: string | undefined) {
+  await context.addCookies([{ name: SCOPE_COOKIE, value: "launch", url: baseURL ?? "http://localhost" }])
+}
+
+/** Every link on the page a person can see that stays on this site. */
+async function visibleOwnLinks(page: Page): Promise<string[]> {
+  return page.locator("a[href^='/']:visible").evaluateAll((links) => links.map((a) => new URL((a as HTMLAnchorElement).href).pathname))
+}
+
+test.describe("signed out", { tag: ["@phone"] }, () => {
+  test.use({ storageState: SIGNED_OUT })
+  test.beforeEach(async ({ context, baseURL }) => asVisitor(context, baseURL))
+
+  test("the front page has one door: Quit", async ({ page }) => {
+    await page.goto("/")
+    await expect(page.getByTestId("door-quit")).toBeVisible()
+    await expect(page.getByTestId("door-life")).toBeHidden()
+    await expect(page.getByTestId("door-dating")).toBeHidden()
+  })
+
+  test("the front page links only to pages in the launch site", async ({ page }) => {
+    await page.goto("/")
+    await expect(page.getByTestId("door-quit")).toBeVisible()
+    for (const href of await visibleOwnLinks(page)) expect(inLaunchScope(href), href).toBe(true)
+  })
+
+  test("a page outside it, like Prices, sends you to the front page", async ({ page }) => {
+    await page.goto(ROUTES.pricing)
+    await expect(page).toHaveURL(/\/$/)
+  })
+})
+
+test.describe("signed in", { tag: ["@phone"] }, () => {
+  test.beforeEach(async ({ context, baseURL }) => asVisitor(context, baseURL))
+
+  test("Home shows two tiles: Tools for quitting and Time Log", async ({ page }) => {
+    await page.goto(ROUTES.dashboard)
+    await expect(page.getByTestId("home-tiles").locator("a:visible")).toHaveCount(2)
+    await expect(page.getByTestId("home-tile-quit-nicotine")).toBeVisible()
+    await expect(page.getByTestId("home-tile-time")).toBeVisible()
+  })
+
+  for (const where of [ROUTES.dashboard, ROUTES.settings, ROUTES.time]) {
+    test(`${where} links only to pages in the launch site`, async ({ page }) => {
+      await page.goto(where)
+      await expect(page.locator("main")).toBeVisible()
+      for (const href of await visibleOwnLinks(page)) expect(inLaunchScope(href), href).toBe(true)
+    })
+  }
+
+  test("a page outside it, like the plan, sends you Home", async ({ page }) => {
+    await page.goto(ROUTES.plan)
+    await expect(page).toHaveURL(new RegExp(`${ROUTES.dashboard}$`))
+  })
+})

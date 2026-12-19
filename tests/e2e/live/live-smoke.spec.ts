@@ -15,8 +15,11 @@ import { test, expect, type Page, type Request } from "@playwright/test"
 const LIVE_URL = process.env.LIVE_URL
 const ORIGIN = LIVE_URL ? new URL(LIVE_URL).origin : ""
 
-/** The public pages a stranger can reach. */
-const PAGES = ["/", "/life", "/dating", "/quit", "/pricing", "/auth/login", "/privacy"]
+/** The public pages a stranger can reach: the launch site's (src/shared/siteScope.ts). */
+const PAGES = ["/", "/quit", "/auth/login", "/auth/sign-up", "/privacy", "/delete-account"]
+
+/** Public pages outside the launch site: a stranger lands on the front page. */
+const HIDDEN = ["/life", "/dating", "/pricing"]
 
 /**
  * Non-GET requests to the live site that are allowed to go out (and are still
@@ -94,6 +97,14 @@ for (const path of PAGES) {
     expect(writes, "a write request left the page (aborted)").toEqual([])
     expect(failedRequests, `${path} requests that failed`).toEqual([])
     expect(consoleErrors, `${path} console errors`).toEqual([])
+  })
+}
+
+for (const path of HIDDEN) {
+  test(`live ${path} is not in the launch site: it sends a stranger to the front page`, async ({ page }) => {
+    await blockWrites(page, [])
+    await page.goto(path, { waitUntil: "load" })
+    expect(new URL(page.url()).pathname).toBe("/")
   })
 }
 

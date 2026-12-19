@@ -10,7 +10,7 @@ import { MobileTabBar } from "@/components/MobileTabBar"
 import { Button } from "@/components/ui/button"
 import { HIDDEN_ROUTE_PREFIXES, PHONE_BAR_HIDDEN_PREFIXES, TABS, isActive } from "@/components/navTabs"
 import { ROUTES, isUnder } from "@/src/shared/routes"
-import { WEB_ONLY } from "@/src/native/appMode"
+import { FULL_ONLY } from "@/src/shared/siteScope"
 import { TimerOnOtherPagesLater } from "@/src/timetrack/components/TimerOnOtherPagesLater"
 
 /** The e2e helpers find these (tests/e2e/helpers/selectors.ts). Same IDs AppHeader used. */
@@ -123,8 +123,8 @@ export function SiteHeader({ folded = false }: { folded?: boolean } = {}) {
                 size="sm"
                 className={`shrink-0 px-2.5 hover:text-primary lg:h-10 lg:justify-start lg:gap-3 ${folded ? "lg:justify-center lg:px-0" : ""} ${active ? "text-primary lg:bg-primary/10" : "text-foreground"}`}
                 data-testid={TEST_IDS[item.href]}
-                // As in the phone bar: the life plan is not in the first phone app.
-                {...(item.href === ROUTES.plan ? WEB_ONLY : {})}
+                // As in the phone bar: the life plan is not in the launch site.
+                {...(item.href === ROUTES.plan ? FULL_ONLY : {})}
               >
                 <Link href={item.href} aria-current={active ? "page" : undefined} title={folded ? item.label : undefined}>
                   {/* The phone bar's icon for the same place: shown only on
@@ -160,7 +160,8 @@ export function SiteHeader({ folded = false }: { folded?: boolean } = {}) {
             )}
           </LazyLogOutButton>
           {process.env.NODE_ENV === "development" && (
-            <Button asChild variant="ghost" size="sm" className={`shrink-0 text-amber-500 hover:text-amber-400 lg:justify-start ${folded ? "lg:hidden" : ""}`}>
+            // The lab is outside the launch site (src/shared/siteScope.ts).
+            <Button asChild variant="ghost" size="sm" className={`shrink-0 text-amber-500 hover:text-amber-400 lg:justify-start ${folded ? "lg:hidden" : ""}`} {...FULL_ONLY}>
               <Link href="/test">Test Pages</Link>
             </Button>
           )}

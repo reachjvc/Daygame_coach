@@ -12,8 +12,8 @@ import { facetFor } from "@/src/shared/facets"
  * Its colour is the part it opens (`href`, the tool's own address, not where a
  * lock sends you): rule R2 of docs/product/look.md.
  *
- * `where`: `WEB_ONLY` or `APP_ONLY` for a tile shown in only the website or
- * the phone app (src/native/appMode.ts, `coreAttrs`).
+ * `where`: `FULL_ONLY` for a tile outside the launch site
+ * (src/shared/siteScope.ts, `launchAttrs`).
  */
 export function ToolTile({ id, label, icon: Icon, access, href, where }: { id: string; label: string; icon: LucideIcon; access: TileState; href: string; where?: Record<string, string> }) {
   const locked = access.state !== "open"

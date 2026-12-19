@@ -9,6 +9,8 @@ iPhone build, the real app on an emulator), Time Log fix batches 1-4, safety fix
 site can't be framed), the privacy page's app section, store drafts in `mobile/store/`, delete my account (step 5b,
 live 2026-12-19 with its list of deleted accounts, his yes and his Q6 answer).
 Waiting: notifications when closed (step 6; branch `app-push`, waits for his Firebase step H3).
+2026-12-19: his ask "the version that should go live (of the site too) should be smaller": the site and the app are now
+the launch site (quit tools + Time Log); the rest stays built and opens only for his account (see "Launch scope").
 His steps, in order, on one page: https://claude.ai/artifact/THXNGaHrimV1htzVcJYQXU (D-U-N-S first: up to 30 days).
 Store review page: https://claude.ai/artifact/BKKZPpsuGmngeJAS2cnRxQ.
 
@@ -71,12 +73,24 @@ feels slow.
 | Account first: signed out, only sign-up, log in and privacy open | `src/native/appGate.ts`, applied in `proxy.ts` | his Q5 |
 | Pages that sell, show prices or need a paid plan show a plain "Not available in the app" screen, no buy wording | `src/native/appGate.ts`, applied in `proxy.ts`; screen `app/(app)/web-only/page.tsx` | his Q2: store rules forbid selling or steering to a purchase in the app |
 
-## Core first: what the first app holds (his Q4)
+## Launch scope: what the site and the app hold (his Q4; his ask 2026-12-19)
 
-In: the quit tools, the 12 lies test (its own Home tile, "Beliefs"), the Time Log, Home, login and sign-up, You
-(settings). No front page: the app opens on sign-up or Home (Q5). The Black Box is not on his list, so it has no
-tile in the app. Everything else stays on the website for now. Inside the app, Home and the tab bar show only the
-core; another page still opens if a link leads there. List: `src/native/appCore.ts`.
+His words (2026-12-19): "I only really expect the quit tools and time feature to be there, for now ... the version that
+should go live (of the site too) should be smaller than the current version of the site", without throwing work away.
+In, for everyone, site and app: the front page (one door, Quit), the quit tools (the belief test is inside them), the
+Time Log, Home, You (Profile only), sign-up and log in, privacy, delete account. No front page in the app: it opens on
+sign-up or Home (Q5). Out: Plan, Training, The Field, the audit, Procrastination, Black Box, All tools, Life, Dating
+and its tools, Prices, Articles, Backstage, the lab, admin. They stay in the code with their tests; a visitor asking
+for one lands on Home (signed in) or the front page (signed out).
+- The list: `src/shared/siteScope.ts` (`LAUNCH_PAGES`, a list of what is in, so a new page starts hidden;
+  `LAUNCH_TOOLS` for Home's tiles). The proxy refuses the rest; links to it carry `FULL_ONLY` and hide by CSS.
+- Who sees everything: the account ids in the server setting `FULL_SITE_ACCOUNTS` (Vercel; his account only; never in
+  the repo). The app is the launch site for every account.
+- Tests see the whole site (`SITE_SCOPE=full` on the test servers); `tests/e2e/launch-scope.spec.ts` checks the launch
+  site a visitor sees (Home's two tiles, no link out of scope, hidden pages send you on); the live check after each
+  deploy checks Life, Dating and Prices send a stranger to the front page.
+- To bring a part back for everyone: add its address to `LAUNCH_PAGES` (and its tool id to `LAUNCH_TOOLS` for a Home
+  tile), and take `FULL_ONLY` off its links.
 
 ## Things that don't work the same on a phone (the choices he foresaw)
 
@@ -205,8 +219,8 @@ Android first: his phone is Android, and the build tools are on his PC.
      arrives); the permission list is the real one; the exact-alarm permission a plugin brought is removed from the
      build (Google allows it only for alarm and calendar apps; `androidManifest.test.ts`). Not verifiable from code:
      the content ratings' wording of Google's questions (only visible inside Play Console), whether outside links in
-     the app open in the phone's browser, and the AI features being unreachable in the app (true by Home and the tab bar;
-     another page still opens by a typed link). The privacy page's "the site counts it" line says more than the code does.
+     the app open in the phone's browser, and the AI features being unreachable in the app (true since 2026-12-19: the
+     app is the launch site and the server refuses every other page). The privacy page's "the site counts it" line says more than the code does.
    - **"18 or older": already true.** Sign-up has said "You must be 18 or older to make an account." under the button
      since the consent change (`AGE_LINE`, live). Claude's pick: keep the line, no extra tick (Google asks for the
      audience setting, not a tick); `signUpAgeLine.test.tsx` guards it.

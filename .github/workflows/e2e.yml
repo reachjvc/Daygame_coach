@@ -569,6 +569,8 @@ jobs:
           exit 1
         env:
           NEXT_DIST_DIR: .next-e2e
+          # The whole site, as playwright.config.ts's own server (src/shared/siteScope.ts).
+          SITE_SCOPE: full
 
       - name: Take the photos in the pinned image
         run: bash scripts/timelog-photos.sh --project=${{ matrix.lane }}

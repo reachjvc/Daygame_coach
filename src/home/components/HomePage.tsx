@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card"
 import { PublicShell } from "@/src/home/components/PublicShell"
 import { facetFor } from "@/src/shared/facets"
 import { ROUTES } from "@/src/shared/routes"
+import { FULL_ONLY, LAUNCH_ONLY } from "@/src/shared/siteScope"
 
 interface HomePageProps {
   isLoggedIn?: boolean
@@ -73,9 +74,13 @@ export function HomePage({ isLoggedIn = false }: HomePageProps) {
           <h1 className="mb-6 text-balance text-4xl font-bold tracking-tight text-foreground sm:text-6xl">
             Ten years from now, you might be able to say… <span className="text-primary">I DID IT.</span>
           </h1>
-          <p className="mx-auto mb-10 text-pretty text-lg leading-relaxed text-muted-foreground">
+          {/* The launch site holds only the quit tools and the Time Log (src/shared/siteScope.ts). */}
+          <p className="mx-auto mb-10 text-pretty text-lg leading-relaxed text-muted-foreground" data-testid="front-lead-full" {...FULL_ONLY}>
             Plan the life you want, build the habits that get you there, quit what holds you back, and get better at
             dating. One day at a time.
+          </p>
+          <p className="mx-auto mb-10 text-pretty text-lg leading-relaxed text-muted-foreground" data-testid="front-lead" {...LAUNCH_ONLY}>
+            Quit what holds you back, and see where your days go. One day at a time.
           </p>
           <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button asChild size="lg" className="min-h-11 px-6" data-testid="front-start">
@@ -93,13 +98,15 @@ export function HomePage({ isLoggedIn = false }: HomePageProps) {
           <h2 id="doors-title" className="mb-6 text-balance text-center text-2xl font-bold text-foreground sm:text-3xl">
             Where do you want to start?
           </h2>
-          <div className="grid gap-4 md:grid-cols-3">
+          {/* A centred row, so the launch site's one door (Quit) sits in the middle. */}
+          <div className="flex flex-col gap-4 md:flex-row md:justify-center">
             {DOORS.map((d) => (
               <Card
                 key={d.id}
-                className="flex flex-col gap-3 border-t-4 border-t-primary p-5 sm:p-6"
+                className="flex flex-col gap-3 border-t-4 border-t-primary p-5 sm:p-6 md:max-w-sm md:flex-1"
                 data-facet={facetFor(d.href)}
                 data-testid={`door-${d.id}`}
+                {...(d.id === "quit" ? {} : FULL_ONLY)}
               >
                 <div className="flex items-center gap-3">
                   <d.icon className="size-7 text-primary" aria-hidden />

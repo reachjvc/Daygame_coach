@@ -6,8 +6,8 @@ import { APP_UA_MARK } from "@/src/native/appMode"
  * THE PHONE APP AND THE WEBSITE ARE THE SAME PAGES, with the few differences
  * listed in src/native/appDifferences.ts (Plans/app.md). The unit test there
  * checks the list matches the code; these check, in a real browser, that the
- * switch works: inside the app the parts outside the core are hidden, and on
- * the website nothing changes.
+ * switch works: inside the app only the launch site shows (src/shared/siteScope.ts),
+ * whoever is signed in.
  *
  * The app is told apart by its browser name (capacitor.config.ts adds
  * APP_UA_MARK), so a test "is the app" by using that name.
@@ -17,7 +17,7 @@ const APP_UA = `Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHT
 test.describe("front page, signed out", { tag: ["@phone"] }, () => {
   test.use({ storageState: SIGNED_OUT })
 
-  test("on the website it shows all three doors", async ({ page }) => {
+  test("on the whole website it shows all three doors", async ({ page }) => {
     await page.goto("/")
     await expect(page.getByTestId("door-life")).toBeVisible()
     await expect(page.getByTestId("door-quit")).toBeVisible()
@@ -45,10 +45,11 @@ test.describe("front page, signed out", { tag: ["@phone"] }, () => {
 })
 
 test.describe("Home, signed in", { tag: ["@phone"] }, () => {
-  test("on the website the Dating tile shows and the app-only Quit tile does not", async ({ page }) => {
+  // The test server shows the whole site (SITE_SCOPE=full); the launch site a visitor sees: launch-scope.spec.ts.
+  test("on the whole website the Dating tile shows beside the Quit tile", async ({ page }) => {
     await page.goto(ROUTES.dashboard)
     await expect(page.getByTestId("home-tile-dating")).toBeVisible()
-    await expect(page.getByTestId("home-tile-quit-nicotine")).toBeHidden()
+    await expect(page.getByTestId("home-tile-quit-nicotine")).toBeVisible()
   })
 
   test.describe("in the app", () => {

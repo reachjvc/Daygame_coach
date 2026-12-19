@@ -5,6 +5,8 @@
 - Vercel, from main: https://10kdaysclub.com (also https://daygame-coach.vercel.app). Database and login: Supabase.
 - Vercel Pro ($20/month), because the site sells coaching: "As it looks now, i will buy vercel pro" (2026-11-28). He buys it himself.
 - What is live: `https://10kdaysclub.com/api/healthz` gives `buildId`. Compare with `git rev-parse origin/main`.
+- The site shows visitors only the launch site (quit tools + Time Log; `src/shared/siteScope.ts`). Accounts in the
+  Vercel setting `FULL_SITE_ACCOUNTS` (his) see everything. His PC's servers need the same setting to show him everything.
 - After each production deploy `.github/workflows/live-check.yml` opens the public pages, read-only.
 - Crashes: `npx tsx scripts/list-errors.ts --hours 24` (table `error_reports`, kept 30 days, no typed text or emails).
 - Notifications ring from one database clock, `notifications-clock`, every minute. Stop all: `select cron.unschedule('notifications-clock');`

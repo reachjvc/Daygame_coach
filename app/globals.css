@@ -452,3 +452,14 @@ html[data-app] [data-web-only] {
 html:not([data-app]) [data-app-only] {
   display: none !important;
 }
+
+/* THE LAUNCH SITE: smaller than what is built (src/shared/siteScope.ts). Links to
+   the whole site show only with `data-full` (a listed account, set before
+   anything draws), never in the app; launch-only words hide when they do. */
+html:not([data-full]) [data-full-only],
+html[data-app] [data-full-only] {
+  display: none !important;
+}
+html[data-full]:not([data-app]) [data-launch-only] {
+  display: none !important;
+}

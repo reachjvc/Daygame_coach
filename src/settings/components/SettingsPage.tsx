@@ -48,7 +48,7 @@ import { VOICE_LANGUAGES, DEFAULT_VOICE_LANGUAGE, getVoiceLanguageLabel } from "
 import { TrainingSettingsCard } from "./TrainingSettingsCard"
 import type { TrainingSettings } from "@/src/programs/trainingSettings"
 import { timeZoneLongName } from "@/src/shared/dateUtils"
-import { WEB_ONLY } from "@/src/native/appMode"
+import { FULL_ONLY } from "@/src/shared/siteScope"
 import { AppLockRow } from "./AppLockRow"
 import { DeleteAccountCard } from "@/src/account/components/DeleteAccountCard"
 
@@ -256,9 +256,9 @@ export function SettingsPage({
           </LogOutButton>
         </div>
         <Tabs defaultValue="profile" className="space-y-6">
-          {/* In the phone app only Profile is offered: Scenarios and Dating are not in
-              the first app, and Billing sells (Plans/app.md). Profile opens first. */}
-          <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:grid-cols-4" {...WEB_ONLY}>
+          {/* In the launch site and the app only Profile is offered: Scenarios and Dating
+              are not in it, and Billing sells (src/shared/siteScope.ts). Profile opens first. */}
+          <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:grid-cols-4" {...FULL_ONLY}>
             <TabsTrigger value="profile" className="gap-2" data-testid="settings-tab-profile">
               <User className="h-4 w-4" />
               <span className="hidden sm:inline">Profile</span>
@@ -325,9 +325,9 @@ export function SettingsPage({
             <AppLockRow />
 
             {/* Training is a Life tool: its card takes the Life colour even on You
-                (rule R2, docs/product/look.md). Not in the first app: weights and plates are
-                not core (Plans/app.md), so You there is the account, as the tab list above says. */}
-            <div data-facet={facetFor(ROUTES.training)} data-testid="training-card" {...WEB_ONLY}>
+                (rule R2, docs/product/look.md). Not in the launch site: weights and plates are
+                not core (src/shared/siteScope.ts), so You there is the account, as the tab list above says. */}
+            <div data-facet={facetFor(ROUTES.training)} data-testid="training-card" {...FULL_ONLY}>
               <TrainingSettingsCard initial={training} onSave={onUpdateTraining} />
             </div>
 
@@ -445,8 +445,8 @@ export function SettingsPage({
             {/* DATING, LAST (Plans/rebrand-10kdaysclub.md, Phase 6): the dating questions
                 and preferences opened this page; You is everyone's, so they come after
                 the account's own settings. */}
-            {/* Not in the phone app, which holds no dating yet (Plans/app.md, his Q4). */}
-            <section className="space-y-6" aria-labelledby="you-dating" data-testid="you-dating" {...WEB_ONLY}>
+            {/* Not in the launch site or the app, which hold no dating yet (src/shared/siteScope.ts). */}
+            <section className="space-y-6" aria-labelledby="you-dating" data-testid="you-dating" {...FULL_ONLY}>
               <h2 id="you-dating" className="text-lg font-semibold">Dating</h2>
               {datingAnswers}
               {/* Preferences Summary */}

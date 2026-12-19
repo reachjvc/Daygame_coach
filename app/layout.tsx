@@ -10,6 +10,7 @@ import { FacetScope } from "@/components/FacetScope"
 import { ErrorReporting } from "@/src/shared/components/ErrorReporting"
 import { StaleWorkerCleanup } from "@/src/shared/components/StaleWorkerCleanup"
 import { APP_FLAG_SCRIPT } from "@/src/native/appMode"
+import { FULL_FLAG_SCRIPT } from "@/src/shared/siteScope"
 import { AppQuitWidget } from "@/src/native/AppQuitWidget"
 import { AppUpdateGate } from "@/src/native/AppUpdateGate"
 import { AppDownloads } from "@/src/native/AppDownloads"
@@ -77,7 +78,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    // suppressHydrationWarning: the app-flag script below may add `data-app`
+    // suppressHydrationWarning: the app-flag script below may add `data-app`, and the scope script `data-full`,
     // to <html> before React hydrates (src/native/appMode.ts). Only <html>'s
     // own attributes are exempt; everything inside is still checked.
     <html lang="en" suppressHydrationWarning>
@@ -85,6 +86,9 @@ export default function RootLayout({
         {/* Inside the phone app, marks <html data-app> before anything draws,
             so the app-only and web-only parts never flash (src/native/appMode.ts). */}
         <script dangerouslySetInnerHTML={{ __html: APP_FLAG_SCRIPT }} />
+        {/* For an account that sees the whole site, marks <html data-full> before
+            anything draws, so the links to it never flash (src/shared/siteScope.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: FULL_FLAG_SCRIPT }} />
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
         <ErrorReporting />

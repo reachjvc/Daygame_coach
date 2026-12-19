@@ -124,6 +124,10 @@ describe("a server does not start without what it needs", () => {
     expect(checkRuntimeEnv({ ...complete, ENABLE_TEST_ROUTES: "true" }).refused).toEqual(["ENABLE_TEST_ROUTES"])
   })
 
+  it("refuses SITE_SCOPE=full, which shows every visitor the pages the launch site hides", () => {
+    expect(checkRuntimeEnv({ ...complete, SITE_SCOPE: "full" }).refused).toEqual(["SITE_SCOPE"])
+  })
+
   it("exits non-zero and names the missing variable when run as the container runs it", () => {
     // NODE_ENV as the container sets it; everything else is exactly the list.
     const env: NodeJS.ProcessEnv = { NODE_ENV: "production", PATH: process.env.PATH, ...complete }
