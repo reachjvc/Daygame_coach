@@ -525,8 +525,24 @@ quit, what made him quit, how, what pulled him back, all feeding the if-then pla
 looks, 7 screens each with variants in working phones (switch the addiction at the top), the chip lists with Delete, 5
 changes that wait for his OK, 2 questions. db `choice/s1-*`, `notes/s1-*`, `thumbs/s1-*`, `hl/`. Source (private):
 `~/.cache/daygame-research/quit-story/r1/` (`./mk.sh` builds the draft, `python3 build.py` the page; the prototype build
-writes `out/story1.html` only, never `out/index.html`). Nothing live yet. Next: read his marks and put his picks live the
-same session.
+writes `out/story1.html` only, never `out/index.html`). His marks (19 Dec): one try at a time with an "add a try" button,
+the valley picture, the name "Your story", changes 1, 3, 4, 5 OK; the rest went into round 2.
+
+**0r. Your story, round 2 (19 Dec).** Page https://claude.ai/artifact/5WPqG5CjaAYLkuNLhQmJAv: ages (started, habit, now),
+an overview of tries with "Add a try", per try: when (4 ways), how long (his stops, 3 ways), "What made you able to stop
+for 1 week back then?" (own words first, a few to tap), what pulled you back (fill-in sentence first), then what you can
+learn, each line tagged with its try. A walk phone saves his own story per addiction (db `story/<who>`), every screen
+phone opens with it. db `choice/s2-*`, `notes/s2-*`, `thumbs/s2-*`, `hl/`, `story/`. Source (private):
+`~/.cache/daygame-research/quit-story/r2/` (`./mk.sh` builds `out/story2.html`; `build.py` is made from `build_head.py`,
+`build_mid.py`, `build_css.py`, `build_tail.py`; tests `flowtest.cjs`, `pagetest2.cjs`). Nothing live yet: the OK'd
+name and lines describe the new part, so they ship with it. Next: read his marks (and his own stories in `story/`).
+
+**0s. What will help you → Give your decision weight, round 1 (19 Dec).** His ask: the page should follow his book, a
+committed decision and what makes it stronger. Draft: 3 screens (5 weight cards: tell someone, money, real help, make it
+hard to get, something new; then "If you slip"; then the decision with its weight), every addiction, no quit-pill numbers.
+Page https://claude.ai/artifact/Lnqdo84orULeWA8btfDdy6 (db `choice/w1-*`, `notes/w1-*`, `hl/`). Source (private):
+`~/.cache/daygame-research/quit-weight/r1/` (`python3 build.py`, `node test.cjs`; research per card in `research.json`).
+Nothing live yet. Next: his marks.
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
