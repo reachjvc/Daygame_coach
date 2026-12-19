@@ -175,9 +175,34 @@ Android first: his phone is Android, and the build tools are on his PC.
    `pm verify-app-links` on a phone.
 9. **Play Store** (Claude prepares; he does H2, H6). Drafts in `mobile/store/` (listing, data safety, content rating,
    icon, feature graphic, 6 screenshots from a phone-size browser, not the emulator), guarded by `storeListing.test.ts`;
-   review page in the status line. Before submitting: answers for delete and notifications must match what is live,
-   a separate reviewer test account, an "18 or older" line at sign-up (the data note claims one), retake screenshots
-   on the emulator. The signing key is backed up in two places: losing it means the app can never be updated.
+   review page in the status line. The signing key is backed up in two places: losing it means the app can never be
+   updated. Before submitting (checked 2026-12-19, store session):
+   - **Answers match what is live: done.** Every claim was checked against the code and the live site (delete page and
+     button live; privacy page no longer a draft). Fixed: App interactions and Device IDs now say No (the step counter
+     stores nothing; notifications when closed are not built; a test flips the Device IDs row the day `appPush.ts`
+     arrives); the permission list is the real one; the exact-alarm permission a plugin brought is removed from the
+     build (Google allows it only for alarm and calendar apps; `androidManifest.test.ts`). Not verifiable from code:
+     the content ratings' wording of Google's questions (only visible inside Play Console), whether outside links in
+     the app open in the phone's browser, and the AI features being unreachable in the app (true by Home and the tab bar;
+     another page still opens by a typed link). The privacy page's "the site counts it" line says more than the code does.
+   - **"18 or older": already true.** Sign-up has said "You must be 18 or older to make an account." under the button
+     since the consent change (`AGE_LINE`, live). Claude's pick: keep the line, no extra tick (Google asks for the
+     audience setting, not a tick); `signUpAgeLine.test.tsx` guards it.
+   - **Reviewer test account: plan, not made.** Google's reviewers need a login that works (Play Console, App access).
+     One account, `play-review@` plus an address he controls (any inbox he can open once, for the confirm link), full
+     name "Play Reviewer", a long password Claude generates and keeps in the private tech notes; he pastes it into App
+     access. It is made on the live site, so only with his yes: he signs up in the app or on the site and ticks the
+     save box; with his yes Claude then signs in on a headless browser and fills it through the normal screens (no
+     direct database writes): quit nicotine, cigarettes, a rough spend, a quit date 5 days back, beliefs rated, one
+     Time Log project with 3 entries, no real words. Kept out of real stats: the fixed `play-review@` prefix (every
+     user count or email list must leave it out; nothing else exists to exclude it), never a paying account, never in
+     emails. Risk: a reviewer may tap Delete my account; the App access note says "please do not delete this account",
+     and Claude logs in with it before each submission and each update. Apple (step 10) can reuse it.
+   - **Screenshots: waiting.** The 6 drafts already show today's quit flow (map, Craving now?). Retaking on the
+     emulator waits until he marks "Tools for quitting" done (`Plans/quit-finish.md`: round 7 marks unread, the Why and
+     belief screens still change). Then: local test-database server, debug app on the emulator, demo data, same 6 shots.
+   - **His part:** H2 (account), H6 (approve text and shots), his yes for the reviewer account, then paste the
+     answers from `mobile/store/` into Play Console.
 10. **iPhone** (after Android is live). Built 2026-12-18 up to the simulator: `mobile/ios` (Swift Package Manager),
     widget and Live Activity, on GitHub's Mac machines. Needs his Apple account (H7): App Group
     `group.com.tenkdaysclub.app`, app ids `com.tenkdaysclub.app` and `com.tenkdaysclub.app.QuitWidget`, two signing
