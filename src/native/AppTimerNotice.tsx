@@ -35,6 +35,10 @@ const EVERY_MS = 15_000
  * the account's timer through `stopFromNotice`, once. The tap's time is kept
  * until the stop has gone through, so no signal does not lose it.
  *
+ * The iPhone does the same through its own Live Activity (TimerNoticePlugin.swift), with the same
+ * three calls; its Stop is a link that opens the app, and it replaces an activity the phone is about
+ * to end after 8 hours (whenever the app is open).
+ *
  * Known limit: a timer stopped on another device while the app is closed
  * keeps counting on this lock screen until the app is next opened.
  */
@@ -44,7 +48,7 @@ export function AppTimerNotice() {
   const refreshPage = useRef(router.refresh)
   refreshPage.current = router.refresh
   useEffect(() => {
-    // The website, an older app and the iPhone (not built there yet): no part, nothing to do.
+    // The website and an older app (one without this part): no part, nothing to do.
     const notice = nativePart<TimerNoticePlugin>("TimerNotice")
     if (!notice) return
 
