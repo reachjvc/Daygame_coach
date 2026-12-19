@@ -592,7 +592,18 @@ committed decision and what makes it stronger. Draft: 3 screens (5 weight cards:
 hard to get, something new; then "If you slip"; then the decision with its weight), every addiction, no quit-pill numbers.
 Page https://claude.ai/artifact/Lnqdo84orULeWA8btfDdy6 (db `choice/w1-*`, `notes/w1-*`, `hl/`). Source (private):
 `~/.cache/daygame-research/quit-weight/r1/` (`python3 build.py`, `node test.cjs`; research per card in `research.json`).
-Nothing live yet. Next: his marks.
+His marks (19 Dec): build it in place of What will help you, with his notes in; title kept (👍), opening line B (his book:
+"We have to make a decision to change ..."), weight bar dropped, craving line kept, card 4 kept; "inspirational, rather than
+derogatory"; never name their past tries, nor tell them to add "one thing you've never done" (using the tool already is);
+tell card: a line on hiding it from a partner, friends or family ("that pain turns into resolve"); money: a charity hold (money
+goes to a charity if they use, back if not); no "soon" anywhere ("there will be no users until it is ready"); card 4 in his
+words "clear out any stash, make it harder to access if possible" plus the habit loop; slip: stronger words, more actions, his
+line "having a plan for a slip up, is just smart strategy"; unsure the decision belongs here; every addiction, differences
+easy to see. Round 2: https://claude.ai/artifact/Xr3UdG4LAvpo8AKDpW8wu1 (db `choice/w2-*`, `notes/w2-*`, `hl/`): all 15 user types, cards open as sheets (fits 360x640),
+the loop picture (Trigger, Urge, Action, Payoff), 7 slip buttons + 1-2 per addiction, a per-addiction section; placement, slip plan and
+charity timing asked only on the hub page (https://claude.ai/artifact/6aSpR7Qdm7B1SkLetT2kqV). Source (private): `quit-weight/r2/` (`python3
+build2.py`, `node test2.cjs`; `research2.json`: loop, slip actions, charity stakes). Charity hold: charge only on failure
+(stickK's way) so we never hold money; legal check and payment service need his OK first. Nothing live. Next: his marks.
 
 **0u. Things to do instead, round 2 (19 Dec).** Round 1 (research list, https://claude.ai/artifact/SrPfJwyF7UpfPD9PGike93;
 private `~/.cache/daygame-research/quit-insteads/`) got his OK: "it looks good to me", then "bunch them up a little bit, make sure
