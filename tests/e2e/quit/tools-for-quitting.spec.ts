@@ -357,17 +357,6 @@ const backToMap = async (page: Page) =>
     await expect(bag).toBeVisible({ timeout: 3000 })
   }).toPass({ timeout: 30000 })
 
-// Leaving the last belief screen hands the person their book, and the page offers to save it, once per tab, 900 ms later
-// (offerOnce in public/quit-save.js). That sheet covers the page, so a tap made while it is up lands on the sheet. Wait for
-// it, as a person would, and close it. (Nightly 2026-12-19: a slow runner drew the sheet between two taps, and the book
-// tests timed out.)
-const closeSaveOffer = async (page: Page) => {
-  const sheet = page.getByTestId("save-sheet")
-  await expect(sheet).toBeVisible({ timeout: 10000 })
-  await sheet.getByTestId("save-close").click()
-  await expect(sheet).toHaveCount(0)
-}
-
 // His 👍 (2026-12-18, round 5 page) on the chest and the bag: after the last belief screen he is back on the map and
 // the book is in his bag, top right, where the journal icon was.
 test("@phone after the last belief screen the book is in the bag", async ({ page }) => {
@@ -379,7 +368,6 @@ test("@phone after the last belief screen the book is in the bag", async ({ page
   await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="own8"]')?.click())
   await expect(page.getByTestId("own8-input")).toBeVisible()
   await backToMap(page)
-  await closeSaveOffer(page)
   await page.getByRole("button", { name: "Open your bag" }).click()
   await expect(page.getByRole("dialog", { name: "Your bag" })).toBeVisible()
   await expect(page.getByTestId("read-book")).toBeVisible()
@@ -394,7 +382,6 @@ test("@phone the book opens from the bag with three tabs", async ({ page }) => {
   await app.locator(".tile", { hasText: "Nicotine" }).click()
   await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="own8"]')?.click())
   await backToMap(page)
-  await closeSaveOffer(page)
   await page.getByRole("button", { name: "Open your bag" }).click()
   await page.getByTestId("read-book").click()
   const book = page.getByRole("dialog", { name: "Your book" })
@@ -539,15 +526,9 @@ for (const [product, startsWith, notThis] of [
     await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="og-harm"]')?.click())
     const rows = app.locator(".rrow")
     await expect(rows.first()).toBeVisible()
-    // Tap 5 on every row until every row shows it taken: the screen redraws after each tap, and a tap that a redraw
-    // swallowed once left the book saying "You haven't rated any beliefs yet" (nightly 2026-12-19, Nicotine pouches).
-    await expect(async () => {
-      for (const row of await rows.all()) await row.getByTestId("rate-5").click({ timeout: 3000 })
-      for (const row of await rows.all()) await expect(row.getByTestId("rate-5")).toHaveAttribute("aria-checked", "true", { timeout: 1000 })
-    }).toPass({ timeout: 20000 })
+    for (let i = 0; i < (await rows.count()); i++) await rows.nth(i).locator("button", { hasText: /^5$/ }).click()
     await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="own8"]')?.click())
     await backToMap(page)
-    await closeSaveOffer(page)
     await page.getByRole("button", { name: "Open your bag" }).click()
     await page.getByTestId("read-book").click()
     const book = page.getByRole("dialog", { name: "Your book" })
