@@ -20,6 +20,43 @@ import { APP_UA_MARK } from "./appMode"
  */
 export const APP_SIGN_UP = "/auth/sign-up"
 
+/**
+ * THE APP SELLS NOTHING (his Q2; Apple 3.1 and Google Payments policy).
+ *
+ * A member who paid on the website could still open a paid page inside the app
+ * by its address, and a link could lead to a page with prices. So in the app,
+ * a page that sells, shows prices or needs a paid plan is not shown: the
+ * signed-in user lands on a plain screen instead (`APP_WEB_ONLY`). That screen
+ * must never say where or how to buy: both stores forbid steering from inside
+ * the app.
+ *
+ * The list is written out here because proxy.ts runs on the edge and must not
+ * pull in the tab bar's icons. tests/unit/native/appPaidPages.test.ts derives
+ * the true list from the code (every tool that is not free, every page that
+ * checks a paid plan or draws prices) and fails when this list misses one.
+ */
+export const APP_WEB_ONLY = "/web-only"
+
+/** Pages that sell, show prices or need a paid plan, and everything below them. */
+export const APP_PAID_PAGES: readonly string[] = [
+  ROUTES.pricing,
+  ROUTES.life,
+  ROUTES.dating,
+  // The AI chat tools: Scenarios (practice chats), Ask Coach, Inner Game.
+  ROUTES.scenarios,
+  ROUTES.coach,
+  ROUTES.innerGame,
+]
+
+/** Free pages that sit below a paid page's address: "Your dating answers" asks for no plan. */
+export const APP_FREE_UNDER_PAID: readonly string[] = [ROUTES.scenarioPreferences]
+
+/** True when the app must not show `pathname`: it sells, shows prices, or needs a paid plan. */
+export function isPaidPage(pathname: string): boolean {
+  if (APP_FREE_UNDER_PAID.some((free) => isUnder(pathname, free))) return false
+  return APP_PAID_PAGES.some((paid) => isUnder(pathname, paid))
+}
+
 /** True when the request comes from the phone app (its browser name carries the mark). */
 export function appGateApplies(userAgent: string | null): boolean {
   return (userAgent ?? "").includes(APP_UA_MARK)
@@ -37,6 +74,8 @@ export function appOpenToAll(pathname: string): boolean {
 /** Where the app should go instead of `pathname`, or null to show it. Only for requests from the app. */
 export function appGate(pathname: string, signedIn: boolean): string | null {
   if (pathname === "/") return signedIn ? ROUTES.dashboard : APP_SIGN_UP
+  // Signed out, the rule below sends the public selling pages to sign-up; signed in, to the plain screen.
+  if (signedIn && isPaidPage(pathname)) return APP_WEB_ONLY
   if (signedIn || !isPublicPage(pathname) || appOpenToAll(pathname)) return null
   return APP_SIGN_UP
 }

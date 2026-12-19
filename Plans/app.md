@@ -68,6 +68,7 @@ feels slow.
 | Small buzz on the quit tool's key moments: craving ridden out (strong), slip saved (light), milestone day 1, 7, 14, 30, 60, 90, 180, 365 (strong, once each) | `public/app-buzz.js` (only looks at the quit page's `qf4` answers; rebuilds of `public/quit-tool.html` must keep its script tag, `tests/unit/quit/appBuzz.test.ts` fails if lost), same `BuzzPlugin.java`; iPhone: not yet | a page can't read the phone's touch feedback |
 | Site parts shown in only one of the two | `src/native/appDifferences.ts` (its own list, test-checked) | store rules (no selling) and the core-first app |
 | Account first: signed out, only sign-up, log in and privacy open | `src/native/appGate.ts`, applied in `proxy.ts` | his Q5 |
+| Pages that sell, show prices or need a paid plan show a plain "lives on the website" screen, no buy wording | `src/native/appGate.ts`, applied in `proxy.ts`; screen `app/(app)/web-only/page.tsx` | his Q2: store rules forbid selling or steering to a purchase in the app |
 
 ## Core first: what the first app holds (his Q4)
 
@@ -81,7 +82,10 @@ core; another page still opens if a link leads there. List: `src/native/appCore.
 Found by reading the code on 2026-12-11; each has its fix in the steps.
 - **Selling.** The front page's Life and Dating doors lead to a page with buy buttons. Apple and Google ban buy buttons
   for digital things in an app unless their own payment (and their cut) is used. Fix: inside the app, buy buttons are
-  hidden (Q2). The quit tools' coaching offer is not live yet; Apple allows outside payment for live 1:1 sessions
+  hidden (Q2). Also, a member who paid on the website cannot open a paid or price page inside the app: Prices, Life,
+  Dating, Scenarios, Ask Coach and Inner Game show a plain "This part lives on the website for now" screen with a way
+  back Home and no word about buying (`src/native/appGate.ts`, `app/(app)/web-only`; a test finds any new paid page in
+  the code). The quit tools' coaching offer is not live yet; Apple allows outside payment for live 1:1 sessions
   (rule 3.1.3(d)), not for coaching by messages.
 - **Quit answers.** Since 2026-12-17 the live quit page saves every answer to the database (`quit_answers`), so a
   user who moves from site to app keeps them (B1 in `Plans/quit-finish.md`).

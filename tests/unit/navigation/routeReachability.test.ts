@@ -151,6 +151,7 @@ function buildGraph() {
  */
 const PUT_ASIDE = new Set<string>([
   ROUTES.articles, // Plans/rebrand-10kdaysclub.md, Phase 6 (2026-11-19): an empty "coming soon" page
+  "/web-only", // the phone app's gate (proxy.ts, src/native/appGate.ts) sends paid and price pages here; no link leads to it on purpose
 ])
 
 describe("every page has a way in", () => {
