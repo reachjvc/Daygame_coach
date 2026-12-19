@@ -17,3 +17,8 @@ Linked from `docs/tech.md`. The app is "one of the next big priorities" (his CLA
   renames them, change that file too. The quit buzz (`public/app-buzz.js`) reads `crav`, `at` ("slip" then "slipdone") and `start` in the same answers: if the quit page renames them or its slip screens, change that file and `tests/unit/quit/appBuzz.test.ts`. Both scripts' tags are added by the private build (`quit-tool-live/build_public.py`, see `Plans/quit-finish.md`). The app lock's setting lives on the phone only, never in the account.
 - Many ships at once jam GitHub (about 20 jobs run at a time, and each landing restarts every other ship). For a
   multi-session push, collect the branches and ship them as one combined change (2026-12-18).
+- Time Log with no internet, run on the emulator 2026-12-19 (Claude): `tests/app-emulator/offline-time-log.spec.ts`, run by hand with
+  `OFFLINE_PROOF=1` (its top comment says how to build for it). Traps found: `adb reverse` survives airplane mode, so a test
+  must also remove the two ports and switch the open page's network off; the debug app's no-internet page opens the LIVE
+  site's Time Log unless its built copy is changed to the local site; a page killed within a few seconds of a change can lose
+  it (the browser writes to disk late); a phone's WebView keeps the previous account's Time Log copy unless `pm clear`.
