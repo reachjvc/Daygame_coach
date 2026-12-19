@@ -2,7 +2,7 @@
 
 **Status (2026-12-18, evening):** his word that day: "Take all your recommendations, as i am not reading it on an
 ongoing basis." Built that day (one combined ship, branch `app-train`): the iPhone app (simulator, built on GitHub's
-Mac machines), the home-screen day widget (Android and iPhone), the app lock (Android), the Stop button in the
+Mac machines), the home-screen day widget (Android and iPhone), the app lock (Android and iPhone), the Stop button in the
 lock-screen timer (Android) and the iPhone lock-screen timer, email links that open the app, download buttons that
 save to the phone, "Please update", a small buzz, the Time Log with no internet, three GitHub checks (Android build,
 iPhone build, the real app on an emulator), Time Log fix batches 1-4, safety fixes (no cloud backup of app data, the
@@ -59,9 +59,9 @@ feels slow.
 |---|---|---|
 | No-internet screen, retries every 4 s | `mobile/www/offline.html` | the site can't load without internet |
 | Screen edges: page between the clock and the gesture bar, light icons | `MainActivity.java` | a page can't paint the phone's bars |
-| Running timer on the lock screen (live clock, silent; name hidden on a locked phone), Stop button (opens the app, stamped with the tap time, dropped after 5 min) | `TimerNoticePlugin.java`, fed by `src/native/AppTimerNotice.tsx` and `stopFromNotice.ts`; iPhone: Live Activity in `mobile/ios/App/QuitWidget/` | a page can't post a notification that counts by itself |
+| Running timer on the lock screen (live clock, silent; name hidden on a locked phone), Stop button (opens the app, stamped with the tap time, dropped after 5 min) | `TimerNoticePlugin.java`, fed by `src/native/AppTimerNotice.tsx` and `stopFromNotice.ts`; iPhone: Live Activity in `mobile/ios/App/QuitWidget/`, `TimerNoticePlugin.swift`, rules in `QuitShared/TimerRules.swift` (Stop is a link that opens the app; the app renews the activity before the phone's 8-hour end) | a page can't post a notification that counts by itself |
 | Home-screen widget "DAY n" (no addiction name; tap opens /quit; counts offline) | `QuitWidgetPlugin.java`, `QuitWidgetProvider.java`; iPhone: WidgetKit in `mobile/ios/App/QuitWidget/`; fed by `public/app-widget.js` (reads `start` in the quit page's `qf4` answers; rebuilds of `public/quit-tool.html` must keep its script tag) | a page can't draw on the home screen |
-| App lock, off by default (phone's own unlock; on open and after 60 s away; native cover; recent-apps picture hidden; setting on the phone only) | `AppLockPlugin.java`, switch `src/settings/components/AppLockRow.tsx` | a page can't ask for the phone's unlock or hide itself before it loads |
+| App lock, off by default (phone's own unlock; on open and after 60 s away; native cover; recent-apps picture hidden; setting on the phone only) | `AppLockPlugin.java`; iPhone: `AppLockPlugin.swift` (Face ID, passcode as fallback); switch `src/settings/components/AppLockRow.tsx` | a page can't ask for the phone's unlock or hide itself before it loads |
 | Email links open the app (`https://10kdaysclub.com/auth/confirm` only) | `public/.well-known/assetlinks.json`, `AppLink.java`, manifest | Android hands a link to an app only if the site vouches for it |
 | Download buttons save to Downloads | `FileSavePlugin.java`, `src/native/AppDownloads.tsx` | the app's web view has no downloads |
 | "Please update" wall, small buzz on Time Log start/stop | `src/native/AppUpdateGate.tsx`, `BuzzPlugin.java`, `src/native/buzz.ts` | a page can't read the app's build or the phone's touch feedback |
@@ -145,11 +145,19 @@ Android first: his phone is Android, and the build tools are on his PC.
    test on his phone. The privacy page and data-safety answers gain the push lines then.
 7. **Timer on the lock screen** (Claude). Android built 2026-12-11, Stop button 2026-12-18 (on a locked phone Android
    asks for the unlock first). iPhone: Live Activity built 2026-12-18 (lock screen shows only "Timer running" and the
-   clock). Still open: iPhone Stop button; a Live Activity ends after 8 hours; a timer stopped on another device while
-   the app is closed keeps counting until the app is opened (needs step 6).
+   clock); Stop button and the 8-hour fix built 2026-12-19 (Claude's picks): Stop is a link that opens the app (works
+   from iOS 16.2, needs no Apple account or extra permission, same as Android: opens the app, tap time stamped,
+   dropped after 5 min, a secret in the link so no other app or web page can stop the timer; an App Intent button
+   would stop it without opening the app but needs iOS 17 and extra wiring, later if wanted). The phone ends a
+   Live Activity after 8 hours: whenever the app is open it replaces one older than 7 hours (same timer, same start
+   time), and one nobody renewed shows "Open the app" instead of a clock for its last 10 minutes. The timer
+   itself never stops. Not yet seen on a real iPhone (the simulator has no Live Activities on the lock screen).
+   Still open: a timer stopped on another device while the app is closed keeps counting until the app is
+   opened (needs step 6).
 8. **Native extras** (Claude; also Apple's rule 4.2 against "just a website"). Built 2026-12-18: app lock (Android;
-   fingerprint itself still to try on his phone), home-screen widget (Android and iPhone), email links open the app,
-   buzz on Time Log start and stop. Open: iPhone app lock; buzz on craving, slip and milestones (the quit page is built
+   fingerprint itself still to try on his phone; iPhone too, same switch and same name, checked on GitHub's simulator
+   with Face ID, not on a real iPhone), home-screen widget (Android and iPhone), email links open the app,
+   buzz on Time Log start and stop. Open: buzz on craving, slip and milestones (the quit page is built
    by a private script); add Google Play's signing key to `assetlinks.json` once the Play account exists, then check
    `pm verify-app-links` on a phone.
 9. **Play Store** (Claude prepares; he does H2, H6). Drafts in `mobile/store/` (listing, data safety, content rating,
@@ -160,7 +168,9 @@ Android first: his phone is Android, and the build tools are on his PC.
 10. **iPhone** (after Android is live). Built 2026-12-18 up to the simulator: `mobile/ios` (Swift Package Manager),
     widget and Live Activity, on GitHub's Mac machines. Needs his Apple account (H7): App Group
     `group.com.tenkdaysclub.app`, app ids `com.tenkdaysclub.app` and `com.tenkdaysclub.app.QuitWidget`, two signing
-    profiles. Tested via Apple's TestFlight (Q3).
+    profiles. Tested via Apple's TestFlight (Q3). 2026-12-19: app lock and the lock-screen timer's Stop button and
+    8-hour renewal are in the iPhone app too (steps 7 and 8). Left for the Apple account: signing, TestFlight, and
+    seeing the Live Activity, Face ID and the widget on a real iPhone (the simulator cannot show the lock screen).
 
 Rough effort (Claude's guess): steps 2-4 two or three sessions; step 5 is the quit plan's and Time Log plan's own work;
 steps 6-8 a few sessions; Play Store about 3 weeks mostly waiting (H5); iPhone a few sessions plus Apple's review rounds.

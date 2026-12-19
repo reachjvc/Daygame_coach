@@ -12,6 +12,8 @@
 		7E1000000000000000000016 /* TimerNoticePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E1000000000000000000003 /* TimerNoticePlugin.swift */; };
 		7E1000000000000000000017 /* QuitDays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E1000000000000000000005 /* QuitDays.swift */; };
 		7E1000000000000000000018 /* QuitViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E1000000000000000000006 /* QuitViews.swift */; };
+		7E1000000000000000000043 /* TimerRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E1000000000000000000042 /* TimerRules.swift */; };
+		7E1000000000000000000044 /* TimerRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E1000000000000000000042 /* TimerRules.swift */; };
 		7E1000000000000000000019 /* TimerActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E1000000000000000000007 /* TimerActivityAttributes.swift */; };
 		7E100000000000000000001A /* QuitDays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E1000000000000000000005 /* QuitDays.swift */; };
 		7E100000000000000000001B /* QuitViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E1000000000000000000006 /* QuitViews.swift */; };
@@ -64,6 +66,7 @@
 		7E1000000000000000000004 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		7E1000000000000000000005 /* QuitDays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuitDays.swift; sourceTree = "<group>"; };
 		7E1000000000000000000006 /* QuitViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuitViews.swift; sourceTree = "<group>"; };
+		7E1000000000000000000042 /* TimerRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerRules.swift; sourceTree = "<group>"; };
 		7E1000000000000000000007 /* TimerActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerActivityAttributes.swift; sourceTree = "<group>"; };
 		7E1000000000000000000008 /* QuitWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuitWidgetBundle.swift; sourceTree = "<group>"; };
 		7E1000000000000000000009 /* QuitDayWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuitDayWidget.swift; sourceTree = "<group>"; };
@@ -150,6 +153,7 @@
 			children = (
 				7E1000000000000000000005 /* QuitDays.swift */,
 				7E1000000000000000000006 /* QuitViews.swift */,
+				7E1000000000000000000042 /* TimerRules.swift */,
 			);
 			name = QuitShared;
 			path = QuitShared/Sources/QuitShared;
@@ -290,6 +294,7 @@
 				7E1000000000000000000017 /* QuitDays.swift in Sources */,
 				7E1000000000000000000018 /* QuitViews.swift in Sources */,
 				7E1000000000000000000019 /* TimerActivityAttributes.swift in Sources */,
+				7E1000000000000000000043 /* TimerRules.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -303,6 +308,7 @@
 				7E100000000000000000001C /* TimerActivityAttributes.swift in Sources */,
 				7E100000000000000000001A /* QuitDays.swift in Sources */,
 				7E100000000000000000001B /* QuitViews.swift in Sources */,
+				7E1000000000000000000044 /* TimerRules.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
