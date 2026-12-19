@@ -411,3 +411,108 @@ test("@phone the save sheet closes with its X, a tap beside it, or Escape", asyn
   await page.keyboard.press("Escape")
   await expect(sheet).toHaveCount(0)
 })
+
+// His round 6 taps (2026-12-19) on the Why screen: "make sure it fits on one screen, without having to scroll". All 14 kinds
+// of user: five ways of taking nicotine, three of weed, and each other addiction.
+const WHY_USERS: [add: string, product?: string][] = [
+  ["Nicotine", "Cigarettes"], ["Nicotine", "Roll-ups"], ["Nicotine", "Vape"], ["Nicotine", "Nicotine pouches"], ["Nicotine", "Cigars or pipe"],
+  ["Alcohol"], ["Weed", "Joints"], ["Weed", "Vape pen"], ["Weed", "Edibles"],
+  ["Porn"], ["Gambling"], ["Gaming"], ["Phone & social media"], ["Something else"],
+]
+
+async function openWhy(page: Page, add: string, product?: string) {
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await page.goto("/quit")
+  const app = page.locator("#app")
+  await app.locator(".tile", { hasText: add }).first().click()
+  if (product) await app.locator(".tile", { hasText: product }).first().click()
+  await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="why"]')?.click())
+  await expect(app.getByRole("heading", { name: /^Why do you want to quit/ })).toBeVisible()
+  return app
+}
+const whyTiles = (app: ReturnType<Page["locator"]>) => app.locator(".why-tiles .wt")
+
+for (const [add, product] of WHY_USERS) {
+  test(`@phone the Why screen fits one phone screen for ${product ?? add}`, async ({ page }) => {
+    const app = await openWhy(page, add, product)
+    const next = app.getByRole("button", { name: "Next", exact: true })
+    await expect(next).toBeVisible()
+    const m = await page.evaluate(() => {
+      const nx = [...document.querySelectorAll<HTMLElement>("#app button")].filter((b) => b.textContent?.trim() === "Next").pop()!
+      const tiles = [...document.querySelectorAll<HTMLElement>(".why-tiles .wt")]
+      return {
+        scrolls: document.scrollingElement!.scrollHeight - window.innerHeight,
+        nextBottom: nx.getBoundingClientRect().bottom - window.innerHeight,
+        shortestTile: Math.min(...tiles.map((t) => t.getBoundingClientRect().height)),
+        smallestText: Math.min(...tiles.map((t) => parseFloat(getComputedStyle(t).fontSize))),
+      }
+    })
+    expect(m.scrolls).toBeLessThanOrEqual(1)
+    expect(m.nextBottom).toBeLessThanOrEqual(0)
+    expect(m.shortestTile).toBeGreaterThanOrEqual(44)
+    expect(m.smallestText).toBeGreaterThanOrEqual(14)
+  })
+}
+
+// His taps: "lets not have this at all" (Boost my energy), "lets not have this" (Stop planning my day around it), and
+// the line "Pick all that fit. Every reason feeds your fire." goes.
+for (const [add, product] of WHY_USERS) {
+  test(`@phone ${product ?? add} is offered no dropped reason and no old line under the Why title`, async ({ page }) => {
+    const app = await openWhy(page, add, product)
+    const tiles = await whyTiles(app).allTextContents()
+    expect(tiles.length).toBeGreaterThan(4)
+    expect(tiles.join("|")).not.toMatch(/Boost my energy|Stop planning my day/)
+    await expect(app.getByText("Pick all that fit")).toHaveCount(0)
+  })
+}
+
+// His taps: the reasons added or dropped per kind of user. Each row: who, what they must see, what they must not.
+const WHY_TILES: [add: string, product: string | undefined, sees: string[], not: string[]][] = [
+  ["Alcohol", undefined, ["For my partner or kids", "Less anxiety (hangxiety)"], []],
+  ["Weed", "Joints", ["Be there for my partner or kids", "Less anxiety and paranoia"], []],
+  ["Gaming", undefined, ["For my partner or family", "Get my time back"], ["Get in shape"]],
+  ["Phone & social media", undefined, ["Stop wasting my time"], []],
+  ["Something else", undefined, ["For my family or friends", "Stop wasting my time", "Stop hiding it"], []],
+  ["Nicotine", "Cigarettes", ["Breathe and run again", "To look and smell better"], ["Stop vaping in secret", "Less anxiety"]],
+  ["Nicotine", "Roll-ups", ["Breathe and run again"], ["Stop vaping in secret"]],
+  ["Nicotine", "Cigars or pipe", ["To look and smell better"], ["Breathe and run again", "Stop vaping in secret"]],
+  ["Nicotine", "Vape", ["Calm my head and my heart", "Stop vaping in secret"], ["To look and smell better", "Breathe and run again"]],
+  ["Nicotine", "Nicotine pouches", ["Less anxiety"], ["Stop vaping in secret", "Calm my head and my heart", "To look and smell better"]],
+]
+for (const [add, product, sees, not] of WHY_TILES) {
+  test(`@phone the Why tiles for ${product ?? add} follow his round 6 taps`, async ({ page }) => {
+    const app = await openWhy(page, add, product)
+    const tiles = await whyTiles(app).allTextContents()
+    for (const t of sees) expect(tiles.map((x) => x.trim())).toContain(t)
+    for (const t of not) expect(tiles.map((x) => x.trim())).not.toContain(t)
+  })
+}
+
+// His tap (2026-12-19) on "It is not that bad": cigarette, roll-up and cigar/pipe users read his four paragraphs; vape and
+// pouch users keep the answer they had.
+for (const [product, startsWith, notThis] of [
+  ["Cigarettes", "You said it is not that bad", "lighter version"],
+  ["Roll-ups", "You said it is not that bad", "lighter version"],
+  ["Cigars or pipe", "You said it is not that bad", "lighter version"],
+  ["Vape", "You said you use a lighter version", "You said it is not that bad"],
+  ["Nicotine pouches", "You said you use a lighter version", "You said it is not that bad"],
+] as const) {
+  test(`@phone the "not that bad" answer for ${product}`, async ({ page }) => {
+    await page.route("**/api/quit/answers", (r) => r.abort())
+    await page.goto("/quit")
+    const app = page.locator("#app")
+    await app.locator(".tile", { hasText: "Nicotine" }).click()
+    await app.locator(".tile", { hasText: product }).first().click()
+    await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="og-harm"]')?.click())
+    const rows = app.locator(".rrow")
+    await expect(rows.first()).toBeVisible()
+    for (let i = 0; i < (await rows.count()); i++) await rows.nth(i).locator("button", { hasText: /^5$/ }).click()
+    await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="own8"]')?.click())
+    await backToMap(page)
+    await page.getByRole("button", { name: "Open your bag" }).click()
+    await page.getByTestId("read-book").click()
+    const book = page.getByRole("dialog", { name: "Your book" })
+    await expect(book.getByText(startsWith, { exact: false }).first()).toBeAttached()
+    await expect(book.getByText(notThis, { exact: false })).toHaveCount(0)
+  })
+}

@@ -418,6 +418,10 @@ then only yes or no taps: the Why reasons (28), who sees which belief with each 
 the thinking-traps source (FreeCBT's website guide, which he loved on 21 Nov), Claude's trap lines on the live tab, and
 the "not that bad" answer for smokers. Source (private): `~/.cache/daygame-research/quit-belief-fit/r6/` (`build.py`;
 rebuild after every ship so the top is live). Next: read his round 6 marks and put each yes live the same session.
+Live 19 Dec (his round 6 taps, db `choice/r6-*`): Why screen: added partner/kids, anxiety, time, "Breathe and run again" (cigarette and
+roll-up users), "Stop vaping in secret" and "Stop hiding it" tiles per user type; dropped "Boost my energy", "Stop planning my day around it" and
+"Get in shape" (gaming) and the line "Pick all that fit"; it fits a 390x844 phone for all 14 user types (not a 360x740 one). "It is not that bad":
+his four paragraphs for cigarette, roll-up and cigar/pipe users, vape and pouch users keep theirs. Source (private): `quit-beliefs9/` (`data/why.json`, `why.js`, `r6ok.js`, `whyfit.css`).
 
 **0o. Every addiction, audit (18 Dec).** His ask: "Go through every part of the quit tool ... find wordings or other things
 that do not make sense in different categories of addictions ... build out the next animations needed." Claude walked all 469
