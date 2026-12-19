@@ -22,3 +22,5 @@ Linked from `docs/tech.md`. The app is "one of the next big priorities" (his CLA
   must also remove the two ports and switch the open page's network off; the debug app's no-internet page opens the LIVE
   site's Time Log unless its built copy is changed to the local site; a page killed within a few seconds of a change can lose
   it (the browser writes to disk late); a phone's WebView keeps the previous account's Time Log copy unless `pm clear`.
+  The offline run is flaky in two places (2026-12-19): sometimes the app's page is not found 60 s after `pm clear` + start, and
+  once in two runs "Signed out" appeared after the cold start (see step 5 in `Plans/app.md`). It stays manual until both are understood.
