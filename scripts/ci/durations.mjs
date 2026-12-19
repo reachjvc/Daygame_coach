@@ -97,14 +97,24 @@ if (!suites?.length) throw new Error(`${FILE} names no suites`)
 const timesBranch = (runs, branch) =>
   runs.filter((r) => r.head_branch === branch || (branch === "main" && typeof r.head_branch === "string" && r.head_branch.startsWith("ship-")))
 
+/** Each run once, newest first (a nightly run can be on both pages). */
+const newestFirst = (runs) =>
+  [...new Map(runs.map((r) => [r.id, r])).values()].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+
 /** Newest first: each completed run of a workflow on the branch, with its jobs fetched once. */
 const runsCache = new Map()
 function runsOf(workflow) {
   if (!runsCache.has(workflow)) {
     // main's ship-* runs are on other branches, so main reads one wider page and keeps its own and theirs.
+    // The nightly runs are read on their own: they are the only runs of the suites a ship does not run (phone,
+    // Firefox, WebKit), and one page of 100 runs of every branch reaches back less than a day on a busy one, so a
+    // red nightly left such a suite with no run to measure (2026-12-19: "phone 2/2: no successful run").
     const runs =
       branch === "main"
-        ? timesBranch(api(`repos/${repo}/actions/workflows/${workflow}/runs?status=completed&per_page=100`).workflow_runs, branch).slice(0, RUNS_TO_SEARCH)
+        ? newestFirst([
+            ...timesBranch(api(`repos/${repo}/actions/workflows/${workflow}/runs?status=completed&per_page=100`).workflow_runs, branch).slice(0, RUNS_TO_SEARCH),
+            ...api(`repos/${repo}/actions/workflows/${workflow}/runs?branch=main&event=schedule&status=completed&per_page=${RUNS_TO_COMPARE}`).workflow_runs,
+          ])
         : api(
             `repos/${repo}/actions/workflows/${workflow}/runs?branch=${encodeURIComponent(branch)}&status=completed&per_page=${RUNS_TO_SEARCH}`,
           ).workflow_runs
