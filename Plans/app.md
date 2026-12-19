@@ -169,7 +169,7 @@ Android first: his phone is Android, and the build tools are on his PC.
     widget and Live Activity, on GitHub's Mac machines. Needs his Apple account (H7): App Group
     `group.com.tenkdaysclub.app`, app ids `com.tenkdaysclub.app` and `com.tenkdaysclub.app.QuitWidget`, two signing
     profiles. Tested via Apple's TestFlight (Q3). 2026-12-19: app lock and the lock-screen timer's Stop button and
-    8-hour renewal are in the iPhone app too (steps 7 and 8). Left for the Apple account: signing, TestFlight, and
+    8-hour renewal are in the iPhone app too (steps 7 and 8). Version 1.0 targets iPhone only (`TARGETED_DEVICE_FAMILY = 1`, so no iPad screenshot set). Left for the Apple account: signing, TestFlight, and
     seeing the Live Activity, Face ID and the widget on a real iPhone (the simulator cannot show the lock screen).
 
 Rough effort (Claude's guess): steps 2-4 two or three sessions; step 5 is the quit plan's and Time Log plan's own work;
