@@ -490,7 +490,14 @@ order (6 places, a new "Decide" with What you'll feel + Your decision; quit date
 Understand it; How people quit off the map; Had a slip? into Get through it), "Show me" per move, How hooked in the first
 screens, 2 questions that change the phone (Had a slip? keep or cut; daily check-in from day 1 or the first visit). Source
 (private): `quit-belief-fit/r10b/` (`python3 build.py`, `mknew.py` patches the map, `node test.cjs`). Left for a later page:
-Thinking traps v2, step 7, the porn Body and head move, the round 8 questions, Home vs inventory. Next: his marks.
+Thinking traps v2, step 7, the porn Body and head move, the round 8 questions, Home vs inventory. His marks (19 Dec):
+"the decision should come quite late, most if not everything else before"; the quit date is part of the decision, so later,
+but If-then plan and What will help you earlier; Watch the urge "a step after decide. If they decide out in the future, they
+can get a short page on noticing the urge"; Had a slip? and the daily check-in are "post having decided, post having tried",
+offered "in a menu outside of all of this work", built into the site; 👍 How hooked in the first screens, 👍 How people quit
+off the map. His order so far: Understand it → Plan it (If-then, What will help you) → What you'll feel → Decide (the
+decision, its weight, the quit date) → Watch the urge (if the date is later) → day 1; slip, check-in, Craving now? in a menu
+outside the steps. Nothing moved live yet. He says the belief tool is "mostly done now".
 
 **0p. The plan as 5 steps (19 Dec, proposal).** His ask: "How people quit" feels useless (a vaper got smoker numbers); "When i
 think about how to quit, i think about a plan with steps"; make the steps sequential, let users feel they move through them,
@@ -560,7 +567,14 @@ learn, each line tagged with its try. A walk phone saves his own story per addic
 phone opens with it. db `choice/s2-*`, `notes/s2-*`, `thumbs/s2-*`, `hl/`, `story/`. Source (private):
 `~/.cache/daygame-research/quit-story/r2/` (`./mk.sh` builds `out/story2.html`; `build.py` is made from `build_head.py`,
 `build_mid.py`, `build_css.py`, `build_tail.py`; tests `flowtest.cjs`, `pagetest2.cjs`). Nothing live yet: the OK'd
-name and lines describe the new part, so they ship with it. Next: read his marks (and his own stories in `story/`).
+name and lines describe the new part, so they ship with it. Round 2 went unmarked (7 screens x 2-4 variants).
+
+**0r2. Your story, round 3 (19 Dec).** His ask: "We should work on the your story now, and decide on what to do there".
+Page https://claude.ai/artifact/Lt88u144ABk4E9boK9gnj5: one phone with Claude's pick on every screen, his story per
+addiction (db `story/<who>`), "Skip ahead" outside the phone (fills the screen, taps Next), "Start of the whole tool",
+live switches only for how long a try lasted (3) and what pulled you back (3), each screen a row with Open, 👍, note.
+db `choice/s3-*`, `notes/s3-*`, `thumbs/s3-*`, `hl/`. Source (private): `~/.cache/daygame-research/quit-story/r3/`
+(`../r2/mk.sh` builds the draft, `python3 build.py`, `node test.cjs`). Next: his marks, then put Your story live.
 
 **0s. What will help you → Give your decision weight, round 1 (19 Dec).** His ask: the page should follow his book, a
 committed decision and what makes it stronger. Draft: 3 screens (5 weight cards: tell someone, money, real help, make it
