@@ -65,6 +65,7 @@ feels slow.
 | Email links open the app (`https://10kdaysclub.com/auth/confirm` only) | `public/.well-known/assetlinks.json`, `AppLink.java`, manifest | Android hands a link to an app only if the site vouches for it |
 | Download buttons save to Downloads | `FileSavePlugin.java`, `src/native/AppDownloads.tsx` | the app's web view has no downloads |
 | "Please update" wall, small buzz on Time Log start/stop | `src/native/AppUpdateGate.tsx`, `BuzzPlugin.java`, `src/native/buzz.ts` | a page can't read the app's build or the phone's touch feedback |
+| Small buzz on the quit tool's key moments: craving ridden out (strong), slip saved (light), milestone day 1, 7, 14, 30, 60, 90, 180, 365 (strong, once each) | `public/app-buzz.js` (only looks at the quit page's `qf4` answers; rebuilds of `public/quit-tool.html` must keep its script tag, `tests/unit/quit/appBuzz.test.ts` fails if lost), same `BuzzPlugin.java`; iPhone: not yet | a page can't read the phone's touch feedback |
 | Site parts shown in only one of the two | `src/native/appDifferences.ts` (its own list, test-checked) | store rules (no selling) and the core-first app |
 | Account first: signed out, only sign-up, log in and privacy open | `src/native/appGate.ts`, applied in `proxy.ts` | his Q5 |
 
@@ -149,8 +150,9 @@ Android first: his phone is Android, and the build tools are on his PC.
    the app is closed keeps counting until the app is opened (needs step 6).
 8. **Native extras** (Claude; also Apple's rule 4.2 against "just a website"). Built 2026-12-18: app lock (Android;
    fingerprint itself still to try on his phone), home-screen widget (Android and iPhone), email links open the app,
-   buzz on Time Log start and stop. Open: iPhone app lock; buzz on craving, slip and milestones (the quit page is built
-   by a private script); add Google Play's signing key to `assetlinks.json` once the Play account exists, then check
+   buzz on Time Log start and stop; buzz on the quit tool (craving ridden out, slip saved, milestone days) built
+   2026-12-19 as a separate script that survives rebuilds of the quit page. Open: iPhone app lock and iPhone buzz (the
+   buzz part does not exist there yet); add Google Play's signing key to `assetlinks.json` once the Play account exists, then check
    `pm verify-app-links` on a phone.
 9. **Play Store** (Claude prepares; he does H2, H6). Drafts in `mobile/store/` (listing, data safety, content rating,
    icon, feature graphic, 6 screenshots from a phone-size browser, not the emulator), guarded by `storeListing.test.ts`;
