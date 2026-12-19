@@ -8,7 +8,6 @@ import { forgetStoredPages } from "@/src/shared/offlineCopies"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { CONFIRM_NOTICES, isConfirmFailure } from "@/src/shared/confirmLink"
 import { safeNextPath } from "@/src/shared/safeRedirect"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -22,6 +21,14 @@ import { AuthShell } from "@/components/AuthShell"
  */
 const DESTINATION_TIMEOUT_MS = 6_000
 
+/** Messages for the ?error= codes set by /auth/confirm. */
+const NOTICES: Record<string, string> = {
+  missing_code:
+    "That confirmation link was incomplete. Try opening it again from your email, or request a new one.",
+  confirm_failed:
+    "That link has expired or was already used. Confirmation links work once, within an hour. If you tapped it before, your email is confirmed: log in below.",
+}
+
 export default function LoginPageClient() {
   const searchParamsInit = useSearchParams()
   // Prefilled when the signup page bounced someone here for already having an
@@ -34,8 +41,7 @@ export default function LoginPageClient() {
   const router = useRouter()
   const searchParams = searchParamsInit
 
-  const failure = searchParams.get("error")
-  const notice = isConfirmFailure(failure) ? CONFIRM_NOTICES[failure].signup : undefined
+  const notice = NOTICES[searchParams.get("error") ?? ""]
   const justReset = searchParams.get("reset") === "1"
 
   const handleLogin = async (e: React.FormEvent) => {

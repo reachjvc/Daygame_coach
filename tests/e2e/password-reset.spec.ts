@@ -1,7 +1,6 @@
-import type { Browser } from '@playwright/test'
 import { test, expect, signIn, SIGNED_OUT } from './fixtures/test'
 import { ROUTES } from "@/src/shared/routes"
-import { createUnconfirmedAccount, emailedAuthLink, openEmailedLink, resetLinkFor, strongPassword } from './helpers/authEmail'
+import { createUnconfirmedAccount, emailedAuthLink, openEmailedLink, strongPassword } from './helpers/authEmail'
 import { waitForHydration } from './helpers/hydration'
 import { fillSecret } from './helpers/secret'
 import { SELECTORS } from './helpers/selectors'
@@ -100,56 +99,6 @@ test.describe('Password reset', { tag: '@phone' }, () => {
     await expect(page.getByTestId('reset-expired-message')).toBeVisible({ timeout: AUTH_TIMEOUT })
     await expect(page.getByTestId('reset-form')).not.toBeVisible({ timeout: ACTION_TIMEOUT })
   })
-})
-
-/** A browser that has never seen this site: the mail app, or another browser than the one that asked for the link. */
-async function freshBrowser(browser: Browser) {
-  const context = await browser.newContext({ storageState: SIGNED_OUT, viewport: { width: 390, height: 844 } })
-  return context.newPage()
-}
-
-test.describe('A reset link opened in another browser', { tag: '@phone' }, () => {
-  test('sets a new password there, and only the new one signs in', async ({ browser, baseURL, throwawayAccount }) => {
-    test.slow() // a new browser, a token, a password change and a log-in
-    const mailApp = await freshBrowser(browser)
-    const link = await resetLinkFor(throwawayAccount.email, baseURL!)
-    expect(await openEmailedLink(mailApp, link), 'where the reset link left a browser that never asked for it').toBe('/auth/reset-password')
-    await expect(mailApp.getByTestId('reset-form')).toBeVisible({ timeout: AUTH_TIMEOUT })
-
-    const newPassword = strongPassword()
-    await fillSecret(mailApp.getByTestId('reset-password-input'), newPassword, { timeout: ACTION_TIMEOUT })
-    await fillSecret(mailApp.getByTestId('reset-repeat-input'), newPassword, { timeout: ACTION_TIMEOUT })
-    await mailApp.getByTestId('reset-submit-button').click({ timeout: ACTION_TIMEOUT })
-    await mailApp.waitForURL(/\/auth\/login\?reset=1/, { timeout: AUTH_TIMEOUT })
-
-    await signIn(mailApp, { ...throwawayAccount, password: newPassword })
-  })
-
-  test('a link used once says it is used up, and offers a new one', async ({ browser, baseURL, throwawayAccount }) => {
-    const link = await resetLinkFor(throwawayAccount.email, baseURL!)
-    const first = await freshBrowser(browser)
-    expect(await openEmailedLink(first, link)).toBe('/auth/reset-password')
-
-    const second = await freshBrowser(browser)
-    expect(await openEmailedLink(second, link), 'where a used reset link leads').toBe('/auth/forgot-password?error=link_expired')
-    await expect(second.getByTestId('forgot-link-notice')).toContainText('expired or was already used', { timeout: AUTH_TIMEOUT })
-    await expect(second.getByTestId('forgot-form')).toBeVisible({ timeout: AUTH_TIMEOUT })
-  })
-})
-
-test.describe('An email link of a kind this site does not send', { tag: '@phone' }, () => {
-  for (const type of ['magiclink', 'invite', 'email_change']) {
-    test(`a ${type} link is refused, signs nobody in, and does not claim to be expired`, async ({ page }) => {
-      await page.goto(`/auth/confirm?token_hash=abc&type=${type}`, { timeout: AUTH_TIMEOUT })
-      await page.waitForURL(/\/auth\/login\?error=link_not_supported/, { timeout: AUTH_TIMEOUT })
-      const notice = page.getByTestId('login-notice-message')
-      await expect(notice).toBeVisible({ timeout: AUTH_TIMEOUT })
-      await expect(notice).not.toContainText(/expired/i)
-      // Nobody is signed in: a page for signed-in people sends this browser back to log in.
-      await page.goto(ROUTES.settings, { timeout: AUTH_TIMEOUT })
-      await expect(page).toHaveURL(/\/auth\/login/, { timeout: AUTH_TIMEOUT })
-    })
-  }
 })
 
 test.describe('Email confirmation callback', { tag: '@phone' }, () => {

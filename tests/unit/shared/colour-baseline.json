@@ -2,7 +2,7 @@
   "app/(app)/time/page.tsx": 1,
   "app/(app)/tracking/history/page.tsx": 2,
   "app/admin/ai-usage/page.tsx": 94,
-  "app/auth/forgot-password/ForgotPasswordClient.tsx": 3,
+  "app/auth/forgot-password/page.tsx": 3,
   "app/auth/login/LoginPageClient.tsx": 1,
   "app/auth/reset-password/page.tsx": 1,
   "app/auth/sign-up-success/SignUpSuccessClient.tsx": 3,

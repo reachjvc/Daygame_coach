@@ -14,7 +14,7 @@ const FILES = [
   "components/BrandMark.tsx",
   "app/auth/login/LoginPageClient.tsx",
   "app/auth/sign-up/page.tsx",
-  "app/auth/forgot-password/ForgotPasswordClient.tsx",
+  "app/auth/forgot-password/page.tsx",
   "app/auth/reset-password/page.tsx",
   "app/auth/sign-up-success/SignUpSuccessClient.tsx",
   "src/quit/data/frame.json",

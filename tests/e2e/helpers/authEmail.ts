@@ -44,8 +44,7 @@ export interface EmailedLink {
   /**
    * The link as it is in the email. Sign-up: our /auth/confirm with a token
    * (supabase/templates/confirm-signup.html), so it works in any browser.
-   * Recovery: the same (supabase/templates/recovery.html) once the test backend
-   * runs with that template; before that, the auth service's own verify address.
+   * Recovery: the auth service's verify address.
    */
   href: string
   /** Where the auth service will send the browser once the link is opened. */
@@ -59,7 +58,7 @@ export interface EmailedLink {
  */
 export async function emailedAuthLink(to: string, type: 'signup' | 'recovery'): Promise<EmailedLink> {
   const email = await waitForEmail(to)
-  const href = linkIn(email, type === 'signup' ? /\/auth\/confirm\?token_hash=[^&]+&type=email/ : /\/auth\/confirm\?token_hash=[^&]+&type=recovery|\/auth\/v1\/verify\?.*type=recovery/)
+  const href = linkIn(email, type === 'signup' ? /\/auth\/confirm\?token_hash=[^&]+&type=email/ : /\/auth\/v1\/verify\?.*type=recovery/)
   return { href, redirectTo: new URL(href).searchParams.get('redirect_to') ?? '' }
 }
 
@@ -73,19 +72,4 @@ export async function openEmailedLink(page: Page, link: EmailedLink): Promise<st
   await page.goto(link.href, { timeout: 15000 })
   const landed = new URL(page.url())
   return `${landed.pathname}${landed.search}`
-}
-
-/**
- * A password-reset link exactly as supabase/templates/recovery.html builds it:
- * our /auth/confirm with a token, and the address the forgot-password page asks
- * for. Made by the auth service's admin API (no email is sent), so it does not
- * depend on which template the running test backend was started with. Each call
- * makes a new token, and only the newest one for an account works.
- */
-export async function resetLinkFor(email: string, origin: string): Promise<EmailedLink> {
-  const { data, error } = await stackAdmin().auth.admin.generateLink({ type: 'recovery', email })
-  if (error || !data.properties?.hashed_token) throw new Error(`could not make a reset link for ${email}: ${error?.message}`)
-  const redirectTo = `${origin}/auth/confirm?next=/auth/reset-password`
-  const href = `${origin}/auth/confirm?token_hash=${data.properties.hashed_token}&type=recovery&redirect_to=${redirectTo}`
-  return { href, redirectTo }
 }
