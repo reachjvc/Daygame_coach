@@ -155,7 +155,7 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
 
 ## Now
 
-**Open decisions, one page (19 Dec).** His ask (chat "Quit overlap", after several chats ran rounds on the same steps):
+**Open decisions, one page (19 Dec). Replaced on 20 Dec by "0v. Part by part" below; the page now says so at the top. Do not send him this link again.** His ask (chat "Quit overlap", after several chats ran rounds on the same steps):
 "make one page for me to look at. At the top of the page, include the tool with the skip feature, and then have a list of
 all the different decisions, variatns and so on". Page https://claude.ai/artifact/6aSpR7Qdm7B1SkLetT2kqV: the live tool
 with "Skip this part" (fills and passes every screen of the part on screen, stops on the next part's first screen), then
@@ -638,6 +638,19 @@ turns into the working tool; "Next part ⏭" opens the next part in his order at
 replaces the hub and the Your story round 3 page for review. Source (private): `~/.cache/daygame-research/quit-parts/`
 (`python3 build.py --files`, `node shots.cjs`, `python3 build.py`, `node test.cjs`). Live the same night (his ask): the hero
 levels have no names ("Level 2", the level-up says "Level up"); Your heroes no longer says "NaN tools done".
+20 Dec, his note on First screens: "i still cannot use the tool, see what is going on, or see the new execution of how hooked
+am i". Version 2, same link: a tap on a phone picture now opens the working tool (AnyNote had turned it into a spot note; spot
+notes stay on "✎ Note on a spot"); "Next part" also works in Safari's locked frame. His note the same day: "This is not a step i want. Lets just remove it entirely from everywhere": How hooked are you? is
+cut (never went live; off the page; its draft and test research moved to `~/research/backups/how-hooked-cut-2026-12-20/`).
+Version 3, same link: the working phones scroll on iPhone (his "i also cannot scroll on screen 7"; rule in review-pages.md).
+Version 4, same link (20 Dec), his notes on Your story: today's version "Lets just remove it" (off the page); the new one "he cannot go
+down the mountain, before we have inputs. The first page makes no sense". Now: the phone opens at the start of the part (no made-up
+example story); the picture draws only what he entered (no ages: summit, ground and a still warrior; the slope with his first age and
+age now; habit label only if given; the walk only on the overview screens when something changed); no picture on the three try screens,
+4 tap options under his own words, every screen fits 360x640; his story is kept per user type (db `story/<vape|weed|...>`, "Clear my
+story"); found and fixed: an old storage hook in the draft meant nothing typed in this phone was kept or carried on. Source: r2
+`story2.js`, `storypic2.js`, `story2.css` (`./mk.sh`), then copy `quit-tool-live/out/story2-public.html` to `quit-parts/src/story-drsrc.html`.
+Backup of the sources before: `~/research/backups/your-story-r4-2026-12-20/`.
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
