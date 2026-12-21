@@ -958,3 +958,209 @@ test("@phone All places shows every place, and Craving now? opens from it", asyn
   await map.locator(".w-lm", { hasText: "Get through it" }).click()
   await expect(map.locator(".w-region").getByRole("button", { name: /Craving now\?/ })).toBeVisible()
 })
+
+// ---- His notes of 2026-12-20: after the rating screens he picks up to 5 beliefs; they go first in the book ----
+// A saved user on the last rating screen ("In your own words"), as if he had rated every belief the way `rating` says.
+async function onLastRating(
+  page: Page,
+  rating: (id: string, i: number) => number,
+  extra: { own8?: { t: string; n: number }[]; pick7?: unknown; pick7For?: string } = {},
+) {
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await skipSaveOffer(page)
+  await page.goto("/quit")
+  await page.evaluate(
+    ({ ratingSrc, extra }) => {
+      const data = JSON.parse(document.getElementById("qfdata")!.textContent!) as {
+        helps: { cards: { id: string }[] }
+        others: { beliefs: { id: string }[] }
+      }
+      const rate = new Function("id", "i", `return (${ratingSrc})(id, i)`) as (id: string, i: number) => number
+      const rated = (ids: string[]) => Object.fromEntries(ids.map((id, i) => [id, rate(id, i)]))
+      const saved = {
+        rv: 2, add: "nicotine", prods: ["cigarettes"], amtDone: true, tool: "beliefs", at: "own8",
+        rate: rated(data.helps.cards.map((c) => c.id)),
+        orate: rated(data.others.beliefs.map((b) => b.id)),
+        own8: extra.own8 ?? [],
+        ...(extra.pick7 === undefined ? {} : { pick7: extra.pick7 }),
+        ...(extra.pick7For === undefined ? {} : { pick7For: extra.pick7For }),
+      }
+      localStorage.setItem("qf4", JSON.stringify(saved))
+    },
+    { ratingSrc: rating.toString(), extra },
+  )
+  await page.reload()
+  await expect(page.getByTestId("own8-input")).toBeVisible()
+}
+// The pick screen's Next, tapped until the screen is there (the page ignores a tap in a screen's first moment).
+const toPickScreen = async (page: Page) =>
+  expect(async () => {
+    if (await page.getByTestId("pick7-count").isVisible()) return
+    await page.getByTestId("next").click({ timeout: 5000 })
+    await expect(page.getByTestId("pick7-count")).toBeVisible({ timeout: 3000 })
+  }).toPass({ timeout: 30000 })
+const rows = (page: Page) => page.getByTestId("pick7-row")
+const rowWith = (page: Page, text: string) => rows(page).filter({ hasText: text })
+
+test("@phone the pick screen lists only the beliefs rated 4 or 5", async ({ page }) => {
+  // relax and cope are the 4 and the 5; every other belief is a 3, except "feel good", which is a 2
+  await onLastRating(page, (id) => ({ relax: 4, cope: 5, enjoy: 2 })[id as "relax"] ?? 3)
+  await toPickScreen(page)
+  await expect(rows(page)).toHaveText([/cope with stress and anxiety/, /helps me relax/])
+})
+
+test("@phone his own words rated 4 or 5 are on the pick list, marked, and the ones rated lower are not", async ({ page }) => {
+  await onLastRating(page, () => 3, { own8: [{ t: "It is my only break.", n: 5 }, { t: "It is fine.", n: 2 }] })
+  await toPickScreen(page)
+  await expect(rows(page)).toHaveCount(1)
+  await expect(rows(page).first()).toContainText("It is my only break.")
+  await expect(rows(page).first()).toContainText("your words")
+})
+
+test("@phone he can pick 5 beliefs and not a sixth, and a tap on a picked one takes it off", async ({ page }) => {
+  await onLastRating(page, () => 5)
+  await toPickScreen(page)
+  const count = page.getByTestId("pick7-count")
+  await expect(count).toHaveText("0 of 5 picked")
+  for (let i = 0; i < 5; i++) await rows(page).nth(i).click()
+  await expect(count).toHaveText("5 of 5 picked")
+  await rows(page).nth(5).click()
+  await expect(rows(page).nth(5)).toHaveAttribute("aria-pressed", "false")
+  await expect(count).toContainText("That’s 5")
+  await rows(page).nth(2).click()
+  await expect(rows(page).nth(2)).toHaveAttribute("aria-pressed", "false")
+  await expect(count).toHaveText("4 of 5 picked")
+})
+
+test("@phone after picking he goes straight on to the map with the book, no questions in between", async ({ page }) => {
+  await onLastRating(page, () => 5)
+  await toPickScreen(page)
+  await rowWith(page, "helps me relax").click()
+  await backToMap(page)
+  await expect(page.getByRole("button", { name: "Open your bag" })).toBeVisible()
+})
+
+test("@phone the picked beliefs come first in the book, in the order picked", async ({ page }) => {
+  await onLastRating(page, () => 5)
+  await toPickScreen(page)
+  await rowWith(page, "helps me reward myself").click()
+  await rowWith(page, "helps me relax").click()
+  await backToMap(page)
+  await page.getByRole("button", { name: "Open your bag" }).click()
+  await page.getByTestId("read-book").click()
+  const book = page.getByRole("dialog", { name: "Your book" })
+  await expect(book.locator("h3.b7-cht").first()).toHaveText("The ones you believe most")
+  await expect(book.locator(".b7-ch").first().locator("article h4")).toHaveText(["Smoking helps me reward myself", "Smoking helps me relax"])
+})
+
+test("@phone the bars that open the book also start with his picks, in the order picked", async ({ page }) => {
+  await onLastRating(page, (id) => (id === "relax" ? 4 : 5))
+  await toPickScreen(page)
+  await rowWith(page, "helps me relax").click()
+  await rowWith(page, "helps me feel good").click()
+  await backToMap(page)
+  await page.getByRole("button", { name: "Open your bag" }).click()
+  await page.getByTestId("read-book").click()
+  const bars = page.getByRole("dialog", { name: "Your book" }).locator(".s9-hr .s9-hn")
+  await expect(bars.nth(0)).toHaveText("Relax")
+  await expect(bars.nth(1)).toHaveText("Feel good")
+})
+
+test("@phone a belief he picked shows once in the book, not again in its old chapter", async ({ page }) => {
+  await onLastRating(page, () => 5)
+  await toPickScreen(page)
+  await rowWith(page, "helps me relax").click()
+  await backToMap(page)
+  await page.getByRole("button", { name: "Open your bag" }).click()
+  await page.getByTestId("read-book").click()
+  await expect(page.getByRole("dialog", { name: "Your book" }).locator("article h4", { hasText: /^Smoking helps me relax$/ })).toHaveCount(1)
+})
+
+test("@phone with no picks the book is as it was, with no picks chapter", async ({ page }) => {
+  await onLastRating(page, () => 5)
+  await toPickScreen(page)
+  await backToMap(page)
+  await page.getByRole("button", { name: "Open your bag" }).click()
+  await page.getByTestId("read-book").click()
+  await expect(page.getByRole("dialog", { name: "Your book" }).locator("h3.b7-cht", { hasText: "The ones you believe most" })).toHaveCount(0)
+})
+
+test("@phone nothing rated 4 or 5 and no words of his own: the last rating screen goes straight to the map", async ({ page }) => {
+  await onLastRating(page, () => 3)
+  await backToMap(page)
+  await expect(page.getByTestId("pick7-count")).toHaveCount(0)
+})
+
+test("@phone the picks are saved with the answers when he goes on", async ({ page }) => {
+  await onLastRating(page, () => 5)
+  await toPickScreen(page)
+  await rowWith(page, "helps me relax").click()
+  await rowWith(page, "helps me cope with stress").click()
+  await backToMap(page)
+  const saved = await page.evaluate(() => (JSON.parse(localStorage.getItem("qf4")!) as { pick7: string[] }).pick7)
+  expect(saved).toEqual(["relax", "cope"])
+})
+
+test("@phone a save from before the pick screen (no picks) opens with nothing picked", async ({ page }) => {
+  await onLastRating(page, () => 5)
+  await toPickScreen(page)
+  await expect(page.getByTestId("pick7-count")).toHaveText("0 of 5 picked")
+})
+
+test("@phone a damaged list of picks in a save keeps only the beliefs he can still pick, at most 5", async ({ page }) => {
+  await onLastRating(page, (id) => (id === "reward" || id === "cope" || id === "relax" ? 5 : 3), {
+    pick7: ["relax", "nonsense", 7, null, "relax", "enjoy", "cope", "a", "b", "c", "d"],
+  })
+  await toPickScreen(page)
+  await expect(page.getByTestId("pick7-count")).toHaveText("2 of 5 picked")
+  await expect(rowWith(page, "helps me relax")).toHaveAttribute("aria-pressed", "true")
+  await expect(rowWith(page, "helps me cope with stress")).toHaveAttribute("aria-pressed", "true")
+})
+
+test("@phone picks made for another addiction are not carried over to this one", async ({ page }) => {
+  await onLastRating(page, () => 5, { pick7: ["relax", "cope"], pick7For: "alcohol" })
+  await toPickScreen(page)
+  await expect(page.getByTestId("pick7-count")).toHaveText("0 of 5 picked")
+})
+
+test("@phone his own words with a line break in them can be picked and lead the book", async ({ page }) => {
+  await onLastRating(page, () => 3, { own8: [{ t: "First line\nsecond line", n: 5 }] })
+  await toPickScreen(page)
+  await rows(page).first().click()
+  await backToMap(page)
+  await page.getByRole("button", { name: "Open your bag" }).click()
+  await page.getByTestId("read-book").click()
+  const book = page.getByRole("dialog", { name: "Your book" })
+  await expect(book.locator("h3.b7-cht").first()).toHaveText("The ones you believe most")
+  await expect(book.locator(".b7-ch").first().locator("article h4")).toContainText(["First line"])
+})
+
+test("@phone a pick list that is not even a list is ignored", async ({ page }) => {
+  await onLastRating(page, () => 5, { pick7: "relax" })
+  await toPickScreen(page)
+  await expect(page.getByTestId("pick7-count")).toHaveText("0 of 5 picked")
+})
+
+// His rule: every screen fits one phone screen, small phones too. The list is the longest it can be (every belief rated
+// 5, five of his own); it scrolls inside the screen, so Back and Next stay on screen and the page itself does not scroll.
+const PICK_PHONES = [
+  { name: "360x640", width: 360, height: 640 },
+  { name: "320x568", width: 320, height: 568 },
+  { name: "390x844", width: 390, height: 844 },
+]
+for (const phone of PICK_PHONES) {
+  test(`@phone the pick screen fits one phone screen at ${phone.name}`, async ({ page }) => {
+    await page.setViewportSize(phone)
+    const own8 = ["a", "b", "c", "d", "e"].map((x) => ({ t: `My own belief ${x}, which is a longer line so that it wraps on a small phone.`, n: 5 }))
+    await onLastRating(page, () => 5, { own8 })
+    await toPickScreen(page)
+    await expect(rows(page).first()).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    const fit = await page.evaluate(() => {
+      const foot = document.querySelector("#app .foot")!.getBoundingClientRect()
+      return { footBottom: Math.ceil(foot.bottom), height: window.innerHeight, pageScrolls: document.documentElement.scrollHeight > window.innerHeight + 1 }
+    })
+    expect(fit.footBottom, "Back and Next end inside the screen").toBeLessThanOrEqual(fit.height)
+    expect(fit.pageScrolls, "the page itself does not scroll").toBe(false)
+  })
+}

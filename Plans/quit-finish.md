@@ -505,6 +505,13 @@ offered "in a menu outside of all of this work", built into the site; 👍 How h
 off the map. His order so far: Understand it → Plan it (If-then, What will help you) → What you'll feel → Decide (the
 decision, its weight, the quit date) → Watch the urge (if the date is later) → day 1; slip, check-in, Craving now? in a menu
 outside the steps. Nothing moved live yet. He says the belief tool is "mostly done now".
+Step 7, his notes (20 Dec): "should be pick up to 5. The five or whatever amount should go first in the book"; "Let us wait with picking
+them apart"; "The pick apart step should come later". Live 21 Dec: after the rating screens ("In your own words" says Next), one
+screen lists the beliefs rated 4 or 5, strongest first, his own words included and marked; he picks up to 5 and goes straight on
+to the map. The picks open the book as a chapter "The ones you believe most", in the order picked; the rest as before. No
+rated 4 or 5 = no screen. Saved as `pick7` in the answers (checked on load). The four questions are not live (draft:
+`quit-beliefs9/step7.js`). Not done: the "Your answers at a glance" box at the top of the book still lists every belief by rating.
+Code: `quit-beliefs9/pick7.js`, `pick7.css`; the rules in `public/quit-picks.js` (tests `tests/unit/quit/quitPicks.test.ts`).
 
 **0u. Map: start close, then zoom out (19 Dec).** His ask: "start by only showing the start here area, and be more zoomed
 in, then zoom out once the 2 steps are done, so that at least the next step can be seen ... the area can then become much
@@ -755,7 +762,8 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
   Rebuild: `python3 build.py`, `node test.cjs`, copy `out/index.html` to the scratchpad and publish to the same URL.
   Research behind it (private): `~/research/quit-flow-2026-12-01/` (craving and quit date in real apps, what quitters
   say each addiction gives them plus 248 alternatives, the stats rewrite, the part-2 answers).
-- Live quit tool (2026-12-16): `public/quit-tool.html`, served at /quit by a rewrite in `next.config.mjs`; it loads `public/quit-save.js` (saving), `public/app-widget.js` and `public/app-buzz.js` (app only; `build_public.py` adds all three tags, a test fails if one is lost).
+- Live quit tool (2026-12-16): `public/quit-tool.html`, served at /quit by a rewrite in `next.config.mjs`; it loads `public/quit-save.js` (saving), `public/app-widget.js` and `public/app-buzz.js` (app only; `build_public.py` adds all three tags, a test fails if one is lost). Also `public/quit-picks.js`, the belief pick's rules
+  (the prototype build inlines it from the repo, `QUIT_PICKS_JS` names another copy; `build_public.py` swaps it for the script tag, `quitPicks.test.ts` fails if the tag is lost).
   Update it: `python3 build_public.py` in `~/.cache/daygame-research/quit-tool-live/` (reads the prototype's built page,
   `quit-beliefs9/out/index.html`; prints LEFT: with any private name still in it), copy `out/quit-tool.html` to
   `public/`, ship. Checks: `node walk2.cjs` (door to the last belief screen, phone and computer). The build blanks the
