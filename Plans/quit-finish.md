@@ -762,6 +762,12 @@ under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no
 
 ## Questions only you can answer
 
+**Parked by him (21 Dec: "i defer these to later, so just remind me when we get to working on that step").** Raise each
+one, as a question, when work reaches its step; not before.
+- Charity hold: the legal check and the payment service, before any real money moves (step: Give your decision weight's
+  money card goes past "a saved wish").
+- Coaching page, so "A coach from us" can link somewhere (step: Talk to a coach, B3 below).
+
 Your answer of 2026-11-28, "do all other things you want to recommend", is a yes to B4, B2, 5 and 8 below.
 
 1. **B1, save to your account.** Keep quit date, unit, price and the tools' answers on the server (one small new
@@ -801,6 +807,9 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
   once with `/quit?k=<key>` (key: `~/.cache/daygame-research/quit-preview/key`). His notes (orange tab, right edge):
   `~/research/quit-preview/notes.jsonl`; read them before each change. After a reboot both must be started again.
   Ship when he says "ship" or at the end of a session, not per change.
+- His notes (21 Dec: "From now on, ill be using the preview tool to gather all my notes"): no new review pages for the quit
+  tool. He leaves notes on the preview; a chat reads `~/research/quit-preview/notes.jsonl`, changes the tool, ships, and
+  ends its report with the preview link, checked byte for byte against live (the preview adds only its notes tab).
 - Code: `src/quit/` (the live page's source in `src/quit/page/`, data in `src/quit/data/`; the old React tools were deleted 21 Dec), Black Box in
   `src/vice/blackbox/`, tests in `tests/unit/quit/` and `tests/e2e/quit/`.
 - Content rules: `docs/research/addiction-one-pagers/RULEBOOK.md`; private appendix
