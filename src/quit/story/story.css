@@ -1,0 +1,84 @@
+/* YOUR STORY (the past-attempts part): the picture, the number boxes, the lists. Built into the quit page by scripts/quit/inject-story.mjs.
+   Every screen is made for a 360 x 640 phone first: it fits with no scrolling and no text cut off. */
+.scr.st-scr{gap:10px;padding:12px 16px 14px}
+.scr.st-scr h2{font-size:22px;line-height:1.2}
+.scr.st-scr .lead{font-size:15px;line-height:1.4}
+.scr.st-scr .foot{margin-top:2px}
+
+/* the picture */
+.sp-box{position:relative;display:block;width:100%;max-width:460px;margin:0 auto}
+.sp-box svg{display:block;width:100%;height:auto;border-radius:14px}
+.sp-replay{position:absolute;left:8px;bottom:8px;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid #3a414c;background:rgba(13,15,18,.85);color:#e8e8e8;font:600 12.5px var(--f);cursor:pointer}
+.sp-hero{color:#e8e8e8}
+.sp-walk .sp-lA{animation:sp-step .34s ease-in-out infinite alternate}.sp-walk .sp-lB{animation:sp-step .34s ease-in-out infinite alternate-reverse}
+.sp-hero .sp-leg{transform-box:fill-box;transform-origin:50% 0}
+@keyframes sp-step{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){.sp-walk .sp-lA,.sp-walk .sp-lB{animation:none}}
+
+/* number boxes: plain boxes, no plus or minus */
+.st-num input{text-align:center}
+.st-ages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.st-age{align-content:end;grid-template-rows:1fr auto}
+.st-age label{font-size:13.5px;line-height:1.25;overflow-wrap:anywhere}
+.st-agerow{grid-template-columns:minmax(0,1fr) 88px;grid-template-areas:"l i" "h i";column-gap:12px;align-items:center}
+.st-agerow label{grid-area:l}.st-agerow small{grid-area:h}.st-agerow input{grid-area:i}
+.st-long{gap:8px}
+.st-presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.st-preset{display:grid;place-items:center;align-content:center;gap:0;min-height:56px;padding:4px 2px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-family:var(--f)}
+.st-preset b{font-size:20px;line-height:1.1}.st-preset small{font-size:12.5px;color:var(--muted)}
+.st-preset[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}.st-preset[aria-pressed=true] small{color:#ffd9c9}
+.st-days{margin-top:2px}
+.st-said{margin:0;min-height:18px;font-size:14px;color:var(--muted)}
+
+/* the overview of tries */
+.st-list{display:grid;gap:8px}
+.st-tryrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}
+.st-tryopen{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.st-tryopen b{font-size:15.5px;color:#4ade80}.st-tryopen small{color:var(--muted);font-size:13.5px;line-height:1.3}
+.st-trydel{background:none;border:1px solid var(--line);border-radius:12px;color:var(--muted);font:600 13px var(--f);padding:0 10px;min-width:64px;min-height:44px;cursor:pointer}
+.st-add{width:100%;min-height:48px}
+
+/* what made it work */
+.st-big textarea{min-height:110px}
+.st-few{gap:6px}.st-few .chip{font-size:14px}
+
+/* what pulled you back: the sentence and its lists */
+.st-sent{display:grid;gap:10px}
+.st-srow{display:grid;gap:4px}
+.st-lead{font:700 16px var(--f);color:var(--ink)}
+.st-gap{font:inherit;font-size:16.5px;text-align:left;white-space:normal;overflow-wrap:anywhere;min-height:48px;padding:8px 12px;border:0;border-bottom:2px dashed var(--accent);background:var(--card);border-radius:10px 10px 0 0;color:#ffb38f;cursor:pointer}
+.st-gap.set{color:var(--ink);border-bottom-style:solid}
+.st-blankown{width:100%;min-height:46px}
+/* a gap's list can hold a dozen lines: tighter, so it still fits a small phone */
+.scr.st-scr.st-pick{gap:8px}
+.scr.st-scr.st-pick .chips{gap:5px}
+.scr.st-scr.st-pick .chip{min-height:34px;padding:4px 11px}
+.scr.st-scr .chips{gap:6px}
+.scr.st-scr .chip{min-height:38px;padding:6px 12px;font-size:14px;text-align:left}
+
+/* what it teaches (a reading screen: it may scroll) */
+.st-sh{margin:6px 0 0;font:800 13px var(--f);text-transform:uppercase;letter-spacing:.04em}.st-ok{color:#4ade80}.st-wt{color:var(--accent)}
+.st-ll{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.st-learn{background:var(--card);border-left:4px solid #4ade80;border-radius:0 12px 12px 0;padding:8px 10px;display:grid;gap:4px;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.st-wt+.st-ll .st-learn{border-left-color:var(--accent)}
+.st-ownl>span:first-child{font-style:italic}
+.st-tags{display:flex;flex-wrap:wrap;gap:4px}.st-tag{font:700 12.5px var(--f);color:#111;background:#9ad9b0;border-radius:999px;padding:1px 8px}
+.st-wt+.st-ll .st-tag{background:#ffb38f}
+.linkbtn{background:none;border:0;color:var(--accent);font:600 14.5px var(--f);text-decoration:underline;text-underline-offset:3px;padding:8px 0;min-height:44px;cursor:pointer;text-align:left}
+.st-clear{color:var(--muted)}
+
+/* small phones (about 570px tall): tighter, so every screen still fits. The page also tightens itself in steps
+   (.fa1 to .fa4, they set 44px chips); the rules here come after them and say .app, so they win when the phone is that small. */
+@media (max-height:620px){
+.app .scr.st-scr{gap:6px;padding:8px 16px 6px}
+.scr.st-scr h2{font-size:19px}
+.scr.st-scr .lead{font-size:14px;line-height:1.3}
+.app .scr.st-scr .st-big textarea{min-height:60px;height:60px}
+.st-preset{min-height:48px}
+.app .scr.st-scr .chip{min-height:32px;padding:4px 10px;font-size:13.5px}
+.app .scr.st-scr.st-pick .chip{min-height:28px;padding:3px 10px}
+.scr.st-scr.st-pick .chips{gap:4px}
+.st-gap{min-height:42px}
+.st-sent{gap:6px}
+.scr.st-scr.st-pick .st-blankown{min-height:38px}
+}

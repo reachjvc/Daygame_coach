@@ -297,18 +297,8 @@ test("@phone Craving now shows visitors no review-only button", async ({ page })
   await expect(page.getByRole("button", { name: /review only/ })).toBeHidden()
 })
 
-// Same audit: someone quitting weed was offered nicotine patches and gum as something that "helped" on past tries.
-// Nicotine aids are only offered to people quitting nicotine.
-test("@phone a weed user's past tries offer no nicotine patches or gum", async ({ page }) => {
-  await page.route("**/api/quit/answers", (r) => r.abort())
-  await page.goto("/quit")
-  const app = page.locator("#app")
-  await app.locator(".tile", { hasText: "Weed" }).click()
-  await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="tries"]')?.click())
-  await expect(app.getByText("What helped, even for a while?").first()).toBeVisible()
-  await expect(app.getByRole("button", { name: "Kept busy" }).first()).toBeVisible()
-  await expect(app.getByRole("button", { name: "Patches, nicotine gum or lozenges" })).toHaveCount(0)
-})
+// (A weed user was once offered nicotine patches and gum as something that "helped" on past tries. The past-attempts part
+// is Your story now; its lists are checked in tests/unit/quit/story.test.ts, "offers nicotine aids only to people quitting nicotine".)
 
 // Same audit: "What you'll feel" listed nicotine withdrawal for everyone and no warning for drinkers. Alcohol users see
 // his line (fit2-withdraw-alcohol) at the top: stopping heavy daily drinking can be dangerous without a doctor.
@@ -716,7 +706,7 @@ test("@phone the book ends with Back to the map and names no next step", async (
 
 // His round 8 note: "after reading the book, and going back to the map, it should go straight to the understand it steps,
 // with the character moving, not to the whole map where they have to click understand it". Since the map starts close on
-// the start camp (19 Dec), that camp is the Understand it steps: back from the book it shows, Your past attempts next.
+// the start camp (19 Dec), that camp is the Understand it steps: back from the book it shows, Your story next.
 test("@phone back from the book the map shows the Understand it camp with the next step marked", async ({ page }) => {
   await startAs(page, "Nicotine", "Cigarettes")
   await openScreen(page, "own8")

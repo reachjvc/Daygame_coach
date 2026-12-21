@@ -30,7 +30,7 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
 | 7 | If-then plan | ifthen | waiting for you since 2026-11-20 |
 | 8 | Daily check-in | checkin | waiting for you since 2026-11-20 |
 | 9 | What it costs you | cost | waiting for you since 2026-11-22 |
-| 10 | Your past attempts | past | waiting for you since 2026-11-20 |
+| 10 | Your story (was Your past attempts) | past | live since 2026-12-21 |
 | 11 | Today's lesson | lesson | waiting for you since 2026-11-20 |
 | 12 | How people quit | how | waiting for you since 2026-11-20 |
 | 13 | What it gives you | gives | waiting for you since 2026-11-22 |
@@ -651,6 +651,13 @@ age now; habit label only if given; the walk only on the overview screens when s
 story"); found and fixed: an old storage hook in the draft meant nothing typed in this phone was kept or carried on. Source: r2
 `story2.js`, `storypic2.js`, `story2.css` (`./mk.sh`), then copy `quit-tool-live/out/story2-public.html` to `quit-parts/src/story-drsrc.html`.
 Backup of the sources before: `~/research/backups/your-story-r4-2026-12-20/`.
+
+**Your story is live (21 Dec).** It replaced the old past-attempts screens in `public/quit-tool.html`. The page is a built file, so the story's source is
+in the repo (`src/quit/story/`: `core.ts` data and read functions, `page.js` screens, `picture.js`, `story.css`) and `node scripts/quit/inject-story.mjs`
+puts it into the page (`--check` says if the page is out of date; never rebuild the page from the private prototype without re-running it). Saved in the
+browser value `qfstory` (synced like the other `qf*` answers), one story per kind of user; shape in `core.ts`; the If-then plan reads it with
+`storyForPlan(readStory(answers, userType))` (in the page: `QuitStory.forPlan(QuitStory.current())`). Not yet wired: the If-then step still ignores it.
+The React `src/quit/tools/past` is not mounted anywhere.
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.

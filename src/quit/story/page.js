@@ -1,0 +1,555 @@
+/* eslint-disable no-undef, no-global-assign */
+/**
+ * YOUR STORY, the screens (the past-attempts part of "Tools for quitting").
+ *
+ * This code runs inside the quit page (`public/quit-tool.html`), at the end of its main script, so it can use the page's
+ * own pieces: S (the answers), SCR (the screens), $, chips, field, save, draw, toolList and the rest.
+ * `scripts/quit/inject-story.mjs` bundles this file, picture.js, core.ts and options.json into the page;
+ * `tests/unit/quit/storyPage.test.ts` fails when the page has fallen behind these files.
+ *
+ * The screens, in order: tried (the page's own tiles) -> st_ages -> st_tries (the overview) -> for each try: st_tw (when,
+ * how long), st_tm (what made it work), st_tb (what pulled you back) -> st_you (what it teaches). A first-timer sees
+ * tried -> st_none. What is saved, and its shape: core.ts.
+ */
+import * as Q from "./core"
+import { drawPicture } from "./picture"
+
+/* the page's tool: new name, new screens */
+const PAST = toolById("past")
+PAST.keys.splice(0, PAST.keys.length, "tried", "st_none", "st_ages", "st_tries", "st_tw", "st_tm", "st_tb", "st_you")
+PAST.name = "Your story"
+PAST.line = "When it started, what worked before, what pulled you back."
+GROUPS.forEach((g) =>
+  g.tools.forEach((x) => {
+    if (x.id === "past") {
+      x.name = PAST.name
+      x.line = PAST.line
+    }
+  }),
+)
+
+/* ---------- the saved stories: one per kind of user (the addiction picked on the first screen) ---------- */
+/* They live in a browser value of their own (`qfstory`), not in the page's main answers, so a restart of the run leaves them. */
+function loadStories() {
+  try {
+    return Q.parseStoryText(localStorage.getItem(Q.STORY_KEY))
+  } catch {
+    return {} /* storage blocked: the stories last for this visit */
+  }
+}
+let STORIES = loadStories()
+function persist() {
+  try {
+    /* a story another tab added since this one loaded is kept, not overwritten */
+    const other = Q.parseStoryText(localStorage.getItem(Q.STORY_KEY))
+    for (const k of Object.keys(other)) if (!STORIES[k]) STORIES[k] = other[k]
+    localStorage.setItem(Q.STORY_KEY, Q.storyText(STORIES))
+  } catch {
+    /* storage blocked: kept in memory only */
+  }
+}
+const kind = () => (Q.isUserType(S.add) ? S.add : "other")
+const NOBODY = Q.emptyStory() /* before an addiction is picked there is no story to keep */
+let syncedKind = null
+function story() {
+  if (!Q.isUserType(S.add)) return NOBODY
+  const k = kind()
+  if (!STORIES[k]) {
+    const s = Q.emptyStory()
+    /* the answer the page kept before stories existed belongs to the first story made */
+    const adopted = !Object.keys(STORIES).length && Q.TRIED.includes(S.tried)
+    if (adopted) s.tried = S.tried
+    STORIES[k] = s
+    if (adopted) persist()
+  }
+  if (syncedKind !== k) {
+    /* the page's other tools read S.tried: it follows the kind of user whose story is in use */
+    syncedKind = k
+    S.tried = STORIES[k].tried
+  }
+  return STORIES[k]
+}
+const tries = () => story().tries
+const find = (i) => tries()[+i] || null
+
+/* the screens of the part (the page asks for them through window.__storyList, see inject-story.mjs) */
+window.__storyList = function () {
+  if (story().tried === "no") return ["tried", "st_none"]
+  const list = ["tried", "st_ages", "st_tries"]
+  tries().forEach((_, i) => list.push("st_tw:" + i, "st_tm:" + i, "st_tb:" + i))
+  return list.concat("st_you")
+}
+
+/* back to the overview; a try he added and left empty is dropped */
+function toHub() {
+  const s = story()
+  s.tries = s.tries.filter(Q.isFilled)
+  persist()
+  S.at = "st_tries"
+  save()
+  return true
+}
+
+/* ---------- small builders ---------- */
+const head = (b, title, lead, kicker) => {
+  b.classList.add("st-scr")
+  if (kicker !== false) b.append($("p", "kick", kicker || "Your story"))
+  b.append($("h2", "", title))
+  if (lead) b.append($("p", "lead", lead))
+}
+const headTry = (b, i, title, lead) => head(b, title, lead, "Your story · Try " + (i + 1))
+
+/* a plain number box: no plus or minus, no slider. `set(value|null)` gets a whole number or null. */
+function numberBox(b, o) {
+  const f = $("div", "field st-num" + (o.cls ? " " + o.cls : ""))
+  const l = $("label", "", o.label)
+  const id = "st-" + Math.random().toString(36).slice(2, 8)
+  l.htmlFor = id
+  const i = $("input")
+  i.type = "text"
+  i.inputMode = "numeric"
+  i.autocomplete = "off"
+  i.id = id
+  i.placeholder = o.placeholder || ""
+  i.value = o.value != null ? o.value : ""
+  i.addEventListener("input", () => o.input(i))
+  if (o.hint) f.append(l, $("small", "", o.hint), i)
+  else f.append(l, i)
+  b.append(f)
+  return i
+}
+
+/* ---------- the picture ---------- */
+const triesForPicture = () => tries().map((t) => ({ age: t.age, days: t.days, label: Q.fmtDays(t.days) }))
+const pictureInput = () => {
+  const s = story()
+  return { first: s.first, habit: s.habit, now: s.now, tries: triesForPicture() }
+}
+/* the warrior walks only on the overview screens, and only when what he entered changed since the last walk */
+let shown = ""
+function pictureTop(b, big) {
+  const key = JSON.stringify(pictureInput())
+  const animate = !!big && key !== shown
+  if (animate) shown = key
+  const lv = (() => {
+    const e = Warrior.el && Warrior.el()
+    const m = e && e.lv && /\d+/.exec(e.lv.textContent)
+    return m ? +m[0] : 1
+  })()
+  const box = drawPicture(pictureInput(), { animate, level: lv, replay: !!big })
+  b.append(box)
+}
+const redrawPicture = (b) => {
+  const old = b.querySelector(".sp-box")
+  if (!old) return
+  const next = drawPicture(pictureInput(), { animate: false })
+  old.replaceWith(next)
+}
+
+/* ---------- 1 · "Have you tried to stop before?" (the page's own tiles; the answer is kept per story) ---------- */
+const triedRender0 = SCR.tried.render
+SCR.tried.render = function (b) {
+  S.tried = story().tried
+  triedRender0.call(this, b)
+  const lead = b.querySelector(".lead")
+  if (lead) lead.textContent = "No right answer. If this is your first try, you can skip the rest of this part."
+  const kick = b.querySelector(".kick")
+  if (kick) kick.textContent = "Your story"
+  b.classList.add("st-scr")
+  /* the tiles keep their look; their answer goes into this kind of user's story, not into one shared answer */
+  const tiles = b.querySelectorAll(".t11 > button")
+  tiles.forEach((old, n) => {
+    const tile = old.cloneNode(true)
+    old.replaceWith(tile)
+    tile.addEventListener("click", () => {
+      story().tried = Q.TRIED[n]
+      S.tried = Q.TRIED[n]
+      persist()
+      save()
+      draw()
+    })
+  })
+}
+
+/* a first-timer: one short screen, then the map */
+SCR.st_none = {
+  title: () => "Your first try",
+  render(b) {
+    head(b, "Great job becoming aware that you want to quit.", null)
+    b.append($("p", "lead", "The next tools will help you make it a success."))
+  },
+}
+
+/* ---------- 2 · ages: started, habit, now ---------- */
+SCR.st_ages = {
+  title: () => "Your ages",
+  render(b) {
+    pictureTop(b, false)
+    head(b, "When did it start?", "Three ages, so you see the whole stretch. Rough guesses are fine, and you can skip any.")
+    const s = story()
+    const err = $("p", "err")
+    err.setAttribute("role", "status")
+    const say = () => {
+      err.hidden = Q.agesFit(s)
+      err.textContent = err.hidden ? "" : "Those ages don't fit together. You started before it became a habit, and both come before now."
+    }
+    const row = $("div", "st-ages")
+    b.append(row)
+    ;[
+      ["first", "When you started"],
+      ["habit", "When it became a habit"],
+      ["now", "Your age now"],
+    ].forEach(([k, lab]) =>
+      numberBox(row, {
+        label: lab,
+        placeholder: "age",
+        value: s[k],
+        cls: "st-age",
+        input: (i) => {
+          s[k] = Q.parseAge(i.value)
+          persist()
+          say()
+          redrawPicture(b)
+          refreshFoot()
+        },
+      }),
+    )
+    b.append(err)
+    say()
+  },
+  ok: () => Q.agesFit(story()),
+  next: () => (story().now == null && story().first == null && story().habit == null ? "Skip" : "Next"),
+}
+
+/* ---------- 3 · the overview of his tries ---------- */
+SCR.st_tries = {
+  title: () => "Your tries",
+  render(b) {
+    pictureTop(b, true)
+    const T = tries()
+    head(b, T.length ? "Your tries" : "Add a try you remember", T.length ? null : "One at a time. The ones that lasted longest teach you the most.")
+    const list = $("div", "st-list")
+    T.forEach((t, i) => {
+      const row = $("div", "st-tryrow")
+      const open = $("button", "st-tryopen")
+      open.type = "button"
+      open.append($("b", "", Q.tryTag(t, i)), $("small", "", Q.isFilledDetails(t) ? "Change" : "Tap to fill in"))
+      open.onclick = () => {
+        S.at = "st_tw:" + i
+        save()
+        draw(true)
+      }
+      const del = $("button", "st-trydel", "Remove")
+      del.type = "button"
+      del.setAttribute("aria-label", "Remove " + Q.tryTag(t, i))
+      del.onclick = () => {
+        if (del.dataset.sure) {
+          T.splice(i, 1)
+          persist()
+          draw()
+          return
+        }
+        del.dataset.sure = "1"
+        del.textContent = "Sure?"
+      }
+      row.append(open, del)
+      list.append(row)
+    })
+    b.append(list)
+    const add = $("button", "btn st-add", T.length ? "+ Add another try" : "+ Add a try")
+    add.type = "button"
+    add.disabled = T.length >= Q.MAX_TRIES
+    add.onclick = () => {
+      T.push(Q.emptyTry())
+      persist()
+      S.at = "st_tw:" + (T.length - 1)
+      save()
+      draw(true)
+    }
+    b.append(add)
+  },
+  inner: (arg, dir) => {
+    if (dir > 0) {
+      S.at = "st_you"
+      commit()
+      return true
+    }
+    return false
+  },
+  next: () => (tries().length ? "What they teach you" : "Skip"),
+}
+
+/* ---------- 4 · a try: when, and how long it lasted ---------- */
+SCR.st_tw = {
+  title: () => "When, and how long",
+  render(b, arg) {
+    const t = find(arg)
+    if (!t) {
+      toHub()
+      draw()
+      return
+    }
+    const s = story()
+    headTry(b, +arg, "When was it, and how long did it last?", null)
+    /* his age then */
+    const hint = s.first != null && s.now != null ? "You started at " + s.first + " and you're " + s.now + " now." : ""
+    numberBox(b, {
+      label: "How old were you?",
+      hint,
+      placeholder: "age",
+      value: t.age,
+      cls: "st-agerow",
+      input: (i) => {
+        t.age = Q.parseAge(i.value)
+        persist()
+      },
+    })
+    /* how long: five buttons, or any number of days in the box under them */
+    const long = $("div", "field st-long")
+    long.append($("label", "", "How long did it last?"))
+    const row = $("div", "st-presets")
+    const said = $("p", "st-said")
+    said.setAttribute("aria-live", "polite")
+    const sayDays = () => {
+      said.textContent = t.days != null ? "That is " + Q.fmtDays(t.days) + "." : ""
+    }
+    const buttons = Q.PRESETS.map((p) => {
+      const btn = $("button", "st-preset")
+      btn.type = "button"
+      btn.setAttribute("aria-label", p.n + " " + p.w)
+      btn.append($("b", "", p.n), $("small", "", p.w))
+      return btn
+    })
+    const mark = () => buttons.forEach((btn, n) => btn.setAttribute("aria-pressed", String(t.days === Q.PRESETS[n].days)))
+    const days = numberBox(long, {
+      label: "Or type the number of days",
+      placeholder: "Number of days",
+      value: t.days,
+      cls: "st-days",
+      input: (i) => {
+        const r = Q.parseDays(i.value)
+        i.setAttribute("aria-invalid", String(r.kind === "bad"))
+        t.days = r.kind === "ok" ? r.days : null
+        bad.hidden = r.kind !== "bad"
+        persist()
+        mark()
+        sayDays()
+        refreshFoot()
+      },
+    })
+    const bad = $("p", "err", "Type a whole number of days, from 1 to " + Q.MAX_DAYS.toLocaleString("en-US") + ".")
+    bad.hidden = true
+    bad.setAttribute("role", "status")
+    buttons.forEach((btn, n) => {
+      btn.onclick = () => {
+        t.days = Q.PRESETS[n].days
+        days.value = String(t.days)
+        days.setAttribute("aria-invalid", "false")
+        bad.hidden = true
+        persist()
+        mark()
+        sayDays()
+        refreshFoot()
+      }
+      row.append(btn)
+    })
+    long.insertBefore(row, long.children[1])
+    long.append(bad, said)
+    b.append(long)
+    mark()
+    sayDays()
+  },
+  ok: (arg) => !!(find(arg) && find(arg).days != null),
+  inner: (arg, dir) => (dir < 0 ? toHub() : false),
+}
+
+/* ---------- 5 · a try: what made you able to stop ---------- */
+const madePlaceholder = () =>
+  ({
+    nicotine: "e.g. I was going on holiday with my parents, and I knew I couldn't vape there",
+    alcohol: "e.g. I had a big race coming up and wanted to feel sharp for it",
+    weed: "e.g. I moved flats and had no dealer nearby for a while",
+    porn: "e.g. I'd just met someone and didn't want it in my head",
+    gaming: "e.g. exams were coming and I gave the console to my brother",
+    gambling: "e.g. I'd lost my rent money and told my partner the same night",
+    phone: "e.g. I was on a hiking trip with no signal",
+  })[S.add] || "e.g. I had a reason that mattered to me then"
+const toggle = (list, id) => (list.includes(id) ? list.filter((x) => x !== id) : list.concat(id))
+
+SCR.st_tm = {
+  title: () => "What made it work",
+  render(b, arg) {
+    const t = find(arg)
+    if (!t) {
+      toHub()
+      draw()
+      return
+    }
+    headTry(b, +arg, t.days != null ? "What made you able to stop for " + Q.fmtDays(t.days) + " back then?" : "What made you able to stop back then?", null)
+    b.append(
+      (() => {
+        const f = field("In your own words", "", t.made, (v) => {
+          t.made = v.slice(0, Q.MAX_MADE)
+          persist()
+        }, { area: true, ph: madePlaceholder() })
+        f.classList.add("st-own", "st-big")
+        return f
+      })(),
+    )
+    /* a few to tap, under his own words */
+    const few = $("div", "field st-few")
+    few.append($("label", "", "Any of these too? Tap any."))
+    few.append(
+      chips(
+        Q.optionsFor("made", S.add)
+          .slice(0, 4)
+          .map((o) => ({ id: o.id, label: o.label })),
+        t.madeIds,
+        (id) => {
+          t.madeIds = toggle(t.madeIds, id)
+          persist()
+          draw()
+        },
+        true,
+      ),
+    )
+    b.append(few)
+  },
+}
+
+/* ---------- 6 · a try: what pulled you back ("I was ..., I felt ..., and I told myself ...") ---------- */
+const ASK = { where: "Where were you?", feel: "How did you feel?", think: "What did you tell yourself?" }
+const LEAD = { where: "I was", feel: "I felt", think: "and I told myself" }
+const OWN_PH = "Type your own"
+/* which gap is open: the screen then shows that gap's list (his own words at the top, then the things to tap) */
+let openGap = null
+
+SCR.st_tb = {
+  title: () => "What pulled you back",
+  render(b, arg) {
+    const i = +arg
+    const t = find(arg)
+    if (!t) {
+      toHub()
+      draw()
+      return
+    }
+    if (openGap && openGap.i !== i) openGap = null
+    if (openGap) {
+      const k = openGap.k
+      const blank = t[k]
+      head(b, ASK[k], null, false)
+      b.classList.add("st-pick")
+      const own = $("input", "st-blankown")
+      own.type = "text"
+      own.maxLength = Q.MAX_BLANK_OWN
+      own.autocomplete = "off"
+      own.placeholder = OWN_PH
+      own.value = blank.own
+      own.setAttribute("aria-label", ASK[k] + " Type your own")
+      own.addEventListener("input", () => {
+        blank.own = own.value.slice(0, Q.MAX_BLANK_OWN)
+        persist()
+      })
+      b.append(own)
+      b.append(
+        chips(
+          Q.optionsFor(k, S.add).map((o) => ({ id: o.id, label: o.label })),
+          blank.ids,
+          (id) => {
+            blank.ids = toggle(blank.ids, id)
+            persist()
+            draw()
+          },
+          true,
+        ),
+      )
+      return
+    }
+    headTry(b, i, "What pulled you back?", "Think of the moment you started again. Tap a gap to fill it in.")
+    const sentence = $("div", "st-sent")
+    Q.BLANKS.forEach((k) => {
+      const words = Q.blankWords(k, t[k])
+      const row = $("div", "st-srow")
+      const gap = $("button", "st-gap" + (words ? " set" : ""), words || "tap to choose")
+      gap.type = "button"
+      gap.setAttribute("aria-label", LEAD[k] + ": " + (words || "tap to choose"))
+      gap.onclick = () => {
+        openGap = { i, k }
+        draw(true)
+      }
+      row.append($("span", "st-lead", LEAD[k]), gap)
+      sentence.append(row)
+    })
+    b.append(sentence)
+  },
+  next: (arg) => (openGap && openGap.i === +arg ? "Done" : "Done with this try"),
+  inner: (arg, dir) => {
+    if (openGap) {
+      openGap = null
+      return true
+    }
+    return dir > 0 ? toHub() : false
+  },
+}
+
+/* ---------- 7 · what his tries teach him ---------- */
+const tagChips = (idx) => {
+  const c = $("span", "st-tags")
+  idx.forEach((n) => c.append($("span", "st-tag", Q.tryTag(tries()[n], n))))
+  return c
+}
+SCR.st_you = {
+  title: () => "What your tries teach you",
+  render(b) {
+    pictureTop(b, true)
+    head(b, "What you can learn from your past tries", null)
+    const l = Q.learned(story())
+    const back = Q.pulledBackLines(l)
+    if (!l.worked.length && !back.length) {
+      b.append($("p", "lead", "Add a try and fill it in, and what worked for you shows up here."))
+    }
+    const block = (title, cls, rows) => {
+      if (!rows.length) return
+      b.append($("p", "st-sh " + cls, title))
+      const ul = $("ul", "st-ll")
+      rows.forEach((r) => {
+        const li = $("li", "st-learn" + (r.own ? " st-ownl" : ""))
+        li.append($("span", "", r.text), tagChips(r.tries))
+        ul.append(li)
+      })
+      b.append(ul)
+    }
+    block("What worked for you", "st-ok", l.worked)
+    block("What pulled you back", "st-wt", back)
+    if (l.worked.length || back.length) b.append($("p", "small", "Your plan starts from these."))
+    const change = $("button", "linkbtn", "Add or change a try")
+    change.type = "button"
+    change.onclick = () => {
+      toHub()
+      draw(true)
+    }
+    b.append(change)
+    const clear = $("button", "linkbtn st-clear", "Clear my story")
+    clear.type = "button"
+    clear.onclick = () => {
+      if (!clear.dataset.sure) {
+        clear.dataset.sure = "1"
+        clear.textContent = "Tap again to clear this story"
+        return
+      }
+      STORIES[kind()] = Q.emptyStory()
+      persist()
+      shown = ""
+      S.at = "tried"
+      S.tried = null
+      save()
+      draw(true)
+    }
+    b.append(clear)
+  },
+  inner: (arg, dir) => (dir < 0 ? toHub() : false),
+}
+
+/* what the next tools read: QuitStory.forPlan(QuitStory.current()) (see core.ts) */
+window.QuitStory = { forPlan: Q.storyForPlan, stories: () => STORIES, current: story }
