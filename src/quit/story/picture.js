@@ -67,6 +67,7 @@ function label(parent, x, y, str, o) {
 
 function hero(parent, size, level) {
   const g = el("g", { class: "sp-hero" }, parent)
+  g.dataset.level = String(level || 1)
   const svg = typeof heroSvg === "function" ? heroSvg(level || 1, "sp-") : ""
   g.innerHTML = svg.replace("<svg ", '<svg x="' + -size * 0.42 + '" y="' + -size * 1.2 + '" width="' + size + '" height="' + (size * 68) / 56 + '" color="' + INK + '" ')
   return g

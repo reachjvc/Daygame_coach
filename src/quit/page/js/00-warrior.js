@@ -530,5 +530,8 @@ const Warrior = (() => {
     f();
     return true;
   }
-  return { mount, leave, reset, hurry, el: () => E, level: () => lvlOf(shown), hud: (L, full) => bar(L, shown, full), need: (L) => L <= 1 ? "Start" : L === 2 ? "The first steps" : L < TOP ? ((k) => k + (k === 1 ? " tool" : " tools") + " done")(toolsAt(Math.round((LV[TOP - 1] - 100) / XP_TOOL))[L - 3]) : L === TOP ? "Every tool done" : L === TOP + DAYS.length ? "1 year clean" : DAYS[L - TOP - 1] + " clean days" };
+  // The hero's level, for pictures that draw him. Before the bar is first on screen (a fresh page load draws the
+  // screen first), the level saved last time is the right one; reading the bar's text then gave "Level 1".
+  const level = () => E.lv ? lvlOf(shown) : (st.lvl || lvlOf(shown));
+  return { mount, leave, reset, hurry, level, el: () => E, hud: (L, full) => bar(L, shown, full), need: (L) => L <= 1 ? "Start" : L === 2 ? "The first steps" : L < TOP ? ((k) => k + (k === 1 ? " tool" : " tools") + " done")(toolsAt(Math.round((LV[TOP - 1] - 100) / XP_TOOL))[L - 3]) : L === TOP ? "Every tool done" : L === TOP + DAYS.length ? "1 year clean" : DAYS[L - TOP - 1] + " clean days" };
 })();

@@ -1708,11 +1708,7 @@ let xWord2 = function() {
     f.style.opacity = String(o);
     sc.append(f);
   });
-  const lv = (() => {
-    const e = Warrior.el && Warrior.el();
-    const m = e && e.lv && /\d+/.exec(e.lv.textContent);
-    return m ? +m[0] : 1;
-  })();
+  const lv = Warrior.level();
   const h = $("div", "r5-hero");
   h.innerHTML = typeof heroSvg2 === "function" ? heroSvg2(lv, "w-") : "";
   sc.append(h);

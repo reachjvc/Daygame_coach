@@ -478,3 +478,25 @@ test("@phone Your story has no sideways scroll on a computer", async ({ page }) 
   await next(page)
   await expectFits(page, "overview on a computer")
 })
+
+// His note of 21 Dec: sitting on Your story, the page reloaded and the hero in the picture went back to his level 1 look.
+// The picture drew before the level bar was filled in. Only a reset may take the hero's look back.
+test("@phone after a reload the hero in the picture keeps his level", async ({ page }) => {
+  const app = await openStory(page, "Weed")
+  await app.getByRole("button", { name: "Tried 2-5 times" }).click()
+  await next(page)
+  await app.getByLabel("When you started").fill("15")
+  await app.getByLabel("Your age now").fill("29")
+  const hero = app.locator(".sp-box .sp-hero")
+  // the start steps and one tool done: level 3
+  await page.evaluate(() => {
+    const w = JSON.parse(localStorage.getItem("qfw3") || "{}")
+    w.got = { pick: true, camp: true, why: true, qamt: true, qcost: true }
+    w.tools = { past: true }
+    w.lvl = 3
+    localStorage.setItem("qfw3", JSON.stringify(w))
+  })
+  await page.reload()
+  await expect(page.locator(".w-lv")).toHaveText("Level 3")
+  await expect(hero).toHaveAttribute("data-level", "3")
+})

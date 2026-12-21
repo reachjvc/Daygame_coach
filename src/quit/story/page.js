@@ -131,18 +131,14 @@ function pictureTop(b, big) {
   const key = JSON.stringify(pictureInput())
   const animate = !!big && key !== shown
   if (animate) shown = key
-  const lv = (() => {
-    const e = Warrior.el && Warrior.el()
-    const m = e && e.lv && /\d+/.exec(e.lv.textContent)
-    return m ? +m[0] : 1
-  })()
+  const lv = Warrior.level()
   const box = drawPicture(pictureInput(), { animate, level: lv, replay: !!big })
   b.append(box)
 }
 const redrawPicture = (b) => {
   const old = b.querySelector(".sp-box")
   if (!old) return
-  const next = drawPicture(pictureInput(), { animate: false })
+  const next = drawPicture(pictureInput(), { animate: false, level: Warrior.level() })
   old.replaceWith(next)
 }
 
