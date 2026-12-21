@@ -786,7 +786,7 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
   `public/quit-tool.html` by hand: `tests/unit/quit/pageBuild.test.ts` (`npm run quit:check`) fails when the page is not exactly what the
   source builds, so the page and its source cannot drift apart. The page loads `public/quit-save.js` (saving), `public/app-widget.js`,
   `public/app-buzz.js` (app only) and `public/quit-picks.js` (the belief pick's rules); the tags sit in `shell.html`, tests fail if one is lost.
-  The first repo build of 21 Dec is byte for byte the page that was live. The old private route (the prototype `quit-beliefs9/` plus
+  The first repo build of 21 Dec is byte for byte the page that was live (plan and reasons: `Plans/quit-page-source.md`, deleted once shipped; find it with `git log --diff-filter=D -- Plans/quit-page-source.md`). The old private route (the prototype `quit-beliefs9/` plus
   `quit-tool-live/build_public.py`) is history now: do not rebuild from it, it lacks the live patches of 21 Dec. The page's code has no
   comments (the old clean-up removed them) and the code files are cut by content, not by the prototype's files. Keep private names
   out of `src/quit/page/` (the same test checks it). Check: `node walk2.cjs` is retired with the prototype; use the e2e specs in `tests/e2e/quit/`.
