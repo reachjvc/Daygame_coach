@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quit preview · phone view</title>
+<!--
+  Phone view of the quit page's private preview (his ask, 2026-12-21: "let me switch between phone and browser").
+  scripts/quit/preview.mjs serves this instead of the page when the "pvv" cookie says phone or small; the page itself
+  runs in the frame at the phone's real width, so it lays out exactly as on that phone. @@w@@/@@h@@/@@view@@ are filled in.
+-->
+<style>
+  html,body{margin:0;height:100%;background:#2b2b2b;font:14px system-ui;color:#ddd;overflow:hidden}
+  .bar{position:fixed;top:10px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:2}
+  .bar button{border:1px solid #666;background:#1d1d1d;color:#ddd;border-radius:16px;padding:6px 12px;font:600 13px system-ui;cursor:pointer}
+  .bar button[aria-pressed=true]{background:#e8590c;border-color:#e8590c;color:#fff}
+  .wrap{position:absolute;left:50%;top:52px;transform-origin:top center}
+  iframe{display:block;border:0;border-radius:28px;background:#fff;box-shadow:0 0 0 10px #111,0 12px 40px #000a}
+  .size{text-align:center;margin-top:18px;color:#999;font-size:12px}
+</style>
+</head>
+<body>
+<div class="bar">
+  <button type="button" data-v="browser">🖥 Browser</button>
+  <button type="button" data-v="phone">📱 Phone</button>
+  <button type="button" data-v="small">📱 Small phone</button>
+</div>
+<div class="wrap" id="wrap">
+  <iframe id="f" src="/quit?in=1" width="@@w@@" height="@@h@@" title="Quit page at phone size"></iframe>
+  <div class="size">@@w@@ × @@h@@</div>
+</div>
+<script>
+  const W = @@w@@, H = @@h@@
+  document.querySelectorAll(".bar button").forEach((b) => {
+    b.setAttribute("aria-pressed", String(b.dataset.v === "@@view@@"))
+    b.onclick = () => {
+      document.cookie = "pvv=" + b.dataset.v + "; Path=/; Max-Age=31536000; SameSite=Lax"
+      location.reload()
+    }
+  })
+  // shrink the phone when the window is too low to show it whole
+  function fit() {
+    const s = Math.min(1, (innerHeight - 52 - 50) / (H + 20), (innerWidth - 40) / (W + 20))
+    document.getElementById("wrap").style.transform = `translateX(-50%) scale(${s})`
+  }
+  addEventListener("resize", fit)
+  fit()
+</script>
+</body>
+</html>

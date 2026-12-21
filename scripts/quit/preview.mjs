@@ -13,6 +13,8 @@
  *   - Adds a notes button to the page it serves (scripts/quit/preview-notes.js). The button is never in the
  *     built file, so it can never reach the live site. Notes go to ~/research/quit-preview/notes.jsonl.
  *   - Answers every /api/ call with 401, so the preview never writes to the live database: answers stay in the phone.
+ *   - Phone view (his ask, 2026-12-21): on a computer, a switch at the bottom left shows the page in a phone-sized
+ *     frame (390x844 or a small 360x640) or full width. The choice is the "pvv" cookie; the frame is preview-view.html.
  *   - Needs a key: open /quit?k=<key> once (the key is in ~/.cache/daygame-research/quit-preview/key); without it, 404.
  * The phone link comes from a tunnel (ngrok) to this port, started next to this server: docs/tech/shipping.md.
  */
@@ -34,6 +36,9 @@ const NOTES_DIR = path.join(HOME, "research/quit-preview")
 const NOTES = path.join(NOTES_DIR, "notes.jsonl")
 const PAGE = path.join(ROOT, "public/quit-tool.html")
 const NOTES_JS = path.join(ROOT, "scripts/quit/preview-notes.js")
+const VIEW_HTML = path.join(ROOT, "scripts/quit/preview-view.html")
+/** Phone sizes for the phone view: a common phone, and a small one (every screen must fit both). */
+const VIEWS = { phone: [390, 844], small: [360, 640] }
 
 mkdirSync(path.dirname(KEY_FILE), { recursive: true })
 mkdirSync(NOTES_DIR, { recursive: true })
@@ -181,6 +186,13 @@ createServer(async (req, res) => {
     if (url.pathname === "/api/quit/coach" && req.method === "POST") return send(res, 200, '{"sent":true}', "application/json")
     if (url.pathname.startsWith("/api/")) return send(res, 401, '{"error":"preview: nothing is saved online"}', "application/json")
     if (url.pathname === "/" || url.pathname === "/quit") {
+      // phone view on a computer: the page inside a phone-sized frame (preview-view.html), chosen by the "pvv" cookie
+      const view = ((req.headers.cookie || "").match(/(?:^|;\s*)pvv=(\w+)/) || [])[1]
+      if (VIEWS[view] && url.searchParams.get("in") !== "1") {
+        const [w, h] = VIEWS[view]
+        const html = readFileSync(VIEW_HTML, "utf8").replaceAll("@@w@@", w).replaceAll("@@h@@", h).replaceAll("@@view@@", view)
+        return send(res, 200, html, "text/html; charset=utf-8")
+      }
       if (building) await building
       // the built page has no </body>; a script at its very end runs last, after the page's own
       // "Talk to a coach" is hidden on the live page until he says go (src/quit/page/js/22-coach.js); his preview shows it.

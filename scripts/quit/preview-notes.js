@@ -199,6 +199,8 @@
  * Skip button, preview only (his ask, 2026-12-21: "allow me to skip ahead in steps. The belief tool is 1 step, the story
  * is 1 step. I need a button only on the preview page that allows me to move on").
  * Inside a tool: marks that tool done and goes back to the map. On the map: marks the next open tool done.
+ * Before the map (his note, 2026-12-21: "i still do not see the skip function"): moves one screen on; a screen that
+ * needs an answer gets its first choice picked first (the first addiction, the first way of taking it).
  * It changes only this phone's saved answers (localStorage "qf4"), then reloads; the page then counts the tool as done
  * the same way as after its last Next (map tick, XP).
  */
@@ -222,14 +224,15 @@
   btn.textContent = "⏭"
   document.body.append(btn)
 
-  // what a tap would skip: the open tool, or on the map the first open tool not done yet
+  // what a tap would skip: the open tool, on the map the first open tool not done yet, before the map the screen
   function target() {
-    const s = read()
-    if (!s || !s.add) return null
+    const s = read() || {}
     if (s.tool) return s.tool
-    if (s.at !== "menu") return null
-    const row = document.querySelector(".mrow[data-tool]:not(.soon):not(.tdone)")
-    return row ? row.dataset.tool : null
+    if (s.at === "menu") {
+      const row = document.querySelector(".mrow[data-tool]:not(.soon):not(.tdone)")
+      return row ? row.dataset.tool : null
+    }
+    return "screen"
   }
   function paint() {
     const t = target()
@@ -239,6 +242,19 @@
   btn.onclick = () => {
     const t = target()
     const s = read()
+    // before the map (what you quit, how, why, amounts): no addiction yet picks the first one, then the page's own Next
+    if (t === "screen") {
+      const heading = () => (document.querySelector(".app h1, .app h2") || {}).textContent || ""
+      const h = heading()
+      // a screen that needs an answer: pick its first choice when none is picked (the page may move on by itself)
+      const choices = [...document.querySelectorAll(".app .tile, .app .chip")].filter((c) => c.offsetParent)
+      if (choices.length && !choices.some((c) => c.getAttribute("aria-pressed") === "true")) choices[0].click()
+      setTimeout(() => {
+        if (heading() === h && typeof window.go === "function") window.go(1)
+        setTimeout(paint, 400)
+      }, 1200)
+      return
+    }
     if (!t || !s) return paint()
     s.seen = s.seen && typeof s.seen === "object" ? s.seen : {}
     s.seen[t] = true
@@ -249,4 +265,28 @@
   }
   paint()
   setInterval(paint, 700)
+})()
+
+/*
+ * Phone or browser view, preview only (his ask, 2026-12-21: "let me switch between phone and browser, so i can test
+ * both"). On a computer at full width: a small switch at the bottom left. Phone view is served by preview.mjs
+ * (preview-view.html), which holds its own switch; inside that frame and on real phones this one is not shown.
+ */
+;(() => {
+  if (window !== window.top || innerWidth < 700) return
+  const st = document.createElement("style")
+  st.textContent = `#pvv{position:fixed;left:10px;bottom:10px;z-index:2147483000;display:flex;gap:4px}
+    #pvv button{border:1px solid #666;background:#1d1d1d;color:#ddd;border-radius:14px;padding:5px 10px;font:600 12px system-ui;
+    cursor:pointer;opacity:.85}`
+  document.head.append(st)
+  const bar = document.createElement("div")
+  bar.id = "pvv"
+  bar.innerHTML = '<button type="button" data-v="phone">📱 Phone</button><button type="button" data-v="small">📱 Small phone</button>'
+  bar.querySelectorAll("button").forEach((b) => {
+    b.onclick = () => {
+      document.cookie = "pvv=" + b.dataset.v + "; Path=/; Max-Age=31536000; SameSite=Lax"
+      location.reload()
+    }
+  })
+  document.body.append(bar)
 })()
