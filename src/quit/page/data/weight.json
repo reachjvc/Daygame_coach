@@ -2,7 +2,10 @@
   "text": {
     "title": "Give your decision weight",
     "lead": "We have to make a decision to change, and we can make that decision stronger. It has to stand against the echoes of your past.",
-    "boost": "You’re already doing something new: building a real plan. Each card below makes your decision stronger.",
+    "boost": "A real decision does most of the work. The firmer it is, the less a craving can pull you.",
+    "decided_h": "I’ve decided, for good",
+    "decided_p": "I know how a relapse starts, and I won’t follow that thought.",
+    "decided_lb": "Decided for good",
     "tell_h": "Tell someone who’ll root for you",
     "tell_p": "Not someone who’ll tell you it can’t be done.",
     "tell_hide": "Hiding it from a partner, family or friends? Then telling them is the strongest step of all. Most people will stand by you. Saying it out loud can hurt, but that hurt turns into resolve.",

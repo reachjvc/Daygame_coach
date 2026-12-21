@@ -71,7 +71,7 @@ test("@phone a visit saved inside the old What will help you step opens the map"
   await expect(page.locator("#app").getByRole("heading", { name: /^Quit nicotine/ })).toBeVisible()
 })
 
-test("@phone every user type gets the five cards, with its own words", async ({ page }) => {
+test("@phone every user type gets the six cards, with its own words", async ({ page }) => {
   test.setTimeout(120_000)
   const types = await userTypes(page)
   expect(types.length, "the page lists its user types").toBeGreaterThan(10)
@@ -79,7 +79,7 @@ test("@phone every user type gets the five cards, with its own words", async ({ 
     const app = await openAs(page, t)
     await openScreen(page, "wcards")
     await expect(app.getByRole("heading", { name: "Give your decision weight" }), `${t.add}/${t.prods.join("+")}`).toBeVisible()
-    await expect(app.locator(".wx-card")).toHaveCount(5)
+    await expect(app.locator(".wx-card")).toHaveCount(6)
     await app.getByRole("button", { name: /Get real help/ }).click()
     // Each user type has its own help buttons: at least one besides "Done".
     expect(await app.locator(".wx-sheet .chip").count(), `${t.add}/${t.prods.join("+")} help buttons`).toBeGreaterThan(0)
@@ -116,9 +116,20 @@ test("@phone the cards, the slip plan and the decision fit one phone screen, on 
   expect(tooTall, "screens that need scrolling on a phone").toEqual([])
 })
 
-test("@phone Next on the cards waits for one card", async ({ page }) => {
+test("@phone the decided card comes first and starts ticked (his ask, 21 Dec), so Next is open", async ({ page }) => {
+  const app = await openAs(page, { add: "nicotine", prods: ["vape"] })
+  await openScreen(page, "wcards")
+  const first = app.locator(".wx-card").first()
+  await expect(first).toHaveAttribute("data-id", "decided")
+  await expect(first).toHaveAttribute("aria-pressed", "true")
+  await expect(app.getByTestId("next")).toBeEnabled()
+})
+
+test("@phone with the decided card unticked, Next waits for one card", async ({ page }) => {
   const app = await openAs(page, { add: "weed", prods: ["joint"] })
   await openScreen(page, "wcards")
+  await app.locator('.wx-card[data-id="decided"]').click()
+  await expect(app.locator('.wx-card[data-id="decided"]')).toHaveAttribute("aria-pressed", "false")
   await expect(app.getByTestId("next")).toBeDisabled()
   await app.getByRole("button", { name: /Something new/ }).click()
   await app.getByRole("textbox", { name: "Something new" }).fill("I tell my brother")

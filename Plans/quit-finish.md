@@ -668,6 +668,7 @@ story"); found and fixed: an old storage hook in the draft meant nothing typed i
 `story2.js`, `storypic2.js`, `story2.css` (`./mk.sh`), then copy `quit-tool-live/out/story2-public.html` to `quit-parts/src/story-drsrc.html`.
 Backup of the sources before: `~/research/backups/your-story-r4-2026-12-20/`.
 21 Dec: the weight step and the decision are live (0s2); that page's weight and decision phones now show the live tool.
+21 Dec (his ask): a first card "I’ve decided, for good" ("I know how a relapse starts, and I won’t follow that thought."), ticked by default, untick with one tap; the grey line is now his book's "A real decision does most of the work. The firmer it is, the less a craving can pull you."
 21 Dec, his last notes on this page (9 notes: symptoms, story, step 7, if-then A, decision) are all live, see below. Then he ended
 this way of working: "the way we're working on the quit tool is not useful ... In the future, i will be using the live quit tool
 more, and just sending you notes". This page is retired: do not send him this link again. From now on, his notes on the live tool

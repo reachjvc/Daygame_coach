@@ -159,8 +159,8 @@
   const moneyList = () => group().money || T.money_opts;
   const listOf = (id) => id === "money" ? moneyList() : id === "book" ? group().book : id === "clear" ? clearList() : [];
   const picks = (id) => S.wt[id].filter((x) => listOf(id).includes(x));
-  const CARDS2 = [{ id: "tell", h: T.tell_h, p: () => T.tell_p }, { id: "money", h: T.money_h, p: () => T.money_p }, { id: "book", h: T.book_h, p: () => T.book_p }, { id: "clear", h: T.clear_h, p: () => group().clearP }, { id: "new", h: T.new_h, p: () => T.new_p }];
-  const picked = (id) => id === "tell" ? !!(S.wt.name.trim() || S.wt.copied) : id === "new" ? !!S.wt.newOne.trim() : picks(id).length > 0;
+  const CARDS2 = [{ id: "decided", h: T.decided_h, p: () => T.decided_p }, { id: "tell", h: T.tell_h, p: () => T.tell_p }, { id: "money", h: T.money_h, p: () => T.money_p }, { id: "book", h: T.book_h, p: () => T.book_p }, { id: "clear", h: T.clear_h, p: () => group().clearP }, { id: "new", h: T.new_h, p: () => T.new_p }];
+  const picked = (id) => id === "decided" ? S.wt.decided : id === "tell" ? !!(S.wt.name.trim() || S.wt.copied) : id === "new" ? !!S.wt.newOne.trim() : picks(id).length > 0;
   const count = () => CARDS2.filter((c) => picked(c.id)).length;
   const tellMsg = () => {
     const q = quitDate2();
@@ -183,6 +183,12 @@
       tx.append($("h3", "", c.h), $("p", "", c.p()));
       k.append($("span", "wx-tick", on ? "✓" : ""), tx);
       k.addEventListener("click", () => {
+        if (c.id === "decided") {
+          S.wt.decided = !S.wt.decided;
+          save2();
+          draw2();
+          return;
+        }
         WS.sheet = c.id;
         WS.last = c.id;
         WS.focus = true;
@@ -267,7 +273,7 @@
   };
   const backedBy = () => {
     const out = [];
-    const LB = { money: "Money", book: "Real help", clear: "Cleared out", new: "Something new" };
+    const LB = { decided: T.decided_lb, money: "Money", book: "Real help", clear: "Cleared out", new: "Something new" };
     CARDS2.filter((c) => picked(c.id)).forEach((c) => out.push(c.id === "tell" ? S.wt.name.trim() ? "Told " + S.wt.name.trim() : "Told someone" : LB[c.id]));
     if (slipPicks().length) out.push("A plan for a slip");
     return out;
