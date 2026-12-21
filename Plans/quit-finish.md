@@ -624,7 +624,16 @@ easy to see. Round 2: https://claude.ai/artifact/Xr3UdG4LAvpo8AKDpW8wu1 (db `cho
 the loop picture (Trigger, Urge, Action, Payoff), 7 slip buttons + 1-2 per addiction, a per-addiction section; placement, slip plan and
 charity timing asked only on the hub page (https://claude.ai/artifact/6aSpR7Qdm7B1SkLetT2kqV). Source (private): `quit-weight/r2/` (`python3
 build2.py`, `node test2.cjs`; `research2.json`: loop, slip actions, charity stakes). Charity hold: charge only on failure
-(stickK's way) so we never hold money; legal check and payment service need his OK first. Nothing live. Next: his marks.
+(stickK's way) so we never hold money; legal check and payment service need his OK first.
+**Live 21 Dec** (his ask: from now he tests only the live tool). Built in place of What will help you, for all 15 user types. Plan it =
+If-then plan, Give your decision weight (5 cards, then Plan for a slip), What you'll feel, then Your decision and quit date (the
+decision first, then the date). His 20 Dec note "it seems the decision here is preset?": the decision box starts empty; he writes it
+himself, or taps one of 3 lines to start from and edits it; "I'm not ready to decide" goes straight to the date. The decision shows
+again on the date screen, the slip plan on the saved-slip screen. The grey Clear-out list, Tell someone and Money on the line rows left
+the map (the cards are them). Charity hold: only the idea and a saved wish ("I'd want a charity hold"); nothing is charged, held or
+promised, and the unit test guards that. Still needs his OK before any real money: the legal check and the payment service. Source
+(private): `quit-weight-live-src/kit/` (`apply_weight.py` puts it on the prototype source). Tests:
+`tests/e2e/quit/decision-weight.spec.ts`, `tests/unit/quit/decisionWeight.test.ts`.
 
 **0u2. Things to do instead, round 2 (19 Dec).** Round 1 (research list, https://claude.ai/artifact/SrPfJwyF7UpfPD9PGike93;
 private `~/.cache/daygame-research/quit-insteads/`) got his OK: "it looks good to me", then "bunch them up a little bit, make sure
@@ -658,6 +667,7 @@ age now; habit label only if given; the walk only on the overview screens when s
 story"); found and fixed: an old storage hook in the draft meant nothing typed in this phone was kept or carried on. Source: r2
 `story2.js`, `storypic2.js`, `story2.css` (`./mk.sh`), then copy `quit-tool-live/out/story2-public.html` to `quit-parts/src/story-drsrc.html`.
 Backup of the sources before: `~/research/backups/your-story-r4-2026-12-20/`.
+21 Dec: the weight step and the decision are live (0s2); that page's weight and decision phones now show the live tool.
 
 **Your story is live (21 Dec).** It replaced the old past-attempts screens in `public/quit-tool.html`. The page is a built file, so the story's source is
 in the repo (`src/quit/story/`: `core.ts` data and read functions, `page.js` screens, `picture.js`, `story.css`) and `node scripts/quit/inject-story.mjs`
