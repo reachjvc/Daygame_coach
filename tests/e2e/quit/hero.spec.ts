@@ -119,3 +119,18 @@ test("@phone a craving ridden out shows him beating the monster, counted once", 
   await expect(page.getByRole("img", { name: /Cravings ridden out: 1\.$/ })).toBeVisible()
   await expect(gone).toBeDisabled()
 })
+
+// Seen 21 Dec on a phone: scrolling the quit page slid the hero and its replay button over the top bar.
+test("@phone on a short phone, the top bar stays on top of the scene when the page scrolls", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 520 })
+  await page.goto("/quit")
+  await expect(page.getByRole("heading", { name: "What do you want to quit?" })).toBeVisible()
+  await page.mouse.wheel(0, 400)
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
+  const covered = await page.evaluate(() => {
+    const bar = document.querySelector(".ahead")!.getBoundingClientRect()
+    const xs = [0.1, 0.3, 0.5, 0.7, 0.9].map((f) => bar.left + bar.width * f)
+    return xs.filter((x) => !document.elementFromPoint(x, bar.top + bar.height / 2)?.closest(".ahead")).length
+  })
+  expect(covered).toBe(0)
+})
