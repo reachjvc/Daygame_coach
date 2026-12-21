@@ -452,11 +452,15 @@ SCR.st_tm = {
 }
 
 /* ---------- 6 · a try: what pulled you back ("I was ..., I felt ..., and I told myself ...") ---------- */
+/* One screen, no second page (his ask, 21 Dec): a tapped gap opens its list right under it (his own words at the top,
+   then the things to tap). Tapping another gap closes it and opens that one; tapping it again closes it. */
 const ASK = { where: "Where were you?", feel: "How did you feel?", think: "What did you tell yourself?" }
 const LEAD = { where: "I was", feel: "I felt", think: "and I told myself" }
 const OWN_PH = "Type your own"
-/* which gap is open: the screen then shows that gap's list (his own words at the top, then the things to tap) */
+const EMPTY_GAP = "tap to choose"
+/* which gap is open, on which try */
 let openGap = null
+const TIGHT = ["sf1", "sf2", "sf3", "sf4", "sf5"]
 
 SCR.st_tb = {
   title: () => "What pulled you back",
@@ -469,60 +473,93 @@ SCR.st_tb = {
       return
     }
     if (openGap && openGap.i !== i) openGap = null
-    if (openGap) {
-      const k = openGap.k
-      const blank = t[k]
-      head(b, ASK[k], null, false)
-      b.classList.add("st-pick")
-      const own = $("input", "st-blankown")
-      own.type = "text"
-      own.maxLength = Q.MAX_BLANK_OWN
-      own.autocomplete = "off"
-      own.placeholder = OWN_PH
-      own.value = blank.own
-      own.setAttribute("aria-label", ASK[k] + " Type your own")
-      own.addEventListener("input", () => {
-        blank.own = own.value.slice(0, Q.MAX_BLANK_OWN)
-        persist()
-      })
-      b.append(own)
-      b.append(
-        chips(
-          Q.optionsFor(k, S.add).map((o) => ({ id: o.id, label: o.label })),
+    headTry(b, i, "What pulled you back?", "Think of the moment you started again. Tap a gap to fill it in.")
+    const sentence = $("div", "st-sent")
+    b.append(sentence)
+    /* only the sentence is rebuilt on a tap, so the screen does not jump */
+    const paint = () => {
+      const k0 = openGap ? openGap.k : null
+      b.classList.toggle("st-opened", !!k0)
+      sentence.replaceChildren()
+      Q.BLANKS.forEach((k) => {
+        const blank = t[k]
+        const row = $("div", "st-srow")
+        const lead = $("span", "st-lead", LEAD[k])
+        if (k !== k0) {
+          /* a closed gap: one line, his words or "tap to choose" */
+          const words = Q.blankWords(k, blank)
+          const gap = $("button", "st-gap" + (words ? " set" : ""), words || EMPTY_GAP)
+          gap.type = "button"
+          gap.setAttribute("aria-expanded", "false")
+          gap.setAttribute("aria-label", LEAD[k] + ": " + (words || EMPTY_GAP))
+          gap.onclick = () => {
+            openGap = { i, k }
+            paint()
+          }
+          row.append(lead, gap)
+          sentence.append(row)
+          return
+        }
+        /* the open gap: the gap itself is the box for his own words, the things to tap sit right under it */
+        row.classList.add("open")
+        const close = $("button", "st-close", "Close")
+        close.type = "button"
+        close.setAttribute("aria-label", "Close " + LEAD[k])
+        close.onclick = () => {
+          openGap = null
+          paint()
+        }
+        const top = $("div", "st-otop")
+        top.append(lead, close)
+        const own = $("input", "st-gap st-blankown")
+        own.type = "text"
+        own.maxLength = Q.MAX_BLANK_OWN
+        own.autocomplete = "off"
+        own.placeholder = OWN_PH
+        own.value = blank.own
+        own.setAttribute("aria-label", ASK[k] + " Type your own")
+        own.addEventListener("input", () => {
+          blank.own = own.value.slice(0, Q.MAX_BLANK_OWN)
+          persist()
+        })
+        const opts = Q.optionsFor(k, S.add)
+        const list = chips(
+          opts.map((o) => ({ id: o.id, label: o.label })),
           blank.ids,
           (id) => {
             blank.ids = toggle(blank.ids, id)
             persist()
-            draw()
+            list.querySelectorAll(".chip").forEach((c, n) => c.setAttribute("aria-pressed", String(blank.ids.includes(opts[n].id))))
           },
           true,
-        ),
-      )
-      return
+        )
+        list.classList.add("st-drop")
+        list.setAttribute("aria-label", ASK[k])
+        row.append(top, own, list)
+        sentence.append(row)
+      })
+      tighten()
     }
-    headTry(b, i, "What pulled you back?", "Think of the moment you started again. Tap a gap to fill it in.")
-    const sentence = $("div", "st-sent")
-    Q.BLANKS.forEach((k) => {
-      const words = Q.blankWords(k, t[k])
-      const row = $("div", "st-srow")
-      const gap = $("button", "st-gap" + (words ? " set" : ""), words || "tap to choose")
-      gap.type = "button"
-      gap.setAttribute("aria-label", LEAD[k] + ": " + (words || "tap to choose"))
-      gap.onclick = () => {
-        openGap = { i, k }
-        draw(true)
+    /* a long list on a small phone: tighten in steps until Back and Next are inside the window (story.css, .sf1 to .sf5) */
+    const fit = () => {
+      b.classList.remove(...TIGHT)
+      const foot = b.querySelector(":scope > .foot")
+      if (!openGap || !foot || innerWidth >= 720) return
+      for (const c of TIGHT) {
+        if (foot.getBoundingClientRect().bottom + scrollY <= innerHeight) break
+        b.classList.add(c)
       }
-      row.append($("span", "st-lead", LEAD[k]), gap)
-      sentence.append(row)
-    })
-    b.append(sentence)
-  },
-  next: (arg) => (openGap && openGap.i === +arg ? "Done" : "Done with this try"),
-  inner: (arg, dir) => {
-    if (openGap) {
-      openGap = null
-      return true
     }
+    /* on a tap Back and Next are already there; on the first paint they come just after, so it runs again a frame later */
+    const tighten = () => {
+      fit()
+      requestAnimationFrame(fit)
+    }
+    paint()
+  },
+  next: () => "Done with this try",
+  inner: (arg, dir) => {
+    openGap = null
     return dir > 0 ? toHub() : false
   },
 }

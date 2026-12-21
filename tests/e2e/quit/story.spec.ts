@@ -140,8 +140,25 @@ test("@phone what pulled you back is a sentence, and each gap's list starts with
   expect((await own.boundingBox())!.y).toBeLessThan((await firstTap.boundingBox())!.y)
   await own.fill("at my sister's wedding")
   await app.getByRole("button", { name: "Home alone" }).click()
-  await next(page) // Done
+  await app.getByRole("button", { name: "Close I was" }).click()
   await expect(app.getByRole("button", { name: /^I was:/ })).toHaveText("at my sister's wedding, home alone")
+})
+
+test("@phone a gap's list opens on the same screen, and opening the next gap closes it", async ({ page }) => {
+  await openStory(page, "Weed")
+  const app = await toFirstTry(page)
+  await app.getByRole("button", { name: "1 week" }).click()
+  await next(page)
+  await next(page)
+  await app.getByRole("button", { name: /^I was:/ }).click()
+  await expect(app.getByRole("heading", { name: "What pulled you back?" })).toBeAttached()
+  await expect(app.getByRole("button", { name: /^I felt:/ })).toBeVisible()
+  await expect(app.getByRole("button", { name: "Home alone" })).toBeVisible()
+  await app.getByRole("button", { name: "Home alone" }).click()
+  await app.getByRole("button", { name: /^I felt:/ }).click()
+  await expect(app.getByRole("button", { name: "Home alone", exact: true })).toHaveCount(0)
+  await expect(app.getByLabel(/How did you feel\? Type your own/)).toBeVisible()
+  await expect(app.getByRole("button", { name: /^I was:/ })).toHaveText("home alone")
 })
 
 test("@phone what pulled you back shows only the sentence at first, with no own-words box and no lists", async ({ page }) => {
@@ -312,7 +329,6 @@ test("@phone what his tries teach him lists what he named, tagged with the tries
   await next(page)
   await app.getByRole("button", { name: /^I was:/ }).click()
   await app.getByRole("button", { name: "Home alone" }).click()
-  await next(page) // Done: back to the sentence
   await next(page) // Done with this try: the overview
   await next(page) // what they teach you
   await expect(app.getByRole("heading", { name: "What you can learn from your past tries" })).toBeVisible()
@@ -418,8 +434,8 @@ for (const [add, product] of [
       await expectFits(page, `a gap's list ${gap}`)
       await app.locator(".chip").first().click()
       await app.locator(".st-blankown").fill("something I wrote myself here")
-      await next(page)
     }
+    await app.getByRole("button", { name: "Close and I told myself" }).click()
     await expectFits(page, "what pulled you back, filled")
     await next(page)
     await expectFits(page, "overview, one try")
@@ -431,6 +447,21 @@ for (const [add, product] of [
     await expectFits(page, "overview, two tries")
   })
 }
+
+test("@phone the longest gap list fits a small phone (320 x 568)", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  const app = await openStory(page, "Gambling")
+  await app.getByRole("button", { name: "Tried 2-5 times" }).click()
+  await next(page)
+  await next(page)
+  await app.getByRole("button", { name: "+ Add a try" }).click()
+  await app.getByRole("button", { name: "1 week" }).click()
+  await next(page)
+  await next(page)
+  await app.getByRole("button", { name: /^I was:/ }).click()
+  await app.locator(".st-blankown").fill("something I wrote myself here")
+  await expectFits(page, "the where list on a small phone")
+})
 
 test("@phone Your story has no sideways scroll on a computer", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })

@@ -57,13 +57,43 @@
 .st-lead{font:700 16px var(--f);color:var(--ink)}
 .st-gap{font:inherit;font-size:16.5px;text-align:left;white-space:normal;overflow-wrap:anywhere;min-height:48px;padding:8px 12px;border:0;border-bottom:2px dashed var(--accent);background:var(--card);border-radius:10px 10px 0 0;color:#ffb38f;cursor:pointer}
 .st-gap.set{color:var(--ink);border-bottom-style:solid}
-.st-blankown{width:100%;min-height:46px}
-/* a gap's list can hold a dozen lines: tighter, so it still fits a small phone */
-.scr.st-scr.st-pick{gap:8px}
-.scr.st-scr.st-pick .chips{gap:5px}
-.scr.st-scr.st-pick .chip{min-height:34px;padding:4px 11px}
+/* while a gap is open: the lead hides, the closed gaps are one slim line each, the open gap is a typing box with its list under it */
+.scr.st-scr.st-opened{gap:8px}
+.scr.st-scr.st-opened>.lead{display:none}
+.st-opened .st-sent{gap:8px}
+.st-opened .st-srow:not(.open){grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
+.st-opened .st-srow:not(.open) .st-lead{font-size:14.5px;color:var(--muted)}
+.st-opened .st-srow:not(.open) .st-gap{min-height:38px;padding:4px 10px;font-size:15px}
+.st-otop{display:flex;justify-content:space-between;align-items:center}
+.st-close{background:none;border:0;color:var(--muted);font:600 13.5px var(--f);text-decoration:underline;text-underline-offset:3px;min-height:32px;padding:0 2px;cursor:pointer}
+input.st-gap{width:100%;min-height:44px;color:var(--ink);border-bottom-style:solid;outline-offset:0}
+input.st-gap::placeholder{color:#ffb38f;opacity:.85}
+.st-drop{margin-top:4px}
+.scr.st-scr .chips.st-drop{gap:5px}
+.scr.st-scr .st-drop .chip{min-height:32px;padding:3px 10px;font-size:13.5px}
 .scr.st-scr .chips{gap:6px}
 .scr.st-scr .chip{min-height:38px;padding:6px 12px;font-size:14px;text-align:left}
+
+/* an open list that would push Back and Next off a small phone: page.js adds these one at a time until it fits */
+.scr.st-scr.sf1>.kick{display:none}
+.scr.st-scr.sf1 .st-drop .chip{min-height:29px;padding:2px 9px;font-size:13px}
+.scr.st-scr.sf1 .chips.st-drop{gap:4px}
+.scr.st-scr.sf2>h2{font-size:16px;line-height:1.15}
+.scr.st-scr.sf2 .st-srow:not(.open) .st-gap{min-height:32px;padding:3px 10px;font-size:14px}
+.scr.st-scr.sf2 input.st-gap{min-height:38px}
+.scr.st-scr.sf3 .st-drop .chip{min-height:26px;padding:1px 8px;font-size:12.5px}
+.scr.st-scr.sf3 .st-otop .st-close{min-height:26px}
+.scr.st-scr.sf3{gap:6px}
+/* the last step also slims the page's top bar, as the page's other tools do on small phones */
+.app:has(.scr.st-scr.sf4) .ahead{gap:4px;padding-top:6px;padding-bottom:5px}
+.app:has(.scr.st-scr.sf4) .ahead .back,.app:has(.scr.st-scr.sf4) .ahead .crumb{min-height:32px;height:32px}
+.scr.st-scr.sf4{gap:4px;padding-top:6px}
+.scr.st-scr.sf4 .st-drop .chip{min-height:25px;padding:1px 7px;font-size:12px}
+.scr.st-scr.sf4 .st-srow:not(.open) .st-gap{min-height:28px;padding:2px 8px;font-size:13.5px}
+.scr.st-scr.sf4 .st-sent{gap:5px}
+/* the tiniest phones (320 wide): the level bar and the title step aside while a long list is open */
+.app:has(.scr.st-scr.sf5) .ahead .w-hud{display:none}
+.scr.st-scr.sf5>h2{display:none}
 
 /* what it teaches (a reading screen: it may scroll) */
 .st-sh{margin:6px 0 0;font:800 13px var(--f);text-transform:uppercase;letter-spacing:.04em}.st-ok{color:#4ade80}.st-wt{color:var(--accent)}
@@ -85,9 +115,11 @@
 .app .scr.st-scr .st-big textarea{min-height:60px;height:60px}
 .st-preset{min-height:48px}
 .app .scr.st-scr .chip{min-height:32px;padding:4px 10px;font-size:13.5px}
-.app .scr.st-scr.st-pick .chip{min-height:28px;padding:3px 10px}
-.scr.st-scr.st-pick .chips{gap:4px}
+.app .scr.st-scr .st-drop .chip{min-height:28px;padding:2px 9px;font-size:13px}
+.scr.st-scr .chips.st-drop{gap:4px}
 .st-gap{min-height:42px}
 .st-sent{gap:6px}
-.scr.st-scr.st-pick .st-blankown{min-height:38px}
+.app .scr.st-scr input.st-gap{min-height:38px}
+.st-opened .st-srow:not(.open) .st-gap{min-height:34px}
+.scr.st-scr.st-opened h2{font-size:18px}
 }
