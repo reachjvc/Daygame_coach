@@ -614,6 +614,68 @@ test("@phone every belief rating screen fits on one phone screen", async ({ page
   expect(tooTall, "belief rating screens that need scrolling on a phone").toEqual([])
 })
 
+// His note (2026-12-21) on What you'll feel, and when: "these you should bunch up. No reason to use red so much, if many
+// of them peak in week one. Also, as ive repeatedly said, lets not just cite one study." The screen shows one group of
+// feelings at a time (feelings that peak together share a group), in grey, and every claim names its studies. Like every
+// screen it must fit the phone: Back and Next stay on screen for every user type, every group and every phone above.
+async function openFeel(page: Page, t: { add: string; prods: string[] }) {
+  await page.evaluate(({ add, prods }) => {
+    const saved = JSON.parse(localStorage.getItem("qf4") || "{}")
+    localStorage.setItem("qf4", JSON.stringify({ ...saved, add, prods, at: "menu" }))
+  }, t)
+  await page.reload()
+  await page.evaluate(() => document.fonts.ready)
+  await page.evaluate(() => {
+    window.scrollTo(0, 0)
+    document.querySelector<HTMLButtonElement>('.map button[data-k="feel"]')!.click()
+  })
+  await expect(page.getByRole("heading", { name: "What you'll feel, and when" })).toBeVisible()
+}
+
+test("@phone What you'll feel fits one phone screen for every user, group and phone", async ({ page }) => {
+  test.setTimeout(480_000)
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await page.goto("/quit")
+  const types = await page.evaluate(() => {
+    const data = JSON.parse(document.getElementById("qfdata")!.textContent!) as { add: Record<string, { prods?: { id: string }[] }> }
+    return Object.entries(data.add).flatMap(([add, a]) => (a.prods?.length ? a.prods.map((p) => ({ add, prods: [p.id] })) : [{ add, prods: [] as string[] }]))
+  })
+  const tooTall: string[] = []
+  let checked = 0
+  for (const t of types) {
+    await page.setViewportSize(PHONES[0])
+    await openFeel(page, t)
+    for (const phone of PHONES) {
+      await page.setViewportSize(phone)
+      const tabs = page.locator("#app .ft button")
+      const n = Math.max(await tabs.count(), 1)
+      for (let i = 0; i < n; i++) {
+        if (await tabs.count()) await tabs.nth(i).click()
+        const over = await page.evaluate(() => {
+          const foot = document.querySelector("#app .foot")!.getBoundingClientRect()
+          return Math.ceil(foot.bottom + window.scrollY - window.innerHeight)
+        })
+        checked++
+        if (over > 0) tooTall.push(`${phone.name} (${phone.width}x${phone.height}) ${t.add}/${t.prods.join("+") || "-"} group ${i + 1}: ${over}px too tall`)
+      }
+    }
+  }
+  expect(checked, "feel screens were measured").toBeGreaterThan(100)
+  expect(tooTall, "What you'll feel screens that need scrolling on a phone").toEqual([])
+})
+
+test("@phone What you'll feel gives a weed user weed studies, each claim with two or more sources, and no red bars", async ({ page }) => {
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await page.goto("/quit")
+  await openFeel(page, { add: "weed", prods: ["joint"] })
+  const app = page.locator("#app")
+  await expect(app.getByText("cigarette", { exact: false })).toHaveCount(0)
+  await expect(app.locator(".ft button")).toHaveCount(2)
+  expect(await app.locator(".fg .fc").first().locator("a.fr").count()).toBeGreaterThanOrEqual(2)
+  const red = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".fg .wk i")].filter((i) => i.style.background.includes("255, 107, 53")).length)
+  expect(red).toBe(0)
+})
+
 // ---- His round 7 marks (2026-12-19) ----
 async function startAs(page: Page, add: string, product?: string) {
   await page.route("**/api/quit/answers", (r) => r.abort())

@@ -758,6 +758,11 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
   and `fit13.js` in the prototype tighten each screen in up to 6 steps until Back and Next are on screen. Hard check: the
   test "every belief rating screen fits on one phone screen" (14 user types x 10 phone sizes). Any new rating screen or
   belief wording must pass it.
+- What you'll feel, and when (21 Dec, his note: bunch them up, less red, never one study): the screen groups feelings that peak
+  together (2 to 3 tabs per addiction, grey bars, every claim shows 2+ studies; tests `tests/unit/quit/feelScreen.test.ts` and
+  the phone-fit test). Words and sources: `data/feel2.json` in the prototype, made by `data/make_feel2.py.txt` from the checked
+  research (`~/.cache/daygame-research/symptoms/research/`); screen `SCR.feel` in `app.js`, `feel2.css`, `feelfit.js`.
+  The old React tool in `src/quit/tools/symptoms/` is not served (every old quit address is "not found").
 - Quit tools archive (2026-12-16, his ask before the belief tool takes /quit/nicotine): the live menu and all 13 tools,
   clickable, frozen at 854703fa, https://claude.ai/artifact/2YSQccLoWSTC7Z53hTjVTV. Source and rebuild steps:
   `~/.cache/daygame-research/quit-archive-2026-12-16/build/` (build.mjs, test.cjs).
