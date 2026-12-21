@@ -13,9 +13,10 @@
  * WHERE THE MOMENTS COME FROM (`planMoments`)
  * The screen before ("Which moments will be hardest in your first weeks?", every addiction) decides them. On top it shows
  * what pulled him back before, from Your story (`storyForPlan`, src/quit/story/core.ts: where he was, how he felt, what he
- * told himself), ticked; under it the moments people quitting his addiction expect (`expectedFor`); then a box for his own.
+ * told himself); under it the moments people quitting his addiction expect (`expectedFor`); then a box for his own.
  * Each ticked one is a tab here: first what pulled him back, then what he expects, then his own.
- * A line of his story he has not seen on that screen yet counts as ticked, so a story told later still shows up here.
+ * Every moment of his story is listed there; the 3 told most often (most tries first) start ticked, he ticks the rest himself.
+ * A moment of a story told later is shown the same way. Typed lines get short names of whole words (`shortName`).
  * Before he has used that screen (or when he unticked everything): the older way (`momentsFor`): smokers' moments from the
  * old "When do you use it?" screen, then what pulled him back (at most 4), then defaults for his addiction up to 3.
  *
