@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "quit:build": "node scripts/quit/build-page.mjs",
     "quit:check": "node scripts/quit/build-page.mjs --check",
+    "quit:preview": "node scripts/quit/preview.mjs",
     "lint:ratchet": "node scripts/lint-ratchet.mjs",
     "audit:ratchet": "node scripts/audit-ratchet.mjs",
     "test": "vitest run",
