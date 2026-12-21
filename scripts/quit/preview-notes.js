@@ -194,3 +194,59 @@
   poll()
   load()
 })()
+
+/*
+ * Skip button, preview only (his ask, 2026-12-21: "allow me to skip ahead in steps. The belief tool is 1 step, the story
+ * is 1 step. I need a button only on the preview page that allows me to move on").
+ * Inside a tool: marks that tool done and goes back to the map. On the map: marks the next open tool done.
+ * It changes only this phone's saved answers (localStorage "qf4"), then reloads; the page then counts the tool as done
+ * the same way as after its last Next (map tick, XP).
+ */
+;(() => {
+  const KEY = "qf4"
+  const read = () => {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) || "null")
+    } catch {
+      return null
+    }
+  }
+  const st = document.createElement("style")
+  st.textContent = `#pvs-btn{position:fixed;top:calc(62% - 52px);right:0;z-index:2147483000;width:24px;height:44px;
+    border-radius:10px 0 0 10px;border:1px solid #fff8;border-right:0;background:#1c7ed6;color:#fff;font:700 13px/44px system-ui;
+    opacity:.85;box-shadow:0 1px 4px #0005;padding:0}#pvs-btn[hidden]{display:none}`
+  document.head.append(st)
+  const btn = document.createElement("button")
+  btn.id = "pvs-btn"
+  btn.type = "button"
+  btn.textContent = "⏭"
+  document.body.append(btn)
+
+  // what a tap would skip: the open tool, or on the map the first open tool not done yet
+  function target() {
+    const s = read()
+    if (!s || !s.add) return null
+    if (s.tool) return s.tool
+    if (s.at !== "menu") return null
+    const row = document.querySelector(".mrow[data-tool]:not(.soon):not(.tdone)")
+    return row ? row.dataset.tool : null
+  }
+  function paint() {
+    const t = target()
+    btn.hidden = !t
+    btn.setAttribute("aria-label", t ? `Skip this step: ${t} (preview only)` : "Skip (preview only)")
+  }
+  btn.onclick = () => {
+    const t = target()
+    const s = read()
+    if (!t || !s) return paint()
+    s.seen = s.seen && typeof s.seen === "object" ? s.seen : {}
+    s.seen[t] = true
+    s.tool = null
+    s.at = "menu"
+    localStorage.setItem(KEY, JSON.stringify(s))
+    location.reload()
+  }
+  paint()
+  setInterval(paint, 700)
+})()
