@@ -127,12 +127,12 @@ test("@phone The gap tab asks what the user will do when a craving comes, and Cr
 })
 
 // His note, 21 Dec: the line "stopping completely beats cutting down ... Most smokers" is smoker-only; "generalize it".
-test("@phone Until then gives each of nicotine, alcohol, weed and porn a finding of its own, with its source", async ({ page }) => {
+// His note, 22 Dec: a finding that does not point one way does not belong here. Only nicotine and alcohol have one
+// (research: Lindson 2019 + Lindson-Hawley 2016; Dawson 2007). Weed and porn studies did not compare the two ways.
+test("@phone Until then shows a finding that points one way, with its source, for nicotine and alcohol", async ({ page }) => {
   const cases = [
-    ["nicotine", ["cigarettes"], /12 in 100 were still off at 6 months/, /Lindson 2019/],
+    ["nicotine", ["cigarettes"], /stopping all at once won/, /Lindson 2019/],
     ["alcohol", ["drink"], /7 in 100 who stayed off drink/, /Dawson 2007/],
-    ["weed", ["joint"], /85 in 100 tried cutting down/, /Hughes 2016/],
-    ["porn", [], /40 in 100 had tried to quit completely/, /Kraus 2016/],
   ] as const
   for (const [add, prods, finding, source] of cases) {
     const app = await openPrep(page, { add, prods: [...prods] })
@@ -142,10 +142,12 @@ test("@phone Until then gives each of nicotine, alcohol, weed and porn a finding
   }
 })
 
-test("@phone Until then makes no claim for an addiction with no study to cite", async ({ page }) => {
-  const app = await openPrep(page, { add: "gaming", prods: [] })
-  await tab(page, "wait").click()
-  await expect(app.locator(".pp-box .xf")).toHaveCount(0)
+test("@phone Until then makes no claim for an addiction with no clear finding", async ({ page }) => {
+  for (const add of ["gaming", "weed", "porn"]) {
+    const app = await openPrep(page, { add, prods: [] })
+    await tab(page, "wait").click()
+    await expect(app.locator(".pp-box .xf"), add).toHaveCount(0)
+  }
 })
 
 test("@phone Until then does not tell the user not to cut down", async ({ page }) => {

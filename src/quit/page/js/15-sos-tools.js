@@ -29,7 +29,10 @@ const SosTools = (() => {
     return v;
   };
 
-  const LEN = 600; /* the clock, in seconds */
+  /* The clock counts UP from the moment he opens this screen (his pick, 22 Dec, research note sos-craving-clock.md):
+     a countdown ends in a moment that reads as "now you may", and people who expect to be allowed to use feel a
+     stronger urge. So there is no end time; the lead line says most cravings pass within 15 minutes (NHS wording). */
+  const FRESH = 3600; /* a visit more than an hour after the last one starts a new clock, in seconds */
   let t0 = null; /* when this visit's clock started */
   let view = "shelf"; /* "shelf", "setup" or a tile id */
   const used = new Set();
@@ -68,7 +71,7 @@ const SosTools = (() => {
     return e;
   };
   const mmss = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
-  const left = () => Math.max(0, LEN - Math.floor((Date.now() - t0) / 1000));
+  const since = () => Math.max(0, Math.floor((Date.now() - t0) / 1000));
   const tileById = (id) => D.sos.tiles.find((t) => t.id === id);
 
   /* ---------- the tiles' little pictures ---------- */
@@ -770,16 +773,11 @@ const SosTools = (() => {
   let clockEls = [];
   function tickClock() {
     if (!root || !root.isConnected) return stopClock();
-    const l = left();
+    const s = since();
     clockEls.forEach(([tb, rg]) => {
-      tb.textContent = mmss(l);
-      if (rg) rg.style.setProperty("--p", (l / LEN) * 100 + "%");
+      tb.textContent = mmss(s);
+      if (rg) rg.style.setProperty("--p", "100%");
     });
-    if (!l) {
-      stopClock();
-      stopAll();
-      go(1);
-    }
   }
   let clockIv = 0;
   const stopClock = () => clearInterval(clockIv);
@@ -818,14 +816,14 @@ const SosTools = (() => {
     const top = $("div", "s2-top");
     const rg = $("div", "ring s2-clock");
     const inn = $("div");
-    const tb = $("b", "", mmss(left()));
+    const tb = $("b", "", mmss(since()));
     tb.setAttribute("role", "timer");
-    tb.setAttribute("aria-label", "Time left");
+    tb.setAttribute("aria-label", "Time since the craving began");
     inn.append(tb);
     rg.append(inn);
     clockEls.push([tb, rg]);
     const words = $("div");
-    words.append($("h2", "", "Craving now?"), $("p", "lead", "Give it ten minutes. Pick one while the clock runs."));
+    words.append($("h2", "", "Craving now?"), $("p", "lead", "Most cravings pass within 15 minutes. You don't have to act on this one. Pick a tool."));
     top.append(rg, words);
     root.append(top);
     const why = whyLabels();
@@ -853,22 +851,17 @@ const SosTools = (() => {
     su.append($("span", "", "Set up for later"), $("small", "", n + " of " + items.length + " done ›"));
     su.onclick = () => openView("setup");
     root.append(su);
-    const sk = btn("ghost rv-only", "Skip to the 10-minute mark (review only)", () => {
-      t0 = Date.now() - LEN * 1000;
-      tickClock();
-    });
-    root.append(sk);
     suggest = null;
   }
 
   function paintPanel(opts) {
     const bar = $("div", "s2-bar");
-    const tb = $("b", "", mmss(left()));
+    const tb = $("b", "", mmss(since()));
     tb.setAttribute("role", "timer");
-    tb.setAttribute("aria-label", "Time left");
+    tb.setAttribute("aria-label", "Time since the craving began");
     clockEls.push([tb, null]);
     const clk = $("span", "s2-mini");
-    clk.append(tb, $("small", "", " left"));
+    clk.append(tb, $("small", "", " so far"));
     bar.append(clk);
     const panel = $("section", "s2-panel");
     if (view === "setup") {
@@ -907,8 +900,8 @@ const SosTools = (() => {
     stopAll();
     stopClock();
     const now = Date.now();
-    /* a new visit gets a new clock: no clock yet, or the last one ran out */
-    if (t0 == null || now - t0 >= LEN * 1000) {
+    /* a new visit gets a new clock: no clock yet, or the last one is over an hour old */
+    if (t0 == null || now - t0 >= FRESH * 1000) {
       t0 = now;
       used.clear();
       if (!suggest) view = "shelf";
@@ -920,7 +913,7 @@ const SosTools = (() => {
     clockIv = setInterval(tickClock, 1000);
   }
 
-  /* On "Ten minutes: how is it now?": "Try one you haven't tried" restarts the clock with an untried tool lit. */
+  /* On "How is it now?": "Try one you haven't tried" restarts the clock with an untried tool lit. */
   function moreExtras(b) {
     stopClock();
     t0 = null;

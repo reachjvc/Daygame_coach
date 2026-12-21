@@ -286,7 +286,7 @@ test("@phone the start screen leaves no empty space at the bottom", async ({ pag
 })
 
 // Audit of every screen per user type (2026-12-18): "Craving now?" showed visitors a button meant only for review
-// pages ("Skip to the 10-minute mark (review only)"). It stays hidden on the live page.
+// pages ("Skip to the 10-minute mark (review only)"; gone since the clock counts up, 22 Dec). No review-only button shows.
 test("@phone Craving now shows visitors no review-only button", async ({ page }) => {
   await page.route("**/api/quit/answers", (r) => r.abort())
   await page.goto("/quit")
