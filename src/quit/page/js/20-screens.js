@@ -676,70 +676,7 @@ const dstr = (d) => d.toLocaleDateString("en-GB", { weekday: "long", day: "numer
 // "Your quit date" as its own screen (what do you want, when is day 1) is gone (his ask, 21 Dec: "this page should be
 // removed"). Day 1 is picked on the decision screen (47-weight.js, dayRow); quitDate2() reads it as before, so Until day 1,
 // Start day 1 and Your record count from it.
-SCR.prep = { title: () => "Until day 1", render(b) {
-  const q = quitDate2();
-  b.append($("p", "kick", "Your plan"), $("h2", "", "Until day 1"));
-  if (!q) {
-    b.append($("p", "lead", "Pick your day 1 first."));
-    const g = $("button", "ghost", "Pick a quit date");
-    g.type = "button";
-    g.onclick = () => jump2("decide");
-    b.append(g);
-    return;
-  }
-  const days = Math.max(1, Math.round((q - TODAY) / 864e5));
-  b.append($("p", "lead", "A few small jobs each day, so day 1 isn't a surprise. Tick them as you go."));
-  const w = $("div", "days");
-  D.date.prep.forEach((d) => {
-    const off = d.day;
-    if (off < 0 && -off > days) return;
-    const when = new Date(q);
-    when.setDate(q.getDate() + (off < 0 ? off : off - 1));
-    const r = $("div", "day");
-    const dn = $("div", "dn", d.name);
-    dn.append($("small", "", when.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })));
-    r.append(dn);
-    const ul = $("ul");
-    d.tasks.forEach((t, i) => {
-      const k = d.day + ":" + i;
-      const li = $("li");
-      const c = $("button", "", "✓");
-      c.type = "button";
-      c.setAttribute("aria-label", "Done");
-      c.setAttribute("aria-pressed", String(!!S.checks[k]));
-      c.onclick = () => {
-        S.checks[k] = !S.checks[k];
-        save2();
-        draw2();
-      };
-      li.append(c, $("span", "", t));
-      ul.append(li);
-    });
-    r.append(ul);
-    w.append(r);
-  });
-  b.append(w);
-  const tb = $("div", "box soft");
-  tb.append($("h3", "", "Tell someone"), $("p", "small", "Change the words if you like."));
-  if (S.tellMsg == null || !S.tellEdited) S.tellMsg = D.date.tell.replace("{date}", q.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }));
-  const ta = $("textarea");
-  ta.id = "tell";
-  ta.value = S.tellMsg;
-  ta.setAttribute("aria-label", "Message to send");
-  ta.addEventListener("input", () => {
-    S.tellMsg = ta.value;
-    S.tellEdited = true;
-    save2();
-  });
-  const a = $("a", "ghost", "Open in messages");
-  a.href = "sms:?&body=" + encodeURIComponent(S.tellMsg);
-  a.style.display = "inline-flex";
-  a.style.alignItems = "center";
-  a.style.justifySelf = "start";
-  a.style.textDecoration = "none";
-  tb.append(ta, a);
-  b.append(tb);
-} };
+/* SCR.prep ("Until day 1") lives in 21-prep.js. */
 const lc1 = (t) => /^I\b/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1);
 SCR.feel = { title: () => "What you'll feel, and when", render(b) {
   const F = (D.feel2 || {})[S.add];

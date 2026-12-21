@@ -6,49 +6,9 @@
     "counted": "1,848 smokers in a US quit trial who chose their own day (a model's estimate, a link, not proof)"
   },
   "more": [
-    "Every day until then gets one small job (next screen).",
+    "Each day until then has its own short list (next screen), built from your answers.",
     "The evening before: your last one, on purpose. Then the rest goes in the bin.",
     "Day 1 gets its own screen, and you get a check-in on days 2, 7, 14 and 28.",
     "Day 28 is marked on your calendar: four weeks off is the first big target."
-  ],
-  "prep": [
-    {
-      "day": -3,
-      "name": "3 days before",
-      "tasks": [
-        "Write the date where you'll see it every day",
-        "Read your if-then plan once",
-        "Change one routine now: coffee in a new spot, a new route to work"
-      ]
-    },
-    {
-      "day": -2,
-      "name": "2 days before",
-      "tasks": [
-        "Tell one person (ready message below)",
-        "Practise saying it: 'No thanks, I've stopped'",
-        "Get patches, gum or lozenges if you'll use them"
-      ]
-    },
-    {
-      "day": -1,
-      "name": "The evening before",
-      "tasks": [
-        "Your last one, slowly, on purpose. Notice what it really gives you",
-        "Bin every pack, vape, pouch can and lighter. No emergency pack",
-        "Check the car, jackets and bags for spares",
-        "Delete the shop apps and saved cards"
-      ]
-    },
-    {
-      "day": 1,
-      "name": "Day 1",
-      "tasks": [
-        "Morning promise: not one, today",
-        "Keep 'Craving now?' one tap away",
-        "Tonight: tap 'Day 1 done'"
-      ]
-    }
-  ],
-  "tell": "I'm stopping on {date}. If you see me struggle, just check in on me. No lectures needed."
+  ]
 }

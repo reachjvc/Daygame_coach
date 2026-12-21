@@ -53,6 +53,10 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
   "not sure about the prices". On the founder's voice in the tools: "not sure we need my voice" (check with him).
 - 2026-11-18: no "men" in tool names (Claude's summary of your menu notes).
 - Your notes on a tool are fixes for that tool, not new rules for all tools.
+- 2026-12-21, "Until day 1" (last screen of Your decision and quit date): "it needs to be much more comprehensive ...
+  a reminder of their reasons, reframes of their beliefs, their 80%". Now one tab per day before day 1, each built from
+  the user's own answers (reasons, decision, top beliefs with answers, the 80% swaps, if-then line); words in
+  `src/quit/page/data/prep.json`, code `src/quit/page/js/21-prep.js`, test `tests/e2e/quit/until-day1.spec.ts`.
 - Your five-step plan in `src/quit/data/nicotine.json` (`planSteps`) is your own text, with small wording fixes.
   The tools link to its steps.
 - Belief tools (your notes on the look page, 2026-11-21):

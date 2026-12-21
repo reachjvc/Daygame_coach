@@ -419,6 +419,20 @@ SCR.ifthen = {
   },
 }
 
+/** For other screens ("Until day 1"): his moments that have picks, as { iff, picks }, in the plan's own order. */
+window.QuitIfThen = {
+  lines() {
+    try {
+      const b = box()
+      return moments(storyNow())
+        .map((m) => ({ iff: m.iff, picks: Q.picksOf(b, m.id) }))
+        .filter((x) => x.picks.length)
+    } catch {
+      return []
+    }
+  },
+}
+
 /*
  * A small phone (320 x 568): the page's own way for a screen that does not fit, the same as the belief rating screens and
  * the weight screen. Add the steps below one by one, until Back and Next are on screen; a phone that already fits gets none.

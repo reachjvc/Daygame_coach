@@ -1,0 +1,197 @@
+{
+  "lead": "One short list a day. Each one uses what you told us.",
+  "tabs": {
+    "wait": {
+      "short": "Until then",
+      "title": "Don't quit yet",
+      "lead": "Until {d3}, use it like you do now. No cutting down, no deals. Just watch it.",
+      "jobs": [
+        {
+          "id": "ask",
+          "t": "Each time, ask: what is this giving me?"
+        },
+        {
+          "id": "when",
+          "t": "Notice when you want it most."
+        }
+      ],
+      "fact": {
+        "nicotine": "Stopping on one set day beat cutting down first: 22 in 100 against 16 in 100 still off at 6 months (697 smokers).",
+        "alcohol": "Drink every day, or wake up shaky or sweaty? See a doctor before day 1. Stopping heavy drinking all at once can be dangerous."
+      },
+      "leadBy": {
+        "alcohol": "Until {d3}, drink like you do now. No deals. Just watch it."
+      }
+    },
+    "why": {
+      "short": "Why",
+      "title": "Remember why",
+      "lead": "Read why you're doing this. Make it hard to forget.",
+      "jobs": [
+        {
+          "id": "read",
+          "t": "Read them out loud. Which one hits hardest?"
+        },
+        {
+          "id": "paper",
+          "t": "Write your decision on paper. Put it where you'll see it each morning."
+        }
+      ],
+      "noWhy": "You haven't picked your reasons yet.",
+      "noWhyBtn": "Pick your reasons",
+      "noDec": "You haven't written your decision yet.",
+      "noDecBtn": "Write your decision"
+    },
+    "head": {
+      "short": "Your head",
+      "title": "Know what your head will say",
+      "lead": "Around day 2 your head starts arguing. You already have the answers.",
+      "jobs": [
+        {
+          "id": "read",
+          "t": "Read these today, and once a day in week 1"
+        }
+      ],
+      "noBeliefs": "You haven't rated your beliefs yet. It's where your head's lines come from.",
+      "noBeliefsBtn": "Go to Beliefs"
+    },
+    "set": {
+      "short": "Get set",
+      "title": "Get set",
+      "lead": "Make it real before it starts.",
+      "jobs": [
+        {
+          "id": "tell",
+          "t": "Tell {who} you're stopping"
+        },
+        {
+          "id": "no",
+          "t": "Practise saying it out loud: {no}"
+        },
+        {
+          "id": "help",
+          "t": "{help}"
+        }
+      ],
+      "send": "Send it",
+      "copied": "Copied. Paste it to them."
+    },
+    "gap": {
+      "short": "The gap",
+      "title": "Fill the gap",
+      "lead": "{X} gives you something real. Take it away and put nothing back, and you go back. So pick what gives you most of it:",
+      "forWhen": "For when you want to {y}:",
+      "jobs": [
+        {
+          "id": "ready",
+          "t": "Get ready to do one of these tomorrow"
+        }
+      ],
+      "noGives": "Beliefs finds what {it} gives you. Then you pick what gives you most of it instead.",
+      "noGivesBtn": "Go to Beliefs"
+    },
+    "clear": {
+      "short": "Clear out",
+      "title": "Clear it out",
+      "lead": "Tonight. After this, nothing in reach.",
+      "noStash": "No emergency stash."
+    },
+    "day1": {
+      "short": "Day 1",
+      "title": "Day 1: only today",
+      "lead": "You don't have to quit forever today. Only today.",
+      "jobs": [
+        {
+          "id": "dec",
+          "t": "Morning: read your decision"
+        },
+        {
+          "id": "night",
+          "t": "Tonight: the evening check-in"
+        }
+      ],
+      "ifLine": "If {iff}, then I {pick}.",
+      "noIf": "No if-then plan yet.",
+      "noIfBtn": "Make your if-then plan",
+      "sos": "Craving now?"
+    }
+  },
+  "by": {
+    "nicotine": {
+      "no": "'No thanks, I've stopped.'",
+      "help": "Get patches, gum or lozenges if you'll use them. Patch plus gum works better than one alone.",
+      "last": "Your last one, slowly, on purpose. Notice what it really gives you.",
+      "stash": {
+        "cigarettes": "pack and lighter",
+        "roll": "pouch of tobacco, the papers and lighter",
+        "vape": "vape, pod and bottle of liquid",
+        "pouches": "can of pouches",
+        "cigar": "cigar and lighter"
+      },
+      "stashAll": "pack, vape, pouch can and lighter",
+      "clear": [
+        "Check the car, jackets and bags for spares",
+        "Delete the shop apps and saved cards"
+      ]
+    },
+    "alcohol": {
+      "no": "'I'm not drinking tonight.'",
+      "help": "Drink every day, or wake up shaky or sweaty? See a doctor before day 1. Stopping heavy drinking all at once can be dangerous.",
+      "last": "Your last drink, slowly, on purpose. Notice what it really gives you.",
+      "bin": "Pour out every bottle, the good ones too, or give them away.",
+      "clear": [
+        "Ask the people you live with to keep theirs out of sight",
+        "Delete the delivery apps and saved cards"
+      ]
+    },
+    "weed": {
+      "no": "'I'm good, I've stopped.'",
+      "help": "Plan your first evenings now: something to do from 8 to bedtime, and a set time to sleep.",
+      "last": "Your last one, slowly, on purpose. Notice what it really gives you.",
+      "bin": "Bin the weed, papers, grinder, pipe and pen.",
+      "clear": [
+        "Delete your dealer's number",
+        "Check jackets, drawers and the car for leftovers"
+      ]
+    },
+    "porn": {
+      "help": "Put a blocker on your phone and laptop, and let someone else keep the password.",
+      "bin": "Delete saved files, bookmarks and accounts.",
+      "clear": [
+        "Phone charges outside the bedroom from tonight",
+        "Clear your browser history and log out of the apps you used"
+      ]
+    },
+    "gambling": {
+      "help": "Turn on the gambling block in your bank app, and put a free blocker like BetBlocker on your phone.",
+      "bin": "Delete every betting app and account, and remove your saved cards.",
+      "clear": [
+        "Unsubscribe from every betting email and text",
+        "Sign up for your country's self-exclusion list"
+      ]
+    },
+    "gaming": {
+      "help": "Plan your evenings now: something to do in the hours you used to play.",
+      "bin": "Uninstall the games and log out of every account.",
+      "clear": [
+        "Give the console or controller to a friend for 30 days",
+        "Turn off game notifications and emails"
+      ]
+    },
+    "phone": {
+      "help": "Turn on screen time limits, and let someone else set the code.",
+      "bin": "Delete the two apps you lose the most time to.",
+      "clear": [
+        "Phone charges outside the bedroom from tonight",
+        "Turn off every notification that isn't a person"
+      ]
+    },
+    "other": {
+      "help": "Make it hard to get: what would you have to do to get it on day 1? Make that longer.",
+      "bin": "Get rid of everything you use it with.",
+      "clear": [
+        "Delete the apps, numbers and saved cards that get it to you"
+      ]
+    }
+  }
+}

@@ -167,6 +167,8 @@
     const n = S.wt.name.trim();
     return (n ? "Hey " + n + ", " : "Hey, ") + "I'm quitting " + group().thing + (q ? " on " + dstr(q) : "") + ". I'm telling you so it's real. Can I text you on a hard day?";
   };
+  /* the same message for "Until day 1" (js/21-prep.js) */
+  window.QuitTellMsg = tellMsg;
   const fillLine = (t) => t.replace("{verb}", group().verb).replace("{thing}", group().thing);
   SCR.wcards = { title: () => T.title, render(b) {
     clearInterval(WS.timer);
