@@ -88,3 +88,32 @@
 .app.ifit4 .iv-if{font-size:15px;-webkit-line-clamp:2}
 .app.ifit5 .iv-why{display:none}
 .app.ifit6 .iv-mt{display:none}
+
+/* THE SCREEN BEFORE: which moments will be hardest in the first weeks. His story's moments on top, ticked; then the
+   expected ones; then his own. Fits a 360 x 640 phone with no scrolling; a 320 x 568 phone gets the same steps as above. */
+.scr.hm-scr{gap:6px;padding:10px 16px 10px}
+.scr.hm-scr .foot{margin-top:0}
+.hm{display:grid;gap:8px;min-width:0}
+.hm h2{margin:0;font-size:20px;line-height:1.2}
+.hm .kick{margin:0}
+.hm .lead{margin:0;font-size:14px;line-height:1.35}
+.hm-g{display:grid;gap:5px}
+.hm-h{margin:0;font:700 13px var(--f);color:var(--muted)}
+.hm .iv-chips{gap:5px}
+.hm .iv-c{min-height:34px;padding:5px 11px!important;font-size:13px!important;gap:6px;align-items:center}
+.hm-t{font:600 11px var(--f);opacity:.8}
+.hm .iv-own input,.hm .iv-own button{min-height:40px}
+.hm .iv-c:disabled{opacity:1;cursor:default}
+@media (min-width:700px) and (min-height:760px){.hm h2{font-size:24px}.hm{gap:12px}}
+.app.ifit2 .scr.hm-scr{gap:4px;padding-top:4px;padding-bottom:8px}
+.app.ifit2 .hm{gap:6px}
+.app.ifit2 .hm .iv-chips{gap:4px}
+.app.ifit3 .hm .lead{display:none}
+.app.ifit3 .hm .iv-c{min-height:30px;padding:3px 10px!important}
+.app.ifit4 .hm h2{font-size:17px}
+.app.ifit4 .hm .iv-c{min-height:28px;padding:2px 9px!important;font-size:12.5px!important}
+.app.ifit4 .hm .iv-del{width:28px;min-height:28px}
+.app.ifit5 .hm .kick{display:none}
+.app.ifit5 .hm .iv-own input,.app.ifit5 .hm .iv-own button{min-height:36px}
+.app.ifit6 .hm{gap:4px}
+.app.ifit6 .hm-g{gap:3px}

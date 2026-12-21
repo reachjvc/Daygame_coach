@@ -93,7 +93,7 @@ const kept = (page: Page) =>
 for (const add of ["Alcohol", "Weed", "Porn", "Gambling", "Gaming", "Phone & social media", "Something else"]) {
   test(`@phone ${add} gets moments to start with, and none of them speaks of smoke`, async ({ page }) => {
     const app = await openPlan(page, add)
-    await expect(app.locator(".iv-tab")).toHaveCount(3)
+    await expect(app.locator(".iv-tab:not(.iv-edit)")).toHaveCount(3)
     expect(await app.innerText()).not.toMatch(/cigarette|smok|nicotine|vape/i)
   })
 }
@@ -266,14 +266,14 @@ test.describe("with a story", () => {
     expect(await fitsOneScreen(page)).toBeLessThanOrEqual(0)
   })
 
-  test("@phone a smoker with a story still has his own moments first", async ({ page }) => {
+  test("@phone a smoker with a story gets what pulled him back first, then the moments he ticked before", async ({ page }) => {
     const story: Stories = { nicotine: { ...STORY.weed } }
     const app = await openPlan(page, "Nicotine", undefined, {
       story,
       answers: { add: "nicotine", prods: ["cigarettes"], moments: ["coffee"], tool: "ifthen", at: "ifthen", rv: 2 },
     })
-    await expect(app.locator(".iv-tab").first()).toContainText("With coffee")
-    await expect(tab(app, "Home alone")).toBeVisible()
+    await expect(app.locator(".iv-tab").first()).toContainText("Home alone")
+    await expect(tab(app, "With coffee")).toBeVisible()
     expect(await fitsOneScreen(page)).toBeLessThanOrEqual(0)
   })
 })
@@ -297,4 +297,68 @@ test("@phone nothing runs sideways on a wide screen, and the title shows", async
   const app = await openPlan(page, "Weed", undefined, { story: STORY })
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
   await expect(app.getByRole("heading", { name: "Your if-then plan" })).toBeVisible()
+})
+
+/* ---------- the screen before: which moments will be hardest in the first weeks (his ask, 21 Dec) ---------- */
+
+/** His own story: back after a party, and after seeing a friend take snus. */
+const HIS: Stories = {
+  nicotine: {
+    v: 1,
+    tried: "2-5",
+    triedN: null,
+    first: 17,
+    habit: 20,
+    now: 30,
+    tries: [
+      { age: 27, days: 40, made: "", madeIds: [], where: { ids: ["night"], own: "" }, feel: { ids: [], own: "" }, think: { ids: [], own: "" } },
+      { age: 29, days: 20, made: "", madeIds: [], where: { ids: [], own: "seeing a friend take snus" }, feel: { ids: [], own: "" }, think: { ids: [], own: "" } },
+    ],
+  },
+}
+
+async function openHard(page: Page, story?: Stories) {
+  const app = await openPlan(page, "Nicotine", undefined, { story, answers: { add: "nicotine", prods: ["vape"], tool: "ifthen", at: "ifthen", rv: 2 } })
+  await app.getByRole("button", { name: "Change moments" }).click()
+  await expect(app.getByRole("heading", { name: "Which moments will be hardest in your first weeks?" })).toBeVisible()
+  return app
+}
+const pulled = (app: Locator) => app.getByRole("group", { name: "What pulled you back before" })
+
+test("@phone what pulled him back is on top, in his words, already ticked", async ({ page }) => {
+  const app = await openHard(page, HIS)
+  await expect(pulled(app).getByRole("button", { name: /A party or night out/, pressed: true })).toBeVisible()
+  await expect(pulled(app).getByRole("button", { name: /Seeing a friend take snus/, pressed: true })).toBeVisible()
+  expect(await fitsOneScreen(page)).toBeLessThanOrEqual(0)
+})
+
+test("@phone each ticked moment, and one he typed, becomes a tab of the plan; an untick stays off", async ({ page }) => {
+  const app = await openHard(page, HIS)
+  await pulled(app).getByRole("button", { name: /A party or night out/ }).click()
+  await app.getByRole("button", { name: "With a coffee" }).click()
+  await app.getByRole("textbox", { name: "Another moment" }).fill("A friend lights up next to me")
+  await app.getByRole("button", { name: "Add" }).click()
+  await app.locator(".foot button").last().click()
+  const tabs = app.getByRole("group", { name: "Risky moments" })
+  await expect(tabs).toBeVisible()
+  await expect(tab(app, /Seeing a friend take/)).toBeVisible()
+  await expect(tab(app, "With coffee")).toBeVisible()
+  await expect(tab(app, /A friend lights up/)).toBeVisible()
+  await expect(tab(app, "Night out")).toHaveCount(0)
+})
+
+test("@phone someone quitting weed gets the screen too, with nothing about smoke", async ({ page }) => {
+  const app = await openPlan(page, "Weed")
+  await app.getByRole("button", { name: "Change moments" }).click()
+  await expect(app.getByRole("group", { name: "Moments people expect" }).getByRole("button")).toHaveCount(6)
+  expect(await app.innerText()).not.toMatch(/cigarette|smok|nicotine|vape/i)
+})
+
+test("@phone the screen fits a small 320 x 568 phone with his story and a typed moment", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  const app = await openHard(page, HIS)
+  await app.getByRole("textbox", { name: "Another moment" }).fill("A friend lights up next to me")
+  await app.getByRole("button", { name: "Add" }).click()
+  await expect(app.getByRole("button", { name: "Remove A friend lights up next to me" })).toBeVisible()
+  expect(await fitsOneScreen(page)).toBeLessThanOrEqual(0)
 })

@@ -109,7 +109,6 @@ let xWord2 = function() {
   if (t.id === "past" && window.__storyList) return window.__storyList();
   const L = [];
   t.keys.forEach((k) => {
-    if (k === "ifmoments" && S.add !== "nicotine") return;
     if ((/^line[ABC]$/.test(k) || k === "tries") && S.tried === "no") return;
     if (k === "amount") {
       if (!S.amtDone || t.id === "record" && S.amtEdit) L.push("amount");

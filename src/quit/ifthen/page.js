@@ -45,32 +45,19 @@ const keep = () => {
   }
 }
 
-/** The moments for this addiction, with the smoker's own lines for each one. */
-function moments(fp) {
-  const chosen =
-    S.add === "nicotine"
-      ? (S.moments || [])
-          .map((id) => {
-            const m = D.live.risky.find((x) => x.id === id)
-            const say = D.plan2.moments[id]
-            return m && say ? Q.chosenMoment(id, SHORT[id] || m.label, say) : null
-          })
-          .filter(Boolean)
-      : []
-  return Q.momentsFor(S.add || "other", chosen, fp)
+/** What the "hardest moments" screen kept for this addiction (S.hard, see core.ts), checked every time it is read.
+ *  A smoker who ticked moments on the old "When do you use it?" screen starts with those ticked. */
+function hardBox() {
+  if (!S.hard || typeof S.hard !== "object" || Array.isArray(S.hard)) S.hard = {}
+  const k = S.add || "other"
+  if (!S.hard[k] && k === "nicotine" && (S.moments || []).length) S.hard[k] = Q.hardFromOld(S.moments)
+  S.hard[k] = Q.cleanHard(S.hard[k])
+  return S.hard[k]
 }
-/* the short names the smoker's moments have on a tab */
-const SHORT = {
-  "after-food": "After a meal",
-  coffee: "With coffee",
-  drinks: "Drinking",
-  "work-break": "Work break",
-  stress: "Stressed",
-  bored: "Bored",
-  "others-smoking": "Around smokers",
-  "late-night": "Late at night",
-  waking: "Waking up",
-  driving: "In the car",
+
+/** The moments for this addiction: the ones ticked on the screen before (see core.ts, planMoments). */
+function moments(fp) {
+  return Q.planMoments(S.add || "other", hardBox(), fp)
 }
 const fitFor = (m) => (S.add === "nicotine" ? (D.live.momentSwaps.find((x) => x.momentId === m.id) || { cards: [] }).cards : [])
 
@@ -223,12 +210,10 @@ function paint(b) {
     }
     tabs.append(t)
   })
-  if (S.add === "nicotine") {
-    const edit = $("button", "iv-tab iv-edit", "Change moments")
-    edit.type = "button"
-    edit.onclick = () => jump2("ifmoments")
-    tabs.append(edit)
-  }
+  const edit = $("button", "iv-tab iv-edit", "Change moments")
+  edit.type = "button"
+  edit.onclick = () => jump2("ifmoments")
+  tabs.append(edit)
   b.append(tabs)
 
   const h = $("div", "iv-if")
@@ -331,6 +316,98 @@ function tileSheet(body, tile, m, plan) {
   fill()
 }
 
+/* ---------- the screen before: which moments will be hardest ---------- */
+
+/** His tries, as words: "try 1", "tries 1 and 3". */
+const triesWords = (t) => (t.length === 1 ? "try " + t[0] : "tries " + t.slice(0, -1).join(", ") + " and " + t[t.length - 1])
+
+function hardPaint(b) {
+  b.replaceChildren()
+  const fp = storyNow()
+  const h = hardBox()
+  Q.markOffered(h, fp)
+  keep()
+  b.append($("p", "kick", "Your plan"), $("h2", "", "Which moments will be hardest in your first weeks?"))
+  const story = Q.storyRows(h, fp)
+  b.append($("p", "lead", story.length ? "What pulled you back before is ticked. Tick what else you expect. Each one gets a plan next." : "Tick the moments you expect. Each one gets a plan on the next screen."))
+  const tick = (id) => () => {
+    Q.toggleHard(h, id)
+    keep()
+    hardPaint(b)
+    const back = b.querySelector('[data-m="' + id + '"]')
+    if (back) back.focus()
+  }
+  const group = (title, rows, story) => {
+    const g = $("div", "hm-g")
+    g.setAttribute("role", "group")
+    g.setAttribute("aria-label", title)
+    g.append($("p", "hm-h", title))
+    const w = $("div", "iv-chips")
+    rows.forEach((r) => {
+      const c = chip(r.m.label, r.on, tick(r.m.id))
+      c.dataset.m = r.m.id
+      if (story && fp.tries > 1 && r.m.tries.length) c.append($("small", "hm-t", triesWords(r.m.tries)))
+      w.append(c)
+    })
+    g.append(w)
+    b.append(g)
+    return w
+  }
+  if (story.length) group("What pulled you back before", story, true)
+  /* the moments he typed sit at the end of the same chips, so they take no line of their own */
+  const w = group(story.length ? "Others you might expect" : "Moments people expect", Q.expectedRows(S.add || "other", h, fp), false)
+  const own = $("div", "hm-g")
+  {
+    h.own.forEach((t) => {
+      const row = $("span", "iv-own-row")
+      const c = chip(t, true, () => {})
+      c.disabled = true
+      const del = $("button", "iv-del", "\u00d7")
+      del.type = "button"
+      del.setAttribute("aria-label", "Remove " + t)
+      del.onclick = () => {
+        Q.removeHardOwn(h, t)
+        keep()
+        hardPaint(b)
+      }
+      row.append(c, del)
+      w.append(row)
+    })
+  }
+  if (h.own.length < Q.MAX_HARD_OWN) {
+    const f = $("form", "iv-own")
+    const i = $("input")
+    i.placeholder = "Another moment"
+    i.setAttribute("aria-label", "Another moment")
+    i.maxLength = Q.MAX_HARD_TEXT
+    i.autocomplete = "off"
+    const go = $("button", "", "Add")
+    go.type = "submit"
+    f.onsubmit = (ev) => {
+      ev.preventDefault()
+      if (Q.addHardOwn(h, i.value)) {
+        keep()
+        hardPaint(b)
+        const again = b.querySelector(".iv-own input")
+        if (again) again.focus()
+      }
+    }
+    f.append(i, go)
+    own.append(f)
+  }
+  b.append(own)
+}
+
+SCR.ifmoments = {
+  title: () => "Your hardest moments",
+  render(b) {
+    b.classList.add("hm-scr")
+    const w = $("div", "hm")
+    b.append(w)
+    hardPaint(w)
+  },
+}
+
 SCR.ifthen = {
   title: () => "Your if-then plan",
   render(b) {
@@ -360,7 +437,7 @@ SCR.ifthen = {
     busy = true
     try {
       app.classList.remove(...STEPS)
-      const scr = app.querySelector(".scr.iv-scr")
+      const scr = app.querySelector(".scr.iv-scr, .scr.hm-scr")
       if (!scr || innerWidth >= 720 || Math.abs(app.getBoundingClientRect().width - document.documentElement.clientWidth) > 2) return
       for (const s of STEPS) {
         if (over(scr) <= 0) break

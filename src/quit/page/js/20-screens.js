@@ -1155,14 +1155,6 @@ SCR.tried = { title: () => "Have you tried to stop before?", render(b) {
     draw2();
   }));
 }, ok: () => !!S.tried };
-SCR.ifmoments = { title: () => "When do you use it?", render(b) {
-  b.append($("p", "kick", "Your plan"), $("h2", "", "When do you usually use " + A().it + "?"), $("p", "lead", "Tap every moment that fits. Each one becomes an if-then on the next screen. Skip it if none fit."));
-  b.append(chips2(D.live.risky.map((m) => ({ id: m.id, label: m.label })), S.moments, (v) => {
-    S.moments = S.moments.includes(v) ? S.moments.filter((x) => x !== v) : S.moments.concat(v);
-    save2();
-    draw2();
-  }, true));
-} };
 SCR.besides = { title: () => "What helps besides apps", render(b) {
   const P = D.plan2.besides;
   b.append($("p", "kick", "Get help"), $("h2", "", P.title), $("p", "lead", P.lead));

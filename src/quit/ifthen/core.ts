@@ -10,10 +10,14 @@
  * smokers one with our lines for this exact moment, six kinds of things to do (`insteads.json`), and "Your own".
  * Every addiction gets moments, not only smokers.
  *
- * WHERE THE MOMENTS COME FROM (`momentsFor`)
- *   1. smokers: the moments he ticked on the screen before ("When do you use it?")
- *   2. what pulled him back, from Your story (`storyForPlan`, src/quit/story/core.ts): where he was, how he felt, what he told himself
- *   3. defaults for his addiction, only until there are 3
+ * WHERE THE MOMENTS COME FROM (`planMoments`)
+ * The screen before ("Which moments will be hardest in your first weeks?", every addiction) decides them. On top it shows
+ * what pulled him back before, from Your story (`storyForPlan`, src/quit/story/core.ts: where he was, how he felt, what he
+ * told himself), ticked; under it the moments people quitting his addiction expect (`expectedFor`); then a box for his own.
+ * Each ticked one is a tab here: first what pulled him back, then what he expects, then his own.
+ * A line of his story he has not seen on that screen yet counts as ticked, so a story told later still shows up here.
+ * Before he has used that screen (or when he unticked everything): the older way (`momentsFor`): smokers' moments from the
+ * old "When do you use it?" screen, then what pulled him back (at most 4), then defaults for his addiction up to 3.
  *
  * WHAT IT KEEPS
  * In the page's main answers (`qf4`), next to the old one-pick-per-moment answers (`it`), which are left as they are:
@@ -82,6 +86,8 @@ export interface Moment {
   id: string
   /** the short name on the tab */
   tab: string
+  /** the longer words on the screen where he picks his moments ("A party or night out") */
+  label: string
   /** "I'm stressed": the words after "If" */
   iff: string
   /** which moments of the research it matches, to put what fits first */
@@ -93,23 +99,32 @@ export interface Moment {
 
 interface Seed {
   tab: string
+  label: string
   iff: string
   tags: string[]
 }
 
+/* The ids of the smoker's moments (coffee, drinks, work-break, others-smoking, driving) are the ones the old "When do you
+   use it?" screen kept, so his picks and our lines for each moment (`D.live.momentSwaps`) still find them. */
 const SEEDS: Record<string, Seed> = {
-  stress: { tab: "Stressed", iff: "I'm stressed", tags: ["stress", "anxious"] },
-  bored: { tab: "Bored", iff: "I'm bored", tags: ["bored"] },
-  lonely: { tab: "Lonely", iff: "I feel lonely", tags: ["lonely"] },
-  low: { tab: "Feeling down", iff: "I feel down", tags: ["low", "anxious"] },
-  "late-night": { tab: "Late at night", iff: "it's late at night", tags: ["late-night", "sleep"] },
-  sleep: { tab: "Can't sleep", iff: "I can't sleep", tags: ["sleep", "late-night"] },
-  waking: { tab: "Waking up", iff: "I've just woken up", tags: ["waking"] },
-  "after-work": { tab: "After work", iff: "I get home from work", tags: ["after-work", "stress", "routine"] },
-  "after-food": { tab: "After a meal", iff: "I've just eaten", tags: ["after-food", "routine"] },
-  social: { tab: "With friends", iff: "I'm out with friends", tags: ["social"] },
-  "alone-home": { tab: "Alone at home", iff: "I'm alone at home", tags: ["alone-home", "bored"] },
-  celebrating: { tab: "Celebrating", iff: "I'm celebrating", tags: ["celebrating"] },
+  stress: { tab: "Stressed", label: "A stressful day", iff: "I'm stressed", tags: ["stress", "anxious"] },
+  bored: { tab: "Bored", label: "Being bored", iff: "I'm bored", tags: ["bored"] },
+  lonely: { tab: "Lonely", label: "Feeling lonely", iff: "I feel lonely", tags: ["lonely"] },
+  low: { tab: "Feeling down", label: "Feeling down", iff: "I feel down", tags: ["low", "anxious"] },
+  "late-night": { tab: "Late at night", label: "Late at night", iff: "it's late at night", tags: ["late-night", "sleep"] },
+  sleep: { tab: "Can't sleep", label: "When I can't sleep", iff: "I can't sleep", tags: ["sleep", "late-night"] },
+  waking: { tab: "Waking up", label: "Right after waking up", iff: "I've just woken up", tags: ["waking"] },
+  "after-work": { tab: "After work", label: "Getting home from work", iff: "I get home from work", tags: ["after-work", "stress", "routine"] },
+  "after-food": { tab: "After a meal", label: "After a meal", iff: "I've just eaten", tags: ["after-food", "routine"] },
+  social: { tab: "With friends", label: "A party, or friends who use", iff: "I'm out with friends", tags: ["social"] },
+  "alone-home": { tab: "Alone at home", label: "Alone at home", iff: "I'm alone at home", tags: ["alone-home", "bored"] },
+  celebrating: { tab: "Celebrating", label: "Celebrating something", iff: "I'm celebrating", tags: ["celebrating"] },
+  payday: { tab: "Payday", label: "Payday", iff: "it's payday", tags: ["celebrating"] },
+  coffee: { tab: "With coffee", label: "With a coffee", iff: "I'm having a coffee", tags: ["routine", "waking"] },
+  drinks: { tab: "Drinking", label: "Having a drink", iff: "I'm drinking", tags: ["social"] },
+  "work-break": { tab: "Work break", label: "A work break", iff: "I'm on a work break", tags: ["routine", "stress"] },
+  "others-smoking": { tab: "Around smokers", label: "Around people who smoke or vape", iff: "I'm around people who smoke or vape", tags: ["social"] },
+  driving: { tab: "In the car", label: "In the car", iff: "I'm in the car", tags: ["routine", "hands"] },
 }
 
 /** The moments each addiction starts with when nothing says otherwise. */
@@ -125,6 +140,23 @@ const DEFAULT_IDS: Record<string, string[]> = {
 }
 
 const seedMoment = (id: string, from: MomentFrom): Moment => ({ id, ...SEEDS[id], tags: [...SEEDS[id].tags], from, tries: [] })
+
+/** The moments people quitting each addiction expect to be hard in the first weeks, the likeliest first (6 each, so the screen fits a small phone). */
+const EXPECTED_IDS: Record<string, string[]> = {
+  nicotine: ["others-smoking", "drinks", "stress", "coffee", "after-food", "work-break"],
+  weed: ["bored", "alone-home", "sleep", "social", "stress", "low"],
+  alcohol: ["after-work", "social", "stress", "celebrating", "alone-home", "low"],
+  porn: ["late-night", "alone-home", "bored", "stress", "low", "lonely"],
+  phone: ["waking", "late-night", "bored", "alone-home", "stress", "lonely"],
+  gambling: ["payday", "bored", "low", "celebrating", "stress", "alone-home"],
+  gaming: ["after-work", "bored", "low", "lonely", "late-night", "stress"],
+  other: ["stress", "bored", "lonely", "low", "late-night", "alone-home"],
+}
+
+/** The moments to tick under "Others you might expect" for an addiction. */
+export function expectedFor(add: string): Moment[] {
+  return (EXPECTED_IDS[add] ?? EXPECTED_IDS.other).map((id) => seedMoment(id, "chosen"))
+}
 
 /** What the research's moment tags are for the smoker's own moments (the ones he ticks on the screen before). */
 const NICOTINE_TAGS: Record<string, string[]> = {
@@ -142,7 +174,7 @@ const NICOTINE_TAGS: Record<string, string[]> = {
 
 /** A moment the smoker ticked on the screen before, with the words the page has for it. */
 export function chosenMoment(id: string, tab: string, iff: string): Moment {
-  return { id, tab, iff, tags: NICOTINE_TAGS[id] ?? [], from: "chosen", tries: [] }
+  return { id, tab, label: SEEDS[id]?.label ?? tab, iff, tags: NICOTINE_TAGS[id] ?? [], from: "chosen", tries: [] }
 }
 
 /* the moments of his story: a tapped line of Your story is a moment with short words and the research tags that fit it */
@@ -208,15 +240,16 @@ const cut = (t: string, n: number) => (t.length <= n ? t : `${t.slice(0, n - 1).
 
 function storyMoment(list: "where" | "feel" | "think", it: PlanItem): Moment | null {
   const known = it.id ? STORY_MOMENTS[`${list}:${it.id}`] : undefined
+  const label = capital(cut(it.text.trim(), 44))
   if (known) {
     const iff = it.iff ?? OWN_IFF[list](it.text)
-    return { id: known.key, tab: known.tab, iff, tags: known.tags, from: "story", tries: it.tries }
+    return { id: known.key, tab: known.tab, label: label || known.tab, iff, tags: known.tags, from: "story", tries: it.tries }
   }
   const text = it.text.trim()
   if (!text) return null
   const tags = it.pool ? (POOL_TAGS[it.pool] ?? []) : []
   const iff = it.iff ?? OWN_IFF[list](text)
-  return { id: `s-${list}-${it.id ?? slug(text)}`, tab: capital(cut(text, 22)), iff, tags, from: "story", tries: it.tries }
+  return { id: `s-${list}-${it.id ?? slug(text)}`, tab: capital(cut(text, 22)), label, iff, tags, from: "story", tries: it.tries }
 }
 
 /** What pulled him back, as moments, the one that came up in most tries first. Several lines that mean one moment are one moment. */
@@ -266,6 +299,111 @@ export function pulledLine(m: Moment, triesTold: number): string {
   if (triesTold === 1) return "This pulled you back in your try."
   const n = Math.min(m.tries.length, triesTold)
   return n === triesTold ? `This pulled you back in all ${triesTold} of your tries.` : `This pulled you back in ${n} of your ${triesTold} tries.`
+}
+
+/* ---------- the screen before: which moments will be hardest ---------- */
+
+export const MAX_HARD_OWN = 4
+export const MAX_HARD_TEXT = 60
+
+/**
+ * What that screen keeps, per addiction, in the page's main answers (`qf4`) as `hard`:
+ *   hard = { <addiction>: { picks: string[], own: string[], offered: string[] } }
+ * `picks`: the moment ids he ticked. `own`: moments he typed (each is ticked while it is there). `offered`: the ids of his
+ * story's moments that the screen has shown him already; one not in it yet counts as ticked.
+ */
+export interface HardBox {
+  picks: string[]
+  own: string[]
+  offered: string[]
+}
+
+export function cleanHard(x: unknown): HardBox {
+  const box: HardBox = { picks: [], own: [], offered: [] }
+  if (typeof x !== "object" || x === null || Array.isArray(x)) return box
+  const r = x as Record<string, unknown>
+  const ids = (v: unknown) => (Array.isArray(v) ? [...new Set(v.filter((i): i is string => typeof i === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(i)))].slice(0, 40) : [])
+  box.picks = ids(r.picks)
+  box.offered = ids(r.offered)
+  box.own = lines(r.own, MAX_HARD_OWN, MAX_HARD_TEXT)
+  return box
+}
+
+/** True once he has used the screen: something ticked, typed or seen there. */
+export const hardUsed = (h: HardBox): boolean => h.picks.length > 0 || h.own.length > 0 || h.offered.length > 0
+
+/** His story's moments, each with whether it is ticked (one he has not seen yet is). */
+export function storyRows(h: HardBox, fp: StoryForPlan | null): { m: Moment; on: boolean }[] {
+  return storyMoments(fp).map((m) => ({ m, on: h.picks.includes(m.id) || !h.offered.includes(m.id) }))
+}
+
+/** The expected moments for his addiction that his story does not already name, each with whether it is ticked. */
+export function expectedRows(add: string, h: HardBox, fp: StoryForPlan | null): { m: Moment; on: boolean }[] {
+  const told = new Set(storyMoments(fp).map((m) => m.id))
+  return expectedFor(add)
+    .filter((m) => !told.has(m.id))
+    .map((m) => ({ m, on: h.picks.includes(m.id) }))
+}
+
+/** The screen has shown his story's moments: the new ones are kept as ticked, so an untick from now on stays. */
+export function markOffered(h: HardBox, fp: StoryForPlan | null): void {
+  for (const m of storyMoments(fp)) {
+    if (h.offered.includes(m.id)) continue
+    h.offered.push(m.id)
+    if (!h.picks.includes(m.id)) h.picks.push(m.id)
+  }
+}
+
+/** Ticks or unticks a moment. */
+export function toggleHard(h: HardBox, id: string): void {
+  h.picks = h.picks.includes(id) ? h.picks.filter((x) => x !== id) : [...h.picks, id]
+}
+
+/** Adds a moment he typed; returns the words kept ("" when nothing was added). */
+export function addHardOwn(h: HardBox, typed: string): string {
+  const t = cleanText(typed, MAX_HARD_TEXT)
+  if (!t || h.own.length >= MAX_HARD_OWN || h.own.some((x) => x.toLowerCase() === t.toLowerCase())) return ""
+  h.own.push(t)
+  return t
+}
+
+export function removeHardOwn(h: HardBox, text: string): void {
+  h.own = h.own.filter((x) => x !== text)
+}
+
+/** A moment he typed on that screen: his words after the "If" ("a friend lights up" becomes "If a friend lights up"). */
+export function ownMoment(text: string): Moment {
+  const t = text.trim()
+  const iff = /^I\b/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1)
+  return { id: `o-${slug(t)}`, tab: capital(cut(t, 22)), label: capital(t), iff, tags: [], from: "chosen", tries: [] }
+}
+
+/**
+ * The tabs of the plan: what that screen decided (his story's ticked moments, then the expected ones he ticked, then his
+ * own). Before he used it, or when nothing is ticked: the older way (`momentsFor`), with `legacy` (the smoker's old picks).
+ */
+export function planMoments(add: string, h: HardBox, fp: StoryForPlan | null, legacy: Moment[] = []): Moment[] {
+  if (!hardUsed(h)) return momentsFor(add, legacy, fp)
+  const out: Moment[] = storyRows(h, fp).filter((r) => r.on).map((r) => r.m)
+  const known = new Set(out.map((m) => m.id))
+  for (const id of h.picks) {
+    if (known.has(id) || !SEEDS[id]) continue
+    known.add(id)
+    out.push(seedMoment(id, "chosen"))
+  }
+  for (const t of h.own) {
+    const m = ownMoment(t)
+    if (!known.has(m.id)) out.push(m)
+    known.add(m.id)
+  }
+  return out.length ? out : momentsFor(add, [], fp)
+}
+
+/** The smoker's ticks on the old "When do you use it?" screen, as ticks of the new one (only ids it knows). */
+export function hardFromOld(old: unknown): HardBox {
+  const h = cleanHard(null)
+  if (Array.isArray(old)) h.picks = old.filter((id): id is string => typeof id === "string" && !!SEEDS[id]).slice(0, 12)
+  return h
 }
 
 /* ---------- what the screen offers to do ---------- */
