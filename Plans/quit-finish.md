@@ -668,6 +668,10 @@ story"); found and fixed: an old storage hook in the draft meant nothing typed i
 `story2.js`, `storypic2.js`, `story2.css` (`./mk.sh`), then copy `quit-tool-live/out/story2-public.html` to `quit-parts/src/story-drsrc.html`.
 Backup of the sources before: `~/research/backups/your-story-r4-2026-12-20/`.
 21 Dec: the weight step and the decision are live (0s2); that page's weight and decision phones now show the live tool.
+21 Dec, his last notes on this page (9 notes: symptoms, story, step 7, if-then A, decision) are all live, see below. Then he ended
+this way of working: "the way we're working on the quit tool is not useful ... In the future, i will be using the live quit tool
+more, and just sending you notes". This page is retired: do not send him this link again. From now on, his notes on the live tool
+come in chat; every change goes straight into the live tool (rule in `review-pages.md`).
 
 **Your story is live (21 Dec).** It replaced the old past-attempts screens in `public/quit-tool.html`. The page is a built file, so the story's source is
 in the repo (`src/quit/story/`: `core.ts` data and read functions, `page.js` screens, `picture.js`, `story.css`) and `node scripts/quit/inject-story.mjs`
