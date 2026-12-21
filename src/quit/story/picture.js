@@ -9,6 +9,8 @@
  *
  * Runs inside the quit page (it uses the page's own `heroSvg`); built into the page by scripts/quit/inject-story.mjs.
  * Every label is at least 11px on a 360px phone: the drawing is 340 wide and shown full width, never shrunk.
+ * Every label stays whole inside SAFE (also on a short phone, which hides a strip at the top and bottom) and never
+ * runs into another label: a label that would stick out is moved back in, one that would hit another is moved up or down.
  */
 const NS = "http://www.w3.org/2000/svg"
 const REDUCED = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -20,6 +22,9 @@ const GOLD = "#ffc94d"
 const INK = "#e8e8e8"
 const MUTED = "#8b93a1"
 const LINE = "#2c323c"
+const HALO = "#0d1017"
+/* the part of the drawing every label must fit in, as [left, top, right, bottom]; a short phone shows y 10 to 138 */
+export const SAFE = [4, 14, W - 4, H - 13]
 
 function el(tag, attrs, parent) {
   const e = document.createElementNS(NS, tag)
@@ -31,16 +36,28 @@ function el(tag, attrs, parent) {
 /** Where a label's box is, as [left, top, right, bottom] (the width is a close guess from the letters). */
 function boxOf(x, y, str, o) {
   const size = (o && o.size) || 11.5
-  const w = str.length * size * 0.58
+  const w = str.length * size * 0.6
   const a = (o && o.anchor) || "middle"
   const left = a === "start" ? x : a === "end" ? x - w : x - w / 2
   return [left - 2, y - size, left + w + 2, y + 3]
 }
 const hits = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]
 
+/** Moves a label so its whole box is inside SAFE. Returns the new [x, y]. */
+export function fitInside(x, y, str, o) {
+  const b = boxOf(x, y, str, o)
+  let dx = 0
+  let dy = 0
+  if (b[0] < SAFE[0]) dx = SAFE[0] - b[0]
+  else if (b[2] > SAFE[2]) dx = SAFE[2] - b[2]
+  if (b[1] < SAFE[1]) dy = SAFE[1] - b[1]
+  else if (b[3] > SAFE[3]) dy = SAFE[3] - b[3]
+  return [x + dx, y + dy]
+}
+
 function label(parent, x, y, str, o) {
   o = o || {}
-  const e = el("text", { x, y, "text-anchor": o.anchor || "middle", fill: o.color || "#c9ced6", "font-size": o.size || 11.5, "font-weight": o.weight || 600, "font-family": "Inter,system-ui,sans-serif" }, parent)
+  const e = el("text", { x, y, "text-anchor": o.anchor || "middle", fill: o.color || "#c9ced6", "font-size": o.size || 11.5, "font-weight": o.weight || 600, "font-family": "Inter,system-ui,sans-serif", stroke: HALO, "stroke-width": 3, "stroke-linejoin": "round", "paint-order": "stroke" }, parent)
   e.textContent = str
   if (o.at != null) e.dataset.at = o.at
   return e
@@ -106,16 +123,25 @@ export function pictureModel(inp) {
 
 function scene(svg, m) {
   const taken = [] /* the boxes of the labels already drawn, so no two run into each other */
+  /* a fixed label: kept inside SAFE; when it would hit one already drawn, tried a little lower, then higher */
   const say = (x, y, str, o) => {
-    taken.push(boxOf(x, y, str, o))
-    return label(svg, x, y, str, o)
+    let [fx, fy] = fitInside(x, y, str, o)
+    for (const dy of [0, 15, -15, 30, -30]) {
+      const [tx, ty] = fitInside(x, y + dy, str, o)
+      if (!taken.some((t) => hits(t, boxOf(tx, ty, str, o)))) {
+        ;[fx, fy] = [tx, ty]
+        break
+      }
+    }
+    taken.push(boxOf(fx, fy, str, o))
+    return label(svg, fx, fy, str, o)
   }
   /* a try's length: above its flag, then higher, then beside it; left out when no place is free (the list under the picture has it) */
   const sayFree = (x, y, str, o) => {
     for (const [dx, dy, anchor] of [[2, -24, "middle"], [2, -37, "middle"], [14, -2, "start"]]) {
       const opts = Object.assign({}, o, { anchor })
       const box = boxOf(x + dx, y + dy, str, opts)
-      if (y + dy < 12 || y + dy > H - 6 || box[0] < 2 || box[2] > W - 2 || taken.some((t) => hits(t, box))) continue
+      if (box[0] < SAFE[0] || box[1] < SAFE[1] || box[2] > SAFE[2] || box[3] > SAFE[3] || taken.some((t) => hits(t, box))) continue
       taken.push(box)
       return label(svg, x + dx, y + dy, str, opts)
     }
@@ -126,11 +152,18 @@ function scene(svg, m) {
   el("stop", { offset: 0, "stop-color": "#0b0e16" }, grad)
   el("stop", { offset: 1, "stop-color": "#1b1a22" }, grad)
   el("rect", { x: 0, y: 0, width: W, height: H, fill: "url(#spv-sky)" }, svg)
-  /* the summit on the right: free */
-  el("path", { d: "M268 " + H + "L312 28l40 " + (H - 28) + "z", fill: "#1f2633" }, svg)
-  el("path", { d: "M303 62l9-34 9 34-5-4-4 6-4-6z", fill: "#cfd6e2", opacity: 0.55 }, svg)
-  flag(svg, 312, 30, GOLD, 4300)
-  say(306, 21, "Free", { color: GOLD, anchor: "end", at: 4300 })
+  /* a few faint stars, always in the same places */
+  for (const [sx, sy, r] of [[52, 18, 0.9], [96, 30, 0.7], [138, 16, 1], [181, 34, 0.7], [214, 20, 0.9], [252, 42, 0.7], [236, 12, 0.6], [160, 48, 0.6], [330, 70, 0.7]]) el("circle", { cx: sx, cy: sy, r, fill: "#cfd6e2", opacity: 0.35 }, svg)
+  /* the summit on the right: free (a lit face and a shaded face, snow on top) */
+  const top = 34
+  el("path", { d: "M268 " + H + "L312 " + top + "l40 " + (H - top) + "z", fill: "#1f2633" }, svg)
+  el("path", { d: "M312 " + top + "l40 " + (H - top) + "h-30z", fill: "#181d27" }, svg)
+  el("path", { d: "M303 " + (top + 34) + "l9-34 9 34-5-4-4 6-4-6z", fill: "#cfd6e2", opacity: 0.55 }, svg)
+  /* the way still ahead: a dashed trail from today up to the top */
+  const trail = el("path", { d: "M270 110C290 104 300 84 310 " + (top + 6), fill: "none", stroke: GOLD, "stroke-width": 1.6, "stroke-dasharray": "2 5", "stroke-linecap": "round", opacity: 0.55 }, svg)
+  trail.dataset.at = 3800
+  flag(svg, 312, top + 2, GOLD, 4300)
+  say(306, top - 7, "Free", { color: GOLD, anchor: "end", at: 4300 })
   const x0 = 14
   const x1 = 268
   const X = (t) => x0 + t * (x1 - x0)
@@ -166,6 +199,15 @@ function scene(svg, m) {
   const word = (which) => {
     const age = which === "first" ? m.first : which === "habit" ? m.habit : m.now
     return (which === "first" ? "First time" : which === "habit" ? "Habit" : "Today") + (age != null && m.hasAges ? " \u00b7 " + age : "")
+  }
+  /* a dot on the line where each age is */
+  const dot = (x, y, at) => {
+    const c = el("circle", { cx: x, cy: y, r: 3.6, fill: OR, stroke: HALO, "stroke-width": 1.5 }, svg)
+    c.dataset.at = at
+  }
+  if (!flat) {
+    dot(X(0), yTop, 200)
+    if (m.habit != null && m.habit !== m.first) dot(X(m.tHabit), depth(m.tHabit), 1300)
   }
   /* the age labels first, so they keep their places */
   if (!flat) {
