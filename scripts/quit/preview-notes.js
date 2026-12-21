@@ -2,9 +2,12 @@
  * Notes on the quit page's private preview (his ask, 2026-12-21). Only scripts/quit/preview.mjs adds this script to
  * the page it serves; the built page (public/quit-tool.html) never holds it, so it can never show on the live site.
  *
- * A small round button, top right. Select words first (optional), then tap it: write a note, or give a thumbs up.
- * Each note keeps the screen it was written on and the words picked. Notes of this screen are listed under the box;
- * words with a note are marked on the page. The page reloads itself after each rebuild (never while the box is open).
+ * One tap on the orange tab (right edge) opens a small box with the cursor in it; one tap on Save stores the note and
+ * closes the box (his ask, 21 Dec: "click a button once to make that note, since the metadata should already show
+ * where i was"). Each note records by itself where it was written: the tool and screen (the page's own saved "at" and
+ * "tool"), the screen's title, the last thing tapped, words selected, the phone size, and a copy of the screen
+ * (shots/<id>.html next to notes.jsonl). While the box is open, a tap on the page points at that spot instead of
+ * pressing it. Words with a note are marked on the page. The page reloads after each rebuild, never while the box is open.
  */
 (() => {
   const css = `
@@ -13,23 +16,27 @@
   #pvn-btn b{position:absolute;top:-8px;left:-8px;min-width:16px;height:16px;border-radius:8px;background:#111;
     font:700 10px/16px system-ui;color:#fff}
   #pvn-btn.err{background:#c92a2a;opacity:.9}
-  #pvn{position:fixed;left:0;right:0;bottom:0;z-index:2147483001;background:#fff;color:#111;max-height:80dvh;overflow:auto;
-    border-radius:14px 14px 0 0;box-shadow:0 -4px 24px #0004;padding:12px 14px calc(14px + env(safe-area-inset-bottom));
-    font:15px/1.4 system-ui;max-width:560px;margin:0 auto}
+  #pvn{position:fixed;left:0;right:0;bottom:0;z-index:2147483001;background:#fff;color:#111;max-height:46dvh;overflow:auto;
+    border-radius:14px 14px 0 0;box-shadow:0 -4px 24px #0004;padding:10px 12px calc(12px + env(safe-area-inset-bottom));
+    font:15px/1.35 system-ui;max-width:560px;margin:0 auto}
   #pvn[hidden]{display:none}
-  #pvn .top{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#666}
-  #pvn .scr{font-weight:600;margin:4px 0 8px}
-  #pvn q{display:block;background:#fff3bf;padding:6px 8px;border-radius:6px;margin-bottom:8px;font-size:14px}
-  #pvn q button{float:right;border:0;background:none;font-size:14px}
-  #pvn textarea{width:100%;box-sizing:border-box;min-height:84px;font:16px/1.4 system-ui;padding:8px;border:1px solid #ccc;border-radius:8px;background:#fff!important;color:#111!important}
-  #pvn .row{display:flex;gap:8px;margin-top:8px}
-  #pvn .row button{flex:1;padding:10px;border-radius:8px;border:1px solid #111;background:#fff;font:600 15px system-ui;color:#111}
-  #pvn .row .save{background:#111;color:#fff}
-  #pvn .old{margin-top:12px;border-top:1px solid #eee;padding-top:8px;font-size:14px}
-  #pvn .old div{padding:6px 0;border-bottom:1px solid #f1f1f1}
-  #pvn .old small{color:#888}
-  #pvn .old .x{float:right;border:0;background:none;color:#888;font-size:13px}
+  #pvn .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#666}
+  #pvn .where{flex:1;min-width:0;font-weight:600;color:#111;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pvn .aim{font-size:13px;margin:6px 0;color:#444}
+  #pvn .aim q{background:#fff3bf;padding:1px 4px;border-radius:4px}
+  #pvn .aim button{border:0;background:none;color:#888;font-size:13px;padding:0 4px}
+  #pvn textarea{width:100%;box-sizing:border-box;min-height:64px;font:16px/1.4 system-ui;padding:8px;border:1px solid #ccc;border-radius:8px;background:#fff!important;color:#111!important}
+  #pvn .row{display:flex;gap:8px;margin-top:6px}
+  #pvn .row button{padding:10px;border-radius:8px;border:1px solid #111;background:#fff;font:600 15px system-ui;color:#111}
+  #pvn .row .save{flex:1;background:#111;color:#fff}
+  #pvn details{margin-top:8px;font-size:13px}
+  #pvn details div{padding:5px 0;border-bottom:1px solid #f1f1f1}
+  #pvn details small{color:#888}
+  #pvn details .x{float:right;border:0;background:none;color:#888;font-size:12px}
   #pvn .err{color:#c92a2a;font-size:13px}
+  #pvn-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483002;background:#111;color:#fff;
+    font:600 14px system-ui;padding:8px 14px;border-radius:18px;pointer-events:none}
+  .pvn-aimed{outline:3px solid #e8590c!important;outline-offset:2px}
   mark.pvn-mark{background:#fff3bf;color:inherit}`
   const st = document.createElement("style")
   st.textContent = css
@@ -49,7 +56,24 @@
   let state = {}
   let words = ""
   let pickedAt = 0
+  let tapped = null // the last thing tapped on the page: { text, at }
+  let aim = null // what this note points at: { kind: "words" | "tap" | "pointed", text, el }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])
+  const ours = (el) => el && el.closest && el.closest("#pvn, #pvn-btn, #pvs-btn, #pvv, #pvn-toast")
+  const saved = () => {
+    try {
+      return JSON.parse(localStorage.getItem("qf4") || "null") || {}
+    } catch {
+      return {}
+    }
+  }
+
+  /** Short words for a tapped thing: its label, else its text, else its kind. */
+  function describe(el) {
+    const t = el.closest("button, a, label, [role=button], [role=radio], .tile, .chip, .mrow, li, p, h1, h2, h3") || el
+    const s = (t.getAttribute("aria-label") || t.textContent || t.getAttribute("placeholder") || "").trim().replace(/\s+/g, " ")
+    return { el: t, text: (s || t.tagName.toLowerCase()).slice(0, 160) }
+  }
 
   // phones drop the selection when a button is tapped, so the last one is kept for a while
   document.addEventListener("selectionchange", () => {
@@ -60,14 +84,37 @@
     }
   })
 
+  // the last tap on the page; while the box is open a tap points at that spot instead of pressing it
+  document.addEventListener(
+    "click",
+    (e) => {
+      if (ours(e.target)) return
+      if (!box.hidden) {
+        e.preventDefault()
+        e.stopPropagation()
+        setAim({ kind: "pointed", ...describe(e.target) })
+        return
+      }
+      tapped = { ...describe(e.target), at: Date.now() }
+    },
+    true,
+  )
+
   function screen() {
     const app = document.querySelector(".app") || document.body
     const h = app.querySelector(".scr h1, .scr h2, .scr h3, h1, h2")
-    return (h ? h.textContent : document.title).trim().replace(/\s+/g, " ").slice(0, 200)
+    const t = h && h.textContent.trim() ? h.textContent : ""
+    const s = saved()
+    return (t || [s.tool, s.at].filter(Boolean).join(" › ") || document.title).trim().replace(/\s+/g, " ").slice(0, 200)
   }
   function step() {
     const s = document.querySelector(".app .stepn, .app .crumbs, .app .phname")
     return s ? s.textContent.trim().replace(/\s+/g, " ").slice(0, 100) : ""
+  }
+  /** Where the note was written, in words: tool › screen title. */
+  function where() {
+    const s = saved()
+    return [s.tool || (s.at === "menu" ? "map" : ""), screen()].filter(Boolean).join(" › ")
   }
 
   function mark() {
@@ -115,48 +162,97 @@
     mark()
   }
 
+  function setAim(a) {
+    document.querySelectorAll(".pvn-aimed").forEach((e) => e.classList.remove("pvn-aimed"))
+    aim = a
+    if (aim && aim.el) aim.el.classList.add("pvn-aimed")
+    const line = box.querySelector(".aim")
+    if (!line) return
+    line.innerHTML = aim
+      ? `${aim.kind === "words" ? "On the words" : aim.kind === "pointed" ? "Pointing at" : "On what you tapped"}: <q>${esc(
+          aim.text.slice(0, 90),
+        )}</q><button type="button" class="drop" aria-label="Not about this">✕</button>`
+      : "<small>Tap the page to point at something (optional)</small>"
+    const drop = line.querySelector(".drop")
+    if (drop) drop.onclick = () => setAim(null)
+  }
+
+  function toast(t) {
+    const d = document.createElement("div")
+    d.id = "pvn-toast"
+    d.textContent = t
+    document.body.append(d)
+    setTimeout(() => d.remove(), 1400)
+  }
+
+  function close() {
+    box.hidden = true
+    setAim(null)
+  }
+
   function open() {
-    const fresh = Date.now() - pickedAt < 60000 ? words : ""
     const here = notes.filter((n) => n.screen === screen()).reverse()
     box.innerHTML = `
-      <div class="top"><span>Preview only · ${esc(state.live || "")}</span><button type="button" class="close" style="border:0;background:none;font-size:18px">✕</button></div>
+      <div class="top"><span class="where">📍 ${esc(where())}</span><span style="white-space:nowrap">${esc(state.live || "")}</span>
+        <button type="button" class="close" style="border:0;background:none;font-size:18px" aria-label="Close">✕</button></div>
       ${state.error ? `<div class="err">The last change did not build: ${esc(state.error)}</div>` : ""}
-      <div class="scr">${esc(screen())}</div>
-      ${fresh ? `<q>${esc(fresh)}<button type="button" class="drop" aria-label="Drop these words">✕</button></q>` : ""}
-      <textarea placeholder="Your note on ${fresh ? "these words" : "this screen"}"></textarea>
-      <div class="row"><button type="button" class="like">👍</button><button type="button" class="save">Save note</button></div>
-      <div class="old">${here.length ? "" : "<small>No notes on this screen yet.</small>"}${here
+      <div class="aim"></div>
+      <textarea placeholder="Your note"></textarea>
+      <div class="row"><button type="button" class="like" aria-label="Thumbs up">👍</button><button type="button" class="save">Save note</button></div>
+      ${here.length ? `<details><summary>${here.length} note${here.length > 1 ? "s" : ""} on this screen</summary>${here
         .map(
           (n) =>
             `<div><button type="button" class="x" data-id="${n.id}">remove</button>${n.like ? "👍 " : ""}${
-              n.words ? `<q>${esc(n.words)}</q>` : ""
+              n.words || n.aim ? `<q>${esc(n.words || n.aim)}</q> ` : ""
             }${esc(n.note)} <small>${new Date(n.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small></div>`,
         )
-        .join("")}</div>`
+        .join("")}</details>` : ""}`
     box.hidden = false
-    let picked = fresh
+    const fresh = Date.now() - pickedAt < 60000 && words
+    setAim(fresh ? { kind: "words", text: words } : tapped && Date.now() - tapped.at < 20000 && tapped.el.isConnected ? { kind: "tap", ...tapped } : null)
     const ta = box.querySelector("textarea")
-    box.querySelector(".close").onclick = () => (box.hidden = true)
-    const drop = box.querySelector(".drop")
-    if (drop) drop.onclick = () => {
-      picked = ""
-      drop.parentElement.remove()
-    }
+    ta.focus()
+    box.querySelector(".close").onclick = close
     const save = async (like) => {
       const note = ta.value.trim()
       if (!note && !like) return ta.focus()
-      await fetch("/__preview/notes", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ screen: screen(), step: step(), words: picked, note, like, phone: `${innerWidth}x${innerHeight}` }),
-      })
-      words = ""
-      pickedAt = 0
-      await load()
-      open()
+      const s = saved()
+      const app = document.querySelector(".app") || document.body
+      const body = {
+        screen: screen(),
+        step: step(),
+        place: where(),
+        tool: s.tool || "",
+        stage: s.at || "",
+        add: s.add || "",
+        words: aim && aim.kind === "words" ? aim.text : "",
+        aim: aim && aim.kind !== "words" ? aim.text : "",
+        note,
+        like,
+        phone: `${innerWidth}x${innerHeight}`,
+        view: window !== window.top ? "phone view" : innerWidth < 700 ? "phone" : "browser",
+        snap: app.outerHTML.slice(0, 1500000),
+      }
+      ta.disabled = true
+      try {
+        await fetch("/__preview/notes", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+        words = ""
+        pickedAt = 0
+        tapped = null
+        close()
+        toast(like ? "👍 saved" : "Note saved ✓")
+        await load()
+      } catch {
+        ta.disabled = false
+        toast("Not saved: the preview is away. Try again.")
+      }
     }
     box.querySelector(".save").onclick = () => save(false)
     box.querySelector(".like").onclick = () => save(true)
+    ta.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) save(false)
+      if (e.key === "Escape") close()
+    })
     box.querySelectorAll(".x").forEach((x) => {
       x.onclick = async () => {
         await fetch("/__preview/notes", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ removed: x.dataset.id }) })
@@ -165,7 +261,7 @@
       }
     })
   }
-  btn.onclick = () => (box.hidden ? open() : (box.hidden = true))
+  btn.onclick = () => (box.hidden ? open() : close())
 
   // new screen: new count and marks
   let last = ""
@@ -174,6 +270,8 @@
     if (s !== last) {
       last = s
       count()
+      const w = box.querySelector(".where")
+      if (w && !box.hidden) w.textContent = "📍 " + where()
       setTimeout(mark, 50)
     }
   }).observe(document.querySelector(".app") || document.body, { childList: true, subtree: true })

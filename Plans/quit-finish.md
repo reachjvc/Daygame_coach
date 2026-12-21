@@ -872,7 +872,7 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
   there serves it on port 4310, rebuilds on each save (the phone reloads), follows GitHub's main every minute, never
   writes to the database. Phone link: `ngrok http 4310` gives https://uncalcined-tribadic-carma.ngrok-free.dev, opened
   once with `/quit?k=<key>` (key: `~/.cache/daygame-research/quit-preview/key`). His notes (orange tab, right edge):
-  `~/research/quit-preview/notes.jsonl`; read them before each change. Blue tab: skip (a tool, the next tool on the map, or one screen before the map). On a computer: Phone / Small phone / Browser switch (bottom left; cookie `pvv`). After a reboot both must be started again.
+  `~/research/quit-preview/notes.jsonl` (each note says where: `place`, `tool`, `stage`, `aim` = what he tapped or pointed at, `words`; a copy of the screen in `shots/<id>.html`); read them before each change. Blue tab: skip (a tool, the next tool on the map, or one screen before the map). On a computer: Phone / Small phone / Browser switch (bottom left; cookie `pvv`). After a reboot both must be started again.
   Ship when he says "ship" or at the end of a session, not per change.
 - His notes (21 Dec: "From now on, ill be using the preview tool to gather all my notes"): no new review pages for the quit
   tool. He leaves notes on the preview; a chat reads `~/research/quit-preview/notes.jsonl`, changes the tool, ships, and

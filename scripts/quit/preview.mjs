@@ -11,7 +11,8 @@
  *   - Stays like live: every minute it fetches GitHub's main and moves this checkout onto it (fast-forward, or a
  *     rebase of this branch's own commits). It never touches uncommitted work; then it says "behind live" instead.
  *   - Adds a notes button to the page it serves (scripts/quit/preview-notes.js). The button is never in the
- *     built file, so it can never reach the live site. Notes go to ~/research/quit-preview/notes.jsonl.
+ *     built file, so it can never reach the live site. Notes go to ~/research/quit-preview/notes.jsonl, each with
+ *     where it was written (tool, screen, what was tapped or selected) and a copy of the screen in shots/<id>.html.
  *   - Answers every /api/ call with 401, so the preview never writes to the live database: answers stay in the phone.
  *   - Phone view (his ask, 2026-12-21): on a computer, a switch at the bottom left shows the page in a phone-sized
  *     frame (390x844 or a small 360x640) or full width. The choice is the "pvv" cookie; the frame is preview-view.html.
@@ -34,6 +35,7 @@ const HOME = os.homedir()
 const KEY_FILE = path.join(HOME, ".cache/daygame-research/quit-preview/key")
 const NOTES_DIR = path.join(HOME, "research/quit-preview")
 const NOTES = path.join(NOTES_DIR, "notes.jsonl")
+const SHOTS = path.join(NOTES_DIR, "shots")
 const PAGE = path.join(ROOT, "public/quit-tool.html")
 const NOTES_JS = path.join(ROOT, "scripts/quit/preview-notes.js")
 const VIEW_HTML = path.join(ROOT, "scripts/quit/preview-view.html")
@@ -166,7 +168,7 @@ createServer(async (req, res) => {
     if (url.pathname === "/__preview/notes" && req.method === "GET")
       return send(res, 200, JSON.stringify(readNotes()), "application/json")
     if (url.pathname === "/__preview/notes" && req.method === "POST") {
-      const n = JSON.parse(await body(req))
+      const n = JSON.parse(await body(req, 3_000_000))
       const note = n.removed
         ? { removed: String(n.removed), at: new Date().toISOString() }
         : {
@@ -178,7 +180,20 @@ createServer(async (req, res) => {
             note: String(n.note || "").slice(0, 5000),
             like: !!n.like,
             phone: String(n.phone || "").slice(0, 40),
+            // where it was written, recorded by the page itself (preview-notes.js): no typing needed
+            place: String(n.place || "").slice(0, 300),
+            tool: String(n.tool || "").slice(0, 60),
+            stage: String(n.stage || "").slice(0, 100),
+            add: String(n.add || "").slice(0, 40),
+            aim: String(n.aim || "").slice(0, 300),
+            view: String(n.view || "").slice(0, 20),
           }
+      // a copy of the screen as it was: shots/<id>.html (the page's .app only; the page's styles are not in it)
+      if (!n.removed && n.snap) {
+        mkdirSync(SHOTS, { recursive: true })
+        writeFileSync(path.join(SHOTS, note.id + ".html"), String(n.snap).slice(0, 2_000_000))
+        note.shot = "shots/" + note.id + ".html"
+      }
       appendFileSync(NOTES, JSON.stringify(note) + "\n")
       return send(res, 200, JSON.stringify(note), "application/json")
     }
