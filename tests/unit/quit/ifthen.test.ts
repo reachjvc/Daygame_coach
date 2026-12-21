@@ -11,7 +11,11 @@ import {
   chosenMoment,
   cleanPlan,
   cleanText,
+  helpedFor,
   helpedItems,
+  inferTags,
+  shortName,
+  ACTION_WORDS,
   meter,
   momentsFor,
   picksOf,
@@ -22,9 +26,11 @@ import {
   storyMoments,
   tilesFor,
   togglePick,
+  type Moment,
   type PlanBox,
 } from "@/src/quit/ifthen/core"
 import insteads from "@/src/quit/ifthen/insteads.json"
+import options from "@/src/quit/story/options.json"
 import { emptyStory, emptyTry, parseStory, storyForPlan, type Story, type StoryTry } from "@/src/quit/story/core"
 
 const ADDICTIONS = ["nicotine", "alcohol", "weed", "porn", "phone", "gambling", "gaming", "other"]
@@ -33,6 +39,12 @@ const aTry = (over: Partial<StoryTry>): StoryTry => ({ ...emptyTry(), ...over })
 const aStory = (tries: StoryTry[]): Story => ({ ...emptyStory(), tried: "2-5", tries })
 const planOf = (tries: StoryTry[]) => storyForPlan(aStory(tries))
 const blank = (ids: string[] = [], own = "") => ({ ids, own })
+/** Tom, 28, weed: three tries (the review's test user) */
+const TOM = planOf([
+  aTry({ age: 24, days: 21, made: "Holiday with my parents for 3 weeks, there was none there", madeIds: ["trip"], where: blank(["night", "friends"]), feel: blank(["good"]), think: blank(["one"]) }),
+  aTry({ age: 26, days: 60, made: "Deleted my dealer's number and went to the gym every day", madeIds: ["decided"], where: blank(["alone"]), feel: blank(["bored"]), think: blank(["deserve"]) }),
+  aTry({ age: 27, days: 9, made: "Told my girlfriend Lisa", madeIds: ["told"], where: blank([], "awake in bed at 2am"), feel: blank([], "restless, couldn't sleep"), think: blank(["notbad"]) }),
+])
 
 describe("the researched things to do instead", () => {
   it.each(ADDICTIONS)("%s has the six kinds, each with lines to pick", (add) => {
@@ -115,7 +127,7 @@ describe("the moments on the tabs", () => {
   it("shortens a long typed line on its tab but keeps the whole line after the 'If'", () => {
     const own = "in the car park behind the office after a very long shift"
     const m = storyMoments(planOf([aTry({ where: blank([], own) })]))[0]
-    expect(m.tab.length).toBeLessThanOrEqual(22)
+    expect(m.tab.length).toBeLessThanOrEqual(26)
     expect(m.iff).toContain(own)
   })
 
@@ -193,8 +205,26 @@ describe("what helped him before, as lines to tap", () => {
     expect(helpedItems(fp)).toEqual(["Go for a walk or a run", "Text someone who knows"])
   })
 
-  it("keeps his own words as he wrote them", () => {
-    expect(helpedItems(planOf([aTry({ made: "Counting my days every morning" })]))).toEqual(["Counting my days every morning"])
+  it("never offers his own words as a thing to do, only as the reminder", () => {
+    expect(helpedItems(TOM)).not.toContain("Holiday with my parents for 3 weeks, there was none there")
+    expect(helpedItems(planOf([aTry({ made: "Counting my days every morning" })]))).toEqual([])
+    expect(storyGlance(TOM)!.helped).toContain("Holiday with my parents")
+  })
+
+  it("offers the action that his own words name", () => {
+    const mark = planOf([aTry({ made: "Charged my phone in the kitchen and ran every morning" })])
+    expect(helpedItems(mark, "porn")).toEqual(["Go for a walk or a run", "Put my phone in another room"])
+  })
+
+  it("offers no action that does not fit his addiction", () => {
+    const threw = planOf([aTry({ made: "I threw it all out" })])
+    expect(helpedItems(threw, "weed")).toEqual(["Keep none at home"])
+    expect(helpedItems(threw, "porn")).toEqual([])
+  })
+
+  it("has a plan action for every action word", () => {
+    const thens = new Set(options.made.map((o: { id: string; then?: string }) => (o.then ? o.id : "")))
+    expect(ACTION_WORDS.filter(([, id]) => !thens.has(id))).toEqual([])
   })
 
   it("leaves out what is no line to follow, such as deleting a dealer's number", () => {
@@ -209,6 +239,84 @@ describe("what helped him before, as lines to tap", () => {
     const long = "I told my whole family and my boss and we made a big plan together about the first two weeks ".repeat(2).trim()
     const [line] = helpedItems(planOf([aTry({ made: long })]))
     expect(line.length).toBeLessThanOrEqual(80)
+  })
+})
+
+describe("what helped him, the ones that fit this moment first", () => {
+  const tom = helpedItems(TOM, "weed")
+  const night = storyMoments(TOM).find((m) => m.id === "social")!
+  const bed = storyMoments(TOM).find((m) => m.tab === "Awake in bed at 2am")!
+
+  it("puts the trip first for a night out, and not first for awake in bed", () => {
+    const trip = "Plan a trip or a stay where I can't"
+    expect(helpedFor(tom, night)[0]).toBe(trip)
+    expect(helpedFor(tom, bed)[0]).not.toBe(trip)
+  })
+
+  it("puts texting someone before the trip when he is awake in bed", () => {
+    const list = helpedFor(tom, bed)
+    expect(list.indexOf("Text someone who knows")).toBeLessThan(list.indexOf("Plan a trip or a stay where I can't"))
+  })
+
+  it("keeps every action, only in another order", () => {
+    expect([...helpedFor(tom, bed)].sort()).toEqual([...tom].sort())
+  })
+
+  it("is the order he repeated them with no moment", () => {
+    expect(helpedFor(tom, null)).toEqual(tom)
+  })
+})
+
+describe("the order of the things to do in a kind", () => {
+  const move = (m: Moment) => tilesFor({ add: "weed", moment: m, helped: [], fit: [], own: [], noSmoke: false }).find((t) => t.id === "move")!.items
+  const night = storyMoments(TOM).find((m) => m.id === "social")!
+  const bed = storyMoments(TOM).find((m) => m.tab === "Awake in bed at 2am")!
+
+  it("starts with going outside for a night out, not stretching before bed", () => {
+    expect(move(night).slice(0, 2)).toEqual(["Go for a walk", "Go for a run"])
+    expect(move(night).slice(0, 3)).not.toContain("Stretch before bed")
+  })
+
+  it("starts with winding down for awake in bed", () => {
+    expect(move(bed)[0]).toBe("Stretch before bed")
+  })
+})
+
+describe("what a typed moment is about", () => {
+  it("knows awake in bed at 2am is about sleep and the night", () => {
+    expect(inferTags("awake in bed at 2am")).toEqual(expect.arrayContaining(["sleep", "late-night"]))
+  })
+
+  it("knows nothing about words it has no rule for", () => {
+    expect(inferTags("zzz qqq")).toEqual([])
+  })
+})
+
+describe("a short name for a typed line", () => {
+  it("keeps a short line whole", () => {
+    expect(shortName("Restless, couldn't sleep")).toBe("Restless, couldn't sleep")
+  })
+
+  it("cuts a long sentence at the first part, never in the middle of a word", () => {
+    expect(shortName("Holiday with my parents for 3 weeks, there was none there")).toBe("Holiday with my parents")
+  })
+
+  it("never ends with a dangling word or three dots", () => {
+    const name = shortName("in the car park behind the office after a very long shift")
+    expect(name).not.toMatch(/\u2026|\.\.\.|\b(the|of|at|and)$/i)
+    expect(name.length).toBeLessThanOrEqual(26)
+  })
+
+  it("does not end on a word like 'every'", () => {
+    expect(shortName("Counting my days every morning")).toBe("Counting my days")
+  })
+
+  it("keeps one very long word whole", () => {
+    expect(shortName("Supercalifragilisticexpialidocious")).toBe("Supercalifragilisticexpialidocious")
+  })
+
+  it("drops the bracket part of a tapped line", () => {
+    expect(shortName("Somewhere I couldn't (a trip, family)")).toBe("Somewhere I couldn't")
   })
 })
 

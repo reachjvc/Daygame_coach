@@ -55,6 +55,72 @@ describe("what the screen offers", () => {
   })
 })
 
+/** Tom, 28, weed: the review's test user. Nothing repeats across his tries except what is typed. */
+const TOM = planOf([
+  aTry({ where: blank(["night", "friends"]), feel: blank(["good"]), think: blank(["one"]) }),
+  aTry({ where: blank(["alone"]), feel: blank(["bored"]), think: blank(["deserve"]) }),
+  aTry({ where: blank([], "awake in bed at 2am"), feel: blank([], "restless, couldn't sleep"), think: blank(["notbad"]) }),
+])
+/** a story where one place and one feeling came back in two tries */
+const REPEAT = planOf([
+  aTry({ where: blank(["alone"]), feel: blank(["bored"]), think: blank(["one"]) }),
+  aTry({ where: blank(["alone"]), feel: blank(["bored"]), think: blank(["deserve"]) }),
+  aTry({ where: blank(["night"]), feel: blank(["lonely"]), think: blank(["one"]) }),
+])
+
+describe("what he told himself", () => {
+  it("is listed on the screen with the places and the feelings, in quotes", () => {
+    const labels = storyRows(fresh(), TOM).map((r) => r.m.label)
+    expect(labels).toEqual(expect.arrayContaining(["\u201cJust one\u201d", "\u201cI deserve it\u201d", "\u201cNot that bad\u201d"]))
+  })
+
+  it("lists every moment of his story, and ticks only the 3 told most often", () => {
+    const rows = storyRows(fresh(), REPEAT)
+    expect(rows).toHaveLength(6)
+    expect(rows.filter((r) => r.on).map((r) => r.m.label).sort()).toEqual(["Bored", "Home alone", "\u201cJust one\u201d"].sort())
+  })
+
+  it("ticks one place, one feeling and one thought when all were told once", () => {
+    const on = storyRows(fresh(), TOM).filter((r) => r.on)
+    expect(on).toHaveLength(3)
+    expect(on.map((r) => r.m.id).sort()).toEqual(["social", "celebrating", "t-one"].sort())
+  })
+
+  it("lets him tick one that was not ticked, and the plan gets a tab for it", () => {
+    const h = fresh()
+    markOffered(h, TOM)
+    toggleHard(h, "t-deserve")
+    expect(planMoments("weed", h, TOM).map((m) => m.label)).toContain("\u201cI deserve it\u201d")
+  })
+
+  it("has no tab for a moment he did not tick", () => {
+    const h = fresh()
+    markOffered(h, TOM)
+    expect(planMoments("weed", h, TOM).map((m) => m.id)).not.toContain("t-notbad")
+  })
+})
+
+describe("the names of typed moments", () => {
+  it("are whole, never cut off in the middle", () => {
+    const names = storyRows(fresh(), TOM).map((r) => r.m.label)
+    expect(names).toContain("Restless, couldn't sleep")
+    expect(names.some((n) => n.includes("\u2026"))).toBe(false)
+  })
+
+  it("are short for a long typed sentence, and the whole sentence stays after the 'If'", () => {
+    const long = "in the car park behind the office after a very long shift"
+    const m = storyRows(fresh(), planOf([aTry({ where: blank([], long) })]))[0].m
+    expect(m.label.length).toBeLessThanOrEqual(26)
+    expect(m.iff).toBe(`I'm ${long}`)
+  })
+
+  it("are short for a long moment he types on the screen itself", () => {
+    const m = ownMoment("when my flatmate leaves the house and I am on my own all evening")
+    expect(m.tab.length).toBeLessThanOrEqual(26)
+    expect(m.iff).toContain("on my own all evening")
+  })
+})
+
 describe("what he ticks", () => {
   it("keeps an untick of a story moment once the screen has shown it", () => {
     const h = fresh()

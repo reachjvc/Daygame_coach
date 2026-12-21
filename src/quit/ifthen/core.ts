@@ -32,6 +32,7 @@
  */
 import type { PlanItem, StoryForPlan } from "../story/core"
 import { fmtDays } from "../story/core"
+import options from "../story/options.json"
 import insteads from "./insteads.json"
 
 export const MAX_PICKS = 12
@@ -68,7 +69,7 @@ export interface Bunch {
  * The research, bunched into 6 kinds per addiction (move, eat or drink, hands, mind, people, something else): the items
  * that other people named most. Quit aids, other substances and apps for people quitting screens are left out. "other" is
  * a general set for someone quitting something not on the list. The moment tags used: craving, bored, stress, routine,
- * low, anxious, lonely, alone-home, hands, after-work, late-night, social, waking, sleep, angry, tired, after-food, celebrating.
+ * low, anxious, lonely, alone-home, hands, after-work, late-night, social, out (outside, away from home), waking, sleep, angry, tired, after-food, celebrating.
  */
 const DATA = insteads as unknown as Record<string, Bunch[]>
 
@@ -116,7 +117,7 @@ const SEEDS: Record<string, Seed> = {
   waking: { tab: "Waking up", label: "Right after waking up", iff: "I've just woken up", tags: ["waking"] },
   "after-work": { tab: "After work", label: "Getting home from work", iff: "I get home from work", tags: ["after-work", "stress", "routine"] },
   "after-food": { tab: "After a meal", label: "After a meal", iff: "I've just eaten", tags: ["after-food", "routine"] },
-  social: { tab: "With friends", label: "A party, or friends who use", iff: "I'm out with friends", tags: ["social"] },
+  social: { tab: "With friends", label: "A party, or friends who use", iff: "I'm out with friends", tags: ["social", "out"] },
   "alone-home": { tab: "Alone at home", label: "Alone at home", iff: "I'm alone at home", tags: ["alone-home", "bored"] },
   celebrating: { tab: "Celebrating", label: "Celebrating something", iff: "I'm celebrating", tags: ["celebrating"] },
   payday: { tab: "Payday", label: "Payday", iff: "it's payday", tags: ["celebrating"] },
@@ -185,7 +186,7 @@ interface StoryMoment {
 }
 const STORY_MOMENTS: Record<string, StoryMoment> = {
   "where:alone": { key: "alone-home", tab: "Home alone", tags: ["alone-home", "bored"] },
-  "where:night": { key: "social", tab: "Night out", tags: ["social", "late-night"] },
+  "where:night": { key: "social", tab: "Night out", tags: ["social", "out"] },
   "where:friends": { key: "social", tab: "Friends using", tags: ["social"] },
   "where:offered": { key: "social", tab: "Offered some", tags: ["social", "craving"] },
   "where:drink": { key: "drinks", tab: "After a drink", tags: ["social"] },
@@ -236,34 +237,90 @@ function slug(t: string): string {
   const words = t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 18)
   return `${words ? `${words}-` : ""}${h.toString(36)}`
 }
-const cut = (t: string, n: number) => (t.length <= n ? t : `${t.slice(0, n - 1).trimEnd()}\u2026`)
+
+const STOP = new Set(["and", "or", "but", "the", "a", "an", "of", "to", "for", "with", "in", "on", "at", "my", "so", "when", "that", "because", "i", "was", "is", "every", "each", "all", "from", "by", "as", "if", "it", "his", "her", "our", "your", "some", "this"])
+
+/**
+ * A short name for a line he typed, made of whole words only (never cut in the middle of a word, no "..."): the first part
+ * of the sentence, up to a comma, a dash or an "and", then whole words up to `max` letters. "Restless, couldn't sleep" stays
+ * whole; "Holiday with my parents for 3 weeks, there was none there" becomes "Holiday with my parents".
+ */
+export function shortName(raw: string, max = 26): string {
+  let t = raw.replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim().replace(/[.!?\s]+$/, "")
+  if (t.length > max) {
+    const m = t.match(/^(.{6,}?)(?:[;:\u2014\u2013]|,| - | because | but | and | so | when )/i)
+    if (m) t = m[1].trim()
+  }
+  if (t.length > max) {
+    const words = t.split(" ")
+    let out = words[0]
+    for (const w of words.slice(1)) {
+      if (`${out} ${w}`.length > max) break
+      out += ` ${w}`
+    }
+    const rest = out.split(" ")
+    while (rest.length > 1 && STOP.has(rest[rest.length - 1].toLowerCase())) rest.pop()
+    t = rest.join(" ")
+  }
+  return t.replace(/[,;:\s]+$/, "")
+}
+
+/** The research tags a line he typed seems to be about ("awake in bed at 2am" is sleep and late at night), so what fits it can come first. */
+const TAG_WORDS: [RegExp, string[]][] = [
+  [/\b(bed|sleep\w*|asleep|insomnia|awake|restless|midnight|[0-9]{1,2} ?(am|a\.m\.))\b/i, ["sleep", "late-night"]],
+  [/\b(night|late)\b/i, ["late-night"]],
+  [/\b(bored|boring|nothing to do|idle)\b/i, ["bored"]],
+  [/\b(alone|on my own|at home|home alone)\b/i, ["alone-home"]],
+  [/\b(stress\w*|pressure|deadline|boss|tense|overwhelm\w*)\b/i, ["stress", "anxious"]],
+  [/\b(work|office|shift)\b/i, ["after-work", "stress"]],
+  [/\b(lonel\w*|isolat\w*)\b/i, ["lonely"]],
+  [/\b(sad|down|low|depress\w*|anxi\w*|worr\w*|fail\w*|ashamed)\b/i, ["low", "anxious"]],
+  [/\b(angry|anger|argu\w*|fight|fought|furious)\b/i, ["angry", "stress"]],
+  [/\b(tired|exhaust\w*|hungry)\b/i, ["tired"]],
+  [/\b(friends?|mates?|part(y|ies)|pub|bar|club|out with|social)\b/i, ["social", "out"]],
+  [/\b(celebrat\w*|payday|won|win|good mood|reward\w*)\b/i, ["celebrating"]],
+  [/\b(wak(e|ing)|woke|morning)\b/i, ["waking"]],
+  [/\b(crav\w*|urge)\b/i, ["craving"]],
+]
+export function inferTags(text: string): string[] {
+  const out: string[] = []
+  for (const [re, tags] of TAG_WORDS) if (re.test(text)) for (const t of tags) if (!out.includes(t)) out.push(t)
+  return out
+}
 
 function storyMoment(list: "where" | "feel" | "think", it: PlanItem): Moment | null {
   const known = it.id ? STORY_MOMENTS[`${list}:${it.id}`] : undefined
-  const label = capital(cut(it.text.trim(), 44))
   if (known) {
     const iff = it.iff ?? OWN_IFF[list](it.text)
-    return { id: known.key, tab: known.tab, label: label || known.tab, iff, tags: known.tags, from: "story", tries: it.tries }
+    const words = list === "think" ? known.tab : capital(it.text.trim()) || known.tab
+    return { id: known.key, tab: known.tab, label: words, iff, tags: known.tags, from: "story", tries: it.tries }
   }
   const text = it.text.trim()
   if (!text) return null
-  const tags = it.pool ? (POOL_TAGS[it.pool] ?? []) : []
+  const tags = it.pool ? (POOL_TAGS[it.pool] ?? []) : inferTags(text)
   const iff = it.iff ?? OWN_IFF[list](text)
-  return { id: `s-${list}-${it.id ?? slug(text)}`, tab: capital(cut(text, 22)), label, iff, tags, from: "story", tries: it.tries }
+  const name = list === "think" ? `\u201c${shortName(text, 22)}\u201d` : capital(shortName(text))
+  return { id: `s-${list}-${it.id ?? slug(text)}`, tab: name, label: name, iff, tags, from: "story", tries: it.tries }
 }
 
-/** What pulled him back, as moments, the one that came up in most tries first. Several lines that mean one moment are one moment. */
+/**
+ * What pulled him back, as moments, the one that came up in most tries first. Several lines that mean one moment are one
+ * moment. Tied ones come from places, feelings and thoughts in turn, so what he told himself is not always last.
+ */
 export function storyMoments(fp: StoryForPlan | null): Moment[] {
   if (!fp) return []
   const rows: Moment[] = []
-  for (const list of ["where", "feel", "think"] as const) {
-    for (const it of fp[list]) {
-      const m = storyMoment(list, it)
-      if (!m) continue
-      const same = rows.find((r) => r.id === m.id)
-      if (same) same.tries = [...new Set([...same.tries, ...m.tries])].sort((a, b) => a - b)
-      else rows.push(m)
-    }
+  const lists = (["where", "feel", "think"] as const).map((l) => fp[l].map((it) => ({ l, it })))
+  const turns: { l: "where" | "feel" | "think"; it: PlanItem }[] = []
+  for (let i = 0; lists.some((x) => i < x.length); i++) for (const x of lists) if (i < x.length) turns.push(x[i])
+  for (const { l, it } of turns) {
+    const m = storyMoment(l, it)
+    if (!m) continue
+    const same = rows.find((r) => r.id === m.id)
+    if (same) {
+      same.tries = [...new Set([...same.tries, ...m.tries])].sort((a, b) => a - b)
+      same.tags = [...new Set([...same.tags, ...m.tags])]
+    } else rows.push(m)
   }
   return rows.sort((a, b) => b.tries.length - a.tries.length)
 }
@@ -332,9 +389,12 @@ export function cleanHard(x: unknown): HardBox {
 /** True once he has used the screen: something ticked, typed or seen there. */
 export const hardUsed = (h: HardBox): boolean => h.picks.length > 0 || h.own.length > 0 || h.offered.length > 0
 
-/** His story's moments, each with whether it is ticked (one he has not seen yet is). */
+/** How many of his story's moments are ticked at first: the ones that came up in most tries. He ticks the rest himself. */
+export const STORY_TICKED = 3
+
+/** His story's moments, all of them, each with whether it is ticked (the first few that he has not seen yet are). */
 export function storyRows(h: HardBox, fp: StoryForPlan | null): { m: Moment; on: boolean }[] {
-  return storyMoments(fp).map((m) => ({ m, on: h.picks.includes(m.id) || !h.offered.includes(m.id) }))
+  return storyMoments(fp).map((m, i) => ({ m, on: h.picks.includes(m.id) || (!h.offered.includes(m.id) && i < STORY_TICKED) }))
 }
 
 /** The expected moments for his addiction that his story does not already name, each with whether it is ticked. */
@@ -345,13 +405,13 @@ export function expectedRows(add: string, h: HardBox, fp: StoryForPlan | null): 
     .map((m) => ({ m, on: h.picks.includes(m.id) }))
 }
 
-/** The screen has shown his story's moments: the new ones are kept as ticked, so an untick from now on stays. */
+/** The screen has shown his story's moments: the first few new ones are kept as ticked, the others as not ticked, so a tick or an untick from now on stays. */
 export function markOffered(h: HardBox, fp: StoryForPlan | null): void {
-  for (const m of storyMoments(fp)) {
-    if (h.offered.includes(m.id)) continue
+  storyMoments(fp).forEach((m, i) => {
+    if (h.offered.includes(m.id)) return
     h.offered.push(m.id)
-    if (!h.picks.includes(m.id)) h.picks.push(m.id)
-  }
+    if (i < STORY_TICKED && !h.picks.includes(m.id)) h.picks.push(m.id)
+  })
 }
 
 /** Ticks or unticks a moment. */
@@ -375,7 +435,8 @@ export function removeHardOwn(h: HardBox, text: string): void {
 export function ownMoment(text: string): Moment {
   const t = text.trim()
   const iff = /^I\b/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1)
-  return { id: `o-${slug(t)}`, tab: capital(cut(t, 22)), label: capital(t), iff, tags: [], from: "chosen", tries: [] }
+  const name = capital(shortName(t))
+  return { id: `o-${slug(t)}`, tab: name, label: name, iff, tags: inferTags(t), from: "chosen", tries: [] }
 }
 
 /**
@@ -416,15 +477,80 @@ export interface Tile {
   items: string[]
 }
 
-/** Things that helped him before, ready to tap: the plan words of what he tapped, and his own words. Most repeated first. */
-export function helpedItems(fp: StoryForPlan | null): string[] {
+interface MadeOption {
+  id: string
+  fits: "all" | string[]
+  then?: string
+}
+const MADE = (options as unknown as { made: MadeOption[] }).made
+
+/**
+ * What he wrote about how he made it last, read for things to DO: words that name one of the plan's actions (the id is a
+ * row of Your story's "made" list, whose `then` is the action). "Charged my phone in the kitchen and ran every morning"
+ * gives "put my phone in another room" and "go for a walk or a run". His words are never offered as an action themselves.
+ */
+export const ACTION_WORDS: [RegExp, string][] = [
+  [/\b(gym|run|ran|running|jog\w*|walk\w*|workout\w*|exercis\w*|sport|swim\w*|cycl\w*|bike|hik\w*|lifting|yoga|boxing)\b/i, "exercise"],
+  [/\b(told|telling|confided|talked to|texted|girlfriend|boyfriend|wife|husband|sponsor|therap\w*|counsel\w*|accountab\w*)\b/i, "told"],
+  [/\b(threw|thrown|got rid|flushed|binned|emptied|poured|cleared out|destroyed|gave away)\b/i, "rid"],
+  [/\b(charg\w+ (my )?phone|phone (in|out of)|another room|out of the bedroom)\b/i, "bedroom"],
+  [/\b(decided|made up my mind|promised|vowed)\b/i, "decided"],
+  [/\b(fed up|sick of|had enough)\b/i, "fedup"],
+  [/\b(avoid\w*|stayed away|stay away|different route)\b/i, "avoid"],
+  [/\b(app|tracker|counter|streak)\b/i, "app"],
+  [/\b(trip|holiday|vacation|abroad|travel\w*)\b/i, "trip"],
+  [/\b(patch\w*|gum|lozenges?)\b/i, "nrt"],
+  [/\b(alcohol[- ]free|non[- ]alcoholic|mocktails?)\b/i, "af"],
+]
+
+/** The plan's action of a "made" row, if it has one and fits his addiction. */
+const actionOf = (id: string, add: string): string | null => {
+  const o = MADE.find((x) => x.id === id)
+  return o?.then && (o.fits === "all" || (!!add && o.fits.includes(add))) ? o.then : null
+}
+
+/**
+ * Things that helped him before, as things to DO, ready to tap: the plan words of what he tapped ("Text someone who knows"),
+ * and the actions his own words name (see ACTION_WORDS). His words themselves are the reminder at the top of the screen
+ * (`storyGlance`), not something to tap. Most repeated first, each once.
+ */
+export function helpedItems(fp: StoryForPlan | null, add = ""): string[] {
   const out: string[] = []
-  for (const it of fp?.helped ?? []) {
-    const raw = it.own ? it.text : (it.then ?? "")
-    const text = cleanText(capital(raw.replace(/[.\s]+$/, "")), 80)
+  const put = (raw: string | null) => {
+    const text = raw ? cleanText(capital(raw.replace(/[.\s]+$/, "")), 80) : ""
     if (text && !out.some((x) => x.toLowerCase() === text.toLowerCase())) out.push(text)
   }
+  for (const it of fp?.helped ?? []) {
+    if (!it.own) put(it.then)
+    else for (const [re, id] of ACTION_WORDS) if (re.test(it.text)) put(actionOf(id, add))
+  }
   return out
+}
+
+/** What each action of "Helped you before" is good for: the research moment tags it fits ("*": any moment). */
+export const ACTION_TAGS: Record<string, string[]> = {
+  "plan a trip or a stay where I can't": ["social", "celebrating", "routine"],
+  "remind myself I've decided": ["*", "craving", "celebrating"],
+  "read what I was fed up with": ["*", "craving", "low"],
+  "text someone who knows": ["lonely", "late-night", "alone-home", "low", "sleep", "craving", "stress"],
+  "keep none at home": ["alone-home", "bored", "late-night", "sleep", "craving", "after-work"],
+  "use a gum or lozenge": ["craving", "routine", "after-food", "hands"],
+  "order an alcohol-free drink": ["social", "after-work", "celebrating", "out"],
+  "put my phone in another room": ["late-night", "sleep", "waking", "alone-home", "bored"],
+  "go for a walk or a run": ["stress", "after-work", "bored", "craving", "angry", "low", "anxious", "out", "routine"],
+  "open this app and look at my days": ["*"],
+  "go somewhere else": ["social", "routine", "craving", "bored", "alone-home", "out"],
+}
+
+/** What helped him, the ones that fit this moment first (the others after, in the order he repeated them). */
+export function helpedFor(helped: string[], moment: Moment | null): string[] {
+  if (!moment) return helped
+  const tags = moment.tags
+  const score = (t: string) => {
+    const a = Object.entries(ACTION_TAGS).find(([k]) => k.toLowerCase() === t.toLowerCase())?.[1] ?? []
+    return a.filter((x) => tags.includes(x)).length * 2 + (a.includes("*") ? 1 : 0)
+  }
+  return helped.map((t, i) => ({ t, i, s: score(t) })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.t)
 }
 
 /** The tiles for one moment, in order: helped you before, lines for this moment (smokers), the kinds, his own. */
@@ -444,7 +570,7 @@ export function tilesFor(o: { add: string; moment: Moment | null; helped: string
     }))
     .filter((g) => g.items.length >= 3)
   const tiles: Tile[] = []
-  if (o.helped.length) tiles.push({ id: "helped", name: "Helped you before", items: o.helped })
+  if (o.helped.length) tiles.push({ id: "helped", name: "Helped you before", items: helpedFor(o.helped, o.moment) })
   const fit = o.fit.map((t) => cleanText(t.replace(/\.$/, ""), 80)).filter(keep)
   if (fit.length) tiles.push({ id: "fit", name: "For this moment", items: fit })
   return [...tiles, ...kinds, { id: "own", name: "Your own", items: o.own }]
@@ -562,16 +688,16 @@ export interface StoryGlance {
   tries: number
   /** "2 weeks", "" when he gave no lengths */
   longest: string
-  /** what helped him, in his words (short), most repeated first */
+  /** what helped him, in his words (short, whole words), most repeated first */
   helped: string[]
   /** what pulled him back, short, most repeated first */
   back: string[]
 }
 
-/** The story in a few short words, for the strip on top of the screen; null when he told no try. */
+/** The story in a few short words, for the strip on top of the screen (what helped him in his own words, whole words only); null when he told no try. */
 export function storyGlance(fp: StoryForPlan | null): StoryGlance | null {
   if (!fp || fp.tries < 1) return null
-  const helped = fp.helped.map((h) => cleanText(h.text, 60)).filter(Boolean)
+  const helped = fp.helped.map((h) => capital(shortName(h.text))).filter(Boolean)
   const back = storyMoments(fp).map((m) => m.tab)
   return { tries: fp.tries, longest: fmtDays(fp.longestDays), helped, back }
 }

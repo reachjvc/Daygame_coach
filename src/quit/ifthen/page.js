@@ -153,7 +153,7 @@ function strip(fp) {
     p.append($("b", "", label), document.createTextNode(" " + words.join(", ")))
     return p
   }
-  if (g.helped.length) btn.append(line("Helped you before:", g.helped))
+  if (g.helped.length) btn.append(line("What helped before:", g.helped))
   else if (g.back.length) btn.append(line("Pulled you back:", g.back))
   else btn.append(line("Your story:", [g.tries + (g.tries === 1 ? " try" : " tries") + (g.longest ? ", longest " + g.longest : "")]))
   btn.append($("i", "iv-more", "\u203a"))
@@ -223,7 +223,7 @@ function paint(b) {
   if (why) b.append($("p", "iv-why", why))
 
   const picked = Q.picksOf(plan, m.id)
-  const helped = Q.helpedItems(fp)
+  const helped = Q.helpedItems(fp, S.add || "other")
   const tray = $("div", "iv-tray")
   if (!picked.length) tray.append($("span", "iv-none", helped.length ? "Nothing yet. Start with what helped you before." : "Nothing yet. Tap below."))
   picked.forEach((t) => {
@@ -329,7 +329,7 @@ function hardPaint(b) {
   keep()
   b.append($("p", "kick", "Your plan"), $("h2", "", "Which moments will be hardest in your first weeks?"))
   const story = Q.storyRows(h, fp)
-  b.append($("p", "lead", story.length ? "What pulled you back before is ticked. Tick what else you expect. Each one gets a plan next." : "Tick the moments you expect. Each one gets a plan on the next screen."))
+  b.append($("p", "lead", story.length ? "What came up most is ticked. Tick the others that fit, and what else you expect. Each one gets a plan next." : "Tick the moments you expect. Each one gets a plan on the next screen."))
   const tick = (id) => () => {
     Q.toggleHard(h, id)
     keep()
@@ -346,7 +346,7 @@ function hardPaint(b) {
     rows.forEach((r) => {
       const c = chip(r.m.label, r.on, tick(r.m.id))
       c.dataset.m = r.m.id
-      if (story && fp.tries > 1 && r.m.tries.length) c.append($("small", "hm-t", triesWords(r.m.tries)))
+      if (story && fp.tries > 1 && r.m.tries.length > 1) c.append($("small", "hm-t", triesWords(r.m.tries)))
       w.append(c)
     })
     g.append(w)

@@ -1,13 +1,13 @@
 {
  "nicotine":[
   {"id":"move","name":"Move","items":[
-    {"t": "Take a walk", "n": 58, "m": ["craving", "stress", "routine"]},
-    {"t": "Go for a run", "n": 20, "m": ["craving", "stress", "angry"]},
-    {"t": "Listen to a podcast on a walk", "n": 11, "m": ["craving", "bored", "after-work"]},
+    {"t": "Take a walk", "n": 58, "m": ["craving", "stress", "routine", "out"]},
+    {"t": "Go for a run", "n": 20, "m": ["craving", "stress", "angry", "out"]},
+    {"t": "Listen to a podcast on a walk", "n": 11, "m": ["craving", "bored", "after-work", "out"]},
     {"t": "Do 10 push-ups", "n": 9, "m": ["craving", "stress"]},
-    {"t": "Go on a bike ride", "n": 9, "m": ["bored", "stress", "routine"]},
+    {"t": "Go on a bike ride", "n": 9, "m": ["bored", "stress", "routine", "out"]},
     {"t": "Lift weights", "n": 8, "m": ["stress", "craving", "angry"]},
-    {"t": "Walk in nature", "n": 7, "m": ["craving", "alone-home", "stress"]},
+    {"t": "Walk in nature", "n": 7, "m": ["craving", "alone-home", "stress", "out"]},
     {"t": "Do yoga", "n": 6, "m": ["stress", "anxious", "craving"]},
     {"t": "Go boxing", "n": 5, "m": ["stress", "angry"]},
     {"t": "Dance to a song", "n": 4, "m": ["low", "craving", "stress"]}
@@ -70,15 +70,15 @@
  "weed":[
   {"id":"move","name":"Move","items":[
     {"t": "Do a workout", "n": 51, "m": ["craving", "stress", "angry"]},
-    {"t": "Go for a walk", "n": 40, "m": ["craving", "stress", "after-work"]},
+    {"t": "Go for a walk", "n": 40, "m": ["craving", "stress", "after-work", "out"]},
     {"t": "Go to the gym", "n": 30, "m": ["stress", "after-work", "craving"]},
     {"t": "Do yoga", "n": 24, "m": ["sleep", "anxious", "tired"]},
     {"t": "Take a hot shower", "n": 24, "m": ["craving", "sleep", "anxious"]},
-    {"t": "Go for a run", "n": 17, "m": ["stress", "craving", "routine"]},
+    {"t": "Go for a run", "n": 17, "m": ["stress", "craving", "routine", "out"]},
     {"t": "Sit in a sauna", "n": 9, "m": ["stress", "craving"]},
-    {"t": "Go hiking", "n": 7, "m": ["bored", "alone-home"]},
+    {"t": "Go hiking", "n": 7, "m": ["bored", "alone-home", "out"]},
     {"t": "Stretch before bed", "n": 6, "m": ["sleep", "late-night"]},
-    {"t": "Ride a bike", "n": 6, "m": ["bored", "craving"]}
+    {"t": "Ride a bike", "n": 6, "m": ["bored", "craving", "out"]}
   ]},
   {"id":"mouth","name":"Eat or drink","items":[
     {"t": "Drink water when a craving hits", "n": 42, "m": ["craving", "hands"]},
@@ -137,19 +137,19 @@
     {"t": "Take a hot bath", "n": 18, "m": ["stress", "sleep", "late-night"]},
     {"t": "Throw my pipe and bong away", "n": 14, "m": ["craving", "routine"]},
     {"t": "Watch movies sober", "n": 12, "m": ["bored", "alone-home"]},
-    {"t": "Get fresh air outside", "n": 9, "m": ["craving", "alone-home"]},
+    {"t": "Get fresh air outside", "n": 9, "m": ["craving", "alone-home", "out"]},
     {"t": "Post on a quit forum", "n": 9, "m": ["craving", "lonely"]}
   ]}
  ],
  "alcohol":[
   {"id":"move","name":"Move","items":[
-    {"t": "Go for a walk", "n": 153, "m": ["craving", "bored", "routine"]},
+    {"t": "Go for a walk", "n": 153, "m": ["craving", "bored", "routine", "out"]},
     {"t": "Work out", "n": 114, "m": ["craving", "routine", "bored"]},
     {"t": "Go to the gym", "n": 111, "m": ["after-work", "routine", "stress"]},
     {"t": "Do a yoga session", "n": 28, "m": ["stress", "anxious", "late-night"]},
-    {"t": "Go for a hike", "n": 19, "m": ["bored", "stress", "routine"]},
-    {"t": "Walk the dog", "n": 10, "m": ["bored", "craving", "after-work"]},
-    {"t": "Walk with a podcast or audiobook", "n": 9, "m": ["craving", "routine", "bored"]},
+    {"t": "Go for a hike", "n": 19, "m": ["bored", "stress", "routine", "out"]},
+    {"t": "Walk the dog", "n": 10, "m": ["bored", "craving", "after-work", "out"]},
+    {"t": "Walk with a podcast or audiobook", "n": 9, "m": ["craving", "routine", "bored", "out"]},
     {"t": "Go for a swim", "n": 8, "m": ["stress", "bored", "craving"]},
     {"t": "Lift weights", "n": 8, "m": ["after-work", "routine", "craving"]},
     {"t": "Go kayaking or paddleboarding", "n": 4, "m": ["bored", "after-work"]}
@@ -218,11 +218,11 @@
  "porn":[
   {"id":"move","name":"Move","items":[
     {"t": "Take a cold shower", "n": 33, "m": ["craving", "late-night", "waking"]},
-    {"t": "Go for a walk", "n": 19, "m": ["craving", "bored", "stress"]},
+    {"t": "Go for a walk", "n": 19, "m": ["craving", "bored", "stress", "out"]},
     {"t": "Go to the gym", "n": 9, "m": ["craving", "after-work"]},
     {"t": "Do push-ups until the urge fades", "n": 8, "m": ["craving", "anxious", "alone-home"]},
-    {"t": "Go for a run", "n": 6, "m": ["craving", "stress"]},
-    {"t": "Sprint, then jog around the block", "n": 2, "m": ["craving"]},
+    {"t": "Go for a run", "n": 6, "m": ["craving", "stress", "out"]},
+    {"t": "Sprint, then jog around the block", "n": 2, "m": ["craving", "out"]},
     {"t": "Lift weights the moment the urge hits", "n": 2, "m": ["craving", "angry"]},
     {"t": "Work out first thing in the morning", "n": 2, "m": ["waking", "routine"]},
     {"t": "Do yoga", "n": 2, "m": ["stress"]},
@@ -266,7 +266,7 @@
     {"t": "Leave the room", "n": 5, "m": ["craving"]},
     {"t": "Go to bed earlier", "n": 4, "m": ["late-night", "sleep"]},
     {"t": "Get out of bed straight away", "n": 4, "m": ["waking"]},
-    {"t": "Spend time in nature", "n": 3, "m": ["stress", "bored"]},
+    {"t": "Spend time in nature", "n": 3, "m": ["stress", "bored", "out"]},
     {"t": "Study something", "n": 3, "m": ["bored"]},
     {"t": "Go somewhere public", "n": 3, "m": ["alone-home", "late-night"]},
     {"t": "Read motivational books", "n": 2, "m": ["low"]},
@@ -276,13 +276,13 @@
  ],
  "phone":[
   {"id":"move","name":"Move","items":[
-    {"t": "Go for a walk", "n": 9, "m": ["bored", "stress", "craving"]},
-    {"t": "Go for a run", "n": 6, "m": ["stress", "bored", "angry"]},
-    {"t": "Take a walk without your phone", "n": 6, "m": ["craving", "bored", "stress"]},
-    {"t": "Go on a hike", "n": 5, "m": ["bored", "low", "stress"]},
+    {"t": "Go for a walk", "n": 9, "m": ["bored", "stress", "craving", "out"]},
+    {"t": "Go for a run", "n": 6, "m": ["stress", "bored", "angry", "out"]},
+    {"t": "Take a walk without your phone", "n": 6, "m": ["craving", "bored", "stress", "out"]},
+    {"t": "Go on a hike", "n": 5, "m": ["bored", "low", "stress", "out"]},
     {"t": "Do a few minutes of stretching", "n": 4, "m": ["tired", "craving"]},
     {"t": "Take the dog out", "n": 4, "m": ["waking", "routine"]},
-    {"t": "Walk somewhere and photograph what looks beautiful", "n": 4, "m": ["bored", "craving"]},
+    {"t": "Walk somewhere and photograph what looks beautiful", "n": 4, "m": ["bored", "craving", "out"]},
     {"t": "Go swimming or to the gym", "n": 3, "m": ["stress", "after-work"]},
     {"t": "Put your feet on the floor the moment the alarm goes off", "n": 3, "m": ["waking"]},
     {"t": "Do a yoga video", "n": 3, "m": ["waking", "stress"]}
@@ -332,7 +332,7 @@
     {"t": "Keep magazines or books in the bathroom", "n": 4, "m": ["routine"]},
     {"t": "Hop in the shower right away", "n": 3, "m": ["waking"]},
     {"t": "Watch or photograph birds", "n": 3, "m": ["bored", "alone-home"]},
-    {"t": "Sit outside for fresh air", "n": 2, "m": ["bored", "stress", "craving"]},
+    {"t": "Sit outside for fresh air", "n": 2, "m": ["bored", "stress", "craving", "out"]},
     {"t": "Get some extra sleep", "n": 2, "m": ["tired", "stress"]},
     {"t": "Open the curtains and get some sunlight", "n": 2, "m": ["waking"]},
     {"t": "Read a book summary", "n": 2, "m": ["waking"]},
@@ -342,13 +342,13 @@
  "gambling":[
   {"id":"move","name":"Move","items":[
     {"t": "Go to the gym", "n": 13, "m": ["bored", "stress", "lonely"]},
-    {"t": "Go for a run", "n": 9, "m": ["craving", "stress"]},
-    {"t": "Go hiking on the weekend", "n": 5, "m": ["routine", "bored"]},
-    {"t": "Go for a walk", "n": 5, "m": ["craving", "stress"]},
+    {"t": "Go for a run", "n": 9, "m": ["craving", "stress", "out"]},
+    {"t": "Go hiking on the weekend", "n": 5, "m": ["routine", "bored", "out"]},
+    {"t": "Go for a walk", "n": 5, "m": ["craving", "stress", "out"]},
     {"t": "Do a workout", "n": 4, "m": ["craving", "stress"]},
     {"t": "Play golf", "n": 4, "m": ["bored", "social"]},
-    {"t": "Take the dog for a walk", "n": 4, "m": ["bored", "craving"]},
-    {"t": "Go for a bike ride", "n": 4, "m": ["bored", "craving"]},
+    {"t": "Take the dog for a walk", "n": 4, "m": ["bored", "craving", "out"]},
+    {"t": "Go for a bike ride", "n": 4, "m": ["bored", "craving", "out"]},
     {"t": "Go rock climbing", "n": 3, "m": ["stress", "bored"]},
     {"t": "Lift weights", "n": 3, "m": ["stress", "angry", "craving"]}
   ]},
@@ -406,11 +406,11 @@
  "gaming":[
   {"id":"move","name":"Move","items":[
     {"t": "Work out", "n": 61, "m": ["stress", "bored", "angry"]},
-    {"t": "Go for a run", "n": 27, "m": ["stress", "angry", "craving"]},
-    {"t": "Go biking", "n": 24, "m": ["bored", "stress", "after-work"]},
+    {"t": "Go for a run", "n": 27, "m": ["stress", "angry", "craving", "out"]},
+    {"t": "Go biking", "n": 24, "m": ["bored", "stress", "after-work", "out"]},
     {"t": "Join a martial arts dojo", "n": 16, "m": ["angry", "stress", "social"]},
-    {"t": "Go hiking", "n": 15, "m": ["bored", "low", "stress"]},
-    {"t": "Walk in nature", "n": 15, "m": ["stress", "low", "bored"]},
+    {"t": "Go hiking", "n": 15, "m": ["bored", "low", "stress", "out"]},
+    {"t": "Walk in nature", "n": 15, "m": ["stress", "low", "bored", "out"]},
     {"t": "Go rock climbing", "n": 13, "m": ["bored", "stress", "craving"]},
     {"t": "Do martial arts and weapons training", "n": 11, "m": ["angry", "stress", "craving"]},
     {"t": "Do yoga", "n": 10, "m": ["stress", "anxious", "tired"]},
@@ -467,7 +467,7 @@
     {"t": "Learn a language", "n": 16, "m": ["bored", "after-work"]},
     {"t": "Learn to code", "n": 12, "m": ["bored", "alone-home"]},
     {"t": "Travel", "n": 11, "m": ["bored", "low"]},
-    {"t": "Spend time in nature", "n": 9, "m": ["stress", "low", "bored"]},
+    {"t": "Spend time in nature", "n": 9, "m": ["stress", "low", "bored", "out"]},
     {"t": "Listen to an audiobook", "n": 8, "m": ["bored", "after-work", "routine"]},
     {"t": "Find a job and go back to uni", "n": 8, "m": ["bored", "low"]},
     {"t": "Watch a TV series that is good for me", "n": 6, "m": ["bored", "tired"]},
@@ -476,12 +476,12 @@
  ],
  "other":[
   {"id":"move","name":"Move","items":[
-    {"t": "Take a walk", "n": 20, "m": ["stress", "bored", "craving"]},
-    {"t": "Go for a run", "n": 19, "m": ["stress", "angry"]},
+    {"t": "Take a walk", "n": 20, "m": ["stress", "bored", "craving", "out"]},
+    {"t": "Go for a run", "n": 19, "m": ["stress", "angry", "out"]},
     {"t": "Do 10 push-ups", "n": 18, "m": ["craving", "stress"]},
     {"t": "Go to the gym", "n": 17, "m": ["routine", "after-work"]},
     {"t": "Do yoga or stretch", "n": 16, "m": ["anxious", "stress"]},
-    {"t": "Go on a bike ride", "n": 15, "m": ["bored", "routine"]},
+    {"t": "Go on a bike ride", "n": 15, "m": ["bored", "routine", "out"]},
     {"t": "Dance to a song", "n": 14, "m": ["low", "craving"]}
   ]},
   {"id":"mouth","name":"Eat or drink","items":[
@@ -521,7 +521,7 @@
     {"t": "Go somewhere public", "n": 19, "m": ["alone-home", "late-night"]},
     {"t": "Take a cold shower", "n": 18, "m": ["craving", "late-night", "waking"]},
     {"t": "Go to bed earlier", "n": 17, "m": ["late-night", "sleep", "tired"]},
-    {"t": "Spend time in nature", "n": 16, "m": ["stress", "bored"]},
+    {"t": "Spend time in nature", "n": 16, "m": ["stress", "bored", "out"]},
     {"t": "Listen to a podcast or audiobook", "n": 15, "m": ["bored", "routine"]},
     {"t": "Leave the room", "n": 14, "m": ["craving"]}
   ]}
