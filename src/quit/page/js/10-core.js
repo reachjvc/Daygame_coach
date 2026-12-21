@@ -234,13 +234,16 @@ let xWord2 = function() {
   const [L, i] = idx2();
   const [base, arg] = L[i].split(":");
   const sc = SCR[base];
-  const nb = document.querySelector("#app .foot .btn");
+  const nb = document.querySelector("#app .foot .btn, #app .foot .mw");
   if (!nb || sc.noNext) return;
   nb.disabled = sc.ok ? !sc.ok(arg) : false;
-  const nx = document.querySelector("#app .foot .nextTool");
-  if (nx) nx.disabled = nb.disabled;
-  const lastOne = !!S.tool && i === L.length - 1 && !sc.inner;
-  nb.textContent = lastOne ? "Back to the menu" : sc.next ? sc.next(arg) : "Next";
+  if (nb.classList.contains("mw")) {
+    const t = mwCap2(nb.disabled);
+    nb.querySelector(".mw-cap").textContent = t;
+    nb.setAttribute("aria-label", t);
+    return;
+  }
+  nb.textContent = sc.next ? sc.next(arg) : "Next";
 }, field2 = function(label, hint, value, set, opts) {
   const f = $("div", "field");
   const id = opts && opts.id || "f-" + Math.random().toString(36).slice(2, 8);
@@ -503,11 +506,6 @@ let xWord2 = function() {
   S.at = toolList2(t)[0];
   commit2();
   draw2(true);
-}, nextToolAfter2 = function(id) {
-  const L = TOOLS.filter(isLive);
-  const i = L.findIndex((t) => t.id === id);
-  const open = (t) => t.id !== id && !S.seen[t.id];
-  return L.slice(i + 1).find(open) || L.slice(0, Math.max(i, 0)).find(open) || null;
 }, deckCards2 = function(r) {
   const cs = [{ k: "words" }];
   ansFor(r).forEach((a, i) => cs.push({ k: "ans", i }));
@@ -759,6 +757,48 @@ let xWord2 = function() {
 }, ensureProds2 = function() {
   const ps = A().prods || [];
   if (!S.prods.length && ps.length) S.prods = S.add === "nicotine" ? ["cigarettes", "vape"] : [ps[0].id];
+}, mwCap2 = function(dis) {
+  return dis ? "Finish this, then tap the world" : "Tap the world to go on";
+}, miniWorld2 = function(dis) {
+  // The world the menu shows (MZV.v5, js/46-map-zoom-r9.js), drawn small and still. This tool already counts as
+  // done in it, so the hero stands at this step and walks on toward the next one.
+  const b = $("button", "mw");
+  b.type = "button";
+  b.setAttribute("data-testid", "next");
+  b.disabled = dis;
+  const v = $("div", "mw-view mz-v5");
+  v.inert = true;
+  const host = $("div", "mz-host");
+  v.append(host);
+  const cap = $("span", "mw-cap", mwCap2(dis));
+  b.append(v, cap);
+  b.setAttribute("aria-label", cap.textContent);
+  b.onclick = () => step2(1);
+  const groups = GROUPS.map((g) => ({ name: g.name.replace(" (optional)", ""), tools: g.tools.map((t) => ({ row: null, id: t.id, name: t.name, line: t.line || "", live: isLive(t), done: !!S.seen[t.id] || t.id === S.tool })) }));
+  const all = groups.reduce((a, g) => a.concat(g.tools), []);
+  const start = groups[0].tools.filter((t) => t.live).slice(0, 2);
+  const paint = () => {
+    if (!host.isConnected || !start.length) return;
+    const V = window.MZV && window.MZV.v5;
+    if (!V) {
+      setTimeout(paint, 80);
+      return;
+    }
+    // As tall as the room left under the screen allows (104 to 190px), so the screen still fits the phone.
+    const scr = b.closest(".scr");
+    const pad = scr ? parseFloat(getComputedStyle(scr).paddingBottom) || 0 : 0;
+    const room = innerHeight - (b.getBoundingClientRect().top + scrollY) - pad - 4;
+    const h = Math.round(Math.max(104, Math.min(190, room)));
+    b.style.height = h + "px";
+    // Drawn at 1/0.6 the size and shrunk, taller than the box and lifted, so the camp sits above the words.
+    const k = 0.6, w = v.clientWidth || 358;
+    Object.assign(host.style, { right: "auto", bottom: "auto", top: -Math.round(h * 0.48) + "px", width: Math.round(w / k) + "px", height: Math.round(h * 1.5 / k) + "px", transform: "scale(" + k + ")", transformOrigin: "0 0" });
+    const lvl = Warrior.level ? Warrior.level() : 1;
+    const RM = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    V.render(host, { groups, tools: all, start, stage: start.every((t) => t.done) ? 2 : 1, reveal: false, from: S.tool, next: all.find((t) => t.live && !t.done) || null, nextPlace: (groups[1] || {}).name || "", hero: heroSvg2(lvl, "w-"), lvl, RM, open: () => {}, later: (fn, ms) => setTimeout(fn, ms), setHero: () => {} });
+  };
+  requestAnimationFrame(paint);
+  return b;
 }, draw2 = function(scroll) {
   const [L, i] = idx2();
   const [base, arg] = L[i].split(":");
@@ -816,30 +856,17 @@ let xWord2 = function() {
     gb.disabled = i === 0;
     gb.onclick = () => step2(-1);
     const lastOne = !!S.tool && i === L.length - 1 && !sc.inner;
-    const plainEnd = lastOne && S.tool === "beliefs";
-    const nb = $("button", "btn", plainEnd ? "Next" : lastOne ? "Back to the menu" : sc.next ? sc.next(arg) : "Next");
+    const nb = $("button", "btn", sc.next ? sc.next(arg) : "Next");
     nb.type = "button";
     nb.setAttribute("data-testid", "next");
     nb.disabled = sc.ok ? !sc.ok(arg) : false;
     nb.onclick = () => step2(1);
-    f.append(gb, nb);
-    if (lastOne && !plainEnd) {
-      const nt = nextToolAfter2(S.tool);
-      if (nt) {
-        const nx = $("button", "ghost nextTool", "Next: " + nt.name);
-        nx.type = "button";
-        nx.disabled = nb.disabled;
-        nx.onclick = () => {
-          if (performance.now() - shownAt < (window.__tapGuard ?? 450)) return;
-          const [L2, i2] = idx2();
-          const sc2 = SCR[L2[i2].split(":")[0]];
-          if (sc2.onNext) sc2.onNext();
-          S.seen[S.tool] = true;
-          switchTool2(nt.id);
-        };
-        f.append(nx);
-      }
-    }
+    // A tool's last screen has no buttons at the bottom: a small picture of the world, and a tap on it goes on
+    // (his note, 21 Dec: "I would rather see the world ... they can move on through clicking on the world").
+    if (lastOne) {
+      f.classList.add("mw-foot");
+      f.append(miniWorld2(nb.disabled));
+    } else f.append(gb, nb);
     body.append(f);
   }
   Warrior.mount({ app, head: h, body, base, adds: Object.keys(ADD), jump: jump2, restart: () => restart2(), state: () => ({ add: S.add, prods: S.prods, a: A(), seen: Object.keys(S.seen || {}).filter((k) => S.seen[k]), live: TOOLS.filter((t) => t.keys).map((t) => t.id), open: TOOLS.filter(isLive).length }), next: () => {
@@ -1759,7 +1786,7 @@ let xWord2 = function() {
   }
   return s + "</svg>";
 };
-var xWord = xWord2, save = save2, commit = commit2, prodList = prodList2, amt = amt2, perDay = perDay2, tenYears = tenYears2, amountOk = amountOk2, parseNum = parseNum2, hiddenHere = hiddenHere2, syncRates = syncRates2, noList = noList2, rateScreens = rateScreens2, rateRow = rateRow2, rateHead = rateHead2, toolList = toolList2, head = head2, flow = flow2, fullList = fullList2, tile = tile2, chips = chips2, sayBad = sayBad2, numBox = numBox2, refreshFoot = refreshFoot2, field = field2, para = para2, openTool = openTool2, changeAmounts = changeAmounts2, answer = answer2, poolList = poolList2, fillB = fillB2, allBelieved = allBelieved2, waiting = waiting2, yearSpan = yearSpan2, tlEditor = tlEditor2, dragFig = dragFig2, tlHead = tlHead2, quitDate = quitDate2, ifRows = ifRows2, tellingInfo = tellingInfo2, switchTool = switchTool2, nextToolAfter = nextToolAfter2, deckCards = deckCards2, paintMarks = paintMarks2, optionsDeck = optionsDeck2, deckStep = deckStep2, idx = idx2, arrive = arrive2, go = go2, saveAhead = saveAhead2, closeDrawer = closeDrawer2, jump = jump2, step = step2, spanLabel = spanLabel2, toolSpan = toolSpan2, ensureProds = ensureProds2, draw = draw2, nkPanel = nkPanel2, review = review2, paintMap = paintMap2, shortName = shortName2, ansChanged = ansChanged2, shareFor = shareFor2, extrasForAnswer = extrasForAnswer2, extrasForOther = extrasForOther2, restart = restart2, setView = setView2, whyLabels = whyLabels2, reasonsBox = reasonsBox2, pfHours = pfHours2, amountRender = amountRender2, costRender = costRender2, whyDrawer = whyDrawer2, heroSvg = heroSvg2, ratingChip = ratingChip2, bookParts = bookParts2, bookStats = bookStats2, journalReady = journalReady2, journalBtn = journalBtn2, openJournal = openJournal2, closeJournal = closeJournal2, renderBook = renderBook2, waiting7 = waiting72, mini = mini2, cardLabel = cardLabel2, snapData = snapData2, snapshot8 = snapshot82, fitText = fitText2, fitWrap = fitWrap2, fitLine = fitLine2, closeBag = closeBag2, openBag = openBag2, bookArrives = bookArrives2, lookBack = lookBack2, r7Para = r7Para2, r7Text = r7Text2, r7Wrap = r7Wrap2, r8Para = r8Para2, r9Merged = r9Merged2, t11Flags = t11Flags2;
+var xWord = xWord2, save = save2, commit = commit2, prodList = prodList2, amt = amt2, perDay = perDay2, tenYears = tenYears2, amountOk = amountOk2, parseNum = parseNum2, hiddenHere = hiddenHere2, syncRates = syncRates2, noList = noList2, rateScreens = rateScreens2, rateRow = rateRow2, rateHead = rateHead2, toolList = toolList2, head = head2, flow = flow2, fullList = fullList2, tile = tile2, chips = chips2, sayBad = sayBad2, numBox = numBox2, refreshFoot = refreshFoot2, field = field2, para = para2, openTool = openTool2, changeAmounts = changeAmounts2, answer = answer2, poolList = poolList2, fillB = fillB2, allBelieved = allBelieved2, waiting = waiting2, yearSpan = yearSpan2, tlEditor = tlEditor2, dragFig = dragFig2, tlHead = tlHead2, quitDate = quitDate2, ifRows = ifRows2, tellingInfo = tellingInfo2, switchTool = switchTool2, deckCards = deckCards2, paintMarks = paintMarks2, optionsDeck = optionsDeck2, deckStep = deckStep2, idx = idx2, arrive = arrive2, go = go2, saveAhead = saveAhead2, closeDrawer = closeDrawer2, jump = jump2, step = step2, spanLabel = spanLabel2, toolSpan = toolSpan2, ensureProds = ensureProds2, draw = draw2, nkPanel = nkPanel2, review = review2, paintMap = paintMap2, shortName = shortName2, ansChanged = ansChanged2, shareFor = shareFor2, extrasForAnswer = extrasForAnswer2, extrasForOther = extrasForOther2, restart = restart2, setView = setView2, whyLabels = whyLabels2, reasonsBox = reasonsBox2, pfHours = pfHours2, amountRender = amountRender2, costRender = costRender2, whyDrawer = whyDrawer2, heroSvg = heroSvg2, ratingChip = ratingChip2, bookParts = bookParts2, bookStats = bookStats2, journalReady = journalReady2, journalBtn = journalBtn2, openJournal = openJournal2, closeJournal = closeJournal2, renderBook = renderBook2, waiting7 = waiting72, mini = mini2, cardLabel = cardLabel2, snapData = snapData2, snapshot8 = snapshot82, fitText = fitText2, fitWrap = fitWrap2, fitLine = fitLine2, closeBag = closeBag2, openBag = openBag2, bookArrives = bookArrives2, lookBack = lookBack2, r7Para = r7Para2, r7Text = r7Text2, r7Wrap = r7Wrap2, r8Para = r8Para2, r9Merged = r9Merged2, t11Flags = t11Flags2;
 const D = JSON.parse(document.getElementById("qfdata").textContent);
 const $ = (t, c, x) => {
   const e = document.createElement(t);

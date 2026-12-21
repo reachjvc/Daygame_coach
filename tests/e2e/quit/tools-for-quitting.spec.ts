@@ -343,8 +343,8 @@ const backToMap = async (page: Page) =>
   expect(async () => {
     const bag = page.getByRole("button", { name: "Open your bag" })
     if (await bag.isVisible()) return
-    // The last Beliefs screen says "Next" (his round 7 note); other tools end with "Back to the menu".
-    await page.locator("#app").getByRole("button", { name: /^(Back to the menu|Next)$/ }).click({ timeout: 5000 })
+    // Every tool's last screen ends with a small picture of the world; tapping it goes on (his note, 21 Dec).
+    await page.locator("#app").getByRole("button", { name: "Tap the world to go on" }).click({ timeout: 5000 })
     await expect(bag).toBeVisible({ timeout: 3000 })
   }).toPass({ timeout: 30000 })
 
@@ -680,13 +680,15 @@ const openScreen = (page: Page, key: string) =>
   page.evaluate((k) => document.querySelector<HTMLButtonElement>(`.map button[data-k="${k}"]`)?.click(), key)
 
 // "in step 6/6, it should say next, and not next past attempts or back to the menu. It should just go to the menu with the book"
-test("@phone the last belief screen has one Next button, and it goes to the map", async ({ page }) => {
+// (round 7), then "these buttons at the bottom is not necessary. I would rather see the world ... they can move on
+// through clicking on the world" (21 Dec): a tool's last screen has no buttons at the bottom, only the small world.
+test("@phone a tool's last screen ends with the small world, and tapping it goes to the map", async ({ page }) => {
   const app = await startAs(page, "Nicotine", "Cigarettes")
   await openScreen(page, "own8")
   await expect(page.getByTestId("own8-input")).toBeVisible()
-  await expect(app.getByRole("button", { name: /Back to the menu|Next: / })).toHaveCount(0)
-  await expect(app.getByRole("button", { name: "Next", exact: true })).toBeVisible()
-  await backToMap(page) // taps that Next (the only way off this screen besides Back) until the map shows
+  await expect(app.locator(".foot").getByRole("button")).toHaveCount(1)
+  await expect(app.getByRole("button", { name: "Tap the world to go on" })).toBeVisible()
+  await backToMap(page) // taps the small world until the map shows
   await expect(page.getByRole("button", { name: "Open your bag" })).toBeVisible()
 })
 

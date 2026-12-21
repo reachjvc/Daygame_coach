@@ -534,6 +534,10 @@ away); the zoom-out plays once per person (saved with the answers); back from a 
 Source: `quit-beliefs9/map5.js`, `map5.css` (drawing), `mapzoom.js`, `mapzoom.css` (wiring); check `node livecheck.cjs
 chromium|webkit` in `map-zoom/` (MZ_URL = a local http server; file:// can lose storage on reload). Browser tests: "The map
 starts close" in `tools-for-quitting.spec.ts`.
+His note (21 Dec): "these buttons at the buttom is not necessary. I would rather see the world, perhaps in a smaller version
+... when the user is done, they can move on through clicking on the world." Live: a tool's last screen has no Back, "Back to
+the menu" or "Next: <tool>" buttons; a small world fills the room left (104-190px) with "Tap the world to go on", the hero at
+this step. Screens inside a tool keep Back and Next. Code: `miniWorld2` in `src/quit/page/js/10-core.js`.
 
 **0p. The plan as 5 steps (19 Dec, proposal).** His ask: "How people quit" feels useless (a vaper got smoker numbers); "When i
 think about how to quit, i think about a plan with steps"; make the steps sequential, let users feel they move through them,
