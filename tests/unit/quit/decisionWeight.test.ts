@@ -85,8 +85,8 @@ describe("the tone", () => {
     expect(W.text.lead).toBe("We have to make a decision to change, and we can make that decision stronger. It has to stand against the echoes of your past.")
   })
 
-  it("the slip plan carries his line", () => {
-    expect(W.text.slip_lead).toContain("Having a plan for a slip is just smart strategy")
+  it("the slip plan carries his line (21 Dec: \"Choose ahead of time, while you're clear-headed\")", () => {
+    expect(W.text.slip_lead).toMatch(/ahead of time, while you’re clear-headed/)
   })
 })
 

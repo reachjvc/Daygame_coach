@@ -7,48 +7,59 @@
       "head": "people hooked on nicotine get free of it at some point in life, a survey model projects.",
       "counted": "6,937 US adults who were ever hooked on nicotine"
     },
-    {"h": "Why one try often isn't enough"},
     {
-      "big": "3 to 5 in 100",
-      "head": "quit tries made alone, with no medicine or support, were still smoke-free 6 to 12 months later.",
-      "counted": "smokers quitting on their own, in 15 studies"
+      "big": "1 in 3",
+      "head": "adults who only vaped had quit vaping two years later.",
+      "counted": "912 US adults who only vape, 2018-2021 (daily vapers alone: 1 in 5)"
+    },
+    {"h": "It gets easier"},
+    {
+      "big": "First week",
+      "head": "is the hardest. Most withdrawal (bad mood, restlessness, poor sleep) fades within 2 to 4 weeks.",
+      "counted": "review of 120 studies (hunger and weight stay up longer)"
     },
     {
-      "big": "First 8 days",
-      "head": "When a quit try with no help fails, it usually fails in the first 8 days. That's the week to guard.",
-      "counted": "smokers quitting on their own, in 7 studies or groups"
+      "big": "1 in 200",
+      "head": "quitters still had strong cravings after a year off. Before quitting it was 1 in 6.",
+      "counted": "572 smokers in a quit trial, phone diary 4 times a day; all had quit medicine"
+    },
+    {"h": "A slip doesn't end it"},
+    {
+      "big": "7 in 10",
+      "head": "ex-smokers who slipped back to smoking later quit again.",
+      "counted": "3,603 US adults followed 25 years"
     },
     {"h": "What helps"},
     {
-      "big": "23 vs 10 in 100",
-      "head": "were still off after 6 months: on varenicline, a quit pill from a doctor, against a dummy pill.",
-      "counted": "smokers who wanted to quit, in 41 trials (17,395 people)"
+      "big": "Don't taper",
+      "head": "Cutting down first didn't help people quit. Across 22 trials, stopping on the day did as well or better.",
+      "counted": "22 trials, 9,219 smokers; the best single trial (697 smokers) favoured stopping on the day"
     },
     {
-      "big": "11 vs 7 in 100",
-      "head": "were still off after 6 months: one-to-one counselling, against brief advice.",
-      "counted": "smokers in 27 counselling trials (11,100 people)"
+      "big": "About 1.5 times",
+      "head": "as many quit with a person or program behind them: counselling, a quitline or quit texts.",
+      "counted": "Cochrane: 105 trials, 66,000+ people"
     },
     {
-      "big": "10 vs 7 in 100",
-      "head": "were still off after 6 months or more: paid in cash or vouchers for staying off, against no reward.",
-      "counted": "smokers in 39 quit trials (18,303 people)"
+      "big": "Places, not moods",
+      "head": "Slips came most from places, people and cigarettes in sight. Bad moods were not clearly linked.",
+      "counted": "61 phone-diary studies of smokers trying to quit; observational"
     },
     {
-      "big": "12 vs 12 in 100",
-      "head": "were still off after 6 months: cutting down first, against stopping on the day. Both work equally well.",
-      "counted": "smokers who wanted to quit, about 23 a day, in 22 trials"
+      "big": "Move",
+      "head": "A short bout of exercise cut cravings for up to 50 minutes in lab studies of smokers.",
+      "counted": "14 lab studies; short tests, not real quit tries"
     },
     {"h": "What you get back"},
     {
-      "big": "From week 1",
-      "head": "anxiety fell, from the first week off. It did not rise.",
-      "counted": "70 people hooked on nicotine who stayed fully off for 4 weeks"
+      "big": "Less anxious",
+      "head": "In 102 studies, quitters ended up less anxious and down.",
+      "counted": "Cochrane 2021: 102 studies, 169,500 people; observational"
     },
     {
-      "big": "At least 25 in 100",
-      "head": "men with erection problems who quit smoking had better erections a year later. Of the men who kept smoking, none did.",
-      "counted": "281 men with erection problems who asked for nicotine replacement"
+      "big": "About 10 years",
+      "head": "of life gained by quitting at 25 to 34, compared with smoking on.",
+      "counted": "200,000+ US adults (NEJM 2013)"
     },
     {
       "big": "About 90 in 100",
