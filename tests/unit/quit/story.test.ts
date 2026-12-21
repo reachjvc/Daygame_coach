@@ -10,6 +10,7 @@ import {
   MAX_TRIES,
   STORY_KEY,
   agesFit,
+  tryAgeFits,
   blankWords,
   emptyBlank,
   emptyStory,
@@ -180,6 +181,12 @@ describe("ages", () => {
     { first: 15, habit: 40, now: 29 },
   ])("do not fit as %j", (ages) => {
     expect(agesFit(ages)).toBe(false)
+  })
+
+  it("a try's age fits between when he started and now, and is refused outside it", () => {
+    const s = { first: 24, now: 31 }
+    expect([23, 24, 30, 31, 32].map((a) => tryAgeFits(s, a))).toEqual([false, true, true, true, false])
+    expect(tryAgeFits({ first: null, now: null }, 50)).toBe(true)
   })
 })
 

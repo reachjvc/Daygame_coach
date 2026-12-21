@@ -263,7 +263,7 @@ SCR.st_tries = {
       const row = $("div", "st-tryrow")
       const open = $("button", "st-tryopen")
       open.type = "button"
-      open.append($("b", "", Q.tryTag(t, i)), $("small", "", Q.isFilledDetails(t) ? "Change" : "Tap to fill in"))
+      open.append($("b", "", Q.tryTag(t, i)), $("small", "", t.age == null ? "Add your age then" : Q.isFilledDetails(t) ? "Change" : "Tap to fill in"))
       open.onclick = () => {
         S.at = "st_tw:" + i
         save()
@@ -321,9 +321,17 @@ SCR.st_tw = {
     }
     const s = story()
     headTry(b, +arg, "When was it, and how long did it last?", null)
-    /* his age then */
-    const hint = s.first != null && s.now != null ? "You started at " + s.first + " and you're " + s.now + " now." : ""
-    numberBox(b, {
+    /* his age then: needed, so the picture puts the try where it was in his life (his ask, 21 Dec) */
+    const hint = s.first != null && s.now != null ? "You started at " + s.first + " and you're " + s.now + " now." : "A rough guess is fine."
+    const ageBad = $("p", "err", "")
+    ageBad.setAttribute("role", "status")
+    const sayAge = (typed) => {
+      const wrong = typed !== "" && (t.age == null || !Q.tryAgeFits(s, t.age))
+      ageBox.setAttribute("aria-invalid", String(wrong))
+      ageBad.hidden = !wrong
+      ageBad.textContent = !wrong ? "" : t.age == null ? "Type your age then, from " + Q.MIN_AGE + " to " + Q.MAX_AGE + "." : "That age is outside " + (s.first != null ? "when you started (" + s.first + ")" : "") + (s.first != null && s.now != null ? " and " : "") + (s.now != null ? "your age now (" + s.now + ")" : "") + "."
+    }
+    const ageBox = numberBox(b, {
       label: "How old were you?",
       hint,
       placeholder: "age",
@@ -332,8 +340,12 @@ SCR.st_tw = {
       input: (i) => {
         t.age = Q.parseAge(i.value)
         persist()
+        sayAge(i.value.trim())
+        refreshFoot()
       },
     })
+    b.append(ageBad)
+    sayAge(t.age != null ? String(t.age) : "")
     /* how long: five buttons, or any number of days in the box under them */
     const long = $("div", "field st-long")
     long.append($("label", "", "How long did it last?"))
@@ -389,7 +401,10 @@ SCR.st_tw = {
     mark()
     sayDays()
   },
-  ok: (arg) => !!(find(arg) && find(arg).days != null),
+  ok: (arg) => {
+    const t = find(arg)
+    return !!(t && t.days != null && t.age != null && Q.tryAgeFits(story(), t.age))
+  },
   inner: (arg, dir) => (dir < 0 ? toHub() : false),
 }
 

@@ -50,6 +50,7 @@ async function toFirstTry(page: Page) {
   await next(page) // ages: skipped
   await app.getByRole("button", { name: "+ Add a try" }).click()
   await expect(app.getByRole("heading", { name: "When was it, and how long did it last?" })).toBeVisible()
+  await app.getByLabel("How old were you?").fill("19")
   return app
 }
 
@@ -60,16 +61,16 @@ test("@phone the part opens at its start with nothing made up", async ({ page })
   expect(await kept(page)).toBeNull()
 })
 
-test("@phone the picture draws only what he entered: no slope before the ages, flags only for tries he added", async ({ page }) => {
+test("@phone the picture draws only what he entered: a plain line before the ages, then his ages on it", async ({ page }) => {
   const app = await openStory(page, "Weed")
   await app.getByRole("button", { name: "Tried 2-5 times" }).click()
   await next(page)
   const picture = app.locator(".sp-box")
-  await expect(picture).toContainText("Your answers draw your path here")
-  await expect(picture).not.toContainText("First time")
+  await expect(picture).toContainText("Your answers draw your story here")
+  await expect(picture).not.toContainText("Started")
   await app.getByLabel("When you started").fill("15")
   await app.getByLabel("Your age now").fill("29")
-  await expect(picture).toContainText("First time · 15")
+  await expect(picture).toContainText("Started · 15")
   await expect(picture).toContainText("Today · 29")
   await expect(picture).not.toContainText("Habit")
   await app.getByLabel("When it became a habit").fill("18")
@@ -228,7 +229,7 @@ test("@phone a reload keeps his tries", async ({ page }) => {
   await expect(app.getByRole("heading", { name: "Your tries" })).toBeVisible()
   await page.reload()
   await expect(app.getByRole("heading", { name: "Your tries" })).toBeVisible()
-  await expect(app.getByText("Try 1 · 1 week")).toBeVisible()
+  await expect(app.locator(".st-tryopen").getByText("At 19 · 1 week")).toBeVisible()
 })
 
 test("@phone each kind of user keeps his own story", async ({ page }) => {
@@ -254,7 +255,7 @@ test("@phone each kind of user keeps his own story", async ({ page }) => {
   await expect(app.getByRole("button", { name: "Tried 2-5 times" })).toHaveAttribute("aria-pressed", "true")
   await next(page)
   await next(page)
-  await expect(app.getByText("Try 1 · 1 week")).toBeVisible()
+  await expect(app.locator(".st-tryopen").getByText("At 19 · 1 week")).toBeVisible()
   const stories = (await kept(page))!.stories
   expect(Object.keys(stories).sort()).toEqual(["alcohol", "weed"])
   expect([stories.weed.tried, stories.alcohol.tried]).toEqual(["2-5", "once"])
@@ -440,6 +441,7 @@ for (const [add, product] of [
     await next(page)
     await expectFits(page, "overview, one try")
     await app.getByRole("button", { name: "+ Add another try" }).click()
+    await app.getByLabel("How old were you?").fill("20")
     await app.getByRole("button", { name: "1 day" }).click()
     await next(page)
     await next(page)
@@ -455,6 +457,7 @@ test("@phone the longest gap list fits a small phone (320 x 568)", async ({ page
   await next(page)
   await next(page)
   await app.getByRole("button", { name: "+ Add a try" }).click()
+  await app.getByLabel("How old were you?").fill("19")
   await app.getByRole("button", { name: "1 week" }).click()
   await next(page)
   await next(page)
@@ -472,6 +475,7 @@ test("@phone Your story has no sideways scroll on a computer", async ({ page }) 
   await app.getByLabel("When you started").fill("16")
   await next(page)
   await app.getByRole("button", { name: "+ Add a try" }).click()
+  await app.getByLabel("How old were you?").fill("20")
   await app.getByRole("button", { name: "3 months" }).click()
   await next(page)
   await next(page)

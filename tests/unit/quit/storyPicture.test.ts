@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-/** YOUR STORY'S PICTURE (src/quit/story/picture.js): every word in it can be read whole, on any answers. */
+/** YOUR STORY'S PICTURE (src/quit/story/picture.js): a line from born to today, with his tries where they were in his life. */
 import { beforeAll, describe, expect, it } from "vitest"
-import { SAFE, drawPicture } from "@/src/quit/story/picture"
+import { SAFE, drawPicture, spread } from "@/src/quit/story/picture"
 
 beforeAll(() => {
   // the picture only animates in later frames; these tests read the drawing as it is placed
@@ -18,11 +18,14 @@ function boxOf(t: Element) {
   const left = a === "start" ? x : a === "end" ? x - w : x - w / 2
   return [left, y - size + 2, left + w, y + 1]
 }
+const words = (box: HTMLElement) => [...box.querySelectorAll("text")].map((t) => t.textContent)
+/** The x of the text that says exactly `str`. */
+const xOf = (box: HTMLElement, str: string) => Number([...box.querySelectorAll("text")].find((t) => t.textContent === str)!.getAttribute("x"))
 
 const ages = [
-  { first: 24, habit: 24, now: 31 }, // the clipped one: habit the same year as the first time
+  { first: 24, habit: 24, now: 31 }, // his: habit the same year as the first time
   { first: 14, habit: 15, now: 45 },
-  { first: 20, habit: 30, now: 31 }, // habit right before today
+  { first: 20, habit: 30, now: 31 },
   { first: 18, habit: 31, now: 31 },
   { first: 16, habit: null, now: 17 },
   { first: null, habit: null, now: null },
@@ -31,13 +34,13 @@ const tryLists = [
   [],
   [{ age: 24, days: 3, label: "3 days" }],
   [
-    { age: 25, days: 400, label: "1 year, 1 month" },
+    { age: 25, days: 400, label: "1.1 years" },
     { age: 26, days: 2, label: "2 days" },
     { age: 31, days: 60, label: "2 months" },
   ],
   [{ age: null, days: 14, label: "2 weeks" }, { age: null, days: 90, label: "3 months" }],
-  [{ age: 30, days: 100, label: "100 days" }, { age: 31, days: 68, label: "68 days" }], // his 21 Dec screenshot: both squeezed into today
-  Array.from({ length: 30 }, (_, i) => ({ age: 24 + (i % 8), days: 1 + i * 20, label: "" })), // the most tries he can add
+  [{ age: 30, days: 67, label: "67 days" }, { age: 31, days: 90, label: "3 months" }], // his 21 Dec screenshot
+  Array.from({ length: 30 }, (_, i) => ({ age: 24 + (i % 8), days: 1 + i * 20, label: `${1 + i * 20} days` })), // the most tries he can add
 ]
 
 describe("the picture's words", () => {
@@ -60,37 +63,41 @@ describe("the picture's words", () => {
       })
 })
 
-/** Where each try's flag stands, left to right as drawn. */
-const flags = (box: HTMLElement) =>
-  [...box.querySelectorAll("g[transform]")]
-    .map((g) => (g.getAttribute("transform") || "").match(/translate\(([-\d.]+),([-\d.]+)\)/))
-    .filter((x): x is RegExpMatchArray => !!x)
-    .map((x) => [Number(x[1]), Number(x[2])])
-    .filter(([x]) => x !== 312) // the summit's flag
+describe("the line", () => {
+  it("starts at birth and ends today, with his ages named", () => {
+    const box = drawPicture({ first: 24, habit: 24, now: 31, tries: [] }, { animate: false })
+    expect(words(box)).toEqual(expect.arrayContaining(["Born", "Started, habit · 24", "Today · 31"]))
+    expect(xOf(box, "Born")).toBeLessThan(xOf(box, "Today · 31"))
+  })
 
-describe("the picture's tries", () => {
-  for (const a of ages)
-    for (const tries of tryLists.filter((t) => t.length))
-      it(`each stand on their own flag, in order, before today and below the top edge (ages ${a.first}/${a.now}, ${tries.length} tries)`, () => {
-        const f = flags(drawPicture({ ...a, tries }, { animate: false }))
-        // a hill too thin for a flag (many tries) shows without one; the longest try always keeps its gold flag
-        expect(f.length).toBeGreaterThan(0)
-        expect(f.length).toBeLessThanOrEqual(tries.length)
-        if (tries.length <= 5) expect(f).toHaveLength(tries.length)
-        for (let i = 1; i < f.length; i++) expect(f[i][0]).toBeGreaterThan(f[i - 1][0] + 2)
-        for (const [x, y] of f) {
-          expect(x).toBeLessThan(268)
-          expect(y - 23).toBeGreaterThanOrEqual(SAFE[1] - 0.01) // the tallest flag stays inside the picture
-        }
-      })
+  it("puts a try where it was in his life: at 30 and 31 of 31 years, both close to today", () => {
+    const box = drawPicture({ first: 24, habit: 24, now: 31, tries: [{ age: 30, days: 67, label: "67 days" }, { age: 31, days: 90, label: "3 months" }] }, { animate: false })
+    const dots = [...box.querySelectorAll("circle")].map((c) => Number(c.getAttribute("cx")))
+    const born = 20
+    const today = 262
+    // a dot at age 30 sits 30/31 of the way from born to today
+    expect(dots.some((x) => Math.abs(x - (born + ((today - born) * 30) / 31)) < 0.5)).toBe(true)
+    expect(dots.some((x) => Math.abs(x - today) < 0.5)).toBe(true)
+    expect(words(box)).toEqual(expect.arrayContaining(["At 30 · 67 days", "At 31 · 3 months"]))
+  })
+
+  it("does not guess where a try without an age goes", () => {
+    const box = drawPicture({ first: 24, habit: 24, now: 31, tries: [{ age: null, days: 67, label: "67 days" }] }, { animate: false })
+    expect(words(box).some((w) => (w || "").includes("67 days"))).toBe(false)
+  })
+
+  it("always writes the longest try's callout, even among 30 tries", () => {
+    const tries = Array.from({ length: 30 }, (_, i) => ({ age: 24 + (i % 8), days: i === 7 ? 5000 : 1 + i, label: i === 7 ? "longest" : `${1 + i} days` }))
+    const box = drawPicture({ first: 24, habit: 24, now: 31, tries }, { animate: false })
+    expect(words(box)).toContain("At 31 · longest")
+  })
 })
 
-describe("the longest try", () => {
-  it("always has its length written next to it, even when tries crowd together", () => {
-    const box = drawPicture(
-      { first: 24, habit: 24, now: 31, tries: [{ age: 30, days: 100, label: "100 days" }, { age: 31, days: 68, label: "68 days" }] },
-      { animate: false },
-    )
-    expect([...box.querySelectorAll("text")].map((t) => t.textContent)).toContain("100 days")
+describe("spread", () => {
+  it("pushes labels apart inside the row, and leaves out the least kept when they cannot all fit", () => {
+    const out = spread([{ x: 50, w: 40, keep: 1 }, { x: 52, w: 40, keep: 2 }], 0, 200, 6)
+    expect(out[1]! - out[0]!).toBeGreaterThanOrEqual(46)
+    const tight = spread([{ x: 50, w: 60, keep: 1 }, { x: 52, w: 60, keep: 2 }], 0, 100, 6)
+    expect(tight).toEqual([null, expect.any(Number)])
   })
 })

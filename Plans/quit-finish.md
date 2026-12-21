@@ -687,6 +687,7 @@ in the repo (`src/quit/story/`: `core.ts` data and read functions, `page.js` scr
 puts it into the page (`--check` says if the page is out of date; `npm run quit:build` runs it with the rest of the page). Saved in the
 browser value `qfstory` (synced like the other `qf*` answers), one story per kind of user; shape in `core.ts`; the If-then plan reads it with
 `storyForPlan(readStory(answers, userType))` (in the page: `QuitStory.forPlan(QuitStory.current())`).
+21 Dec, his note on the picture: tries looked like age 27 when they were at 30 and 31; "a simpler time line ... start from 'you were born' ... each thing that happened be dots on that line, with some callout". Now: one straight line, Born to Today, small ages under it (every 10 years), Started/Habit/Today named under it, each try a green dot at its age with a stretch as long as it lasted and a callout ("At 30 · 67 days"; the longest gold); no try without an age is drawn. "How old were you?" is now needed on a try (within started and now); an old try with no age says "Add your age then" in the list.
 
 **The If-then plan is live (21 Dec): his pick A, with his story in it.** Source `src/quit/ifthen/` (`core.ts` what it shows and keeps, `page.js` the screen,
 `insteads.json` the researched lines, `ifthen.css`), put into the page by `node scripts/quit/inject-ifthen.mjs` (`--check`; `npm run quit:build` runs it too). Every addiction gets moments (smokers: the ones they ticked; then what pulled them back in Your story; then defaults up to 3).

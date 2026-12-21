@@ -292,6 +292,14 @@ export function agesFit(s: Pick<Story, "first" | "habit" | "now">): boolean {
   return true
 }
 
+/** True when a try's age can be true: not before he started, not after now (an unknown age fits anything). */
+export function tryAgeFits(s: Pick<Story, "first" | "now">, age: number | null): boolean {
+  if (age === null) return true
+  if (s.first !== null && age < s.first) return false
+  if (s.now !== null && age > s.now) return false
+  return true
+}
+
 /** True when he gave anything for this try. */
 export function isFilled(t: StoryTry): boolean {
   return (
