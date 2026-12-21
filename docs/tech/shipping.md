@@ -3,6 +3,8 @@
 Linked from `docs/tech.md`. Lines with a date in quotes are his; lines marked (Claude) are Claude's engineering safety rules.
 
 ## The one way
+- Prototype work does not ship per change: the quit page has a private preview (Plans/quit-finish.md, "Preview"). Ship
+  when he says so or at the end of a session (his ask, 2026-12-21).
 - `node scripts/ship.mjs`, run from your own branch. It puts your commits on top of the newest main, on a `ship-*` branch,
   and waits for "CI passed" and "E2E passed". Both green: main moves to that commit and Vercel puts it live. Red: main stays.
 - GitHub refuses every other push to main, his account included.

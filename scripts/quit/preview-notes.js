@@ -8,9 +8,9 @@
  */
 (() => {
   const css = `
-  #pvn-btn{position:fixed;top:6px;right:6px;z-index:2147483000;width:34px;height:34px;border-radius:50%;border:0;
-    background:#111;color:#fff;font:600 15px/34px system-ui;opacity:.55;box-shadow:0 1px 4px #0005;padding:0}
-  #pvn-btn b{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:#e8590c;
+  #pvn-btn{position:fixed;top:62%;right:0;z-index:2147483000;width:24px;height:44px;border-radius:10px 0 0 10px;border:1px solid #fff8;
+    border-right:0;background:#e8590c;color:#fff;font:600 14px/44px system-ui;opacity:.85;box-shadow:0 1px 4px #0005;padding:0}
+  #pvn-btn b{position:absolute;top:-8px;left:-8px;min-width:16px;height:16px;border-radius:8px;background:#111;
     font:700 10px/16px system-ui;color:#fff}
   #pvn-btn.err{background:#c92a2a;opacity:.9}
   #pvn{position:fixed;left:0;right:0;bottom:0;z-index:2147483001;background:#fff;color:#111;max-height:80dvh;overflow:auto;
@@ -21,7 +21,7 @@
   #pvn .scr{font-weight:600;margin:4px 0 8px}
   #pvn q{display:block;background:#fff3bf;padding:6px 8px;border-radius:6px;margin-bottom:8px;font-size:14px}
   #pvn q button{float:right;border:0;background:none;font-size:14px}
-  #pvn textarea{width:100%;box-sizing:border-box;min-height:84px;font:16px/1.4 system-ui;padding:8px;border:1px solid #ccc;border-radius:8px}
+  #pvn textarea{width:100%;box-sizing:border-box;min-height:84px;font:16px/1.4 system-ui;padding:8px;border:1px solid #ccc;border-radius:8px;background:#fff!important;color:#111!important}
   #pvn .row{display:flex;gap:8px;margin-top:8px}
   #pvn .row button{flex:1;padding:10px;border-radius:8px;border:1px solid #111;background:#fff;font:600 15px system-ui;color:#111}
   #pvn .row .save{background:#111;color:#fff}

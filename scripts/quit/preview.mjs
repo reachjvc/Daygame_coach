@@ -104,9 +104,11 @@ async function followLive() {
       await build()
       return followLive()
     }
-    const now = await git("rev-list", "--left-right", "--count", "HEAD...origin/main")
-    const [a, b] = now.split(/\s+/).map(Number)
-    const changes = a + (dirty.length ? 1 : 0)
+    const b = Number(await git("rev-list", "--count", "HEAD..origin/main"))
+    // only changes to the page count; the preview's own files (scripts/quit/preview*) are not on the page
+    const pageCommits = Number(await git("rev-list", "--count", "origin/main..HEAD", "--", "src/quit", "public"))
+    const pageDirty = dirty.some((l) => /src\/quit|public\//.test(l))
+    const changes = pageCommits + (pageDirty ? 1 : 0)
     state.live = b > 0 ? "behind live" : changes === 0 ? "same as live" : "live + your changes"
   } catch (e) {
     state.live = "could not check live"

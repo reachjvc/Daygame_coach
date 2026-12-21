@@ -794,6 +794,13 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
 ## Where things are
 
 - Live: https://10kdaysclub.com/quit (Tools for quitting).
+- Preview (2026-12-21, his ask: no ship per small change; "always like the live version"; notes not on live): work on the
+  quit page in the worktree `~/.cache/daygame-research/quit-preview/repo` (branch `quit-preview`). `npm run quit:preview`
+  there serves it on port 4310, rebuilds on each save (the phone reloads), follows GitHub's main every minute, never
+  writes to the database. Phone link: `ngrok http 4310` gives https://uncalcined-tribadic-carma.ngrok-free.dev, opened
+  once with `/quit?k=<key>` (key: `~/.cache/daygame-research/quit-preview/key`). His notes (orange tab, right edge):
+  `~/research/quit-preview/notes.jsonl`; read them before each change. After a reboot both must be started again.
+  Ship when he says "ship" or at the end of a session, not per change.
 - Code: `src/quit/` (the live page's source in `src/quit/page/`, data in `src/quit/data/`; the old React tools were deleted 21 Dec), Black Box in
   `src/vice/blackbox/`, tests in `tests/unit/quit/` and `tests/e2e/quit/`.
 - Content rules: `docs/research/addiction-one-pagers/RULEBOOK.md`; private appendix
