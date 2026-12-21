@@ -201,7 +201,7 @@ test("@phone the slip plan offers a quitline to a smoker and not to a porn user"
 test("@phone his line is on the slip plan", async ({ page }) => {
   const app = await openAs(page, { add: "gaming", prods: [] })
   await openScreen(page, "wslip")
-  await expect(app.getByText("Having a plan for a slip is just smart strategy")).toBeVisible()
+  await expect(app.getByText(/ahead of time, while you’re clear-headed/)).toBeVisible()
 })
 
 test("@phone the decision box starts empty: nothing is pre-filled, and Next waits for the user's words", async ({ page }) => {
