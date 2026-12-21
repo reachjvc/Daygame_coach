@@ -766,8 +766,10 @@ let xWord2 = function() {
   b.type = "button";
   b.setAttribute("data-testid", "next");
   b.disabled = dis;
+  // Only a picture: the world's own step buttons inside it are hidden from screen readers and from Tab.
   const v = $("div", "mw-view mz-v5");
   v.inert = true;
+  v.setAttribute("aria-hidden", "true");
   const host = $("div", "mz-host");
   v.append(host);
   const cap = $("span", "mw-cap", mwCap2(dis));
@@ -796,6 +798,7 @@ let xWord2 = function() {
     const lvl = Warrior.level ? Warrior.level() : 1;
     const RM = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
     V.render(host, { groups, tools: all, start, stage: start.every((t) => t.done) ? 2 : 1, reveal: false, from: S.tool, next: all.find((t) => t.live && !t.done) || null, nextPlace: (groups[1] || {}).name || "", hero: heroSvg2(lvl, "w-"), lvl, RM, open: () => {}, later: (fn, ms) => setTimeout(fn, ms), setHero: () => {} });
+    host.querySelectorAll("button").forEach((x) => { x.tabIndex = -1; });
   };
   requestAnimationFrame(paint);
   return b;

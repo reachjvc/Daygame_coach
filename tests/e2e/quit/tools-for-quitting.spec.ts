@@ -343,8 +343,9 @@ const backToMap = async (page: Page) =>
   expect(async () => {
     const bag = page.getByRole("button", { name: "Open your bag" })
     if (await bag.isVisible()) return
-    // Every tool's last screen ends with a small picture of the world; tapping it goes on (his note, 21 Dec).
-    await page.locator("#app").getByRole("button", { name: "Tap the world to go on" }).click({ timeout: 5000 })
+    // A screen inside a tool says Next; every tool's last screen ends with a small picture of the world, and
+    // tapping it goes on (his note, 21 Dec).
+    await page.locator("#app").getByRole("button", { name: /^(Next|Tap the world to go on)$/ }).click({ timeout: 5000 })
     await expect(bag).toBeVisible({ timeout: 3000 })
   }).toPass({ timeout: 30000 })
 
