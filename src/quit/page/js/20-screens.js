@@ -910,8 +910,8 @@ let ring = null;
 SCR.sos = { title: () => "Craving now?", render(b) {
   SosTools.render(b);
 }, inner: (arg, dir) => SosTools.back(dir), backLabel: () => SosTools.backLabel(), next: () => "I'm through it" };
-SCR.sosmore = { title: () => "Ten minutes: how is it now?", render(b) {
-  b.append($("h2", "", "Ten minutes. How is it now?"));
+SCR.sosmore = { title: () => "How is it now?", render(b) {
+  b.append($("h2", "", "How is it now?"));
   const ans = $("div", "acts4");
   const ok = $("button", "hot");
   ok.type = "button";

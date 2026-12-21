@@ -730,13 +730,14 @@ in `src/quit/page/js/46-map-zoom-r9.js`; tests: "after the move to the next isla
   gum/patches/lozenges anywhere (also Craving now); "Clear it out" is now "Change your surroundings" (take it out, make it harder
   to get, change your path; per user type, sourced, `env` in `weight.json`); slip plan support per addiction (AA/SMART, MA,
   GA, quitline). Craving lines are a list (`S.wt.says`, `sayMine`); "Then I will" moved to Until day 1's gap tab (`S.wt.act`).
-  Until then facts per addiction with sources (Lindson 2019: cutting down vs stopping, no clear difference). Start day 1 with day
+  Until then facts only where a finding points one way (his note, 22 Dec): nicotine (no better to cut down first; the
+  biggest trial favoured stopping at once, Lindson-Hawley 2016) and alcohol (Dawson 2007); weed and porn have none. Start day 1 with day
   1 ahead shows the countdown and lets him go on; on the day it asks to start (`SCR.day1`, `QuitPrep.today()`).
 - Craving now: 2-minute guided breathing (5 in, 7 out, or own pace), then "How is the craving now?"; back goes to the tools,
   the menu's button says "Back to map"; own thought at the top of "What is it telling you?"; bubble wrap pops on finger-down;
   15 fixed path puzzles, all proven solvable (`tests/unit/quit/pathPuzzle.test.ts`). Spec `tests/e2e/quit/sos.spec.ts`.
-  Open, his call: the craving clock. Research and 3 options: `~/.cache/daygame-research/notes-1221/sos-craving-clock.md`
-  (Claude: no countdown, a wave with time counting up).
+  The craving clock counts up (his pick, 22 Dec), no end time, no auto-jump; lead: "Most cravings pass within 15 minutes"
+  (NHS "up to 15", the only official number; sourced for cigarettes only). Research: `notes-1221/sos-craving-clock.md`.
 - Slip: own words only, last earlier slips shown again (`S.slips`); check-in shows the morning promise before 5 pm, the evening
   result after, no "just as you guessed"; Your record's check-in button shows the day's state and fits small phones. "What helps
   besides apps" is deleted everywhere. Spec `tests/e2e/quit/days-tools.spec.ts`.
