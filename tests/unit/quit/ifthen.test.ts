@@ -119,6 +119,12 @@ describe("the moments on the tabs", () => {
     expect(m.iff).toContain(own)
   })
 
+  it("gives two typed lines in other letters two moments, not one", () => {
+    const ms = storyMoments(planOf([aTry({ where: blank([], "ストレス"), feel: blank([], "Ärger") })]))
+    expect(new Set(ms.map((m) => m.id)).size).toBe(2)
+    expect(ms.every((m) => /^[A-Za-z0-9_-]{1,40}$/.test(m.id))).toBe(true)
+  })
+
   it("makes no moment from 'didn't think, just did it'", () => {
     expect(storyMoments(planOf([aTry({ think: blank(["none"]) })]))).toEqual([])
   })
@@ -305,6 +311,20 @@ describe("reading back what was kept: nothing is trusted", () => {
     expect(box.own).toEqual(["ok", "x".repeat(60)])
     expect(box.picks).toEqual({ bored: ["a", "b"] })
     expect(box.old).toEqual([])
+  })
+
+  it("does not let a stored moment named __proto__ change how picks behave", () => {
+    const box = cleanPlan(JSON.parse('{"picks":{"__proto__":["x"],"ok":["y"]}}'))
+    expect(Object.keys(box.picks)).toEqual(["ok"])
+    expect(Object.getPrototypeOf(box.picks)).toBe(Object.prototype)
+  })
+
+  it("keeps every line of a tile whole, so a pick of it is found again", () => {
+    const long = ["Change the first ten minutes: shower first, or step outside without your nicotine and stay out for a while."]
+    const t = tilesFor({ add: "nicotine", moment: null, helped: [], fit: long, own: [], noSmoke: false }).find((x) => x.id === "fit")!
+    const box = fresh()
+    togglePick(box, "m", t.items[0])
+    expect(picksOf(box, "m")).toEqual(t.items)
   })
 
   it("keeps at most the allowed number of picks and typed lines", () => {

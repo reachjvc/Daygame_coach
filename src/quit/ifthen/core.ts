@@ -197,7 +197,13 @@ const POOL_TAGS: Record<string, string[]> = {
 const OWN_IFF = { where: (t: string) => `I'm ${t}`, feel: (t: string) => `I feel ${t}`, think: (t: string) => `I tell myself ${t}` }
 
 const capital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
-const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24)
+/** A short key for a line he typed: its letters and digits, plus a small number made from every letter, so two lines never share one. */
+function slug(t: string): string {
+  let h = 0
+  for (const c of t.toLowerCase()) h = (h * 31 + (c.codePointAt(0) ?? 0)) % 1679616 // 36^4
+  const words = t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 18)
+  return `${words ? `${words}-` : ""}${h.toString(36)}`
+}
 const cut = (t: string, n: number) => (t.length <= n ? t : `${t.slice(0, n - 1).trimEnd()}\u2026`)
 
 function storyMoment(list: "where" | "feel" | "think", it: PlanItem): Moment | null {
@@ -296,12 +302,12 @@ export function tilesFor(o: { add: string; moment: Moment | null; helped: string
         .filter((x) => keep(x.t))
         .sort((a, b) => hits(b) - hits(a) || b.n - a.n)
         .slice(0, 8)
-        .map((x) => x.t),
+        .map((x) => cleanText(x.t, 80)),
     }))
     .filter((g) => g.items.length >= 3)
   const tiles: Tile[] = []
   if (o.helped.length) tiles.push({ id: "helped", name: "Helped you before", items: o.helped })
-  const fit = o.fit.map((t) => t.replace(/\.$/, "")).filter(keep)
+  const fit = o.fit.map((t) => cleanText(t.replace(/\.$/, ""), 80)).filter(keep)
   if (fit.length) tiles.push({ id: "fit", name: "For this moment", items: fit })
   return [...tiles, ...kinds, { id: "own", name: "Your own", items: o.own }]
 }
@@ -345,7 +351,7 @@ export function cleanPlan(x: unknown): PlanBox {
   const p = r.picks
   if (typeof p === "object" && p !== null && !Array.isArray(p)) {
     for (const id of Object.keys(p).slice(0, 40)) {
-      if (/^[A-Za-z0-9_-]{1,40}$/.test(id)) box.picks[id] = lines((p as Record<string, unknown>)[id], MAX_PICKS, 80)
+      if (id !== "__proto__" && /^[A-Za-z0-9_-]{1,40}$/.test(id)) box.picks[id] = lines((p as Record<string, unknown>)[id], MAX_PICKS, 80)
     }
   }
   return box
@@ -362,7 +368,8 @@ export function seedFromOld(box: PlanBox, add: string, momentId: string, old: un
     const text = cleanText(it[key], 80)
     const mark = `${key}|${text}`
     if (!text || box.old.includes(mark)) continue
-    if (box.old.length < 40) box.old.push(mark)
+    box.old.push(mark)
+    if (box.old.length > 40) box.old.shift()
     const list = (box.picks[momentId] = box.picks[momentId] ?? [])
     if (!list.some((x) => x.toLowerCase() === text.toLowerCase()) && list.length < MAX_PICKS) list.push(text)
   }
