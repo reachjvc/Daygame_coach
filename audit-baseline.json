@@ -5,13 +5,85 @@
     "@ai-sdk/provider-utils@4.0.1": [
       "GHSA-866g-f22w-33x8"
     ],
+    "@vitest/mocker@4.1.11": [
+      "GHSA-qxg6-89mg-rqv8",
+      "GHSA-xp26-3454-mjgp"
+    ],
+    "cross-spawn@7.0.6": [
+      "GHSA-ghv9-86vm-4v8m",
+      "GHSA-m6qr-m48x-3xhh",
+      "GHSA-w3gc-668g-rf8f"
+    ],
+    "minimatch@11.0.4": [
+      "GHSA-c859-jr93-m5j4",
+      "GHSA-cf2h-pxjq-68xw",
+      "GHSA-hqmv-qgp3-jx75"
+    ],
+    "plist@3.1.1": [
+      "GHSA-rwwr-mcmf-whxp"
+    ],
     "postcss-selector-parser@6.0.10": [
       "GHSA-rj75-hqrm-r3gf"
+    ],
+    "qs@6.16.0": [
+      "GHSA-6pq8-jhm2-2vcw"
+    ],
+    "semver@6.3.1": [
+      "GHSA-rfgr-cjwv-66j6"
+    ],
+    "semver@7.8.5": [
+      "GHSA-rfgr-cjwv-66j6"
     ],
     "sharp@0.34.5": [
       "GHSA-f88m-g3jw-g9cj",
       "GHSA-rgj7-g3m4-5g8c",
       "GHSA-wq5f-xc86-pv6w"
+    ],
+    "tar@7.5.22": [
+      "GHSA-25mm-r35j-6hgm",
+      "GHSA-343g-5v7x-x325",
+      "GHSA-3wwj-8j6r-q339",
+      "GHSA-4pf9-5fpx-xmr6",
+      "GHSA-5qxq-cgm8-6j7r",
+      "GHSA-6wwr-g865-f46r",
+      "GHSA-72fp-85cc-g945",
+      "GHSA-7c32-79xj-j3jp",
+      "GHSA-9239-v992-p74f",
+      "GHSA-98v3-7xjr-fg83",
+      "GHSA-9hmx-4f52-v64x",
+      "GHSA-ffhw-4r4q-5cwv",
+      "GHSA-gvrf-jx37-rjv5",
+      "GHSA-hqgx-p3r3-2cfg",
+      "GHSA-jmj2-9c5q-vw73",
+      "GHSA-mhqm-9wj8-w7r4",
+      "GHSA-mpg7-vg3p-wc3m",
+      "GHSA-p96f-8xj2-g85p",
+      "GHSA-ph3c-p786-j4rp",
+      "GHSA-qv2w-fc3h-pm27",
+      "GHSA-rgjp-p5j7-w36x",
+      "GHSA-wpwg-r92p-fjjh",
+      "GHSA-xm6h-2993-3ch9"
+    ],
+    "undici@6.28.1": [
+      "GHSA-2m5v-pch6-74hx",
+      "GHSA-4qv8-2p9j-2685",
+      "GHSA-9fm3-97px-rjf6",
+      "GHSA-qrxm-fqhp-jwvm",
+      "GHSA-xjj6-f33q-929c"
+    ],
+    "vite@7.3.6": [
+      "GHSA-587h-7wmj-h5pm",
+      "GHSA-698v-4r3x-3vcv",
+      "GHSA-9jrq-w75r-8gcw",
+      "GHSA-p4f5-76q4-ffq7",
+      "GHSA-r825-w8mm-5pxw",
+      "GHSA-rq7h-c2jc-7f22"
+    ],
+    "ws@8.21.3": [
+      "GHSA-37g9-w4hg-h9qr"
+    ],
+    "zod@3.25.76": [
+      "GHSA-mrhx-c7xc-m3w5"
     ]
   }
 }
