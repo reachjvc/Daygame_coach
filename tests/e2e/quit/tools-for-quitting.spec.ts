@@ -685,16 +685,39 @@ test("@phone What you'll feel fits one phone screen for every user, group and ph
   expect(tooTall, "What you'll feel screens that need scrolling on a phone").toEqual([])
 })
 
-test("@phone What you'll feel gives a weed user weed studies, each claim with two or more sources, and no red bars", async ({ page }) => {
+// His note (2026-12-21, later): "I dont like the different tabs, the things to expect are not highlighted in a very visual
+// way". The screen is one timeline: every stage on screen at once, its feelings as icon chips, a tap opens the studies.
+test("@phone What you'll feel shows every stage at once and opens a stage's studies in a sheet", async ({ page }) => {
   await page.route("**/api/quit/answers", (r) => r.abort())
   await page.goto("/quit")
   await openFeel(page, { add: "weed", prods: ["joint"] })
   const app = page.locator("#app")
   await expect(app.getByText("cigarette", { exact: false })).toHaveCount(0)
-  await expect(app.locator(".ft button")).toHaveCount(2)
-  expect(await app.locator(".fg .fc").first().locator("a.fr").count()).toBeGreaterThanOrEqual(2)
-  const red = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".fg .wk i")].filter((i) => i.style.background.includes("255, 107, 53")).length)
-  expect(red).toBe(0)
+  await expect(app.locator('[role="tab"]')).toHaveCount(0)
+  await expect(app.locator(".froad .fbtn")).toHaveCount(2)
+  await expect(app.locator(".froad .fchip", { hasText: "Vivid dreams" })).toBeVisible()
+  await app.locator(".froad .fbtn").first().click()
+  const sheet = page.getByRole("dialog", { name: "The hard first two weeks" })
+  await expect(sheet).toBeVisible()
+  expect(await sheet.locator(".fc").first().locator("a.fr").count()).toBeGreaterThanOrEqual(2)
+  await page.keyboard.press("Escape")
+  await expect(sheet).toHaveCount(0)
+})
+
+test("@phone What you'll feel marks the stage the user is in", async ({ page }) => {
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await page.goto("/quit")
+  await page.evaluate(() => {
+    const d = new Date(Date.now() - 2 * 864e5)
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+    const saved = JSON.parse(localStorage.getItem("qf4") || "{}")
+    localStorage.setItem("qf4", JSON.stringify({ ...saved, start: iso }))
+  })
+  await openFeel(page, { add: "nicotine", prods: ["cigarettes"] })
+  const now = page.locator("#app .fstop.now")
+  await expect(now).toHaveCount(1)
+  await expect(now).toContainText("The hard first days")
+  await expect(now).toContainText("You are here · day 3")
 })
 
 // ---- His round 7 marks (2026-12-19) ----

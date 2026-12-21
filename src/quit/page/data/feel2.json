@@ -8,6 +8,8 @@
         "when": "Week 1",
         "title": "The hard first days",
         "weeks": [3, 2, 1, 1, 0, 0],
+        "fade": "Strongest in week 1. Most fade in 2 to 4 weeks.",
+        "span": [1, 28],
         "feelings": ["Short temper", "Anxiety", "Low mood", "Hard to focus", "Restlessness", "Bad sleep"],
         "claims": [
           {
@@ -41,6 +43,8 @@
         "when": "Weeks 1-4 and longer",
         "title": "Hunger that lingers",
         "weeks": null,
+        "fade": "Still up at week 4. Most weight comes in the first 3 months.",
+        "span": [29, 90],
         "feelings": ["Hunger", "Bigger appetite", "Weight gain"],
         "claims": [
           {
@@ -59,6 +63,8 @@
         "when": "Months",
         "title": "Cravings come in waves",
         "weeks": null,
+        "fade": "They fade, but can come back for months, even years.",
+        "span": [91, null],
         "feelings": ["Craving waves", "Place and people cues", "Stress triggers"],
         "claims": [
           {
@@ -221,6 +227,8 @@
         "when": "Week 1",
         "title": "The first week",
         "weeks": [3, 2, 1, 1, 0, 0],
+        "fade": "Start within a day of the last drink. Usually last 3 to 7 days.",
+        "span": [1, 7],
         "feelings": ["Shaking", "Sweating", "Sickness", "Anxiety", "Low mood", "Bad sleep"],
         "claims": [
           {
@@ -254,6 +262,8 @@
         "when": "Months",
         "title": "What lingers",
         "weeks": null,
+        "fade": "Sleep and pleasure mend slowly, over months.",
+        "span": [8, null],
         "feelings": ["Poor sleep", "Flat, no pleasure", "Craving at cues"],
         "claims": [
           {
@@ -391,6 +401,8 @@
         "when": "Weeks 1 to 2",
         "title": "The hard first two weeks",
         "weeks": [3, 2, 1, 0, 0, 0],
+        "fade": "Start on days 1 to 3. Most ease in 2 to 3 weeks.",
+        "span": [1, 14],
         "feelings": [
           "Nervous",
           "Restless",
@@ -438,6 +450,8 @@
         "when": "Weeks 3 to 6",
         "title": "The slow tail",
         "weeks": null,
+        "fade": "Bad sleep and cravings can last longer: cravings about 4 months.",
+        "span": [15, null],
         "feelings": ["Poor sleep", "Cravings"],
         "claims": [
           {
@@ -517,6 +531,8 @@
         "when": "Cravings",
         "title": "Cravings, and what sets them off",
         "weeks": null,
+        "fade": "They come with cues, stress and low mood.",
+        "span": null,
         "feelings": ["Strong urges", "Wanting more", "Stress", "Low mood", "Loneliness"],
         "claims": [
           {
@@ -544,6 +560,8 @@
         "when": "First 1-2 weeks",
         "title": "No clear withdrawal wave",
         "weeks": null,
+        "fade": "Studies found no withdrawal wave when people stopped.",
+        "span": [1, 14],
         "feelings": ["Mood often steady"],
         "claims": [
           {
@@ -612,6 +630,8 @@
         "when": "Urges",
         "title": "Urges and thoughts of winning",
         "weeks": null,
+        "fade": "Stronger urges went with more slips.",
+        "span": null,
         "feelings": ["Craving", "Strong urges", "Thoughts of winning", "Need for money"],
         "claims": [
           {
@@ -641,6 +661,8 @@
         "when": "When you cut down",
         "title": "Restless and irritable",
         "weeks": null,
+        "fade": "1 in 4 gamblers in one study felt this.",
+        "span": null,
         "feelings": ["Restless", "Irritable"],
         "claims": [
           {
@@ -705,6 +727,8 @@
         "when": "Days 1 to 4",
         "title": "The first days",
         "weeks": [2, null, null, null, null, null],
+        "fade": "Start within a day. Most ease fast, but the urge can creep back.",
+        "span": [1, 4],
         "feelings": ["Urge to play", "Short temper", "Restless", "Bored", "Flat"],
         "claims": [
           {
@@ -757,6 +781,8 @@
         "when": "Days 1-7",
         "title": "The first days off",
         "weeks": [1, null, null, null, null, null],
+        "fade": "Studies disagree. Many fill the gap with other apps.",
+        "span": [1, 7],
         "feelings": ["Urge to check", "Fear of missing out", "Filling the gap"],
         "claims": [
           {
@@ -779,6 +805,8 @@
         "when": "Mood, longer breaks",
         "title": "Mood and longer breaks",
         "weeks": null,
+        "fade": "Studies disagree: some feel better, some lonelier.",
+        "span": [8, null],
         "feelings": ["Calmer or lonelier", "Flat", "Pull to go back"],
         "claims": [
           {

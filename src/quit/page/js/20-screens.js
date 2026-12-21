@@ -678,29 +678,66 @@ const dstr = (d) => d.toLocaleDateString("en-GB", { weekday: "long", day: "numer
 // Start day 1 and Your record count from it.
 /* SCR.prep ("Until day 1") lives in 21-prep.js. */
 const lc1 = (t) => /^I\b/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1);
+const FEEL_ICON = {
+  temper: '<path d="M13 2 5 13h6l-1 9 8-11h-6z"/>',
+  anxious: '<path d="M2 12h3l2-5 3 10 3-12 3 9 2-2h4"/>',
+  low: '<path d="M7 15a4 4 0 0 1 .5-8 5 5 0 0 1 9.5 1.5A3.5 3.5 0 0 1 17 15z"/><path d="M9 18l-1 3M13 18l-1 3M17 18l-1 3"/>',
+  fog: '<path d="M3 8h13M6 12h15M3 16h11M8 20h10"/>',
+  restless: '<path d="M4 7l4 4-4 4M11 7l4 4-4 4M18 7l3 4-3 4"/>',
+  sleep: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+  hunger: '<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.5 1.5-4 4.5-4 8h4"/>',
+  weight: '<path d="M5 21h14l-2-12H7z"/><circle cx="12" cy="6" r="3"/>',
+  wave: '<path d="M2 15c3-5 5-5 7 0s4 5 6.5 0 4.5-5 6.5 0"/><path d="M2 9c3-3 5-3 7 0"/>',
+  cue: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  stress: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/>',
+  shake: '<path d="M8 4l-3 3 3 3-3 3 3 3-3 3M16 4l3 3-3 3 3 3-3 3 3 3"/>',
+  sweat: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  sick: '<circle cx="12" cy="12" r="9"/><path d="M8 16c2.5-2 5.5-2 8 0M9 9.5h.01M15 9.5h.01"/>',
+  dream: '<path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4zM18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+  pull: '<path d="M6 4v7a6 6 0 0 0 12 0V4"/><path d="M6 4h3M15 4h3"/>',
+  alone: '<circle cx="12" cy="7" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/>',
+  dice: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 15h.01M12 12h.01"/>',
+  money: '<circle cx="12" cy="12" r="9"/><path d="M15 9a3 3 0 0 0-3-1.5c-1.7 0-3 .8-3 2.2 0 3 6 1.6 6 4.6 0 1.4-1.3 2.2-3 2.2a3 3 0 0 1-3-1.5M12 6v1.5M12 16.5V18"/>',
+  bored: '<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>',
+  flat: '<circle cx="12" cy="12" r="9"/><path d="M8 15h8M9 9.5h.01M15 9.5h.01"/>',
+  phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  miss: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+  apps: '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>',
+  scale: '<path d="M12 4v16M5 20h14M4 8h16M7 8l-3 6a3 3 0 0 0 6 0zM17 8l-3 6a3 3 0 0 0 6 0z"/>',
+  steady: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>'
+};
+const FEEL_KIND = [
+  [/temper|irritab/i, "temper"], [/anxi|nervous/i, "anxious"], [/low mood/i, "low"], [/focus/i, "fog"],
+  [/restless/i, "restless"], [/sleep/i, "sleep"], [/hunger|appetite/i, "hunger"], [/weight/i, "weight"],
+  [/cue/i, "cue"], [/stress/i, "stress"], [/shak/i, "shake"], [/sweat/i, "sweat"], [/sick/i, "sick"],
+  [/dream/i, "dream"], [/wanting|pull|urge to play/i, "pull"], [/lonel(?!ier)|loneliness/i, "alone"],
+  [/winning/i, "dice"], [/money/i, "money"], [/bored/i, "bored"], [/flat/i, "flat"], [/check/i, "phone"],
+  [/missing out/i, "miss"], [/gap/i, "apps"], [/calmer/i, "scale"], [/steady/i, "steady"], [/crav|urge/i, "wave"]
+];
+const feelIcon = (name) => {
+  const k = (FEEL_KIND.find((x) => x[0].test(name)) || [0, "wave"])[1];
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + FEEL_ICON[k] + "</svg>";
+};
 SCR.feel = { title: () => "What you'll feel, and when", render(b) {
   const F = (D.feel2 || {})[S.add];
   const dn = dayNo();
   b.append($("p", "kick", "Your plan"), $("h2", "", "What you'll feel, and when"));
-  const link = (F2, id) => {
-    const r = F2.refs[id];
-    const a = $("a", "fr", r.short);
-    a.href = r.link;
-    a.target = "_blank";
-    a.rel = "noopener";
-    return a;
-  };
-  const cites = (F2, ids) => {
+  const cites = (ids) => {
     const p = $("p", "fcite", "Sources: ");
     ids.forEach((id, i) => {
+      const r = F.refs[id];
+      const a = $("a", "fr", r.short);
+      a.href = r.link;
+      a.target = "_blank";
+      a.rel = "noopener";
       if (i) p.append(" · ");
-      p.append(link(F2, id));
+      p.append(a);
     });
     return p;
   };
   if (FIT_TOP.withdrawal[S.add] && F && F.safety) {
     const w = $("div", "xl");
-    w.append($("b", "", FIT_TOP.withdrawal[S.add]), cites(F, F.safety.refs));
+    w.append($("b", "", FIT_TOP.withdrawal[S.add]), cites(F.safety.refs));
     b.append(w);
   }
   if (!F || !F.groups.length) {
@@ -708,56 +745,86 @@ SCR.feel = { title: () => "What you'll feel, and when", render(b) {
     return;
   }
   const G = F.groups;
-  let at = Math.min(S.feelTab || 0, G.length - 1);
-  const tabs = $("div", "ft");
-  tabs.setAttribute("role", "tablist");
-  const pan = $("div", "box fg");
-  const claim = (c) => {
-    const d = $("div", "fc");
-    d.append($("p", "", c.text), cites(F, c.refs));
-    return d;
-  };
-  const paint = () => {
-    pan.replaceChildren();
-    [...tabs.children].forEach((t, i) => {
-      t.classList.toggle("on", i === at);
-      t.setAttribute("aria-selected", i === at ? "true" : "false");
+  const here = dn ? G.findIndex((g) => g.span && dn >= g.span[0] && (g.span[1] == null || dn <= g.span[1])) : -1;
+  const road = $("ol", "fg froad");
+  road.setAttribute("aria-label", "What you'll feel, in order");
+  G.forEach((g, i) => {
+    const li = $("li", "fstop" + (i === here ? " now" : "") + (i === Math.max(here, 0) ? " lead" : ""));
+    const btn = $("button", "fbtn");
+    btn.type = "button";
+    btn.setAttribute("aria-haspopup", "dialog");
+    btn.dataset.g = g.id;
+    const top = $("span", "fwhen", g.when);
+    if (i === here) top.append($("span", "fhere", "You are here · day " + dn));
+    const chips = $("span", "fchips");
+    g.feelings.forEach((f) => {
+      const c = $("span", "fchip");
+      c.innerHTML = feelIcon(f);
+      c.append(f);
+      chips.append(c);
     });
-    const g = G[at];
-    pan.append($("b", "fh", g.title));
-    if (g.weeks) {
-      const wk = $("div", "wk");
-      g.weeks.forEach((v, w) => {
-        const i = $("i");
-        if (v == null) i.className = "nd";
-        else if (v) i.style.background = "rgba(163,171,184," + (0.1 + v * 0.2) + ")";
-        if (dn && Math.ceil(dn / 7) === w + 1) i.classList.add("cur");
-        wk.append(i);
-      });
-      const lab = $("div", "wkl");
-      ["Wk 1", "Wk 2", "Wk 3", "Wk 4", "Wk 5", "Wk 6"].forEach((x) => lab.append($("span", "", x)));
-      pan.append(wk, lab);
-    }
-    pan.append($("p", "fchips", g.feelings.join(", ")));
-    pan.append(claim(g.claims[0]));
-    const more = $("details", "fmore");
-    more.append($("summary", "", "More findings, what helps, the studies"));
-    g.claims.slice(1).forEach((c) => more.append(claim(c)));
-    const helps = (g.helps || []).filter((h) => !h.prods || h.prods.some((p) => (S.prods || []).includes(p)));
+    const foot = $("span", "ffade", g.fade);
+    foot.append($("span", "fmore2", "Details ›"));
+    btn.append(top, $("b", "fh", g.title), chips, foot);
+    btn.onclick = () => openFeel(i, btn);
+    li.append(btn);
+    road.append(li);
+  });
+  b.append(road, $("p", "small fwho", F.short));
+  const openFeel = (i, from) => {
+    const g = G[i];
+    const scrim = $("div", "fscrim");
+    const sh = $("div", "fsheet");
+    sh.setAttribute("role", "dialog");
+    sh.setAttribute("aria-modal", "true");
+    sh.setAttribute("aria-label", g.title);
+    const close = () => {
+      scrim.remove();
+      sh.remove();
+      document.removeEventListener("keydown", esc);
+      from.focus({ preventScroll: true });
+    };
+    const esc = (e) => {
+      if (e.key === "Escape") close();
+    };
+    document.addEventListener("keydown", esc);
+    scrim.onclick = close;
+    const x = $("button", "fclose", "Close");
+    x.type = "button";
+    x.onclick = close;
+    const head = $("div", "fshead");
+    const h = $("h3", "", g.title);
+    h.tabIndex = -1;
+    head.append($("span", "fwhen", g.when), x);
+    sh.append(head, h);
+    const chips = $("p", "fchips");
+    g.feelings.forEach((f) => {
+      const c = $("span", "fchip");
+      c.innerHTML = feelIcon(f);
+      c.append(f);
+      chips.append(c);
+    });
+    sh.append(chips);
+    g.claims.forEach((c) => {
+      const d = $("div", "fc");
+      d.append($("p", "", c.text), cites(c.refs));
+      sh.append(d);
+    });
+    const helps = (g.helps || []).filter((h2) => !h2.prods || h2.prods.some((p) => (S.prods || []).includes(p)));
     if (helps.length) {
       const hb = $("div", "fhelp");
       hb.append($("b", "", "What helps"));
-      helps.forEach((h) => {
+      helps.forEach((h2) => {
         const d = $("div", "fc");
-        d.append($("p", "", h.text));
-        if (h.refs) d.append(cites(F, h.refs));
+        d.append($("p", "", h2.text));
+        if (h2.refs) d.append(cites(h2.refs));
         hb.append(d);
       });
-      more.append(hb);
+      sh.append(hb);
     }
-    const ids = [...new Set(g.claims.flatMap((c) => c.refs).concat(helps.flatMap((h) => h.refs || [])))];
-    const st = $("div", "fhelp");
-    st.append($("b", "", "The studies (" + ids.length + ")"));
+    const ids = [...new Set(g.claims.flatMap((c) => c.refs).concat(helps.flatMap((h2) => h2.refs || [])))];
+    const st = $("details", "fmore");
+    st.append($("summary", "", "The studies (" + ids.length + ")"));
     ids.forEach((id) => {
       const r = F.refs[id];
       const d = $("div", "fc");
@@ -769,24 +836,10 @@ SCR.feel = { title: () => "What you'll feel, and when", render(b) {
       st.append(d);
     });
     st.append($("p", "small", "Who was studied: " + F.who));
-    if (g.weeks && g.weeks.includes(null)) st.append($("p", "small", "Striped weeks: no study measured them."));
-    more.append(st);
-    pan.append(more);
+    sh.append(st);
+    document.body.append(scrim, sh);
+    h.focus({ preventScroll: true });
   };
-  if (G.length > 1) G.forEach((g, i) => {
-    const t = $("button", "", g.when);
-    t.type = "button";
-    t.setAttribute("role", "tab");
-    t.onclick = () => {
-      at = i;
-      S.feelTab = i;
-      paint();
-    };
-    tabs.append(t);
-  });
-  if (G.length > 1) b.append(tabs);
-  b.append(pan, $("p", "small fwho", F.short));
-  paint();
 } };
 SCR.hub = { title: () => "Every day: your home screen", render(b) {
   const d = perDay2();

@@ -1,7 +1,7 @@
 (() => {
   const app = document.getElementById("app");
   if (!app) return;
-  const STEPS = ["ff1", "ff2", "ff3", "ff4", "ff5", "ff6", "ff7", "ff8"];
+  const STEPS = ["ff1", "ff2", "ff3", "ff4", "ff5", "ff6", "ff7", "ff8", "ff9"];
   let busy = false;
   const fit = () => {
     if (busy) return;

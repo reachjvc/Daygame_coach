@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest"
 interface Ref { short: string; cite: string; link: string; says: string }
 interface Claim { text: string; refs: string[] }
 interface Help { text: string; refs?: string[] }
-interface Group { id: string; when: string; title: string; weeks: (number | null)[] | null; feelings: string[]; claims: Claim[]; helps?: Help[] }
+interface Group { id: string; when: string; title: string; fade: string; span: [number, number | null] | null; weeks: (number | null)[] | null; feelings: string[]; claims: Claim[]; helps?: Help[] }
 interface Feel { short?: string; who: string; groups: Group[]; refs: Record<string, Ref>; safety?: { refs: string[] }; whoRefs?: string[] }
 
 const html = readFileSync(path.join(process.cwd(), "public", "quit-tool.html"), "utf8")
@@ -98,5 +98,24 @@ describe("What you'll feel: calm colours", () => {
   it("the screen's own style names no red", () => {
     const css = /<style id="feelgroups">([\s\S]*?)<\/style>/.exec(html)![1]
     expect(css).not.toMatch(/ff6b35|255,\s*107,\s*53|\bred\b/i)
+  })
+})
+
+// His note (2026-12-21, later): no tabs, the things to expect shown visually. Every stage sits on one timeline with a
+// short "how long" line under its feelings, and the stage the user is in (by day) is marked.
+describe("What you'll feel: one timeline", () => {
+  it("every stage has a short how-long line (one line on a phone)", () => {
+    const bad = entries.flatMap(([add, f]) => f.groups.filter((g) => !g.fade || g.fade.length > 70).map((g) => `${add}/${g.id}`))
+    expect(bad).toEqual([])
+  })
+  it("the day ranges of one addiction run in order and never overlap, so only one stage is marked", () => {
+    const bad = entries.flatMap(([add, f]) => {
+      const spans = f.groups.map((g) => g.span).filter((s): s is [number, number | null] => !!s)
+      return spans.some((s, i) => i > 0 && (spans[i - 1][1] == null || spans[i - 1][1]! >= s[0])) ? [add] : []
+    })
+    expect(bad).toEqual([])
+  })
+  it("the screen has no tabs", () => {
+    expect(screenCode).not.toContain('"tablist"')
   })
 })
