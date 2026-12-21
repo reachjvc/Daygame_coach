@@ -752,8 +752,14 @@ in `src/quit/page/js/46-map-zoom-r9.js`; tests: "after the move to the next isla
 Pages: "Quit world, round 2" https://claude.ai/artifact/X4f6zG4QopzB1CbYpXK5zG (order of the journey: 3 proposals, db
 `picks/qw2-order`; looks `picks/qw2-look`; source `~/.cache/daygame-research/quit-world-proto/r7/`). "Your story look" v2,
 same link as before, change 6 = one steady, bigger picture (proposal patch in `quit-story/r5-look/`; 7 `storyPicture` tests
-need rewriting if it ships). "Lessons and quotes" https://claude.ai/artifact/4ycpMreeLwhMzGENJNFaCp: only days -3 to 14 exist
-(17 lessons, nicotine text for everyone); 3 checked quotes each (`notes-1221/lessons/quotes.json`, picks `picks/ls-d<day>-quote`).
+need rewriting if it ships). "Lessons and quotes" https://claude.ai/artifact/4ycpMreeLwhMzGENJNFaCp: only days -3 to 14 exist. Round 2 (22 Dec, his
+notes of 21 Dec: "more inspirational, over prescriptive"; "the study shown fits to the particular addiction"; celebrate day 7)
+is live: no "Do this"; one text for every addiction ({it}/{X}); a fact only where a checked study fits (`by.<add>`, from the
+audit drafts `quit-audit/content/<add>.json`); his picked quote; the user's own words on some days (`mine`: why, dec, swap,
+ifthen). Words `src/quit/page/data/live.json` "lessons" (the old `lessons` in `src/quit/data/nicotine.json` are not shown);
+spec `tests/e2e/quit/lessons.spec.ts`. Celebration research: no study tests it directly; praise as "who you are now", not
+"you earned a break" (Fishbach & Dhar 2005: progress framing can license a lapse). Page source `notes-1221/lessons/build2.py`
+(db `notes/ls2-*`). Open: days 15-90 not written.
 
 **0z. Your story, round 3 (22 Dec).** His notes on "Your story look" v2 (db `notes/ys-*`: picture "still dont like this look. Today is still hidden ... born on there, without it taking up much space"; keep the dashed red gaps; What pulled you back must give the takeaway, "we gave in at a party, because we told ourselves we could just use one"; one steady size OK; show small phones, "the buttons at the bottom should resize"). Page https://claude.ai/artifact/XhgoPR1FbmiFAFPdyDETuw (db `choice/ys3-look`, `notes/ys3-*`, `hl/`): 3 picture looks (A folded line, B hills, C life in years; `window.__spv`), gaps I was / and I told myself / Then (new list `after`; feel options folded into `where`; takeaway `tryDanger`, `repeats` in core.ts), picture kept on every screen with slimmer buttons and level bar under 790/700/600px (all 6 screens fit 390x664, 375x553, 360x640, 320x568). Draft only: branch `story-r6-draft`, worktree and builder `~/.cache/daygame-research/quit-story/r6/` (`python3 build.py`, `shoot.cjs`, `ptest.cjs`). Not live; to ship his pick, the If-then plan's reading of `where`/`feel` and the `storyPicture` tests need updating.
 

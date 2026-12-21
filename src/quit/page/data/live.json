@@ -119,130 +119,420 @@
   ],
   "many": "In one study of adults who smoked cigarettes daily, the best estimate was about 30 tries, on average, before one lasted a year. Other ways of counting gave anywhere from 7 to 142.",
   "lesson": {
-    "title": "Day 12: too late",
-    "body": "Male British doctors who stopped smoking as late as 60 still gained about 3 years of life, on average. Put the days you have kept so far next to the thought.",
-    "exercise": "Write the thought “it’s too late”. Under it, write how many days you have kept so far.",
-    "counted": "34,439 male British doctors followed for 50 years. About 3 years is the average gain for stopping at 60. Cigarettes only; no such data for vapes or pouches."
+    "day": 14,
+    "title": "Two weeks",
+    "mine": "dec",
+    "body": "Two weeks. That's real, and it's yours. Be proud, and tell someone who'll be glad for you. The first stretch is behind you. Now it's less about holding on, more about building what this makes room for.",
+    "by": {
+      "nicotine": {
+        "t": "The symptoms that peaked in week one are fading, and they keep fading over the next two weeks.",
+        "counted": "120 studies, chosen and judged by one author."
+      },
+      "alcohol": {
+        "t": "In 137 heavy drinkers in hospital, 45 in 100 already showed a real drop on a liver scan after one week off.",
+        "counted": "137 heavy drinkers in a Paris hospital unit, scanned on arrival and after 7 days."
+      },
+      "phone": {
+        "t": "In 503 adults who cut an hour a day for 14 days, low mood and anxiety went down, and stayed down 3 months later.",
+        "counted": "503 German adults, average age 29."
+      },
+      "weed": {
+        "t": "Cravings can still come in waves for months, and they get further apart.",
+        "counted": "108 r/leaves posts from months 4 to 12. Forum posters are not everyone who quits."
+      }
+    },
+    "quote": {
+      "q": "Now this is not the end. It is not even the beginning of the end. But it is, perhaps, the end of the beginning.",
+      "a": "Winston Churchill",
+      "w": "Lord Mayor's Luncheon, Mansion House, London, 10 November 1942",
+      "u": "https://en.wikiquote.org/wiki/Winston_Churchill"
+    }
   },
   "lessons": [
     {
       "day": -3,
-      "title": "Pick the day",
-      "body": "There is no calm week coming. Waiting for one is how a month turns into a year. Open your calendar and pick the nearest day that is not a disaster, in days or at most a few weeks. In one trial of 1,848 smokers who chose their own quit day, a model expected 40 in 100 who picked week 1 to be off at 6 months, against 4 in 100 for week 13. Write the date where you can see it, and tell one person. The next three days are setup, not quitting. Keep using nicotine the way you always do.",
-      "exercise": "Write the date down. Under it, write the one thing most likely to make that day hard, and one thing to do about it.",
-      "counted": "1,848 smokers in a US trial, most offered cash for quitting, who picked a quit day within 90 days. A model's estimate; later pickers may differ in other ways."
+      "title": "You picked the day",
+      "mine": "why",
+      "body": "You have a date. Until then, change nothing. Hard moments will come, and you can get through every one. Just don't make them harder than they are: a craving is a feeling, not a fire. Let today's story be a light one.",
+      "by": {
+        "alcohol": {
+          "t": "Drink heavily every day, or get shaky when you skip a drink? See a doctor before your day. Stopping alone can be dangerous.",
+          "counted": "NHS guidance; ASAM withdrawal guideline."
+        }
+      },
+      "quote": {
+        "q": "While we are postponing, life speeds by.",
+        "a": "Seneca",
+        "w": "Letters to Lucilius, letter 1, R. M. Gummere, 1917",
+        "u": "https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_1"
+      }
     },
     {
       "day": -2,
-      "title": "What it gives you",
-      "body": "Nicotine seems to give you a pause, a hit of calm, something for your hands. Most of the calm is relief from the tension and irritability that build while nicotine runs low. Today, write down what you think it gives you: calm, focus, a break, company. Do not change anything yet. Each time you reach for it, add one line: the time, where you are, what you wanted. Ten minutes later, ask: did it give me that, or did it just stop the itch?",
-      "exercise": "Write your top three “it gives me…” lines. Under each, write one thing that could give you about 80% of it.",
-      "counted": "A 1999 review of earlier studies, not one trial; it gives no single count of people."
+      "title": "What it was doing for you",
+      "mine": "swap",
+      "body": "{X} was never only a problem. It was trying to give you something: a break, relief, a moment of your own. You don't need all of that back. Getting 80% of it in a better way is plenty.",
+      "quote": {
+        "q": "There is no satisfying lusts, even by a shower of gold pieces; he who knows that lusts have a short taste and cause pain, he is wise.",
+        "a": "The Buddha",
+        "w": "Dhammapada, verse 186, F. Max Muller, 1881",
+        "u": "https://en.wikisource.org/wiki/Dhammapada_(Muller)"
+      }
     },
     {
       "day": -1,
       "title": "The night before",
-      "body": "Tonight is setup. Throw out every pack, vape and pouch can, plus the lighters and ashtrays. Check the car, your jackets and your bags for spares. If you use patches, nicotine gum or lozenges, put them within reach. Tomorrow there is no “just one”. Among daily smokers on a nicotine patch who smoked at all in week 2, 83 in 100 were smoking six months later. The first two weeks are the ones to guard.",
-      "exercise": "Do the clear-out now: packs, vapes, lighters, spares. Text one person the time you plan to start tomorrow.",
-      "counted": "Two small patch trials, 88 and 112 people smoking 15 or more a day. The 83 and 97 count only those on a real patch who smoked in week 2."
+      "mine": "dec",
+      "body": "Tomorrow is day 1. Tonight, remember the reasons, not the rules. You're taking back what {it} was taking from you. Meet the next days like a hard workout you chose: tough, and on your side. And smile.",
+      "quote": {
+        "q": "Until one is committed, there is hesitancy, the chance to draw back, always ineffectiveness. ... The moment one definitely commits oneself, then Providence moves too.",
+        "a": "W. H. Murray",
+        "w": "The Scottish Himalayan Expedition, 1951",
+        "u": "https://en.wikipedia.org/wiki/W._H._Murray"
+      }
     },
     {
       "day": 1,
-      "title": "Day 1: the first day",
-      "body": "Today the symptoms are on their way up: in smokers who stopped, they peaked within the first week. A craving is a wave, not an order. Name it: “there is a craving.” Move for five minutes, drink water, watch the clock, and let it pass. Do not plan the next ninety days. Plan the next hour. Mark the day when it ends.",
-      "exercise": "Each time an urge hits, write the time and one line on what set it off. Then walk for five minutes.",
-      "counted": "120 studies, chosen and judged by one author."
+      "title": "Day 1",
+      "mine": "dec",
+      "body": "You don't have to win ninety days, only this one. A craving rises and passes, like a wave. You can notice it, “there is a craving”, without obeying it. Each one you let pass is a vote against the old story.",
+      "by": {
+        "nicotine": {
+          "t": "Withdrawal symptoms usually peak in the first week, then fade.",
+          "counted": "120 studies, chosen and judged by one author."
+        },
+        "weed": {
+          "t": "Weed withdrawal usually peaks on days 2 to 6 and eases over 1 to 2 weeks.",
+          "counted": "18 heavy weed users who stopped, in Vermont. A small study."
+        },
+        "alcohol": {
+          "t": "Shaking visibly, a seizure, confusion, or seeing or hearing things: call an ambulance now.",
+          "counted": "NHS guidance."
+        }
+      },
+      "quote": {
+        "q": "Do not disturb thyself by thinking of the whole of thy life ... but on every occasion ask thyself, What is there in this which is intolerable and past bearing?",
+        "a": "Marcus Aurelius",
+        "w": "Meditations 8.36, George Long, 1862",
+        "u": "http://classics.mit.edu/Antoninus/meditations.html"
+      }
     },
     {
       "day": 2,
-      "title": "Day 2: move five minutes",
-      "body": "In all 12 lab studies that compared it with sitting still, a short bout of exercise cut cravings and withdrawal symptoms. Most of those smokers had stopped just for the study. A brisk walk, a flight of stairs, or pressing your palms together hard for five minutes all count. Use it before the urge peaks, not after you give in.",
-      "exercise": "Pick your five-minute move now. Do it once today, even without an urge, so you know where the stairs or the loop are.",
-      "counted": "12 lab studies in one review. In all but one study, smokers stayed off only for the experiment."
+      "title": "Your body is on your side",
+      "body": "A craving lives in your body as much as your head, and moving shifts it. A walk, the stairs, a few push-ups: not a rule, a gift to yourself. Each urge you walk through makes the road ahead wider.",
+      "by": {
+        "nicotine": {
+          "t": "In all 12 lab studies that compared it with sitting still, a short bout of exercise cut cravings.",
+          "counted": "12 lab studies in one review. In all but one, smokers stayed off only for the experiment."
+        },
+        "alcohol": {
+          "t": "In 20 people just out of alcohol detox, urges were lower during 10 minutes of moderate cycling than during very light cycling.",
+          "counted": "20 people just out of alcohol detox, in one small crossover trial."
+        }
+      },
+      "quote": {
+        "q": "Afoot and light-hearted I take to the open road, Healthy, free, the world before me, The long brown path before me leading wherever I choose.",
+        "a": "Walt Whitman",
+        "w": "'Song of the Open Road', 1, in Leaves of Grass",
+        "u": "https://www.gutenberg.org/ebooks/1322"
+      }
     },
     {
       "day": 3,
-      "title": "Day 3: the fog",
-      "body": "Trouble concentrating is a real withdrawal symptom. It peaks in the first week and fades within weeks. Nicotine’s own boost to attention is small, so you are not losing a superpower. Work in short blocks, write the task down before you start, and walk for five minutes between blocks. Judge your focus in a month, not today.",
-      "exercise": "Write tomorrow’s one important task on paper tonight. Work on it in two 25-minute blocks.",
-      "counted": "41 lab studies in non-smokers and smokers not in withdrawal; the boost was small (effect sizes 0.16 to 0.44). The fog: one author's review of 120 studies."
+      "title": "Let it settle",
+      "body": "The first days can feel foggy, restless, low or on edge. That's the old balance leaving, not who you are. Muddy water clears when you stop stirring it. Don't judge your focus, mood or life today. It settles.",
+      "by": {
+        "nicotine": {
+          "t": "Trouble concentrating is a known withdrawal sign. It peaks in the first week and fades within weeks.",
+          "counted": "One author's review of 120 studies."
+        },
+        "weed": {
+          "t": "After 3 days off weed, young frequent users scored about the same on thinking tests as people who barely used.",
+          "counted": "928 people in 15 of 69 studies. Mostly young users."
+        },
+        "alcohol": {
+          "t": "Of 191 men in hospital for drinking, 42 in 100 were clearly depressed on arrival. After four weeks off, 6 in 100 were.",
+          "counted": "191 men in hospital treatment for alcoholism, with no earlier major psychiatric disorder."
+        },
+        "gaming": {
+          "t": "In 9 gamers who stopped, the urge dipped on day 2, crept back on days 3 and 4, but stayed lower than at the start.",
+          "counted": "9 gamers with a gaming problem, 4 days off, no comparison group."
+        }
+      },
+      "quote": {
+        "q": "Who can make the muddy water clear? Let it be still, and it will gradually become clear.",
+        "a": "Laozi",
+        "w": "Tao Te Ching, chapter 15, James Legge, 1891",
+        "u": "https://www.gutenberg.org/ebooks/216"
+      }
     },
     {
       "day": 4,
-      "title": "Day 4: the nights",
-      "body": "Sleep is often worst in the first week. Same wake-up time every day, weekends too. Use the bed for sleep only. If you are awake after about 20 minutes, get up, keep the light low, and go back when sleepy. These steps come from therapy for long-lasting insomnia. Smokers take longer to fall asleep and sleep less, so the nights after this stretch have room to improve.",
-      "exercise": "Set an alarm for the same time tomorrow. Tonight, write down when you got into bed and when you fell asleep.",
-      "counted": "The sleep steps: 20 trials, 1,162 adults with long-lasting insomnia, not people who just quit. Smokers' sleep: 44 smokers against 44 never-smokers, measured once."
+      "title": "It comes back",
+      "body": "Some nights and moods now are heavy, and they pass. The good comes back too, often sooner than you expect: a laugh, a calm morning, plain happiness for no reason. Let yourself have it. The old story is losing its grip.",
+      "by": {
+        "porn": {
+          "t": "In forum posts from days 6 and 7 off porn, 21 in 100 mention a better mood.",
+          "counted": "47 r/pornfree posts from days 6 to 7 off. Forum posters are not everyone who quits."
+        }
+      },
+      "quote": {
+        "q": "Weeping may endure for a night, but joy cometh in the morning.",
+        "a": "The Bible",
+        "w": "Psalm 30:5, King James Version",
+        "u": "https://www.biblegateway.com/passage/?version=KJV&search=Psalm+30%3A5"
+      }
     },
     {
       "day": 5,
-      "title": "Day 5: the empty hour",
-      "body": "Boredom is a gap. The cigarette or vape used to fill it in seconds. Plan the gap instead. Pick the hour that was most automatic and put three things in it: one you enjoy, one that gets something done, one with a person. In a field study of 31 students, three minutes of a block puzzle cut cravings of all kinds by 13.9 points on a 0 to 100 scale. That is a small, real tool.",
-      "exercise": "Pick your emptiest hour. Write three things for it and put the first one in your calendar for today.",
-      "counted": "31 students for a week; 15 played the puzzle when a craving came. Their cravings were for many things, nicotine among them."
+      "title": "Make room for better",
+      "mine": "swap",
+      "body": "Quitting frees time, money and attention, and something will fill that space. Let it be good: something you enjoy, something that moves your life forward, someone you like. You're building a life you don't need to escape from.",
+      "by": {
+        "weed": {
+          "t": "Of 25 long-time daily users who quit on their own, most said a new routine and new interests kept them off.",
+          "counted": "25 long-time daily smokers who quit without treatment. Interviews, not a trial."
+        }
+      },
+      "quote": {
+        "q": "A generation that cannot endure boredom will be a generation of little men, of men unduly divorced from the slow processes of nature.",
+        "a": "Bertrand Russell",
+        "w": "The Conquest of Happiness, chapter 4, 'Boredom and Excitement', 1930",
+        "u": "https://www.gutenberg.org/ebooks/77894"
+      }
     },
     {
       "day": 6,
-      "title": "Day 6: the break",
-      "body": "Keep the break and the people. Skip the nicotine. Bring a coffee or sugar-free gum, step a few metres away from the smoke, and talk about the same things. In a large long-term study of 12,067 people, when a friend quit, a person’s own chances of smoking fell by 36%.",
-      "exercise": "Tell one person from the break group today that you stopped. Ask for a coffee somewhere that is not the smoking spot.",
-      "counted": "12,067 people followed from 1971 to 2003. The 36% could be anywhere from 12% to 55%. A link seen in the data, not a trial."
+      "title": "Your change spreads",
+      "body": "You're not doing this only for yourself. The people around you feel it: more presence, more patience, more of you. Change travels through people, and you may make it easier for someone close to you. Two are stronger than one.",
+      "by": {
+        "nicotine": {
+          "t": "In a study of 12,067 people, when a friend quit smoking, a person's own chances of smoking fell by 36%.",
+          "counted": "12,067 people followed from 1971 to 2003. A link in the data, not a trial."
+        }
+      },
+      "quote": {
+        "q": "Two are better than one ... For if they fall, the one will lift up his fellow: but woe to him that is alone when he falleth.",
+        "a": "The Bible",
+        "w": "Ecclesiastes 4:9-10, King James Version",
+        "u": "https://www.biblegateway.com/passage/?version=KJV&search=Ecclesiastes+4%3A9-10"
+      }
     },
     {
       "day": 7,
-      "title": "Day 7: a week",
-      "body": "The withdrawal symptoms that peak in week one are now past their peak. In a daily-diary study of smokers who quit, mood, attention and restlessness were back to normal within 10 days; a review puts the end at 2 to 4 weeks. Mark the day on your calendar.",
-      "exercise": "Write down the three moments this week that felt hardest. Next to each, write what you did.",
-      "counted": "214 smokers in a quit program, rating their symptoms about five times a day for up to 21 days. The 2 to 4 weeks: one author's review."
+      "title": "One week",
+      "mine": "why",
+      "body": "One week. Take that in: seven days ago this was a plan, now it's something you did. That isn't luck, it's proof. Celebrate it, not as a reward that earns a break, but as a fact about who you are now.",
+      "by": {
+        "nicotine": {
+          "t": "Withdrawal usually peaks in the first week. In smokers who quit, mood, attention and restlessness were back to normal within about 10 days.",
+          "counted": "214 smokers in a quit program, rating symptoms about five times a day for up to 21 days."
+        },
+        "alcohol": {
+          "t": "Mild withdrawal usually passes within 2 to 7 days, so the worst of it is usually behind you.",
+          "counted": "A 2015 review of patient studies, no head count."
+        },
+        "weed": {
+          "t": "Weed withdrawal usually peaks on days 2 to 6, then eases.",
+          "counted": "18 heavy weed users who stopped, in Vermont. A small study."
+        },
+        "porn": {
+          "t": "In forum posts from the end of week one, 21 in 100 already mention a better mood.",
+          "counted": "47 r/pornfree posts from days 6 to 7 off. Forum posters are not everyone who quits."
+        },
+        "phone": {
+          "t": "In a trial of 154 adults, a week off four social apps brought better well-being and less anxiety than carrying on.",
+          "counted": "154 adults, one week off. Pooled across 10 studies there was no clear change, so trust your own week."
+        }
+      },
+      "quote": {
+        "q": "So teach us to number our days, that we may apply our hearts unto wisdom.",
+        "a": "The Bible",
+        "w": "Psalm 90:12, King James Version",
+        "u": "https://www.biblegateway.com/passage/?version=KJV&search=Psalm+90%3A12"
+      }
     },
     {
       "day": 8,
-      "title": "Day 8: not one",
-      "body": "This is the week where “just one” can get loud. It sounds reasonable because you have done well. In two small patch trials, at least 83 in 100 of those who smoked at all in week 2 were smoking again six months later. Answer it plainly: “No thanks, I don’t.” Leave the room for five minutes.",
-      "exercise": "Write the exact sentence to say if someone offers. Say it out loud twice.",
-      "counted": "Two small patch trials, 88 and 112 people smoking 15 or more a day. The 83 and 97 count only those on a real patch who smoked in week 2."
+      "title": "The friendly voice",
+      "body": "Around now a calm, kind-sounding thought often shows up: “just one, I've done so well”, or “a little would make life 5% better.” It's the old story trying a new door. Notice it, smile at it, and let it wait. Given time, it loses interest.",
+      "by": {
+        "nicotine": {
+          "t": "Among smokers who smoked at all in week 2, at least 83 in 100 were smoking again six months later.",
+          "counted": "Two small patch trials, 88 and 112 people smoking 15 or more a day."
+        },
+        "alcohol": {
+          "t": "Of 1,289 people treated for alcoholism, only 1.6 in 100 were steady moderate drinkers 5 to 7 years later.",
+          "counted": "1,289 people diagnosed as alcoholics, treated in the 1970s; 83 in 100 traced years later."
+        },
+        "porn": {
+          "t": "Of 186 men who wanted help with porn, 46 in 100 had already tried to cut back, not quit, four or more times.",
+          "counted": "186 men who wanted help with their porn use, in one online survey."
+        }
+      },
+      "quote": {
+        "q": "If you are struck by the appearance of any promised pleasure, guard yourself against being hurried away by it; but let the affair wait your leisure, and procure yourself some delay.",
+        "a": "Epictetus",
+        "w": "Enchiridion 34, Elizabeth Carter",
+        "u": "http://classics.mit.edu/Epictetus/epicench.html"
+      }
     },
     {
       "day": 9,
-      "title": "Day 9: drinks",
-      "body": "In the first week of quitting, 300 women who smoked had more urges and more slips on occasions when they had been drinking. You do not have to give up the night. Give it a plan: the exact words for the first offer, and a person who knows.",
-      "exercise": "Write your plan for the next night out: the first-offer sentence, who you tell, and when you leave.",
-      "counted": "300 women who smoked, rating urges and slips on a handheld diary for the first 7 days. Men were not studied."
+      "title": "Know your moments",
+      "mine": "ifthen",
+      "body": "You know your hard moments better than anyone: a night out, certain friends, a bad day, a quiet evening alone. Where the pull will be bigger, plan for it before it comes, like taking a coat when rain is coming. That's not fear. It's respect.",
+      "by": {
+        "nicotine": {
+          "t": "In the first week of quitting, 300 women who smoked had more urges and more slips on occasions when they had been drinking.",
+          "counted": "300 women who smoked, rating urges and slips on a handheld diary for 7 days. Men were not studied."
+        },
+        "gambling": {
+          "t": "In a lab test of 40 young men who play slot machines, those who had three small drinks played twice as many rounds.",
+          "counted": "40 young men who regularly play slot machines and drink."
+        }
+      },
+      "quote": {
+        "q": "A prudent man foreseeth the evil, and hideth himself: but the simple pass on, and are punished.",
+        "a": "The Bible",
+        "w": "Proverbs 22:3, King James Version",
+        "u": "https://www.biblegateway.com/passage/?version=KJV&search=Proverbs+22%3A3"
+      }
     },
     {
       "day": 10,
-      "title": "Day 10: the scale",
-      "body": "Most weight gain after quitting comes in the first three months. After a year, an estimated 53 in 100 unaided quitters had lost weight or gained under 5 kg (11 lb); the rest gained more. Regular meals, a snack you like and a daily walk make it easier to plan for. Do not diet this month. One thing at a time.",
-      "exercise": "Write three meals and a snack for tomorrow. Do not weigh yourself.",
-      "counted": "62 studies pooled. The 53 in 100 is the authors' estimate for quitters without treatment who stayed off a year: 16 lost weight, 37 gained under 5 kg."
+      "title": "One thing at a time",
+      "body": "Your body and habits are rebalancing, and some changes may surprise you: hunger, a sweet tooth, odd sleep. You don't have to fix everything this month. This month has one job, and you're doing it. The rest settles as you go.",
+      "by": {
+        "nicotine": {
+          "t": "After a year, about 53 in 100 people who quit on their own had lost weight or gained under 5 kg.",
+          "counted": "62 studies pooled; the authors' estimate for quitters without treatment who stayed off a year."
+        },
+        "alcohol": {
+          "t": "In 35 people treated for severe drinking problems, sugar craving went up in 14 while their alcohol craving fell.",
+          "counted": "35 people with severe drinking problems, 7 days in a withdrawal unit, then 6 weeks in rehab."
+        }
+      },
+      "quote": {
+        "q": "Let us run with patience the race that is set before us.",
+        "a": "The Bible",
+        "w": "Hebrews 12:1, King James Version",
+        "u": "https://www.biblegateway.com/passage/?version=KJV&search=Hebrews+12%3A1"
+      }
     },
     {
       "day": 11,
-      "title": "Day 11: do not switch",
-      "body": "Switching to a vape or pouch keeps the nicotine habit going. In an online survey of 3,609 ex-smokers who now vaped, dependence was higher with stronger liquid and longer use, though lower than they recalled for cigarettes. If you switched, the thing to quit now is the vape or the pouch, with its own date and the same steps. If you did not, keep it that way.",
-      "exercise": "If you switched, write the date for quitting that too. If not, write what to say to yourself when you see one.",
-      "counted": "An online survey of 3,609 ex-smokers who now vaped; they chose to take part. Pouches were not studied."
+      "title": "No new master",
+      "body": "When one habit goes, the old need can knock on a new door: more food, more phone, another kick. That's normal; it's still looking for relief. Notice it with curiosity, not shame. The aim was never a new master. It was to be free.",
+      "by": {
+        "nicotine": {
+          "t": "Switching to a vape or pouch keeps nicotine's hold: in 3,609 ex-smokers who vaped, stronger liquid meant more dependence.",
+          "counted": "An online survey of 3,609 ex-smokers who now vaped. Pouches were not studied."
+        },
+        "weed": {
+          "t": "In 160 young weed users paid to stay off for 4 weeks, 60 in 100 drank more in that time.",
+          "counted": "160 weed users aged 14 to 25, not in treatment."
+        },
+        "phone": {
+          "t": "In 61 adults who gave up social media for 7 days, many felt a need to fill the time with other apps.",
+          "counted": "61 adults off social media for 7 days."
+        },
+        "gambling": {
+          "t": "At a Swedish clinic, 68 in 100 who had banned themselves from betting sites bet anyway, mostly on sites the ban missed.",
+          "counted": "60 people in Swedish gambling treatment who had self-excluded."
+        }
+      },
+      "quote": {
+        "q": "The thirst of a thoughtless man grows like a creeper; he runs from life to life, like a monkey seeking fruit in the forest.",
+        "a": "The Buddha",
+        "w": "Dhammapada, verse 334, F. Max Muller, 1881",
+        "u": "https://en.wikisource.org/wiki/Dhammapada_(Muller)"
+      }
     },
     {
       "day": 12,
-      "title": "Day 12: too late",
-      "body": "Male British doctors who stopped smoking as late as 60 still gained about 3 years of life, on average. Put the days you have kept so far next to the thought.",
-      "exercise": "Write the thought “it’s too late”. Under it, write how many days you have kept so far.",
-      "counted": "34,439 male British doctors followed for 50 years. About 3 years is the average gain for stopping at 60. Cigarettes only; no such data for vapes or pouches."
+      "title": "Never too late",
+      "body": "If a voice says it's too late, too much damage, too many years: it isn't. People get free at every age. The years behind you are where you learned. The years ahead are where you use it.",
+      "by": {
+        "nicotine": {
+          "t": "Male British doctors who stopped smoking as late as 60 still gained about 3 years of life, on average.",
+          "counted": "34,439 male British doctors followed for 50 years. Cigarettes only."
+        },
+        "alcohol": {
+          "t": "About 91 in 100 Americans who were ever hooked on alcohol are projected to be free of it at some point in life.",
+          "counted": "4,781 US adults ever hooked on alcohol; a model's projection."
+        },
+        "weed": {
+          "t": "About 97 in 100 Americans who were ever hooked on weed are projected to be free of it at some point in life.",
+          "counted": "530 US adults ever hooked on weed; a model's projection."
+        },
+        "gambling": {
+          "t": "In two US surveys, 36 to 39 in 100 people who ever had a gambling disorder had no gambling problems in the past year.",
+          "counted": "21 and 185 US adults who ever had a gambling disorder."
+        },
+        "gaming": {
+          "t": "In 50 studies, 62 to 66 in 100 gamers who were over the gaming-problem cutoff were no longer over it 2 years later.",
+          "counted": "50 studies, mostly teenagers."
+        }
+      },
+      "quote": {
+        "q": "As long as you live, keep learning how to live.",
+        "a": "Seneca",
+        "w": "Letters to Lucilius, letter 76, R. M. Gummere, 1917",
+        "u": "https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_76"
+      }
     },
     {
       "day": 13,
-      "title": "Day 13: stress",
-      "body": "In 469 heavily hooked heart patients who wanted to stop, stress fell more over a year in those who stayed off than in those who kept smoking. When stress hits today, walk ten minutes before deciding anything.",
-      "exercise": "Next time you feel stress, rate it 0 to 10, walk for ten minutes, rate it again. Write both numbers.",
-      "counted": "469 smokers in hospital after a heart attack or heart surgery, followed for a year; 194 stayed off."
+      "title": "Stronger than the hard day",
+      "body": "Stress will come. For a long time, {it} was the exit. Now you find out you can stand in the middle of a hard day and stay standing. Real confidence comes from hard days you got through, and each makes the next lighter.",
+      "by": {
+        "nicotine": {
+          "t": "In 469 heart patients, stress fell more over a year in those who stayed off than in those who kept smoking.",
+          "counted": "469 smokers in hospital after a heart attack or heart surgery, followed for a year; 194 stayed off."
+        },
+        "weed": {
+          "t": "In one trial, daily users who had stopped rated their quality of life 12 points higher out of 100 than those still using.",
+          "counted": "52 daily smokers in one small trial in New York. A link, not proof."
+        }
+      },
+      "quote": {
+        "q": "In returning and rest shall ye be saved; in quietness and in confidence shall be your strength.",
+        "a": "The Bible",
+        "w": "Isaiah 30:15, King James Version",
+        "u": "https://www.biblegateway.com/passage/?version=KJV&search=Isaiah+30%3A15"
+      }
     },
     {
       "day": 14,
-      "title": "Day 14: two weeks",
-      "body": "Two weeks. Symptoms that peaked in week one are fading. Withdrawal keeps fading over the next two weeks, so keep working on your moments and your swaps. Keep marking days. Choose your next date: day 30.",
-      "exercise": "Mark day 14 on your calendar. Write the date for day 30 next to it, and one thing to do that day.",
-      "counted": "120 studies, chosen and judged by one author."
+      "title": "Two weeks",
+      "mine": "dec",
+      "body": "Two weeks. That's real, and it's yours. Be proud, and tell someone who'll be glad for you. The first stretch is behind you. Now it's less about holding on, more about building what this makes room for.",
+      "by": {
+        "nicotine": {
+          "t": "The symptoms that peaked in week one are fading, and they keep fading over the next two weeks.",
+          "counted": "120 studies, chosen and judged by one author."
+        },
+        "alcohol": {
+          "t": "In 137 heavy drinkers in hospital, 45 in 100 already showed a real drop on a liver scan after one week off.",
+          "counted": "137 heavy drinkers in a Paris hospital unit, scanned on arrival and after 7 days."
+        },
+        "phone": {
+          "t": "In 503 adults who cut an hour a day for 14 days, low mood and anxiety went down, and stayed down 3 months later.",
+          "counted": "503 German adults, average age 29."
+        },
+        "weed": {
+          "t": "Cravings can still come in waves for months, and they get further apart.",
+          "counted": "108 r/leaves posts from months 4 to 12. Forum posters are not everyone who quits."
+        }
+      },
+      "quote": {
+        "q": "Now this is not the end. It is not even the beginning of the end. But it is, perhaps, the end of the beginning.",
+        "a": "Winston Churchill",
+        "w": "Lord Mayor's Luncheon, Mansion House, London, 10 November 1942",
+        "u": "https://en.wikiquote.org/wiki/Winston_Churchill"
+      }
     }
   ]
 }

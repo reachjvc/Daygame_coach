@@ -134,7 +134,7 @@ const V3 = D.v3;
 const ogFor = () => V3.ogroups.map((g) => Object.assign({}, g, { ids: g.ids.filter((id) => obFor().some((o) => o.id === id)) })).filter((g) => g.ids.length);
 const believes = (n) => n === 4 || n === 5;
 const noText = (id) => addKey() === "nicotine" && V3.no[id] || "You don't believe this, and you're right.";
-const GROUPS = [{ name: "Understand it", tools: [{ id: "beliefs", name: "Beliefs", line: "What you think it gives you, and what's really going on.", min: "4", keys: ["g", "og", "bgot"] }, { id: "past", name: "Your past attempts", line: "Your story, your timeline, what lasted and what ended it.", min: "5", keys: ["tried", "story", "lineA", "lineB", "lineC", "tries"] }, { id: "how", name: "How people quit", line: "Who gets free, what helps. Every number with its source.", min: "2", keys: ["hope"] }] }, { name: "Plan it", tools: [{ id: "ifthen", name: "If-then plan", line: "Your riskiest moments, and what you'll do there instead.", min: "2", keys: ["ifmoments", "ifthen"] }, { id: "weight", name: "Give your decision weight", line: "Make your decision harder to break: who you tell, real help, a plan for a slip.", min: "3", keys: ["wcards", "wslip"] }, { id: "symptoms", name: "What you'll feel, and when", line: "Day by day: what most people feel, how long it lasts, what helps.", min: "2", keys: ["feel"] }, { id: "date", name: "Your decision and quit date", line: "Write your decision. Pick day 1. See the hard days on your calendar.", min: "4", keys: ["decide", "prep"] }] }, { name: "Get through it", tools: [{ id: "day1", name: "Start day 1", line: "Tap when you really start. Your days count from here.", min: "1", keys: ["day1"] }, { id: "sos", name: "Craving now?", line: "Help in one tap: breathe, move, play, or what to do right where you are.", min: "1–10", keys: ["sos", "sosmore"] }, { id: "lesson", name: "Today's lesson", line: "One short lesson a day, with one thing to do.", min: "3", keys: ["lesson"] }, { id: "checkin", name: "Daily check-in", line: "Morning: how hard will today be? Evening: how did it go?", keys: ["checkin", "checkinpm"] }] }, { name: "Stay free", tools: [{ id: "record", name: "Your record", line: "Every clean day counts. Close calls beaten. Never resets.", keys: ["amount", "hub"] }, { id: "slip", name: "Had a slip?", line: "Save the slip, keep your days, find what set it off.", min: "2", keys: ["slip", "slipdone"] }, { id: "identity", name: "Who you are now", line: "One sentence, one tap each morning.", min: "5 s" }] }, { name: "Get help (optional)", tools: [{ id: "coach", name: "Talk to a coach", line: "30 days, one to one." }] }];
+const GROUPS = [{ name: "Understand it", tools: [{ id: "beliefs", name: "Beliefs", line: "What you think it gives you, and what's really going on.", min: "4", keys: ["g", "og", "bgot"] }, { id: "past", name: "Your past attempts", line: "Your story, your timeline, what lasted and what ended it.", min: "5", keys: ["tried", "story", "lineA", "lineB", "lineC", "tries"] }, { id: "how", name: "How people quit", line: "Who gets free, what helps. Every number with its source.", min: "2", keys: ["hope"] }] }, { name: "Plan it", tools: [{ id: "ifthen", name: "If-then plan", line: "Your riskiest moments, and what you'll do there instead.", min: "2", keys: ["ifmoments", "ifthen"] }, { id: "weight", name: "Give your decision weight", line: "Make your decision harder to break: who you tell, real help, a plan for a slip.", min: "3", keys: ["wcards", "wslip"] }, { id: "symptoms", name: "What you'll feel, and when", line: "Day by day: what most people feel, how long it lasts, what helps.", min: "2", keys: ["feel"] }, { id: "date", name: "Your decision and quit date", line: "Write your decision. Pick day 1. See the hard days on your calendar.", min: "4", keys: ["decide", "prep"] }] }, { name: "Get through it", tools: [{ id: "day1", name: "Start day 1", line: "Tap when you really start. Your days count from here.", min: "1", keys: ["day1"] }, { id: "sos", name: "Craving now?", line: "Help in one tap: breathe, move, play, or what to do right where you are.", min: "1–10", keys: ["sos", "sosmore"] }, { id: "lesson", name: "Today's lesson", line: "One short lesson a day, to keep you going.", min: "3", keys: ["lesson"] }, { id: "checkin", name: "Daily check-in", line: "Morning: how hard will today be? Evening: how did it go?", keys: ["checkin", "checkinpm"] }] }, { name: "Stay free", tools: [{ id: "record", name: "Your record", line: "Every clean day counts. Close calls beaten. Never resets.", keys: ["amount", "hub"] }, { id: "slip", name: "Had a slip?", line: "Save the slip, keep your days, find what set it off.", min: "2", keys: ["slip", "slipdone"] }, { id: "identity", name: "Who you are now", line: "One sentence, one tap each morning.", min: "5 s" }] }, { name: "Get help (optional)", tools: [{ id: "coach", name: "Talk to a coach", line: "30 days, one to one." }] }];
 const isLive = (t) => !!t.keys && (!t.only || t.only.includes(S.add));
 const TOOLS = GROUPS.flatMap((g) => g.tools.map((t) => Object.assign({ group: g.name }, t)));
 const PH = [{ id: "start", name: "Start", keys: ["pick", "how", "why", "qamt", "qcost", "menu"] }].concat(TOOLS.filter((t) => t.keys).map((t) => ({ id: t.id, name: t.name, keys: t.keys })));
@@ -1064,12 +1064,53 @@ SCR.lesson = { title: () => "Today's lesson", render(b) {
     day = -3;
     kick = "Preview · the first lesson, 3 days before day 1";
   }
+  /* Round 2 (his notes, 21 Dec: "I would always prefer these to be more inspirational, over prescriptive"): no "Do this"
+     box. One text for every addiction ({it}, {X}); a fact only where a checked study fits this addiction (l.by[add]); on
+     some days the user's own words (l.mine); his picked quote last. Words: data/live.json "lessons". */
   const l = D.live.lessons.find((x) => x.day === day) || D.live.lesson;
-  b.append($("p", "kick", kick), $("h2", "", l.title), $("p", "", l.body));
-  const t = $("div", "xt");
-  t.append($("small", "", "Do this"), $("span", "", l.exercise));
-  b.append(t);
+  const fill = (t) => t.replace(/\{(it|X)\}/g, (m, k) => k === "it" ? A().it : xWord2());
+  const fact = (l.by || {})[addKey()];
+  b.append($("p", "kick", kick), $("h2", "", l.title), $("p", "", fill(l.body)));
+  if (fact) b.append($("p", "small lf", fact.t));
+  const mine = lessonMine(l.mine);
+  if (mine) {
+    const t = $("div", "xt");
+    t.append($("small", "", mine[0]), $("span", "", mine[1]));
+    b.append(t);
+  }
+  if (l.quote) {
+    const q = $("blockquote", "xl lq");
+    q.append($("p", "", "“" + l.quote.q + "”"), $("small", "", "— " + l.quote.a));
+    b.append(q);
+  }
 } };
+/* the user's own words for a lesson: [label, text], or null when he has not written them yet */
+const lessonMine = (k) => {
+  if (k === "why") {
+    const pool = whyPool();
+    const L = whyPicked().map((id) => (pool.find((o) => o[0] === id) || [])[1]).filter(Boolean);
+    const own = (S.whyOwn || "").trim();
+    const all = (own ? ["“" + own + "”"] : []).concat(L).slice(0, 2);
+    return all.length ? ["Your reasons", all.join(" · ")] : null;
+  }
+  if (k === "dec") {
+    const dec = (S.wt.dec || "").trim();
+    return dec ? ["Your decision, in your words", "“" + dec + "”"] : lessonMine("why");
+  }
+  if (k === "swap") {
+    const L = (S.swaps || []).map((key) => {
+      const i = key.lastIndexOf(":");
+      return ((D.pool[key.slice(0, i)] || [])[+key.slice(i + 1)] || {}).t;
+    }).filter(Boolean).slice(0, 3);
+    return L.length ? ["Your better ways", L.join(" · ")] : null;
+  }
+  if (k === "ifthen") {
+    const L = (window.QuitIfThen && QuitIfThen.lines()) || [];
+    const lc = (t) => /^I\b/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1);
+    return L.length && L[0].picks && L[0].picks[0] ? ["Your plan", "If " + lc(L[0].iff) + ", then I " + lc(L[0].picks[0]) + "."] : null;
+  }
+  return null;
+};
 const dayNo = () => {
   if (!S.start) return 0;
   return Math.max(1, Math.round((TODAY - /* @__PURE__ */ new Date(S.start + "T00:00")) / 864e5) + 1);

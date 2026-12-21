@@ -39,7 +39,7 @@ if (STACK) {
  * touches the `npm run dev` on :3000 (and its `.next`) that the owner and other
  * sessions use — which also talks to the live project.
  */
-const E2E_PORT = 3200
+const E2E_PORT = Number(process.env.E2E_PORT) || 3200  // E2E_PORT=<n>: a second worktree runs beside the first
 
 /**
  * WHERE THE APP UNDER TEST IS: the server `webServer` below starts on
