@@ -675,6 +675,8 @@ test("@phone What you'll feel fits one phone screen for every user, group and ph
       const n = Math.max(await tabs.count(), 1)
       for (let i = 0; i < n; i++) {
         if (await tabs.count()) await tabs.nth(i).click()
+        // the small world under the screen sizes itself to the room left in the next frame
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
         const over = await page.evaluate(() => {
           const foot = document.querySelector("#app .foot")!.getBoundingClientRect()
           return Math.ceil(foot.bottom + window.scrollY - window.innerHeight)

@@ -525,7 +525,8 @@ test.describe("his notes of 21 Dec", () => {
       await sheet(page).getByRole("button", { name: "Done" }).click()
       for (let i = 0; i < n; i++) {
         await tabs.nth(i).click()
-        expect(await fitsOneScreen(page), `tab ${i + 1} of ${n}`).toBeLessThanOrEqual(0)
+        // the small world under the plan sizes itself to the room left in the next frame
+        await expect.poll(() => fitsOneScreen(page), { message: `tab ${i + 1} of ${n}` }).toBeLessThanOrEqual(0)
       }
     })
   })

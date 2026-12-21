@@ -123,4 +123,10 @@ export const PUBLIC_API: PublicApi[] = [
     reason: "Tools for quitting makes the free account from its save sheet, so the caller has no session yet; `{}` has no email or password, so a 400 by design.",
     answers: [400],
   },
+  {
+    route: "/api/quit/coach",
+    method: "POST",
+    reason: "Talk to a coach takes a free-call application from someone with no account; `{}` has no name, email or consent, so a 400 by design.",
+    answers: [400],
+  },
 ]

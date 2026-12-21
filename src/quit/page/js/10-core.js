@@ -801,11 +801,12 @@ let xWord2 = function() {
       setTimeout(paint, 80);
       return;
     }
-    // As tall as the room left under the screen allows (104 to 190px), so the screen still fits the phone.
+    // As tall as the room left under the screen allows (44 to 190px; at 44 only its button shows), so the screen still fits the phone.
     const scr = b.closest(".scr");
     const pad = scr ? parseFloat(getComputedStyle(scr).paddingBottom) || 0 : 0;
     const room = innerHeight - (b.getBoundingClientRect().top + scrollY) - pad - 4;
-    const h = Math.round(Math.max(104, Math.min(190, room)));
+    b.style.height = "";
+    const h = Math.round(Math.max(44, Math.min(190, room)));
     b.style.height = h + "px";
     // Drawn at 1/0.6 the size and shrunk, taller than the box and lifted, so the camp sits above the words.
     const k = 0.6, w = v.clientWidth || 358;
@@ -816,6 +817,22 @@ let xWord2 = function() {
     host.querySelectorAll("button").forEach((x) => { x.tabIndex = -1; });
   };
   requestAnimationFrame(paint);
+  // A phone turned or a browser bar shown changes the room: size it again (the listener leaves with the screen).
+  let rz = 0;
+  const onRz = () => {
+    if (!host.isConnected) return removeEventListener("resize", onRz);
+    cancelAnimationFrame(rz);
+    rz = requestAnimationFrame(paint);
+  };
+  addEventListener("resize", onRz);
+  // The words above can grow on the same screen (a longer title on another tab): size it again then too.
+  if (typeof ResizeObserver === "function") {
+    const ro = new ResizeObserver(() => (host.isConnected ? onRz() : ro.disconnect()));
+    requestAnimationFrame(() => {
+      const scr = b.closest(".scr"), foot = b.closest(".foot");
+      if (scr) [...scr.children].filter((c) => c !== foot && !c.contains(b)).forEach((c) => ro.observe(c));
+    });
+  }
   return b;
 }, draw2 = function(scroll) {
   const [L, i] = idx2();
