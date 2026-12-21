@@ -108,3 +108,117 @@ test("@phone every tab fits one phone screen, for every addiction", async ({ pag
   }
   expect(tooTall, "tabs that need scrolling on a phone").toEqual([])
 })
+
+// His note, 21 Dec (Until day 1): "the 'then i will' should be part of the 80% exercise instead".
+test("@phone The gap tab asks what the user will do when a craving comes, and Craving now? shows it", async ({ page }) => {
+  const app = await openPrep(page, { rate: { relax: 5 } })
+  await tab(page, "gap").click()
+  await app.locator('.pp-subb[data-part="then"]').click()
+  await expect(app.locator(".pp-then")).toContainText("then I will")
+  await app.getByRole("button", { name: "Go for a short walk" }).click()
+  await app.locator(".pp-then input").fill("Call my brother")
+  await page.reload()
+  await tab(page, "gap").click()
+  await app.locator('.pp-subb[data-part="then"]').click()
+  await expect(app.getByRole("button", { name: "Go for a short walk" })).toHaveAttribute("aria-pressed", "true")
+  await expect(app.locator(".pp-then input")).toHaveValue("Call my brother")
+  await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="sos"]')!.click())
+  await expect(app.locator(".wx-mine")).toContainText("Then: Go for a short walk · Call my brother")
+})
+
+// His note, 21 Dec: the line "stopping completely beats cutting down ... Most smokers" is smoker-only; "generalize it".
+test("@phone Until then gives each of nicotine, alcohol, weed and porn a finding of its own, with its source", async ({ page }) => {
+  const cases = [
+    ["nicotine", ["cigarettes"], /12 in 100 were still off at 6 months/, /Lindson 2019/],
+    ["alcohol", ["drink"], /7 in 100 who stayed off drink/, /Dawson 2007/],
+    ["weed", ["joint"], /85 in 100 tried cutting down/, /Hughes 2016/],
+    ["porn", [], /40 in 100 had tried to quit completely/, /Kraus 2016/],
+  ] as const
+  for (const [add, prods, finding, source] of cases) {
+    const app = await openPrep(page, { add, prods: [...prods] })
+    await tab(page, "wait").click()
+    await expect(app.locator(".pp-box .xf").last(), add).toContainText(finding)
+    await expect(app.locator(".pp-box .xf").last(), add).toContainText(source)
+  }
+})
+
+test("@phone Until then makes no claim for an addiction with no study to cite", async ({ page }) => {
+  const app = await openPrep(page, { add: "gaming", prods: [] })
+  await tab(page, "wait").click()
+  await expect(app.locator(".pp-box .xf")).toHaveCount(0)
+})
+
+test("@phone Until then does not tell the user not to cut down", async ({ page }) => {
+  const app = await openPrep(page)
+  await tab(page, "wait").click()
+  await expect(app.locator(".pp-box")).not.toContainText(/no cutting down|no deals|don't quit/i)
+})
+
+test("@phone no Until day 1 tab offers gum, lozenges or patches", async ({ page }) => {
+  const app = await openPrep(page, { add: "nicotine", prods: ["cigarettes"] })
+  for (const id of ["wait", "why", "head", "set", "gap", "clear", "day1"]) {
+    await tab(page, id).click()
+    await expect(app.locator(".pp-box"), id).not.toContainText(/\bgum\b|lozenge|patch/i)
+  }
+})
+
+/** Open "Start day 1" as a user whose day 1 is `days` away. */
+async function openStart(page: Page, days: number, extra: Record<string, unknown> = {}) {
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await page.addInitScript(() => {
+    sessionStorage.setItem("quit-offer", "1")
+    ;(window as unknown as { __tapGuard: number }).__tapGuard = 0
+  })
+  await page.goto("/quit")
+  const answers = { add: "nicotine", prods: ["vape"], amtDone: true, rv: 2, goal: "stop", when: "own", dateOwn: inDays(days), at: "day1", tool: "day1", ...extra }
+  await page.evaluate((a) => localStorage.setItem("qf4", JSON.stringify(a)), answers)
+  await page.reload()
+  return page.locator("#app")
+}
+
+// His note, 21 Dec (Start day 1): "I input 30 december as a quit date, but then now i am told to start today in order to
+// move on, which feels bad".
+test("@phone with day 1 ahead, Start day 1 shows the countdown and lets the user go on without starting early", async ({ page }) => {
+  const app = await openStart(page, 9)
+  await expect(app.getByRole("heading", { name: "Start day 1" })).toBeVisible()
+  await expect(app.locator(".d1-count")).toHaveText("Day 1 is in 9 days.")
+  await expect(app.getByTestId("next")).toBeEnabled()
+  await app.getByTestId("next").click()
+  await expect(page.locator("#app .mrow").first()).toBeAttached()
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("qf4")!))
+  expect(saved.start, "nothing started early").toBe("")
+})
+
+test("@phone with day 1 ahead, Start day 1 shows what to do today and opens the list for each day", async ({ page }) => {
+  const app = await openStart(page, 9)
+  await expect(app.locator(".d1-today")).toContainText("Until then: just notice")
+  await app.getByTestId("open-prep").click()
+  await expect(app.getByRole("heading", { name: "Until day 1" })).toBeVisible()
+})
+
+test("@phone starting earlier is still possible, but only as a quiet extra", async ({ page }) => {
+  const app = await openStart(page, 9)
+  await expect(app.locator(".hot")).toHaveCount(0)
+  await app.getByRole("button", { name: "Start earlier, today" }).click()
+  await expect(app.getByRole("heading", { name: "You're on day 1" })).toBeVisible()
+})
+
+test("@phone on the day itself Start day 1 asks the user to start, and waits for the tap", async ({ page }) => {
+  const app = await openStart(page, 0)
+  await expect(app.getByTestId("next")).toBeDisabled()
+  await app.getByRole("button", { name: "I'm starting today" }).click()
+  await expect(app.getByRole("heading", { name: "You're on day 1" })).toBeVisible()
+  await expect(app.getByTestId("next")).toBeEnabled()
+})
+
+test("@phone Start day 1 fits one phone screen with day 1 ahead, on small phones", async ({ page }) => {
+  const tooTall: string[] = []
+  for (const ph of [{ w: 320, h: 568 }, { w: 360, h: 640 }]) {
+    await page.setViewportSize({ width: ph.w, height: ph.h })
+    await openStart(page, 9)
+    await expect(page.locator("#app .foot")).toBeVisible()
+    const over = await page.evaluate(() => Math.ceil(document.querySelector("#app .foot")!.getBoundingClientRect().bottom + window.scrollY - window.innerHeight))
+    if (over > 0) tooTall.push(`${ph.w}x${ph.h}: ${over}px too tall`)
+  }
+  expect(tooTall).toEqual([])
+})

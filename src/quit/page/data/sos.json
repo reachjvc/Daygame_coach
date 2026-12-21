@@ -1,6 +1,6 @@
 {
   "tiles": [
-    {"id": "breathe", "name": "Breathe", "line": "Hold while the circle grows, let go while it shrinks"},
+    {"id": "breathe", "name": "Breathe", "line": "Two minutes, then check the craving"},
     {"id": "wave", "name": "Ride the wave", "line": "Four minutes, one step at a time"},
     {"id": "people", "name": "Text your people", "line": "One tap, ready words"},
     {"id": "move", "name": "Move", "line": "Five minutes, a new move each minute"},
@@ -9,14 +9,30 @@
     {"id": "telling", "name": "What is it telling you?", "line": "Pick the thought, read your answer"},
     {"id": "reasons", "name": "Your reasons", "line": "Your words, a photo, what you've kept"}
   ],
+  "puzzles": [
+    {"n":4,"from":2,"to":1,"g":["cac9","a395","6996","6c5a"]},
+    {"n":4,"from":2,"to":1,"g":["c9c6","a99c","693c","3596"]},
+    {"n":4,"from":2,"to":1,"g":["c33c","9536","336a","3a96"]},
+    {"n":4,"from":3,"to":3,"g":["c6a9","6393","5a9c","5999"]},
+    {"n":4,"from":3,"to":0,"g":["3a39","535a","693a","5553"]},
+    {"n":4,"from":3,"to":1,"g":["69c9","a6aa","aa93","36c9"]},
+    {"n":4,"from":1,"to":0,"g":["ae96","9635","53a5","955c"]},
+    {"n":4,"from":3,"to":1,"g":["757c","5595","b399","a5a9"]},
+    {"n":4,"from":2,"to":3,"g":["7373","7c63","9665","997c"]},
+    {"n":4,"from":3,"to":3,"g":["5a5b","d769","36aa","9993"]},
+    {"n":4,"from":0,"to":1,"g":["666d","cc59","69aa","a6cc"]},
+    {"n":4,"from":1,"to":0,"g":["d935","5c96","7a6c","966d"]},
+    {"n":4,"from":3,"to":0,"g":["c533","6ca5","63c9","6a97"]},
+    {"n":4,"from":2,"to":0,"g":["3965","5563","cca6","66c5"]},
+    {"n":4,"from":0,"to":2,"g":["c3c6","39a5","b9a9","39c6"]}
+  ],
   "moveStudy": "Moving cuts cravings within minutes, in studies of smokers.",
   "setup": {
     "title": "Set up for later, on a calm day",
     "items": [
       "Pick 1 to 3 people to text",
       "A photo from a good day",
-      "Your riskiest hours of the day",
-      "Gum or lozenges at hand, if you use them"
+      "Your riskiest hours of the day"
     ]
   },
   "moreTitle": "Still there? That's normal.",
@@ -31,7 +47,6 @@
       "t": "Change where you are",
       "how": "Leave the room, go outside without it, walk round the block."
     },
-    {"t": "If you use gum or lozenges: use one now", "how": "That's what they're for."},
     {
       "t": "Talk to someone now",
       "how": "The free quit line for your country, with its number and hours. In the US: 1-800-QUIT-NOW."

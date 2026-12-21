@@ -16,8 +16,9 @@ let xWord2 = function() {
     if (S[k] !== void 0) SAVED[k] = clone(S[k]);
   });
   SAVED.story = clone(S.story);
-  SAVED.wt = Object.assign({}, SAVED.wt || DEF.wt, { name: S.wt.name, newOne: S.wt.newOne, slipOwn: S.wt.slipOwn, dec: S.wt.dec, sayOwn: S.wt.sayOwn, actOwn: S.wt.actOwn });
+  SAVED.wt = Object.assign({}, SAVED.wt || DEF.wt, { name: S.wt.name, newOne: S.wt.newOne, slipOwn: S.wt.slipOwn, dec: S.wt.dec, say: "", sayOwn: "", says: clone(S.wt.says), sayMine: clone(S.wt.sayMine), act: clone(S.wt.act), actOwn: S.wt.actOwn });
   SAVED.checkin = Object.assign({}, SAVED.checkin || DEF.checkin, { promise: S.checkin.promise });
+  SAVED.slip = clone(S.slip);
   SAVED.tries = SAVED.tries || {};
   Object.keys(S.tries).forEach((id) => {
     SAVED.tries[id] = Object.assign({ len: "", why: "", ends: [], helped: [] }, SAVED.tries[id], { why: S.tries[id].why });
@@ -105,6 +106,8 @@ let xWord2 = function() {
   b.append($("p", "kick", name + " · " + (i + 1) + " of " + L.length));
   if (i === 0) b.append($("h2", "", "What do you believe about " + A().it + "?"));
   b.append($("p", "rask", V3.ask), $("p", "rleg", V3.legend));
+}, toolStart2 = function(t) {
+  return t.id === "checkin" ? ciKey() : toolList2(t)[0];
 }, toolList2 = function(t) {
   if (t.id === "past" && window.__storyList) return window.__storyList();
   const L = [];
@@ -269,7 +272,7 @@ let xWord2 = function() {
   S.amtEdit = false;
   const t = toolById(id);
   S.tool = id;
-  S.at = toolList2(t)[0];
+  S.at = toolStart2(t);
   commit2();
   draw2(true);
 }, changeAmounts2 = function(b) {
@@ -503,7 +506,7 @@ let xWord2 = function() {
   const t = toolById(id);
   S.amtEdit = false;
   S.tool = id;
-  S.at = toolList2(t)[0];
+  S.at = toolStart2(t);
   commit2();
   draw2(true);
 }, deckCards2 = function(r) {
@@ -698,8 +701,19 @@ let xWord2 = function() {
   }
   return [L, i];
 }, arrive2 = function(k) {
+  if (k === "slip" && S.at !== "slip" && S.at !== "slipdone") S.slip = { when: "", where: "", voice: "" };
   S.at = k;
   if (["menu", "pick", "how", "why", "qamt", "qcost"].includes(k)) S.tool = null;
+}, finishTool2 = function(id) {
+  // A tool he finishes is "seen" (XP, the list's tick). It only counts as a step walked on the map when it was the next one
+  // or came before it. One used early (Craving now before Start day 1, say) stays a step he still walks to, so the map never
+  // skips it (his note, 21 Dec: "it skipped a step, since i had already used the craving now tool").
+  const first = TOOLS.find((t) => isLive(t) && (!S.seen[t.id] || S.early && S.early[t.id]));
+  const early = !!first && first.id !== id && TOOLS.indexOf(toolById(id)) > TOOLS.indexOf(first);
+  S.seen[id] = true;
+  S.early = S.early || {};
+  if (early) S.early[id] = true;
+  else delete S.early[id];
 }, go2 = function(step3) {
   if (Warrior.leave(S.at.split(":")[0], step3, () => go2(step3))) {
     if (step3 > 0) saveAhead2(step3);
@@ -709,8 +723,8 @@ let xWord2 = function() {
   const sc = SCR[L[i].split(":")[0]];
   if (step3 > 0 && sc.onNext) sc.onNext();
   const j = i + step3;
-  if (j >= L.length) {
-    if (S.tool) S.seen[S.tool] = true;
+  if (j >= L.length || sc.endsTool) {
+    if (step3 > 0 && S.tool) finishTool2(S.tool);
     arrive2("menu");
   } else arrive2(L[Math.max(0, j)]);
   if (step3 > 0) commit2();
@@ -723,8 +737,8 @@ let xWord2 = function() {
     const sc = SCR[L[i].split(":")[0]];
     if (sc.onNext) sc.onNext();
     const j = i + step3;
-    if (j >= L.length) {
-      if (S.tool) S.seen[S.tool] = true;
+    if (j >= L.length || step3 > 0 && sc.endsTool) {
+      if (S.tool) finishTool2(S.tool);
       arrive2("menu");
     } else arrive2(L[Math.max(0, j)]);
     SAVED = clone(S);
@@ -752,6 +766,7 @@ let xWord2 = function() {
   const t = toolSpan2(L);
   return "Screen " + (t.at + 1) + (S.tool === "beliefs" ? "" : " of " + t.n) + " · ";
 }, toolSpan2 = function(L) {
+  if (S.tool === "checkin") return { n: 1, at: 0 };
   const m = L.indexOf("menu");
   return { n: L.length - m - 1, at: L.indexOf(S.at) - m - 1 };
 }, ensureProds2 = function() {
@@ -776,7 +791,7 @@ let xWord2 = function() {
   b.append(v, cap);
   b.setAttribute("aria-label", cap.textContent);
   b.onclick = () => step2(1);
-  const groups = GROUPS.map((g) => ({ name: g.name.replace(" (optional)", ""), tools: g.tools.map((t) => ({ row: null, id: t.id, name: t.name, line: t.line || "", live: isLive(t), done: !!S.seen[t.id] || t.id === S.tool })) }));
+  const groups = GROUPS.map((g) => ({ name: g.name.replace(" (optional)", ""), tools: g.tools.map((t) => ({ row: null, id: t.id, name: t.name, line: t.line || "", live: isLive(t), done: !!S.seen[t.id] && !(S.early && S.early[t.id]) || t.id === S.tool })) }));
   const all = groups.reduce((a, g) => a.concat(g.tools), []);
   const start = groups[0].tools.filter((t) => t.live).slice(0, 2);
   const paint = () => {
@@ -853,7 +868,7 @@ let xWord2 = function() {
   sc.render(body, arg);
   if (!sc.noNext) {
     const f = $("div", "foot");
-    const gb = $("button", "ghost", "Back");
+    const gb = $("button", "ghost", sc.backLabel ? sc.backLabel(arg) : "Back");
     gb.type = "button";
     gb.setAttribute("data-testid", "back");
     gb.disabled = i === 0;

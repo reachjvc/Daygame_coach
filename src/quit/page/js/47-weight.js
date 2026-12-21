@@ -5,38 +5,64 @@
     if (S.add === "nicotine") return ps.length === 1 ? ps[0] : ps.length === 2 && ps.includes("cigarettes") && ps.includes("vape") ? "cigarettes+vape" : ps.length ? "nicotine+many" : null;
     if (S.add === "weed") return ps.length === 1 ? ps[0] : ps.length ? "weed+many" : null;
     return null;
-  }, loopPic2 = function() {
-    const fl = WD.formLoop[formKey2()] || [];
-    const [cue, urge, use, rew] = group().loop.map((x, i) => fl[i] || x);
-    const L = $("div", "wx-loop");
-    const box = (cls, k, t) => {
-      const d = $("div", "wx-lp " + cls);
-      d.append($("b", "", k), t);
-      return d;
-    };
-    const ar = (x) => $("span", "wx-ar", x);
-    L.append(box("cue", T.loop_names[0], cue), ar("→"), box("", T.loop_names[1], urge), ar("↑"), $("span"), ar("↓"), box("", T.loop_names[3], rew), ar("←"), box("", T.loop_names[2], use));
-    return L;
-  }, pickChips2 = function(id) {
+  }, pickChips2 = function(id, list) {
     const c = $("div", "chips");
-    listOf(id).forEach((l) => {
+    (list || listOf(id)).forEach((l) => {
       const b = $("button", "chip", l);
       b.type = "button";
       b.setAttribute("aria-pressed", String(S.wt[id].includes(l)));
       b.addEventListener("click", () => {
         const a = S.wt[id];
         S.wt[id] = a.includes(l) ? a.filter((x) => x !== l) : a.concat(l);
-        if (id === "book") syncAids2();
         save2();
         draw2();
       });
       c.append(b);
     });
     return c;
-  }, syncAids2 = function() {
-    if (S.add !== "nicotine") return;
-    const bk = picks("book");
-    S.aids = !bk.length ? [] : bk.some((x) => /^Gum, lozenges/.test(x)) ? ["gum"] : ["talk"];
+  }, ourCoach2 = function(id) {
+    // Our own coaching, on top of the card's popup (his ask, 21 Dec: "our coaching should be popped up when they click
+    // get real help, and put money on it should open our charity or coaching option"). The tap picks it; the link opens
+    // the Talk to a coach tool once that tool has its screens.
+    const w = $("div", "wx-ours");
+    const on = S.wt[id].includes(OURS);
+    const pk = $("button", "wx-our", "");
+    pk.type = "button";
+    pk.setAttribute("aria-pressed", String(on));
+    pk.setAttribute("data-testid", "our-coach");
+    const tx = $("span");
+    tx.append($("b", "", T.coach_h), $("small", "", T.coach_p));
+    pk.append($("span", "wx-tick", on ? "✓" : ""), tx);
+    pk.addEventListener("click", () => {
+      const a = S.wt[id];
+      S.wt[id] = a.includes(OURS) ? a.filter((x) => x !== OURS) : a.concat(OURS);
+      save2();
+      draw2();
+    });
+    w.append(pk);
+    const t = toolById("coach");
+    if (t && t.keys && t.keys.length) {
+      const o = $("button", "ghost wx-open", T.coach_open);
+      o.type = "button";
+      o.setAttribute("data-testid", "open-coach");
+      o.addEventListener("click", () => {
+        WS.sheet = null;
+        commit2();
+        switchTool2("coach");
+      });
+      w.append(o);
+    }
+    return w;
+  }, envPicks2 = function() {
+    const E = envOf();
+    const w = $("div", "wx-env");
+    ["out", "hard", "way"].forEach((k, i) => {
+      if (!E[k] || !E[k].length) return;
+      const g = $("div", "wx-envg");
+      g.append($("h4", "", T.env_heads[i]), pickChips2("clear", E[k]));
+      w.append(g);
+    });
+    return w;
   }, sheetBody2 = function(id) {
     const s = $("div", "wx-sbody");
     const c = CARDS2.find((x) => x.id === id);
@@ -84,8 +110,8 @@
       s.append(i, msg, row);
     }
     if (id === "money") {
-      s.append(pickChips2("money"));
-      if (!group().money) {
+      s.append($("h4", "wx-oh", T.ours_h), ourCoach2("money"));
+      if (!group().noMoney) {
         const hb = $("button", "wx-idea", T.charity_label);
         hb.type = "button";
         hb.setAttribute("aria-pressed", String(S.wt.charity));
@@ -96,23 +122,17 @@
           draw2();
         });
         s.append(hb, $("p", "wx-safe", T.charity_note));
+        s.append($("h4", "wx-oh", T.elsewhere_h), pickChips2("money", [T.money_friend]));
       }
       s.append($("p", "wx-safe", T.money_note));
     }
     if (id === "book") {
-      s.append(pickChips2("book"));
+      s.append($("h4", "wx-oh", T.ours_h), ourCoach2("book"));
+      s.append($("h4", "wx-oh", T.elsewhere_h), pickChips2("book", group().book));
       if (group().bookSafe) s.append($("p", "wx-safe", group().bookSafe));
     }
     if (id === "clear") {
-      s.append(loopPic2(), $("p", "wx-cap", T.loop_cap), pickChips2("clear"));
-      WS.timer = setInterval(() => {
-        const c2 = document.querySelector(".wx-lp.cue");
-        if (!c2 || !c2.isConnected) {
-          clearInterval(WS.timer);
-          return;
-        }
-        c2.classList.toggle("cut");
-      }, 1400);
+      s.append(envPicks2(), $("p", "wx-safe wx-why", (WD.envWhy[WD.groupOf[S.add]] || WD.envWhy.default)));
     }
     if (id === "new") {
       const t = $("textarea");
@@ -151,15 +171,19 @@
     if (h) h.hidden = count() > 0;
     refreshFoot2();
   };
-  var formKey = formKey2, loopPic = loopPic2, pickChips = pickChips2, syncAids = syncAids2, sheetBody = sheetBody2, closeSheet = closeSheet2, paintCards = paintCards2;
+  var formKey = formKey2, ourCoach = ourCoach2, envPicks = envPicks2, pickChips = pickChips2, sheetBody = sheetBody2, closeSheet = closeSheet2, paintCards = paintCards2;
   const WD = D.weight, T = WD.text;
   const group = () => WD.groups[WD.groupOf[S.add] || "Something else"];
-  const WS = { sheet: null, timer: 0, focus: false, last: "", at: 0 };
-  const clearList = () => WD.forms[formKey2()] || group().clear || ["Get it out of your home", "Keep no “emergency” one"];
-  const moneyList = () => group().money || T.money_opts;
-  const listOf = (id) => id === "money" ? moneyList() : id === "book" ? group().book : id === "clear" ? clearList() : [];
+  const WS = { sheet: null, timer: 0, focus: false, focusOwn: false, last: "", at: 0 };
+  const OURS = T.coach_pick;
+  const envOf = () => WD.env[formKey2()] || WD.env[WD.groupOf[S.add] || "Something else"];
+  const envFlat = () => {
+    const E = envOf();
+    return [].concat(E.out || [], E.hard || [], E.way || []);
+  };
+  const listOf = (id) => id === "money" ? [OURS].concat(group().noMoney ? [] : [T.money_friend]) : id === "book" ? [OURS].concat(group().book) : id === "clear" ? envFlat() : [];
   const picks = (id) => S.wt[id].filter((x) => listOf(id).includes(x));
-  const CARDS2 = [{ id: "decided", h: T.decided_h, p: () => T.decided_p }, { id: "tell", h: T.tell_h, p: () => T.tell_p }, { id: "money", h: T.money_h, p: () => T.money_p }, { id: "book", h: T.book_h, p: () => T.book_p }, { id: "clear", h: T.clear_h, p: () => group().clearP }, { id: "new", h: T.new_h, p: () => T.new_p }];
+  const CARDS2 = [{ id: "decided", h: T.decided_h, p: () => T.decided_p }, { id: "tell", h: T.tell_h, p: () => T.tell_p }, { id: "money", h: T.money_h, p: () => T.money_p }, { id: "book", h: T.book_h, p: () => T.book_p }, { id: "clear", h: T.clear_h, p: () => T.clear_p }, { id: "new", h: T.new_h, p: () => T.new_p }];
   const picked = (id) => id === "decided" ? S.wt.decided : id === "tell" ? !!(S.wt.name.trim() || S.wt.copied) : id === "new" ? !!S.wt.newOne.trim() : picks(id).length > 0;
   const count = () => CARDS2.filter((c) => picked(c.id)).length;
   const tellMsg = () => {
@@ -211,6 +235,7 @@
       sh.setAttribute("aria-label", CARDS2.find((x) => x.id === WS.sheet).h);
       sh.append(sheetBody2(WS.sheet));
       b.append(sc, sh);
+      setTimeout(() => fitSheet(sh), 0);
       if (WS.focus) {
         WS.focus = false;
         setTimeout(() => {
@@ -275,7 +300,7 @@
   };
   const backedBy = () => {
     const out = [];
-    const LB = { decided: T.decided_lb, money: "Money", book: "Real help", clear: "Cleared out", new: "Something new" };
+    const LB = { decided: T.decided_lb, money: "Money", book: "Real help", clear: "Surroundings changed", new: "Something new" };
     CARDS2.filter((c) => picked(c.id)).forEach((c) => out.push(c.id === "tell" ? S.wt.name.trim() ? "Told " + S.wt.name.trim() : "Told someone" : LB[c.id]));
     if (slipPicks().length) out.push("A plan for a slip");
     return out;
@@ -357,12 +382,19 @@
       tx.textContent = dstr(q) + " · " + (n === 0 ? T.day_today : n === 1 ? T.day_one : T.day_n.replace("{n}", n));
     } else tx.textContent = T.day_none;
   }
-  // What the user says when a craving comes, and what they do then (his ask, 21 Dec: the craving line "should be a popup
-  // or something that comes after we input our date and click next ... with our default line/lines, and then an option to
-  // input themselves what they will say", and "they may want to remind themselves of what to do"). Craving now? shows both.
+  // What the user says when a craving comes (his ask, 21 Dec: the craving line "should be a popup ... with our default
+  // line/lines, and then an option to input themselves what they will say"; then "let users click and input multiple"):
+  // any of the 3 lines, and as many of their own as they like. "Then I will" moved to the 80% exercise (js/21-prep.js);
+  // Craving now? shows both.
   const sayLines = () => T.say_lines.map(fillLine);
-  const myLine = () => S.wt.sayOwn.trim() || (/^\d$/.test(S.wt.say) && sayLines()[+S.wt.say]) || "";
-  const myActs = () => T.act_opts.filter((x) => S.wt.act.includes(x)).concat(S.wt.actOwn.trim() ? [S.wt.actOwn.trim()] : []);
+  const myLines = () => {
+    const L = sayLines();
+    return S.wt.says.filter((k) => /^\d$/.test(k) && L[+k]).sort().map((k) => L[+k]).concat(S.wt.sayMine.map((x) => x.trim()).filter(Boolean));
+  };
+  const myActs = () => {
+    const o = D.prep.tabs.gap.then.opts;
+    return o.filter((x) => S.wt.act.includes(x)).concat(S.wt.actOwn.trim() ? [S.wt.actOwn.trim()] : []);
+  };
   const sheetHead = (sh, h, p) => {
     const x = $("button", "wx-x", "×");
     x.type = "button";
@@ -378,59 +410,80 @@
     sayLines().forEach((l, n) => {
       const x = $("button", "wx-line", "“" + l + "”");
       x.type = "button";
-      x.setAttribute("aria-pressed", String(!S.wt.sayOwn.trim() && S.wt.say === String(n)));
+      x.setAttribute("aria-pressed", String(S.wt.says.includes(String(n))));
       x.addEventListener("click", () => {
-        S.wt.say = String(n);
-        S.wt.sayOwn = "";
+        const k = String(n);
+        S.wt.says = S.wt.says.includes(k) ? S.wt.says.filter((y) => y !== k) : S.wt.says.concat(k);
         save2();
         draw2();
       });
       L.append(x);
     });
+    sh.append(L);
+    S.wt.sayMine.forEach((m, n) => {
+      const row = $("div", "wx-mine-row");
+      row.append($("span", "wx-line", "“" + m + "”"));
+      const rm = $("button", "wx-rm", "×");
+      rm.type = "button";
+      rm.setAttribute("aria-label", T.say_del + ": " + m);
+      rm.addEventListener("click", () => {
+        S.wt.sayMine = S.wt.sayMine.filter((_, i) => i !== n);
+        save2();
+        draw2();
+      });
+      row.append(rm);
+      sh.append(row);
+    });
+    const addRow = $("div", "wx-add-row");
     const own = $("input");
     own.type = "text";
     own.maxLength = 200;
     own.placeholder = T.say_own_ph;
     own.setAttribute("aria-label", T.say_own_ph);
-    own.value = S.wt.sayOwn;
+    const add = $("button", "ghost wx-add", T.say_add);
+    add.type = "button";
+    add.disabled = true;
+    const put = () => {
+      const v = own.value.trim();
+      if (!v) return;
+      S.wt.sayMine = S.wt.sayMine.concat(v);
+      save2();
+      WS.focusOwn = true;
+      draw2();
+    };
     own.addEventListener("input", () => {
-      S.wt.sayOwn = own.value;
-      L.querySelectorAll(".wx-line").forEach((x, n) => x.setAttribute("aria-pressed", String(!own.value.trim() && S.wt.say === String(n))));
-      go.disabled = !myLine();
-      save2();
+      add.disabled = !own.value.trim();
     });
-    sh.append(L, own, $("h3", "wx-act-h", T.act_h));
-    const c = $("div", "chips");
-    T.act_opts.forEach((o) => {
-      const x = $("button", "chip", o);
-      x.type = "button";
-      x.setAttribute("aria-pressed", String(S.wt.act.includes(o)));
-      x.addEventListener("click", () => {
-        S.wt.act = S.wt.act.includes(o) ? S.wt.act.filter((y) => y !== o) : S.wt.act.concat(o);
-        save2();
-        draw2();
-      });
-      c.append(x);
+    own.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        put();
+      }
     });
-    const ao = $("input");
-    ao.type = "text";
-    ao.maxLength = 120;
-    ao.placeholder = T.act_own_ph;
-    ao.setAttribute("aria-label", T.act_own_ph);
-    ao.value = S.wt.actOwn;
-    ao.addEventListener("input", () => {
-      S.wt.actOwn = ao.value;
-      save2();
-    });
+    add.addEventListener("click", put);
+    addRow.append(own, add);
     const go = $("button", "btn", T.say_next);
     go.type = "button";
     go.setAttribute("data-testid", "say-next");
-    go.disabled = !myLine();
+    go.disabled = !myLines().length;
     go.addEventListener("click", () => {
+      // a line typed but not added yet counts as added
+      const v = own.value.trim();
+      if (v) {
+        S.wt.sayMine = S.wt.sayMine.concat(v);
+        save2();
+      }
       WS.sheet = null;
       go2(1);
     });
-    sh.append(c, ao, go);
+    own.addEventListener("input", () => {
+      go.disabled = !myLines().length && !own.value.trim();
+    });
+    sh.append(addRow, go);
+    if (WS.focusOwn) {
+      WS.focusOwn = false;
+      setTimeout(() => own.focus({ preventScroll: true }), 0);
+    }
   };
   const notReadySheet = (sh) => {
     sheetHead(sh, T.notyet_h, D.date.notyet);
@@ -565,14 +618,14 @@
     WS.focus = true;
     return true;
   }, ok: () => S.wt.dec.trim().length >= 3 && !!quitDate2(), next: () => T.dec_next };
-  window.__quitCraving = () => ({ line: myLine(), acts: myActs() });
+  window.__quitCraving = () => ({ lines: myLines(), acts: myActs() });
   const baseSos = SCR.sos.render;
   SCR.sos.render = function(b) {
     baseSos.call(this, b);
-    const l = myLine(), a = myActs();
-    if (!l && !a.length) return;
+    const l = myLines(), a = myActs();
+    if (!l.length && !a.length) return;
     const p = $("div", "wx-mine");
-    if (l) p.append($("p", "wx-mine-l", "“" + l + "”"));
+    l.forEach((x) => p.append($("p", "wx-mine-l", "“" + x + "”")));
     if (a.length) p.append($("p", "small", T.act_then + " " + a.join(" · ")));
     const lead = b.querySelector(".lead");
     if (lead) lead.after(p);

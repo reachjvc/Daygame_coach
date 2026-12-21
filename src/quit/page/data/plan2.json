@@ -59,43 +59,5 @@
     ],
     "needLine": "Get it before day 1. Gum and patches: any pharmacy. A pill: a doctor. Or call a quitline: they can often post patches or gum.",
     "safety": "If you're pregnant, have a heart condition or take other medicine, ask a doctor or pharmacist before you use nicotine products or a quit pill."
-  },
-  "besides": {
-    "title": "What helps besides apps",
-    "lead": "Free help that real quitters use. Pick one and do it this week.",
-    "cards": [
-      {
-        "h": "Call a quitline",
-        "p": "Free and confidential. A trained person helps you plan and checks in after your date.",
-        "lines": [
-          "US: 1-800-QUIT-NOW goes to your state's line. Some states post free patches or gum to people who qualify.",
-          "England: the National Smokefree Helpline, 0300 123 1044 (England only; check the opening hours)."
-        ],
-        "big": "11 vs 7 in 100",
-        "head": "were still off after 6 months: one-to-one counselling, against brief advice.",
-        "counted": "smokers in 27 counselling trials (11,100 people)"
-      },
-      {
-        "h": "Talk to a doctor or pharmacist",
-        "p": "About patches, gum or a quit pill that suits you.",
-        "big": "23 vs 10 in 100",
-        "head": "were still off after 6 months: on varenicline, a quit pill from a doctor, against a dummy pill.",
-        "counted": "smokers who wanted to quit, in 41 trials (17,395 people)"
-      },
-      {
-        "h": "Free texts and web help",
-        "p": "US: text QUITNOW to 333888, or use smokefree.gov. Elsewhere: search for your country's free quitline."
-      }
-    ],
-    "links": [
-      {
-        "t": "Smokefree.gov: explore quit methods (US)",
-        "u": "https://smokefree.gov/tools-tips/quit-methods/explore-quit-methods"
-      },
-      {
-        "t": "NHS: explore your support options (England)",
-        "u": "https://www.nhs.uk/better-health/quit-smoking/ready-to-quit-smoking/explore-your-support-options/"
-      }
-    ]
   }
 }

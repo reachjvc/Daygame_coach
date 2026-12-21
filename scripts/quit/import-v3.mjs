@@ -160,7 +160,6 @@ function build([v3id, id, name]) {
     symptomCourseNote: TODO,
     tapeForward: TODO,
     costSwaps: TODO,
-    besides: TODO,
     felt: buildFelt(v3id),
     lessons: TODO,
     bands: TODO,

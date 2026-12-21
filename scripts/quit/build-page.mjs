@@ -40,6 +40,18 @@ function minify(js) {
   return transformSync(js, { loader: "js", minifyWhitespace: true, legalComments: "none", charset: "utf8" }).code
 }
 
+/**
+ * "Talk to a coach" shows the price, the days and the guarantee line from `src/quit/data/offer.json` and the call and
+ * check-in lines from `src/quit/data/coaching.json`, the files his decisions live in. They are put into the page's
+ * `coach` part here, so there is one copy of each number and the page never holds its own.
+ */
+function withSharedData(key, tree) {
+  if (key !== "coach") return tree
+  const shared = (file) => parseJsonText(readFileSync(path.join(ROOT, "src/quit/data", file), "utf8"))
+  tree.entries.push(['"offer"', shared("offer.json")], ['"coaching"', shared("coaching.json")])
+  return tree
+}
+
 /** The page's data object, one line, parts in the order of data/order.json. */
 export function buildData() {
   const order = JSON.parse(read("data/order.json"))
@@ -48,7 +60,7 @@ export function buildData() {
   const extra = keys.filter((k) => !order.includes(k))
   const gone = order.filter((k) => !keys.includes(k))
   if (extra.length || gone.length) throw new Error(`src/quit/page/data and data/order.json disagree: not listed ${extra}, no file ${gone}`)
-  const parts = order.map((k) => JSON.stringify(k) + ": " + compactJsonText(parseJsonText(read("data", k + ".json"))))
+  const parts = order.map((k) => JSON.stringify(k) + ": " + compactJsonText(withSharedData(k, parseJsonText(read("data", k + ".json")))))
   // a "<" inside the data would end the script tag; it is written as \u003c
   return ("{" + parts.join(", ") + "}").replace(/</g, "\\u003c")
 }

@@ -15,6 +15,7 @@
   "src/db/auditRepo.ts:writeSlotsOverSeen": "asserted",
   "src/db/betaRepo.ts:addWaitlistEmail": "unasserted",
   "src/db/betaRepo.ts:claimBetaSlot": "unasserted",
+  "src/db/coachingApplicationsRepo.ts:addCoachingApplication": "asserted",
   "src/db/consentRepo.ts:giveConsent": "asserted",
   "src/db/dashboardRepo.ts:replaceWidgets": "mentioned",
   "src/db/embeddingsRepo.ts:deleteEmbeddingsBySource": "mentioned",

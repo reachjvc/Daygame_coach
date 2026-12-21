@@ -6,16 +6,23 @@
  *
  * WHAT THE SCREEN IS
  * One risky moment at a time (tabs). Under "If <moment>, then I..." sit the things he picked to do instead, and a line
- * that says 2 to 5 of them is great. He picks from tiles: one for what helped him before (from Your story), for
- * smokers one with our lines for this exact moment, six kinds of things to do (`insteads.json`), and "Your own".
- * Every addiction gets moments, not only smokers.
+ * that says 2 to 5 of them is great. He picks from tiles: "Worked before" (what helped him in Your story AND fits this
+ * moment), "For this moment" (good lines for the exact moment, every addiction: `momentLines`; a smoker's researched
+ * lines come first), six kinds of things to do (`insteads.json`), and "Your own" (up to 140 letters a line).
+ * Every addiction gets moments, not only smokers, and every moment gets lines.
+ *
+ * WHAT GOT HIM STARTED IS NOT WHAT TO DO IN A MOMENT (his note, 21 Dec: "parents trip" showed under "If I'm at a party")
+ * What he did once, before or to start (a trip, getting it out of the house, blocking apps: `SETUP_IDS`) stays in his story
+ * (the strip on top) and is never offered as a thing to do. What he did in the moment (told someone, a walk, a gum) is
+ * offered only at the moments it fits (`helpedFor`: tags of the action meet the tags of the moment).
  *
  * WHERE THE MOMENTS COME FROM (`planMoments`)
  * The screen before ("Which moments will be hardest in your first weeks?", every addiction) decides them. On top it shows
- * what pulled him back before, from Your story (`storyForPlan`, src/quit/story/core.ts: where he was, how he felt, what he
- * told himself); under it the moments people quitting his addiction expect (`expectedFor`); then a box for his own.
- * Each ticked one is a tab here: first what pulled him back, then what he expects, then his own.
- * Every moment of his story is listed there; the 3 told most often (most tries first) start ticked, he ticks the rest himself.
+ * what his past tries point to, from Your story (`storyForPlan`, src/quit/story/core.ts: where he was, how he felt, what he
+ * told himself), said looking ahead (`forward`: "that i deserved it" is "I deserve it", and the same words typed twice,
+ * or typed and tapped, are one moment: `sameKey`); under it the moments people quitting his addiction expect
+ * (`expectedFor`); then a box for his own. Each ticked one is a tab here: first his story's, then what he expects, then his own.
+ * Every moment of his story is listed there; the 6 told most often (most tries first) start ticked, he ticks any more himself.
  * A moment of a story told later is shown the same way. Typed lines get short names of whole words (`shortName`).
  * Before he has used that screen (or when he unticked everything): the older way (`momentsFor`): smokers' moments from the
  * old "When do you use it?" screen, then what pulled him back (at most 4), then defaults for his addiction up to 3.
@@ -25,7 +32,7 @@
  *
  *   it2 = { <addiction>: { picks: { <momentId>: string[] }, own: string[], old: string[] } }
  *
- * `picks` holds the words he chose, as text (at most 12 per moment). `own` holds what he typed (at most 30, 60 letters
+ * `picks` holds the words he chose, as text (at most 12 per moment). `own` holds what he typed (at most 30, 140 letters
  * each); a typed line is picked at once and stays on offer for his other moments. `old` notes which old answers were
  * carried over already. Nothing read back is trusted (`cleanPlan`).
  * The old answers (`it["m-<moment>"]` from the old plan screen, `it["s-<moment>"]` from the slip screen, smokers only)
@@ -38,7 +45,8 @@ import insteads from "./insteads.json"
 
 export const MAX_PICKS = 12
 export const MAX_OWN = 30
-export const MAX_TEXT = 60
+/** a line he types for his plan (his ask, 21 Dec: "then I will tell the people at the party that I will not be ..." ran out at 60) */
+export const MAX_TEXT = 140
 /** the least moments the screen shows: defaults fill up to this */
 export const MIN_MOMENTS = 3
 /** at most this many moments come from his story (the ones that pulled him back most often) */
@@ -118,7 +126,7 @@ const SEEDS: Record<string, Seed> = {
   waking: { tab: "Waking up", label: "Right after waking up", iff: "I've just woken up", tags: ["waking"] },
   "after-work": { tab: "After work", label: "Getting home from work", iff: "I get home from work", tags: ["after-work", "stress", "routine"] },
   "after-food": { tab: "After a meal", label: "After a meal", iff: "I've just eaten", tags: ["after-food", "routine"] },
-  social: { tab: "With friends", label: "A party, or friends who use", iff: "I'm out with friends", tags: ["social", "out"] },
+  social: { tab: "With friends", label: "A party, or friends who use", iff: "I'm out with friends", tags: ["party", "social", "out"] },
   "alone-home": { tab: "Alone at home", label: "Alone at home", iff: "I'm alone at home", tags: ["alone-home", "bored"] },
   celebrating: { tab: "Celebrating", label: "Celebrating something", iff: "I'm celebrating", tags: ["celebrating"] },
   payday: { tab: "Payday", label: "Payday", iff: "it's payday", tags: ["celebrating"] },
@@ -187,7 +195,7 @@ interface StoryMoment {
 }
 const STORY_MOMENTS: Record<string, StoryMoment> = {
   "where:alone": { key: "alone-home", tab: "Home alone", tags: ["alone-home", "bored"] },
-  "where:night": { key: "social", tab: "Night out", tags: ["social", "out"] },
+  "where:night": { key: "social", tab: "Night out", tags: ["party", "social", "out"] },
   "where:friends": { key: "social", tab: "Friends using", tags: ["social"] },
   "where:offered": { key: "social", tab: "Offered some", tags: ["social", "craving"] },
   "where:drink": { key: "drinks", tab: "After a drink", tags: ["social"] },
@@ -278,7 +286,8 @@ const TAG_WORDS: [RegExp, string[]][] = [
   [/\b(sad|down|low|depress\w*|anxi\w*|worr\w*|fail\w*|ashamed)\b/i, ["low", "anxious"]],
   [/\b(angry|anger|argu\w*|fight|fought|furious)\b/i, ["angry", "stress"]],
   [/\b(tired|exhaust\w*|hungry)\b/i, ["tired"]],
-  [/\b(friends?|mates?|part(y|ies)|pub|bar|club|out with|social)\b/i, ["social", "out"]],
+  [/\b(part(y|ies)|night out|club)\b/i, ["party", "social", "out"]],
+  [/\b(friends?|mates?|pub|bar|out with|social)\b/i, ["social", "out"]],
   [/\b(celebrat\w*|payday|won|win|good mood|reward\w*)\b/i, ["celebrating"]],
   [/\b(wak(e|ing)|woke|morning)\b/i, ["waking"]],
   [/\b(crav\w*|urge)\b/i, ["craving"]],
@@ -289,19 +298,84 @@ export function inferTags(text: string): string[] {
   return out
 }
 
-function storyMoment(list: "where" | "feel" | "think", it: PlanItem): Moment | null {
-  const known = it.id ? STORY_MOMENTS[`${list}:${it.id}`] : undefined
-  if (known) {
-    const iff = it.iff ?? OWN_IFF[list](it.text)
-    const words = list === "think" ? known.tab : capital(it.text.trim()) || known.tab
-    return { id: known.key, tab: known.tab, label: words, iff, tags: known.tags, from: "story", tries: it.tries }
+/* ---------- the same moment, said once, and looking forward (his ask, 21 Dec) ---------- */
+
+/** Words that say nothing about the moment, left out when two lines are compared. */
+const SAME_STOP = new Set([...STOP, "am", "are", "be", "been", "being", "is", "that", "there", "then"])
+
+/**
+ * A line of his past, said in the present: "that i deserved it" becomes "I deserve it". The page asks about the weeks
+ * ahead, so a line pulled in from his tries must not read like a past event.
+ */
+export function forward(raw: string): string {
+  const t = raw
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\bi(?=\b|['\u2019])/g, "I")
+    .replace(/^(that|because|when)\s+/i, "")
+    .replace(/\bdeserved\b/gi, "deserve")
+    .replace(/\bwas\b/gi, "am")
+    .replace(/\bwere\b/gi, "are")
+    .replace(/\bfelt\b/gi, "feel")
+    .replace(/\bneeded\b/gi, "need")
+    .replace(/\bwanted\b/gi, "want")
+    .replace(/\bcouldn't\b/gi, "can't")
+    .replace(/\bdidn't\b/gi, "don't")
+  return t
+}
+
+/** What two lines must share to be one moment: the same whole words, in any order, with the filler left out. */
+export function sameKey(raw: string): string {
+  const words = forward(raw)
+    .toLowerCase()
+    .replace(/[^a-z0-9' ]+/g, " ")
+    .split(" ")
+    .filter((w) => w && !SAME_STOP.has(w))
+  return [...new Set(words)].sort().join(" ")
+}
+
+const optionOfList = (list: string, id: string): { label: string; iff?: string } | undefined =>
+  (options as unknown as Record<string, { id: string; label: string; iff?: string }[]>)[list]?.find((o) => o.id === id)
+
+/** The moment of Your story's lists that a line he typed says too ("that i deserved it" is "I deserve it"), or null. */
+const KNOWN_BY_WORDS = new Map<string, string>()
+for (const k of Object.keys(STORY_MOMENTS)) {
+  const [l, id] = k.split(":")
+  for (const text of [optionOfList(l, id)?.label ?? "", STORY_MOMENTS[k].tab.replace(/[\u201c\u201d]/g, "")]) {
+    const w = sameKey(text)
+    if (w && !KNOWN_BY_WORDS.has(w)) KNOWN_BY_WORDS.set(w, k)
   }
-  const text = it.text.trim()
+}
+export const knownByWords = (text: string): string | null => KNOWN_BY_WORDS.get(sameKey(text)) ?? null
+
+/** What the screen says for a line of his story that read like the past ("Friends were using"): the moment, looking ahead. */
+const AHEAD: Record<string, string> = {
+  "where:friends": "Friends who use",
+  "where:offered": "Being offered some",
+  "where:drink": "Having a drink first",
+  "where:near": "It being right there",
+  "where:cue": "Something that sets me off",
+  "think:control": "\u201cI\u2019ve got this beaten\u201d",
+}
+
+function storyMoment(list: "where" | "feel" | "think", it: PlanItem): Moment | null {
+  const text = forward(it.text.trim())
   if (!text) return null
+  /* a line he typed that means one of the tapped lines (even from another list) is that moment */
+  const lk = it.id ? `${list}:${it.id}` : knownByWords(text)
+  const known = lk ? STORY_MOMENTS[lk] : undefined
+  if (known && lk) {
+    const [kl, kid] = lk.split(":")
+    const opt = optionOfList(kl, kid)
+    const iff = it.id ? (it.iff ?? OWN_IFF[list](text)) : (opt?.iff ?? OWN_IFF[list](text))
+    const label = AHEAD[lk] ?? (kl === "think" ? known.tab : capital(opt?.label ?? text))
+    return { id: known.key, tab: known.tab, label, iff, tags: known.tags, from: "story", tries: it.tries }
+  }
   const tags = it.pool ? (POOL_TAGS[it.pool] ?? []) : inferTags(text)
   const iff = it.iff ?? OWN_IFF[list](text)
   const name = list === "think" ? `\u201c${shortName(text, 22)}\u201d` : capital(shortName(text))
-  return { id: `s-${list}-${it.id ?? slug(text)}`, tab: name, label: name, iff, tags, from: "story", tries: it.tries }
+  /* the key is made of the words, so the same moment typed twice (or in two lists) is one moment */
+  return { id: `s-${slug(sameKey(text) || text)}`, tab: name, label: name, iff, tags, from: "story", tries: it.tries }
 }
 
 /**
@@ -390,8 +464,8 @@ export function cleanHard(x: unknown): HardBox {
 /** True once he has used the screen: something ticked, typed or seen there. */
 export const hardUsed = (h: HardBox): boolean => h.picks.length > 0 || h.own.length > 0 || h.offered.length > 0
 
-/** How many of his story's moments are ticked at first: the ones that came up in most tries. He ticks the rest himself. */
-export const STORY_TICKED = 3
+/** How many of his story's moments are ticked at first: the ones that came up in most tries (his ask, 21 Dec: "it does not highlight everything"). The plan fits 6 tabs on a small phone; he ticks any more himself. */
+export const STORY_TICKED = 6
 
 /** His story's moments, all of them, each with whether it is ticked (the first few that he has not seen yet are). */
 export function storyRows(h: HardBox, fp: StoryForPlan | null): { m: Moment; on: boolean }[] {
@@ -511,50 +585,164 @@ const actionOf = (id: string, add: string): string | null => {
 }
 
 /**
- * Things that helped him before, as things to DO, ready to tap: the plan words of what he tapped ("Text someone who knows"),
- * and the actions his own words name (see ACTION_WORDS). His words themselves are the reminder at the top of the screen
- * (`storyGlance`), not something to tap. Most repeated first, each once.
+ * What got him started is not what to do when a moment hits (his note, 21 Dec: "parents trip" made him able to START, and it
+ * showed under "If I am at a party, then I..."). These are things he did BEFORE or once: a trip, getting it out of the house,
+ * deleting a number, blocking apps. They are in his story (the strip on top), but never offered as a thing to do in a moment.
+ */
+export const SETUP_IDS: readonly string[] = ["trip", "rid", "dealer", "blocker", "deleted", "selfex"]
+
+/**
+ * Things that helped him before, as things to DO in a moment, ready to tap: the plan words of what he tapped ("Text someone who
+ * knows"), and the actions his own words name (see ACTION_WORDS). His words themselves are the reminder at the top of the screen
+ * (`storyGlance`), not something to tap. Things he did once to get started (`SETUP_IDS`) are left out. Most repeated first, each once.
  */
 export function helpedItems(fp: StoryForPlan | null, add = ""): string[] {
   const out: string[] = []
   const put = (raw: string | null) => {
-    const text = raw ? cleanText(capital(raw.replace(/[.\s]+$/, "")), 80) : ""
+    const text = raw ? cleanText(capital(raw.replace(/[.\s]+$/, "")), MAX_TEXT) : ""
     if (text && !out.some((x) => x.toLowerCase() === text.toLowerCase())) out.push(text)
   }
   for (const it of fp?.helped ?? []) {
-    if (!it.own) put(it.then)
-    else for (const [re, id] of ACTION_WORDS) if (re.test(it.text)) put(actionOf(id, add))
+    if (!it.own) {
+      if (!it.id || !SETUP_IDS.includes(it.id)) put(it.then)
+    } else for (const [re, id] of ACTION_WORDS) if (re.test(it.text) && !SETUP_IDS.includes(id)) put(actionOf(id, add))
   }
   return out
 }
 
-/** What each action of "Helped you before" is good for: the research moment tags it fits ("*": any moment). */
+/** What each action of "Worked before" is good for: the research moment tags it fits ("*": any moment). */
 export const ACTION_TAGS: Record<string, string[]> = {
-  "plan a trip or a stay where I can't": ["social", "celebrating", "routine"],
   "remind myself I've decided": ["*", "craving", "celebrating"],
   "read what I was fed up with": ["*", "craving", "low"],
-  "text someone who knows": ["lonely", "late-night", "alone-home", "low", "sleep", "craving", "stress"],
-  "keep none at home": ["alone-home", "bored", "late-night", "sleep", "craving", "after-work"],
-  "use a gum or lozenge": ["craving", "routine", "after-food", "hands"],
+  "text someone who knows": ["lonely", "late-night", "alone-home", "low", "sleep", "craving", "stress", "social", "angry", "anxious"],
+  "use a gum or lozenge": ["craving", "routine", "after-food", "hands", "stress", "bored", "after-work"],
   "order an alcohol-free drink": ["social", "after-work", "celebrating", "out"],
   "put my phone in another room": ["late-night", "sleep", "waking", "alone-home", "bored"],
-  "go for a walk or a run": ["stress", "after-work", "bored", "craving", "angry", "low", "anxious", "out", "routine"],
+  "go for a walk or a run": ["stress", "after-work", "bored", "craving", "angry", "low", "anxious", "out", "routine", "tired"],
   "open this app and look at my days": ["*"],
   "go somewhere else": ["social", "routine", "craving", "bored", "alone-home", "out"],
 }
 
-/** What helped him, the ones that fit this moment first (the others after, in the order he repeated them). */
+/**
+ * What worked for him that fits THIS moment (his ask, 21 Dec: every suggestion must fit the moment): the ones whose tags
+ * meet the moment's, best fit first, the others dropped. A moment with no tags (one he typed) keeps them all.
+ */
 export function helpedFor(helped: string[], moment: Moment | null): string[] {
-  if (!moment) return helped
+  if (!moment || !moment.tags.length) return helped
   const tags = moment.tags
   const score = (t: string) => {
-    const a = Object.entries(ACTION_TAGS).find(([k]) => k.toLowerCase() === t.toLowerCase())?.[1] ?? []
+    const a = Object.entries(ACTION_TAGS).find(([k]) => k.toLowerCase() === t.toLowerCase())?.[1]
+    if (!a) return 1
     return a.filter((x) => tags.includes(x)).length * 2 + (a.includes("*") ? 1 : 0)
   }
-  return helped.map((t, i) => ({ t, i, s: score(t) })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.t)
+  return helped
+    .map((t, i) => ({ t, i, s: score(t) }))
+    .filter((x) => x.s > 0)
+    .sort((a, b) => b.s - a.s || a.i - b.i)
+    .map((x) => x.t)
 }
 
-/** The tiles for one moment, in order: helped you before, lines for this moment (smokers), the kinds, his own. */
+/* ---------- lines for each moment, for every addiction (his ask, 21 Dec) ---------- */
+
+/** What "using it" is for each addiction, as it reads after "not": "tell them I'm not vaping". */
+export function usingWord(add: string, prods: readonly string[] = []): string {
+  if (add === "nicotine") {
+    const smoke = prods.some((p) => p === "cigarettes" || p === "roll" || p === "cigar")
+    const vape = prods.includes("vape")
+    if (smoke && !vape) return "smoking"
+    if (vape && !smoke) return "vaping"
+    return "using nicotine"
+  }
+  return { weed: "using weed", alcohol: "drinking", porn: "watching porn", phone: "scrolling", gambling: "gambling", gaming: "gaming" }[add] ?? "doing it"
+}
+
+/**
+ * Good lines to start from, for the exact moment, whatever he is quitting. `{ing}` becomes `usingWord`. They are plain
+ * habits of a plan that works (tell someone, leave, wait out the urge, a drink in hand), not a claim from a study.
+ * Moments with their own lines first (the party: "tell the people there that I'm not vaping"), then lines for each tag
+ * of the moment, then a few for any craving.
+ */
+const BY_MOMENT: Record<string, string[]> = {
+  drinks: ["switch to water or a soft drink", "tell whoever I'm with that I'm not {ing}", "step outside for five minutes"],
+  "others-smoking": ["tell them I'm not {ing} and ask them not to offer", "stay inside, or move away while they do", "get a drink or a snack in my hand"],
+  "t-one": ["say to myself: one leads to the next, so no", "wait ten minutes before I decide anything", "text someone who knows I'm quitting"],
+  "t-deserve": ["reward myself with something else I like, today", "wait ten minutes before I decide anything", "read why I'm quitting"],
+  "t-blown": ["remember one slip is not the end: carry on right away", "text someone who knows I'm quitting", "go for a ten-minute walk"],
+  "t-notbad": ["read what it did to me last time", "wait ten minutes before I decide anything", "text someone who knows I'm quitting"],
+  "t-monday": ["start now, not Monday: do one small thing instead", "wait ten minutes before I decide anything", "text someone who knows I'm quitting"],
+  "t-noone": ["tell someone, so somebody knows", "put on a show or music and move to another room", "wait ten minutes before I decide anything"],
+  "t-control": ["remind myself I decided, and why", "wait ten minutes before I decide anything", "text someone who knows I'm quitting"],
+  away: ["tell whoever I'm with that I'm not {ing}", "plan one thing to do instead before I go", "tell one person there what I'm doing"],
+  payday: ["put some money aside first thing", "treat myself to something else", "text someone who knows I'm quitting"],
+  fight: ["walk away for ten minutes before I decide anything", "breathe slowly, five times", "text someone I trust instead"],
+  near: ["move it out of sight, or leave the room", "ask whoever is there to put it away", "wait ten minutes before I decide anything"],
+  cue: ["look away and close it, or leave the room", "name it out loud: that's a trigger, not an order", "do something with my hands for ten minutes"],
+  winloss: ["wait a day before I decide anything", "text someone who knows I'm quitting", "go for a walk to clear my head"],
+}
+
+const BY_TAG: Record<string, string[]> = {
+  party: ["tell the people there that I'm not {ing} tonight", "keep a drink I like in my hand", "step outside for five minutes when it gets hard", "leave early if it gets too hard"],
+  stress: ["breathe slowly, five times", "go for a ten-minute walk", "write down what's stressing me, then close the page"],
+  anxious: ["breathe in for four, out for six, five times", "name what I'm worried about, out loud or on paper"],
+  bored: ["start a small job I've been putting off", "call or text a friend", "go outside for a short walk"],
+  lonely: ["text or call someone, even for five minutes", "go somewhere with people around", "tell someone how I feel"],
+  low: ["text someone who gets it", "go for a short walk in daylight", "eat or drink something, then decide"],
+  "late-night": ["go to bed now, with my phone in another room", "put on a show or music and do something with my hands", "drink water and wait ten minutes"],
+  sleep: ["get up, dim the light and read something dull", "do a slow breathing round in bed", "keep my phone out of arm's reach of the bed"],
+  waking: ["get up and drink a glass of water first", "do five minutes of movement before anything else", "keep my phone out of reach until I'm up"],
+  "after-work": ["change clothes and take a ten-minute walk first", "make a meal or a drink I like instead", "call someone on the way home"],
+  "after-food": ["get up from the table and clear my plate", "brush my teeth or have a mint", "walk around the block"],
+  "alone-home": ["put on music or a show, and make something to eat", "go out for a walk or to a shop", "text someone and say I'm having a hard moment"],
+  craving: ["wait ten minutes: the urge rises and fades", "drink a glass of water, slowly", "tell someone I'm having a craving", "read why I'm quitting"],
+  angry: ["walk it off for ten minutes", "breathe out slowly, ten times", "say it to someone instead"],
+  tired: ["eat something and drink water", "rest for twenty minutes, then decide", "step outside for fresh air"],
+  celebrating: ["celebrate with something else I love, a meal or a game", "tell someone I'm celebrating without {ing}", "raise a glass of something I like"],
+  social: ["tell the people with me that I'm not {ing}", "keep a drink I like in my hand"],
+  out: ["step outside for five minutes", "tell the people with me that I'm not {ing}"],
+  routine: ["do the same thing in a different way or place", "keep my hands busy with something else"],
+  hands: ["keep something else in my hands: a pen, a ball, a cup", "do a small job with my hands"],
+}
+
+/** Lines only some addictions need ("order an alcohol-free drink"), by moment tag. */
+const BY_ADD: Record<string, Record<string, string[]>> = {
+  alcohol: { social: ["order an alcohol-free drink, first round"], "after-work": ["order or make an alcohol-free drink"], celebrating: ["raise an alcohol-free toast"], "alone-home": ["keep no alcohol in the house"] },
+  weed: { "late-night": ["do a slow breathing round, then sleep"], sleep: ["try a warm shower and a boring podcast"], social: ["tell them I'm taking a break from weed"] },
+  nicotine: { craving: ["chew gum or sip water through a straw", "do ten slow breaths: the urge passes in about five minutes"], social: ["stay with the ones who are not using"] },
+  porn: { "late-night": ["close the screen and leave the room", "charge my phone outside the bedroom"], "alone-home": ["leave the room where the screen is", "do a short workout"], bored: ["log off and go out for a walk"] },
+  phone: { waking: ["leave the phone charging outside the bedroom"], bored: ["put the phone in another room for an hour"], "late-night": ["switch to a paper book, phone out of the room"] },
+  gambling: { payday: ["move the money to savings before I spend a thing", "ask someone else to hold my cards for the day"], bored: ["block the sites before the moment hits"], winloss: ["close the app and tell someone"] },
+  gaming: { bored: ["go outside or meet a friend instead of logging on"], "late-night": ["turn the console off at a set time"], lonely: ["call a friend, not the game chat"] },
+}
+
+/**
+ * The lines for one moment: the moment's own, then the addiction's, then one set per tag of the moment, then any craving's,
+ * up to `max`. Every moment gets some (a moment he typed has no tags and gets the craving lines). `{ing}` is what he is not doing.
+ */
+export function momentLines(add: string, moment: Moment | null, prods: readonly string[] = [], max = 7): string[] {
+  const tags = moment?.tags ?? []
+  const raw: string[] = [...(moment ? (BY_MOMENT[moment.id] ?? []) : [])]
+  for (const t of tags) raw.push(...(BY_ADD[add]?.[t] ?? []), ...(BY_TAG[t] ?? []))
+  raw.push(...(BY_TAG.craving ?? []))
+  const ing = usingWord(add, prods)
+  const out: string[] = []
+  for (const r of raw) {
+    const t = cleanText(capital(r.replace("{ing}", ing)), MAX_TEXT)
+    if (t && !out.some((o) => o.toLowerCase() === t.toLowerCase())) out.push(t)
+    if (out.length >= max) break
+  }
+  return out
+}
+
+/** "For this moment": the researched lines a smoker has for it (`swaps`), then the lines every addiction has (`momentLines`), 8 at most. */
+export function fitLines(add: string, moment: Moment | null, prods: readonly string[] = [], swaps: readonly string[] = []): string[] {
+  const out: string[] = []
+  for (const t of [...swaps.map((x) => cleanText(x.replace(/\.$/, ""), MAX_TEXT)), ...momentLines(add, moment, prods)]) {
+    if (t && out.length < 8 && !out.some((o) => o.toLowerCase() === t.toLowerCase())) out.push(t)
+  }
+  return out
+}
+
+/** The tiles for one moment, in order: what worked before and fits it, lines for this moment, the kinds, his own. */
 export function tilesFor(o: { add: string; moment: Moment | null; helped: string[]; fit: string[]; own: string[]; noSmoke: boolean }): Tile[] {
   const tags = o.moment?.tags ?? []
   const hits = (x: Instead) => x.m.filter((t) => tags.includes(t)).length
@@ -567,12 +755,13 @@ export function tilesFor(o: { add: string; moment: Moment | null; helped: string
         .filter((x) => keep(x.t))
         .sort((a, b) => hits(b) - hits(a) || b.n - a.n)
         .slice(0, 8)
-        .map((x) => cleanText(x.t, 80)),
+        .map((x) => cleanText(x.t, MAX_TEXT)),
     }))
     .filter((g) => g.items.length >= 3)
   const tiles: Tile[] = []
-  if (o.helped.length) tiles.push({ id: "helped", name: "Helped you before", items: helpedFor(o.helped, o.moment) })
-  const fit = o.fit.map((t) => cleanText(t.replace(/\.$/, ""), 80)).filter(keep)
+  const worked = helpedFor(o.helped, o.moment).filter(keep)
+  if (worked.length) tiles.push({ id: "helped", name: "Worked before", items: worked })
+  const fit = o.fit.map((t) => cleanText(t.replace(/\.$/, ""), MAX_TEXT)).filter(keep)
   if (fit.length) tiles.push({ id: "fit", name: "For this moment", items: fit })
   return [...tiles, ...kinds, { id: "own", name: "Your own", items: o.own }]
 }
@@ -616,7 +805,7 @@ export function cleanPlan(x: unknown): PlanBox {
   const p = r.picks
   if (typeof p === "object" && p !== null && !Array.isArray(p)) {
     for (const id of Object.keys(p).slice(0, 40)) {
-      if (id !== "__proto__" && /^[A-Za-z0-9_-]{1,40}$/.test(id)) box.picks[id] = lines((p as Record<string, unknown>)[id], MAX_PICKS, 80)
+      if (id !== "__proto__" && /^[A-Za-z0-9_-]{1,40}$/.test(id)) box.picks[id] = lines((p as Record<string, unknown>)[id], MAX_PICKS, MAX_TEXT)
     }
   }
   return box
@@ -630,7 +819,7 @@ export function seedFromOld(box: PlanBox, add: string, momentId: string, old: un
   if (add !== "nicotine") return
   const it = typeof old === "object" && old !== null ? (old as Record<string, unknown>) : {}
   for (const key of [`m-${momentId}`, `s-${momentId}`]) {
-    const text = cleanText(it[key], 80)
+    const text = cleanText(it[key], MAX_TEXT)
     const mark = `${key}|${text}`
     if (!text || box.old.includes(mark)) continue
     box.old.push(mark)
@@ -644,7 +833,7 @@ export const picksOf = (box: PlanBox, momentId: string): string[] => box.picks[m
 
 /** Pick it, or take it off. A new pick goes first. Returns false when he already has the most. */
 export function togglePick(box: PlanBox, momentId: string, text: string): boolean {
-  const t = cleanText(text, 80)
+  const t = cleanText(text, MAX_TEXT)
   if (!t) return false
   const list = (box.picks[momentId] = box.picks[momentId] ?? [])
   const at = list.findIndex((x) => x.toLowerCase() === t.toLowerCase())

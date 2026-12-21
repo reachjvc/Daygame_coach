@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   GOOD_MAX,
   MAX_OWN,
+  MAX_TEXT,
   MAX_PICKS,
   MAX_STORY_MOMENTS,
   MIN_MOMENTS,
@@ -16,6 +17,12 @@ import {
   inferTags,
   shortName,
   ACTION_WORDS,
+  expectedFor,
+  fitLines,
+  forward,
+  momentLines,
+  sameKey,
+  usingWord,
   meter,
   momentsFor,
   picksOf,
@@ -217,9 +224,9 @@ describe("what helped him before, as lines to tap", () => {
   })
 
   it("offers no action that does not fit his addiction", () => {
-    const threw = planOf([aTry({ made: "I threw it all out" })])
-    expect(helpedItems(threw, "weed")).toEqual(["Keep none at home"])
-    expect(helpedItems(threw, "porn")).toEqual([])
+    const patch = planOf([aTry({ made: "I used patches for a month" })])
+    expect(helpedItems(patch, "nicotine")).toEqual(["Use a gum or lozenge"])
+    expect(helpedItems(patch, "porn")).toEqual([])
   })
 
   it("has a plan action for every action word", () => {
@@ -229,6 +236,11 @@ describe("what helped him before, as lines to tap", () => {
 
   it("leaves out what is no line to follow, such as deleting a dealer's number", () => {
     expect(helpedItems(planOf([aTry({ madeIds: ["dealer"] })]))).toEqual([])
+  })
+
+  it("leaves out what got him started, a trip or getting it out of the house: no moment is a time to do that (his note, 21 Dec)", () => {
+    const start = planOf([aTry({ made: "Parents trip, I decided on it", madeIds: ["trip", "rid"] }), aTry({ made: "I threw it all out and went on holiday" })])
+    expect(helpedItems(start, "weed")).toEqual(["Remind myself I've decided"])
   })
 
   it("is empty with no story", () => {
@@ -242,24 +254,29 @@ describe("what helped him before, as lines to tap", () => {
   })
 })
 
-describe("what helped him, the ones that fit this moment first", () => {
+describe("what helped him, only the ones that fit this moment", () => {
   const tom = helpedItems(TOM, "weed")
   const night = storyMoments(TOM).find((m) => m.id === "social")!
   const bed = storyMoments(TOM).find((m) => m.tab === "Awake in bed at 2am")!
 
-  it("puts the trip first for a night out, and not first for awake in bed", () => {
-    const trip = "Plan a trip or a stay where I can't"
-    expect(helpedFor(tom, night)[0]).toBe(trip)
-    expect(helpedFor(tom, bed)[0]).not.toBe(trip)
+  it("never offers the trip, which is how he started, at a night out", () => {
+    expect(tom).not.toContain("Plan a trip or a stay where I can't")
+    expect(helpedFor(tom, night)).not.toContain("Plan a trip or a stay where I can't")
   })
 
-  it("puts texting someone before the trip when he is awake in bed", () => {
-    const list = helpedFor(tom, bed)
-    expect(list.indexOf("Text someone who knows")).toBeLessThan(list.indexOf("Plan a trip or a stay where I can't"))
+  it("offers texting someone when he is awake in bed, and the walk a night out has no room for is left out of it", () => {
+    expect(helpedFor(tom, bed)).toContain("Text someone who knows")
+    expect(helpedFor(tom, bed)).not.toContain("Go for a walk or a run")
   })
 
-  it("keeps every action, only in another order", () => {
-    expect([...helpedFor(tom, bed)].sort()).toEqual([...tom].sort())
+  it("drops what does not fit the moment, and keeps the order of the rest by how well they fit", () => {
+    const list = helpedFor(["Go for a walk or a run", "Text someone who knows", "Put my phone in another room"], bed)
+    expect(list).toEqual(["Text someone who knows", "Put my phone in another room"])
+  })
+
+  it("keeps everything for a moment he typed that has no tags", () => {
+    const own = { ...night, tags: [] }
+    expect([...helpedFor(tom, own)].sort()).toEqual([...tom].sort())
   })
 
   it("is the order he repeated them with no moment", () => {
@@ -416,7 +433,7 @@ describe("reading back what was kept: nothing is trusted", () => {
 
   it("drops what is not text, empty, or twice, and cuts what is too long", () => {
     const box = cleanPlan({ own: ["ok", "OK", 5, "", "x".repeat(200)], picks: { bored: ["a", "A", null, "b"], "bad id!": ["z"] } })
-    expect(box.own).toEqual(["ok", "x".repeat(60)])
+    expect(box.own).toEqual(["ok", "x".repeat(MAX_TEXT)])
     expect(box.picks).toEqual({ bored: ["a", "b"] })
     expect(box.old).toEqual([])
   })
@@ -490,5 +507,103 @@ describe("the old one-pick-per-moment answers", () => {
     const box = fresh()
     seedFromOld(box, "nicotine", "stress", "nonsense")
     expect(box.picks).toEqual({})
+  })
+})
+
+/* ---------- his notes of 21 Dec: forward-looking moments, merged, a longer line, good lines for every moment ---------- */
+
+/** His own story: typed lines that read like the past, and one he tapped that says the same thing. */
+const HIS_NOTE = planOf([
+  aTry({ where: blank([], "at a party"), feel: blank([], "too much work"), think: blank(["deserve"], "i would just stop") }),
+  aTry({ where: blank(["friends"], "that i deserved it"), feel: blank([], "Too much work!") }),
+])
+
+describe("the moments pulled in from his past tries look ahead", () => {
+  it("says a typed line in the present: 'that i deserved it' is 'I deserve it'", () => {
+    expect(forward("that i deserved it")).toBe("I deserve it")
+    expect(forward("i was stressed")).toBe("I am stressed")
+  })
+
+  it("makes 'that i deserved it' and the tapped 'I deserve it' one moment (merged, not two)", () => {
+    const labels = storyMoments(HIS_NOTE).map((m) => m.label)
+    expect(labels.filter((l) => /deserve/i.test(l))).toEqual(["\u201cI deserve it\u201d"])
+  })
+
+  it("makes 'too much work' and 'Too much work!' one moment, told in 2 tries", () => {
+    const work = storyMoments(HIS_NOTE).filter((m) => /too much work/i.test(m.label))
+    expect(work).toHaveLength(1)
+    expect(work[0].tries).toEqual([1, 2])
+  })
+
+  it("keeps a moment he typed whole, with a capital, and nothing in the past tense that the page can change", () => {
+    const labels = storyMoments(HIS_NOTE).map((m) => m.label)
+    expect(labels).toContain("At a party")
+    expect(labels).toContain("Friends who use")
+    expect(labels.join(" ")).not.toMatch(/\bwere\b|\bdeserved\b/)
+  })
+
+  it("treats the same words in a different order, or with filler, as the same", () => {
+    expect(sameKey("home alone")).toBe(sameKey("Alone at home!"))
+    expect(sameKey("friends were using")).toBe(sameKey("friends using"))
+    expect(sameKey("too much work")).not.toBe(sameKey("work"))
+  })
+})
+
+describe("good lines for every moment, for every addiction", () => {
+  const MOMENTS = [...ADDICTIONS.flatMap((a) => expectedFor(a)), ...storyMoments(TOM)]
+
+  it.each(ADDICTIONS)("%s gets at least 4 lines for every moment it can have", (add) => {
+    for (const m of MOMENTS) expect(momentLines(add, m).length, `${add} / ${m.id}`).toBeGreaterThanOrEqual(4)
+  })
+
+  it("gives even a moment he typed, with no tags, lines for any craving", () => {
+    expect(momentLines("weed", { id: "o-x", tab: "x", label: "x", iff: "x", tags: [], from: "chosen", tries: [] }).length).toBeGreaterThanOrEqual(4)
+  })
+
+  it("has the line from his note first at a party, for a vaper: tell the people there I'm not vaping", () => {
+    const party = storyMoments(planOf([aTry({ where: blank(["night"]) })]))[0]
+    expect(momentLines("nicotine", party, ["vape"])[0]).toBe("Tell the people there that I'm not vaping tonight")
+  })
+
+  it("says what he is not doing in the words of his addiction", () => {
+    expect(usingWord("nicotine", ["vape"])).toBe("vaping")
+    expect(usingWord("nicotine", ["cigarettes"])).toBe("smoking")
+    expect(usingWord("nicotine", ["vape", "cigarettes"])).toBe("using nicotine")
+    expect(usingWord("alcohol")).toBe("drinking")
+    expect(usingWord("something-new")).toBe("doing it")
+  })
+
+  it.each(ADDICTIONS.filter((a) => a !== "nicotine"))("%s is never offered a line about smoke or nicotine", (add) => {
+    for (const m of MOMENTS) expect(momentLines(add, m).join(" "), `${add} / ${m.id}`).not.toMatch(/smok|vap|nicotine|cigar/i)
+  })
+
+  it("has no line over the most a pick can hold, and no left-over {placeholder}", () => {
+    for (const add of ADDICTIONS) for (const m of MOMENTS) for (const t of momentLines(add, m)) {
+      expect(t.length).toBeLessThanOrEqual(MAX_TEXT)
+      expect(t).not.toMatch(/[{}]/)
+    }
+  })
+
+  it("puts a smoker's researched lines for the moment first, then ours, each once", () => {
+    const m = expectedFor("nicotine").find((x) => x.id === "coffee")!
+    const lines = fitLines("nicotine", m, ["cigarettes"], ["Drink it somewhere else."])
+    expect(lines[0]).toBe("Drink it somewhere else")
+    expect(new Set(lines.map((l) => l.toLowerCase())).size).toBe(lines.length)
+    expect(lines.length).toBeGreaterThan(3)
+  })
+})
+
+describe("a line he types for his plan", () => {
+  it("can be long enough for 'then I will tell the people at the party that I will not be vaping any more' (his note: it ran out)", () => {
+    const line = "tell the people at the party that I will not be vaping any more tonight, thanks"
+    expect(line.length).toBeGreaterThan(60)
+    const box = fresh()
+    expect(addOwn(box, "social", line)).toBe(line)
+    expect(cleanPlan(JSON.parse(JSON.stringify(box))).picks.social).toEqual([line])
+  })
+
+  it("still cuts a line at the most", () => {
+    expect(cleanText("x".repeat(500), MAX_TEXT)).toHaveLength(MAX_TEXT)
+    expect(addOwn(fresh(), "social", "y".repeat(500))).toHaveLength(MAX_TEXT)
   })
 })

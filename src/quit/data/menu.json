@@ -206,14 +206,6 @@
       "name": "Get help (optional)",
       "tools": [
         {
-          "id": "besides",
-          "name": "What helps besides apps",
-          "line": "What quitters credit most, with free links.",
-          "minutes": 2,
-          "account": "none",
-          "wave": 2
-        },
-        {
           "id": "coach",
           "name": "Talk to a coach",
           "line": "30 days, one to one.",

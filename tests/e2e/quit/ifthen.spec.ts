@@ -122,10 +122,10 @@ test("@phone someone who vapes is offered nothing about smoke, in any tile", asy
   }
 })
 
-test("@phone a plan with no story fits the screen, and has no 'helped you before'", async ({ page }) => {
+test("@phone a plan with no story fits the screen, and has no 'worked before'", async ({ page }) => {
   const app = await openPlan(page, "Weed")
   expect(await fitsOneScreen(page)).toBeLessThanOrEqual(0)
-  await expect(tile(app, "Helped you before")).toHaveCount(0)
+  await expect(tile(app, "Worked before")).toHaveCount(0)
   await expect(app.locator(".iv-story")).toHaveCount(0)
 })
 
@@ -238,7 +238,7 @@ test.describe("with a story", () => {
 
   test("@phone what helped him is the first tile, in plan words, and a tap picks it", async ({ page }) => {
     const app = await openPlan(page, "Weed", undefined, { story: STORY })
-    await expect(app.locator(".iv-tile").first()).toContainText("Helped you before")
+    await expect(app.locator(".iv-tile").first()).toContainText("Worked before")
     await app.locator(".iv-tile").first().click()
     await expect(sheet(page).getByRole("button", { name: "Go for a walk or a run" })).toBeVisible()
     await expect(sheet(page).getByRole("button", { name: "Text someone who knows" })).toBeVisible()
@@ -252,7 +252,7 @@ test.describe("with a story", () => {
 
   test("@phone the empty box points to what helped him before", async ({ page }) => {
     const app = await openPlan(page, "Weed", undefined, { story: STORY })
-    await expect(app.getByText("Nothing yet. Start with what helped you before.")).toBeVisible()
+    await expect(app.getByText("Nothing yet. Try “Worked before”.")).toBeVisible()
   })
 
   test("@phone the story opens in a sheet with both lists", async ({ page }) => {
@@ -325,7 +325,7 @@ async function openHard(page: Page, story?: Stories) {
   await expect(app.getByRole("heading", { name: "Which moments will be hardest in your first weeks?" })).toBeVisible()
   return app
 }
-const pulled = (app: Locator) => app.getByRole("group", { name: "What pulled you back before" })
+const pulled = (app: Locator) => app.getByRole("group", { name: "Past tries show these may be hard" })
 
 test("@phone what pulled him back is on top, in his words, already ticked", async ({ page }) => {
   const app = await openHard(page, HIS)
@@ -394,22 +394,22 @@ test.describe("Tom, three tries", () => {
     return app
   }
 
-  test("@phone every moment he told is listed, thoughts too, whole, and only 3 are ticked, on one small screen", async ({ page }) => {
+  test("@phone every moment he told is listed, thoughts too, whole, and the 6 told most often are ticked, on one small screen", async ({ page }) => {
     const app = await openTom(page)
-    const told = app.getByRole("group", { name: "What pulled you back before" })
+    const told = app.getByRole("group", { name: "Past tries show these may be hard" })
     await expect(told.getByRole("button")).toHaveCount(9)
     await expect(told.getByRole("button", { name: /“I deserve it”/ })).toBeVisible()
-    await expect(told.getByRole("button", { name: /Restless, couldn't sleep/ })).toBeVisible()
-    await expect(told.getByRole("button", { pressed: true })).toHaveCount(3)
+    await expect(told.getByRole("button", { name: /Restless, can't sleep/ })).toBeVisible()
+    await expect(told.getByRole("button", { pressed: true })).toHaveCount(6)
     expect(await fitsOneScreen(page)).toBeLessThanOrEqual(0)
   })
 
   test("@phone every tab of the plan is on screen, none hides off the edge, and the plan fits one screen", async ({ page }) => {
     const app = await openTom(page)
-    await app.getByRole("group", { name: "What pulled you back before" }).getByRole("button", { name: /Awake in bed at 2am/ }).click()
+    await app.getByRole("group", { name: "Past tries show these may be hard" }).getByRole("button", { name: /Awake in bed at 2am/ }).click()
     await app.locator(".foot button").last().click()
     const tabs = app.getByRole("group", { name: "Risky moments" })
-    await expect(tabs.getByRole("button")).toHaveCount(5)
+    await expect(tabs.getByRole("button")).toHaveCount(8)
     const edge = await tabs.evaluate((el) => {
       const right = el.getBoundingClientRect().right
       return [...el.querySelectorAll("button")].every((b) => b.getBoundingClientRect().right <= right + 1 && b.getBoundingClientRect().left >= 0)
@@ -420,13 +420,113 @@ test.describe("Tom, three tries", () => {
 
   test("@phone what helped before is the words at the top, and the things to tap fit the moment", async ({ page }) => {
     const app = await openTom(page)
-    await app.getByRole("group", { name: "What pulled you back before" }).getByRole("button", { name: /Awake in bed at 2am/ }).click()
+    await app.getByRole("group", { name: "Past tries show these may be hard" }).getByRole("button", { name: /Awake in bed at 2am/ }).click()
     await app.locator(".foot button").last().click()
     await expect(app.locator(".iv-story")).toContainText("Holiday with my parents")
     await tab(app, /Awake in bed/).click()
-    await tile(app, "Helped you before").click()
+    await tile(app, "Worked before").click()
     const chips = sheet(page).locator(".iv-c")
     await expect(chips.first()).toHaveText("Text someone who knows")
     await expect(sheet(page).getByRole("button", { name: /Holiday with my parents/ })).toHaveCount(0)
+  })
+})
+
+/* ---------- his notes on the live tool (21 Dec): looking ahead, what fits the moment, a longer line, every tab with lines ---------- */
+
+/** What he entered as a vaper: typed lines that read like the past, "that i deserved it" and the tapped "I deserve it", and a parents trip that got him started. */
+const NOTE_STORY: Stories = {
+  nicotine: {
+    v: 1,
+    tried: "2-5",
+    triedN: null,
+    first: 17,
+    habit: 20,
+    now: 30,
+    tries: [
+      { age: 27, days: 40, made: "Parents trip, I decided on it", madeIds: ["trip"], where: { ids: [], own: "at a party" }, feel: { ids: [], own: "too much work" }, think: { ids: ["deserve"], own: "i would just stop" } },
+      { age: 29, days: 20, made: "", madeIds: [], where: { ids: ["friends"], own: "that i deserved it" }, feel: { ids: [], own: "Too much work" }, think: { ids: [], own: "" } },
+    ],
+  },
+}
+
+test.describe("his notes of 21 Dec", () => {
+  test("@phone the moments from his past tries are ticked, say 'I deserve it' once, and 'too much work' once", async ({ page }) => {
+    const app = await openHard(page, NOTE_STORY)
+    const told = pulled(app)
+    await expect(told.getByRole("button", { name: /deserve/i })).toHaveCount(1)
+    await expect(told.getByRole("button", { name: /too much work/i })).toHaveCount(1)
+    const all = await told.getByRole("button").count()
+    await expect(told.getByRole("button", { pressed: true })).toHaveCount(all)
+    expect(await fitsOneScreen(page)).toBeLessThanOrEqual(0)
+  })
+
+  test("@phone nothing pulled in from his past reads like the past", async ({ page }) => {
+    const app = await openHard(page, NOTE_STORY)
+    expect(await pulled(app).innerText()).not.toMatch(/\bwere\b|deserved/i)
+  })
+
+  test("@phone every ticked moment is a tab, and every tab has lines for that moment", async ({ page }) => {
+    const app = await openHard(page, NOTE_STORY)
+    const n = await pulled(app).getByRole("button", { pressed: true }).count()
+    await app.locator(".foot button").last().click()
+    const tabs = app.locator(".iv-tab:not(.iv-edit)")
+    await expect(tabs).toHaveCount(n)
+    for (let i = 0; i < n; i++) {
+      await tabs.nth(i).click()
+      await tile(app, "For this moment").click()
+      expect(await sheet(page).locator(".iv-c").count(), `tab ${i + 1}`).toBeGreaterThanOrEqual(4)
+      await sheet(page).getByRole("button", { name: "Done" }).click()
+    }
+  })
+
+  test("@phone at a party, a vaper is offered 'tell the people there that I'm not vaping'", async ({ page }) => {
+    const app = await openHard(page, NOTE_STORY)
+    await pulled(app).getByRole("button", { name: /At a party/ }).waitFor()
+    await app.locator(".foot button").last().click()
+    await tab(app, /At a party/).click()
+    await tile(app, "For this moment").click()
+    await expect(sheet(page).getByRole("button", { name: "Tell the people there that I'm not vaping tonight" })).toBeVisible()
+  })
+
+  test("@phone a trip that got him started is not offered at a party, but 'I decided' is", async ({ page }) => {
+    const app = await openHard(page, NOTE_STORY)
+    await app.locator(".foot button").last().click()
+    await tab(app, /At a party/).click()
+    await tile(app, "Worked before").click()
+    await expect(sheet(page).getByRole("button", { name: /trip/i })).toHaveCount(0)
+    await expect(sheet(page).getByRole("button", { name: "Remind myself I've decided" })).toBeVisible()
+    await sheet(page).getByRole("button", { name: "Done" }).click()
+    await expect(app.locator(".iv-story")).toContainText("Parents trip")
+  })
+
+  test("@phone a long line of his own fits in the box, is kept whole and shows on the screen", async ({ page }) => {
+    const line = "tell the people at the party that I will not be vaping any more tonight, thanks"
+    const app = await openPlan(page, "Weed")
+    await tile(app, "Your own").click()
+    await sheet(page).getByLabel("Add your own").fill(line)
+    await expect(sheet(page).getByLabel("Add your own")).toHaveValue(line)
+    await sheet(page).getByRole("button", { name: "Add" }).click()
+    await sheet(page).getByRole("button", { name: "Done" }).click()
+    await expect(picks(app).first()).toContainText("tell the people at the party")
+    expect((await kept(page))?.weed.own).toEqual([line])
+    expect(await fitsOneScreen(page)).toBeLessThanOrEqual(0)
+  })
+
+  test.describe("on a small phone", () => {
+    test.use({ viewport: { width: 320, height: 568 } })
+    test("@phone his plan with all his moments, and a long line picked, fits one screen on every tab", async ({ page }) => {
+      const app = await openHard(page, NOTE_STORY)
+      await app.locator(".foot button").last().click()
+      const tabs = app.locator(".iv-tab:not(.iv-edit)")
+      const n = await tabs.count()
+      await tile(app, "Your own").click()
+      await sheet(page).getByLabel("Add your own").fill("tell the people at the party that I will not be vaping any more tonight, thanks")
+      await sheet(page).getByRole("button", { name: "Add" }).click()
+      await sheet(page).getByRole("button", { name: "Done" }).click()
+      for (let i = 0; i < n; i++) {
+        await tabs.nth(i).click()
+        expect(await fitsOneScreen(page), `tab ${i + 1} of ${n}`).toBeLessThanOrEqual(0)
+      }
+    })
   })
 })

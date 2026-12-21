@@ -5,11 +5,12 @@
  * His note (21 Dec): the old list of small jobs "needs to be much more comprehensive", with "a reminder of their reasons,
  * reframes of their beliefs, their 80%". So each day before day 1 is a tab with its own short list, and each tab shows the
  * user's own answers from the other tools:
- *   Until then (only when day 1 is more than 3 days away)  don't quit yet, watch it
+ *   Until then (only when day 1 is more than 3 days away)  nothing to change yet, just notice, with what studies found
  *   Why        (3 days before)  his reasons and his written decision
  *   Your head  (2 days before)  the beliefs he rated highest, each with its short answer
  *   Get set    (2 days before)  tell someone, practise the no, the help that fits his addiction
- *   The gap    (the day before) the 80% rule: for what it gives him, pick what gives him most of it instead (S.swaps)
+ *   The gap    (the day before) the 80% rule: for what it gives him, pick what gives him most of it instead (S.swaps),
+ *              and "then I will": what he does when a craving comes (S.wt.act; Craving now? shows it, js/47-weight.js)
  *   Clear out  (the evening before) the last one on purpose, the bin, per addiction
  *   Day 1      his decision, his first if-then line, Craving now?
  * One tab at a time, so the screen fits one phone screen. A tab dated before today shows "Today": a close day 1 squeezes
@@ -41,6 +42,11 @@
     return L;
   }
   const isToday = (d) => isoDay(d) === isoDay(TODAY);
+  const d3Label = (q) => {
+    const d3 = new Date(q);
+    d3.setDate(q.getDate() - 3);
+    return d3.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" });
+  };
 
   /* a tickable job */
   function job(ul, tab, j, text) {
@@ -124,17 +130,52 @@
       .filter((g) => g.ways.length);
   }
 
+  /* the second part of the 80% exercise: what he does when a craving comes (his ask, 21 Dec: "the 'then i will' should be part of the 80% exercise") */
+  let gapPart = "swap";
+  function thenPart(box) {
+    const th = $("div", "pp-then");
+    th.append($("p", "pp-for", T.gap.then.h));
+    const tc = $("div", "chips");
+    T.gap.then.opts.forEach((o) => {
+      const b = $("button", "chip", o);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(S.wt.act.includes(o)));
+      b.onclick = () => {
+        S.wt.act = S.wt.act.includes(o) ? S.wt.act.filter((x) => x !== o) : S.wt.act.concat(o);
+        commit2();
+        draw2();
+      };
+      tc.append(b);
+    });
+    const own = $("input");
+    own.type = "text";
+    own.maxLength = 120;
+    own.placeholder = T.gap.then.own;
+    own.setAttribute("aria-label", T.gap.then.own);
+    own.value = S.wt.actOwn;
+    own.addEventListener("input", () => {
+      S.wt.actOwn = own.value;
+      save2();
+    });
+    th.append(tc, own);
+    box.append(th);
+  }
+
   const PAINT = {
     wait(box) {
       const q = quitDate2();
-      const d3 = new Date(q);
-      d3.setDate(q.getDate() - 3);
-      box.append($("p", "pp-lead", fill((T.wait.leadBy || {})[S.add] || T.wait.lead, { d3: d3.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" }) })));
+      box.append($("p", "pp-lead", fill(T.wait.lead, { d3: d3Label(q) })));
       jobs(box, "wait", T.wait.jobs);
+      const warn = T.wait.warn[S.add];
+      if (warn) {
+        const wx = $("div", "xf");
+        wx.append($("small", "", T.wait.warnH), $("span", "", warn));
+        box.append(wx);
+      }
       const f = T.wait.fact[S.add];
       if (f) {
         const fx = $("div", "xf");
-        fx.append($("small", "", S.add === "alcohol" ? "Before you stop" : "A fact"), $("span", "", f));
+        fx.append($("small", "", T.wait.factH), $("span", "", f.t), $("span", "pp-src", f.src));
         box.append(fx);
       }
     },
@@ -192,6 +233,21 @@
       }
     },
     gap(box) {
+      const sub = $("div", "pp-sub");
+      sub.setAttribute("role", "group");
+      [["swap", T.gap.part1], ["then", T.gap.part2]].forEach(([id, label]) => {
+        const x = $("button", "pp-subb", label);
+        x.type = "button";
+        x.dataset.part = id;
+        x.setAttribute("aria-pressed", String(gapPart === id));
+        x.onclick = () => {
+          gapPart = id;
+          draw2();
+        };
+        sub.append(x);
+      });
+      box.append(sub);
+      if (gapPart === "then") return thenPart(box);
       box.append($("p", "pp-lead", fill(T.gap.lead)));
       const G = gives();
       if (!G.length) gap(box, fill(T.gap.noGives), T.gap.noGivesBtn, () => switchTool2("beliefs"));
@@ -213,7 +269,6 @@
         w.append(c);
         box.append(w);
       });
-      if (G.length) jobs(box, "gap", T.gap.jobs);
     },
     clear(box) {
       box.append($("p", "pp-lead", T.clear.lead));
@@ -245,6 +300,29 @@
     },
   };
 
+  /* the tab that belongs to today: the first one dated today whose jobs are not all ticked, else the last one dated today */
+  function todayTab(L) {
+    const now = L.filter((t) => isToday(t.when));
+    const open = now.find((t) => !Object.keys(S.checks).some((k) => k.startsWith("prep:" + t.id + ":")));
+    return (open || now[now.length - 1] || L[0]).id;
+  }
+  /* what to do today, for Start day 1 while day 1 is still ahead (js/20-screens.js) */
+  window.QuitPrep = {
+    today() {
+      const q = quitDate2();
+      if (!q) return null;
+      const id = todayTab(tabs(q));
+      return { title: fill(T[id].title), lead: fill(T[id].lead, { d3: d3Label(q) }), tab: id };
+    },
+    open(id) {
+      cur = id;
+      S.tool = "date";
+      S.at = "prep";
+      commit2();
+      draw2(true);
+    },
+  };
+
   SCR.prep = {
     title: () => "Until day 1",
     render(b) {
@@ -266,9 +344,7 @@
       const key = isoDay(q) + "|" + S.add;
       if (curFor !== key || !L.some((t) => t.id === cur)) {
         curFor = key;
-        const now = L.filter((t) => isToday(t.when));
-        const open = now.find((t) => !Object.keys(S.checks).some((k) => k.startsWith("prep:" + t.id + ":")));
-        cur = (open || now[now.length - 1] || L[0]).id;
+        cur = todayTab(L);
       }
       const bar = $("div", "pp-tabs");
       bar.setAttribute("role", "tablist");
@@ -285,7 +361,7 @@
         };
         bar.append(x);
       });
-      const box = $("div", "pp-box" + (cur === "wait" ? " pp-keep" : ""));
+      const box = $("div", "pp-box");
       box.setAttribute("role", "tabpanel");
       box.append($("h3", "", fill(T[cur].title)));
       PAINT[cur](box);

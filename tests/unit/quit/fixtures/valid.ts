@@ -75,7 +75,6 @@ export function makeValid(): QuitAddictionFull {
     symptomCourseNote: "These studies are almost all of cigarette smokers.",
     tapeForward: ["Week one", "Week two", "Month one", "Month three"],
     costSwaps: [{ usd: 5, text: "A cinema ticket." }],
-    besides: [{ id: "s1", text: "Talk to a friend." }],
     felt: null,
     lessons: [{ day: 1, beliefId: "b1", title: "Why you drink it", body: "Tea gives a small lift.", exercise: "Write down when.", refs: [ref] }],
     bands: [

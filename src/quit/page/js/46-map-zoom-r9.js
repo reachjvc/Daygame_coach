@@ -216,7 +216,6 @@ window.MZV.v5 = (() => {
     checkin: '<circle cx="20" cy="20" r="14"/><path d="M13 20l5 5 9-10" stroke="' + AC + '"/>',
     record: '<path d="M6 33h28"/><path d="M10 33V24M17 33V18M24 33V13M31 33V7" stroke="' + AC + '"/>',
     slip: '<path d="M30 13a11 11 0 1 0 3 9"/><path d="M31 5v8h-8" stroke="' + AC + '"/>',
-    besides: '<path d="M20 33S8 26 8 17a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 9-12 16-12 16z" stroke="' + AC + '"/>',
   });
   const FLAG = '<path d="M12 35V5"/><path d="M12 7h17l-4 5 4 5H12" stroke="' + AC + '"/>';
   const icon = (id) => '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON[id] || FLAG) + "</svg>";
@@ -227,6 +226,10 @@ window.MZV.v5 = (() => {
   // stone for each step. The island he is on stands big in front, the one before it small and misty behind, the one
   // after it far off ("Further on"). When the last step of his island is done, a bridge builds to the next one, he
   // crosses it, the old island sinks into the background and the new one comes forward.
+  // The names on the islands are short (his note, 21 Dec: the world was too small for the full names); the tool keeps its full
+  // name inside. Steps that are not built yet have no id, so they go by their name.
+  const SHORT = { beliefs: "Beliefs", past: "Your story", how: "How people quit", ifthen: "If-then plan", weight: "Decision weight", symptoms: "What you'll feel", date: "Decide & date", day1: "Start day 1", sos: "Craving now", lesson: "Lesson", checkin: "Check-in", record: "Your record", slip: "Had a slip?", besides: "Other help", "Talk to a coach": "Coach" };
+  const isleName = (t) => SHORT[t.id] || SHORT[t.name] || t.name;
   const IW = 250; // every island is drawn this wide around (0,0), then moved and scaled into its place
   const OUT = [104, -10], IN = [-104, -4]; // where a bridge leaves an island (right rim) and where one arrives (left rim)
   // two rows: a step nearer the front (y > 0) has its name below it, one further back (y < 0) above it
@@ -353,7 +356,7 @@ window.MZV.v5 = (() => {
     const fromCamp = rev && K === 1;
     // Where the islands stand: in front, behind, far off; "gone" and "come" are where they fade out to and in from.
     // The one in front is bigger on a tall map, so up to five steps have room.
-    const FS = clamp(Fh / 560, 0.95, 1.3);
+    const FS = clamp(Fh / 560, 0.95, 1.45);
     const SLOT = {
       front: { x: Fw * 0.47, y: Fh - 175 * FS, s: FS, fog: 0, op: 1 },
       back: { x: Fw * 0.21, y: Math.max(130, Fh * 0.27), s: 0.5, fog: 0.45, op: 1 },
@@ -464,8 +467,9 @@ window.MZV.v5 = (() => {
       const pill = el("span", "mz5-pill");
       const tag = main ? c.stage === 2 || anyDone ? "Next" : "Start here" : "";
       if (tag) pill.append(el("em", "", tag));
-      pill.append(el("b", "", t.name));
-      pill.append(el("small", "", !t.live ? "Soon" : t.done ? "✓ Done" : "+40 XP"));
+      pill.append(el("b", "", isleName(t)));
+      // no XP on the islands (his note, 21 Dec); a finished step shows its tick, only "Soon" still needs a word
+      if (!t.live) pill.append(el("small", "", "Soon"));
       b.append(badge, pill);
       b.setAttribute("aria-label", (tag ? tag + ": " : "") + t.name + (t.done ? ", done" : !t.live ? ", soon" : ""));
       if (t.live) b.onclick = () => go3(s, () => c.open(t));
@@ -861,7 +865,7 @@ window.MZV.v5 = (() => {
     const V = window.MZV && window.MZV.v5;
     if (!m || !m.isConnected || !V) return;
     const secs = [...ctx.body.querySelectorAll(".w-list .mgrp")];
-    const groups = secs.map((s) => ({ name: s.querySelector("h3").textContent.replace(" (optional)", ""), tools: [...s.querySelectorAll(".mrow")].map((row) => ({ row, id: row.dataset.tool || "", name: row.querySelector("b").textContent, line: (row.querySelector(".mline") || {}).textContent || "", live: !row.classList.contains("soon"), done: row.classList.contains("tdone") })) }));
+    const groups = secs.map((s) => ({ name: s.querySelector("h3").textContent.replace(" (optional)", ""), tools: [...s.querySelectorAll(".mrow")].map((row) => ({ row, id: row.dataset.tool || "", name: row.querySelector("b").textContent, line: (row.querySelector(".mline") || {}).textContent || "", live: !row.classList.contains("soon"), done: row.classList.contains("tdone") && !row.classList.contains("tearly") })) }));
     if (!groups.length) return;
     const all = groups.reduce((a, g) => a.concat(g.tools), []);
     const start = groups[0].tools.filter((t) => t.live).slice(0, 2);
@@ -1023,7 +1027,7 @@ const R9_NEW = { notbadNic0: "You said it is not that bad, and you don’t do it
       const host = m.parentNode;
       host.querySelectorAll(".r9-next").forEach((e) => e.remove());
       const rows = [...host.querySelectorAll(".w-list .mrow")];
-      const t = rows.find((x) => !x.classList.contains("soon") && !x.classList.contains("tdone"));
+      const t = rows.find((x) => !x.classList.contains("soon") && (!x.classList.contains("tdone") || x.classList.contains("tearly")));
       if (!t) return r;
       const anyDone = rows.some((x) => x.classList.contains("tdone"));
       const name = (t.querySelector("b") || {}).textContent || "", line = ((t.querySelector(".mline") || {}).textContent || "").trim();

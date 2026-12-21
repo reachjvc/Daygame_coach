@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest"
 import {
   MAX_HARD_OWN,
+  STORY_TICKED,
   addHardOwn,
   cleanHard,
   expectedFor,
@@ -74,23 +75,24 @@ describe("what he told himself", () => {
     expect(labels).toEqual(expect.arrayContaining(["\u201cJust one\u201d", "\u201cI deserve it\u201d", "\u201cNot that bad\u201d"]))
   })
 
-  it("lists every moment of his story, and ticks only the 3 told most often", () => {
+  it("lists every moment of his story, and ticks all of them while there are up to 6 (his note, 21 Dec: not everything he entered was ticked)", () => {
     const rows = storyRows(fresh(), REPEAT)
     expect(rows).toHaveLength(6)
-    expect(rows.filter((r) => r.on).map((r) => r.m.label).sort()).toEqual(["Bored", "Home alone", "\u201cJust one\u201d"].sort())
+    expect(rows.every((r) => r.on)).toBe(true)
   })
 
-  it("ticks one place, one feeling and one thought when all were told once", () => {
-    const on = storyRows(fresh(), TOM).filter((r) => r.on)
-    expect(on).toHaveLength(3)
-    expect(on.map((r) => r.m.id).sort()).toEqual(["social", "celebrating", "t-one"].sort())
+  it("ticks the 6 told most often when there are more, and he ticks the rest himself", () => {
+    const rows = storyRows(fresh(), TOM)
+    expect(rows.length).toBeGreaterThan(STORY_TICKED)
+    expect(rows.filter((r) => r.on)).toHaveLength(STORY_TICKED)
   })
 
   it("lets him tick one that was not ticked, and the plan gets a tab for it", () => {
     const h = fresh()
     markOffered(h, TOM)
-    toggleHard(h, "t-deserve")
-    expect(planMoments("weed", h, TOM).map((m) => m.label)).toContain("\u201cI deserve it\u201d")
+    const last = storyRows(h, TOM).find((r) => !r.on)!
+    toggleHard(h, last.m.id)
+    expect(planMoments("weed", h, TOM).map((m) => m.label)).toContain(last.m.label)
   })
 
   it("has no tab for a moment he did not tick", () => {
@@ -103,7 +105,7 @@ describe("what he told himself", () => {
 describe("the names of typed moments", () => {
   it("are whole, never cut off in the middle", () => {
     const names = storyRows(fresh(), TOM).map((r) => r.m.label)
-    expect(names).toContain("Restless, couldn't sleep")
+    expect(names).toContain("Restless, can't sleep")
     expect(names.some((n) => n.includes("\u2026"))).toBe(false)
   })
 

@@ -6,7 +6,7 @@ const A = () => ADD[S.add] || ADD.nicotine;
 const xHelps = () => xWord2() === "Nicotine pouches" ? " help me " : " helps me ";
 Object.assign(IC, { escape: IC.switchoff, company: IC.lonely, achieve: IC.progress, new: IC.info, coffee: s4('<path d="M7 17h21v8a8 8 0 0 1-8 8h-5a8 8 0 0 1-8-8z"/><path d="M28 19h3a4 4 0 0 1 0 8h-4"/><path d="M13 12c-2-2 2-4 0-6M20 12c-2-2 2-4 0-6" stroke="' + O + '"/><path d="M5 37h26"/>'), buzz: s4('<path d="M23 4L9 23h10l-3 13 15-20H21z" fill="' + O + '" stroke="' + O + '"/>'), confidence: s4('<path d="M20 4l13 5v9c0 9-6 15-13 18C13 33 7 27 7 18V9z"/><path d="M14 20l4 4 8-9" stroke="' + O + '"/>'), pain: s4('<rect x="4" y="14" width="32" height="12" rx="6" transform="rotate(-35 20 20)"/><rect x="14" y="14" width="12" height="12" transform="rotate(-35 20 20)" fill="' + O + '" stroke="' + O + '"/>') });
 if (!IC.bigwin) IC.bigwin = s4('<path d="M12 6h16v8a8 8 0 0 1-16 0z" fill="' + O + '" stroke="' + O + '"/><path d="M12 9H6c0 5 3 7 6 7M28 9h6c0 5-3 7-6 7M20 22v7M13 35h14M15 29h10v6H15z"/>');
-const DEF = { own8: [], add: null, prods: [], amt: {}, hours: null, stake: null, own: "", picks: [], useOwn: false, opicks: [], rate: {}, orate: {}, story: {}, tl: null, tries: {}, goal: null, when: null, dateOwn: "", checks: {}, it: {}, swaps: [], tile: null, moments: [], tried: null, aids: [], aidsBy: null, wt: { decided: true, name: "", copied: false, money: [], book: [], clear: [], newOne: "", charity: false, slip: [], slipOwn: "", dec: "", say: "", sayOwn: "", act: [], actOwn: "" }, start: "", crav: 0, pm: { hard: null, used: null }, slip: { when: "", where: "", voice: "" }, rv: 2, checkin: { promise: "", hard: null }, at: "pick", tool: null, seen: {}, deck: {}, wsel: {}, amtDone: false, view: "phone", loops: 28 };
+const DEF = { own8: [], add: null, prods: [], amt: {}, hours: null, stake: null, own: "", picks: [], useOwn: false, opicks: [], rate: {}, orate: {}, story: {}, tl: null, tries: {}, goal: null, when: null, dateOwn: "", checks: {}, it: {}, swaps: [], tile: null, moments: [], tried: null, aids: [], aidsBy: null, wt: { decided: true, name: "", copied: false, money: [], book: [], clear: [], newOne: "", charity: false, slip: [], slipOwn: "", dec: "", say: "", sayOwn: "", says: [], sayMine: [], act: [], actOwn: "" }, start: "", crav: 0, pm: { hard: null, used: null }, slip: { when: "", where: "", voice: "" }, slips: [], early: {}, rv: 2, checkin: { promise: "", hard: null }, at: "pick", tool: null, seen: {}, deck: {}, wsel: {}, amtDone: false, view: "phone", loops: 28 };
 const KEY = "qf4";
 const clone = (o) => JSON.parse(JSON.stringify(o));
 let SAVED;
@@ -40,17 +40,27 @@ if (!S.tl) S.tl = clone(D.timeline);
 ["rate", "orate", "amt", "story", "tries", "checks", "it", "wsel", "deck", "seen", "pm", "slip", "checkin", "wt"].forEach((k) => {
   if (!S[k] || typeof S[k] !== "object" || Array.isArray(S[k])) S[k] = clone(DEF[k]);
 });
-["picks", "opicks", "swaps", "moments", "aids", "prods"].forEach((k) => {
+["picks", "opicks", "swaps", "moments", "aids", "prods", "slips"].forEach((k) => {
   if (!Array.isArray(S[k])) S[k] = [];
 });
+["when", "where", "voice"].forEach((k) => {
+  if (typeof S.slip[k] !== "string") S.slip[k] = "";
+});
+if (/^[cox]:/.test(S.slip.voice)) S.slip.voice = "";
+if (D.live.risky.some((r) => r.id === S.slip.where)) S.slip.where = D.live.risky.find((r) => r.id === S.slip.where).label;
 {
   const W = S.wt;
-  ["money", "book", "clear", "slip", "act"].forEach((k) => {
+  ["money", "book", "clear", "slip", "act", "says", "sayMine"].forEach((k) => {
     if (!Array.isArray(W[k])) W[k] = [];
   });
   ["name", "newOne", "slipOwn", "dec", "say", "sayOwn", "actOwn"].forEach((k) => {
     if (typeof W[k] !== "string") W[k] = "";
   });
+  // The craving line was one pick (say, sayOwn); it is a list of picks and own lines now. An old pick carries over once.
+  if (!W.says.length && /^\d$/.test(W.say)) W.says = [W.say];
+  if (!W.sayMine.length && W.sayOwn.trim()) W.sayMine = [W.sayOwn.trim()];
+  W.sayOwn = "";
+  W.say = "";
   W.decided = W.decided !== false;
   W.copied = W.copied === true;
   W.charity = W.charity === true;
@@ -124,7 +134,7 @@ const V3 = D.v3;
 const ogFor = () => V3.ogroups.map((g) => Object.assign({}, g, { ids: g.ids.filter((id) => obFor().some((o) => o.id === id)) })).filter((g) => g.ids.length);
 const believes = (n) => n === 4 || n === 5;
 const noText = (id) => addKey() === "nicotine" && V3.no[id] || "You don't believe this, and you're right.";
-const GROUPS = [{ name: "Understand it", tools: [{ id: "beliefs", name: "Beliefs", line: "What you think it gives you, and what's really going on.", min: "4", keys: ["g", "og", "bgot"] }, { id: "past", name: "Your past attempts", line: "Your story, your timeline, what lasted and what ended it.", min: "5", keys: ["tried", "story", "lineA", "lineB", "lineC", "tries"] }, { id: "how", name: "How people quit", line: "Who gets free, what helps. Every number with its source.", min: "2", keys: ["hope"] }] }, { name: "Plan it", tools: [{ id: "ifthen", name: "If-then plan", line: "Your riskiest moments, and what you'll do there instead.", min: "2", keys: ["ifmoments", "ifthen"] }, { id: "weight", name: "Give your decision weight", line: "Make your decision harder to break: who you tell, real help, a plan for a slip.", min: "3", keys: ["wcards", "wslip"] }, { id: "symptoms", name: "What you'll feel, and when", line: "Day by day: what most people feel, how long it lasts, what helps.", min: "2", keys: ["feel"] }, { id: "date", name: "Your decision and quit date", line: "Write your decision. Pick day 1. See the hard days on your calendar.", min: "4", keys: ["decide", "prep"] }] }, { name: "Get through it", tools: [{ id: "day1", name: "Start day 1", line: "Tap when you really start. Your days count from here.", min: "1", keys: ["day1"] }, { id: "sos", name: "Craving now?", line: "Help in one tap: breathe, move, play, or what to do right where you are.", min: "1–10", keys: ["sos", "sosmore"] }, { id: "lesson", name: "Today's lesson", line: "One short lesson a day, with one thing to do.", min: "3", keys: ["lesson"] }, { id: "checkin", name: "Daily check-in", line: "Morning: how hard will today be? Evening: how did it go?", keys: ["checkin", "checkinpm"] }] }, { name: "Stay free", tools: [{ id: "record", name: "Your record", line: "Every clean day counts. Close calls beaten. Never resets.", keys: ["amount", "hub"] }, { id: "slip", name: "Had a slip?", line: "Save the slip, keep your days, find what set it off.", min: "2", keys: ["slip", "slipdone"] }, { id: "identity", name: "Who you are now", line: "One sentence, one tap each morning.", min: "5 s" }] }, { name: "Get help (optional)", tools: [{ id: "besides", name: "What helps besides apps", line: "Free help quitters credit most: quitlines, a doctor, texts.", min: "2", only: ["nicotine"], keys: ["besides"] }, { id: "coach", name: "Talk to a coach", line: "30 days, one to one." }] }];
+const GROUPS = [{ name: "Understand it", tools: [{ id: "beliefs", name: "Beliefs", line: "What you think it gives you, and what's really going on.", min: "4", keys: ["g", "og", "bgot"] }, { id: "past", name: "Your past attempts", line: "Your story, your timeline, what lasted and what ended it.", min: "5", keys: ["tried", "story", "lineA", "lineB", "lineC", "tries"] }, { id: "how", name: "How people quit", line: "Who gets free, what helps. Every number with its source.", min: "2", keys: ["hope"] }] }, { name: "Plan it", tools: [{ id: "ifthen", name: "If-then plan", line: "Your riskiest moments, and what you'll do there instead.", min: "2", keys: ["ifmoments", "ifthen"] }, { id: "weight", name: "Give your decision weight", line: "Make your decision harder to break: who you tell, real help, a plan for a slip.", min: "3", keys: ["wcards", "wslip"] }, { id: "symptoms", name: "What you'll feel, and when", line: "Day by day: what most people feel, how long it lasts, what helps.", min: "2", keys: ["feel"] }, { id: "date", name: "Your decision and quit date", line: "Write your decision. Pick day 1. See the hard days on your calendar.", min: "4", keys: ["decide", "prep"] }] }, { name: "Get through it", tools: [{ id: "day1", name: "Start day 1", line: "Tap when you really start. Your days count from here.", min: "1", keys: ["day1"] }, { id: "sos", name: "Craving now?", line: "Help in one tap: breathe, move, play, or what to do right where you are.", min: "1–10", keys: ["sos", "sosmore"] }, { id: "lesson", name: "Today's lesson", line: "One short lesson a day, with one thing to do.", min: "3", keys: ["lesson"] }, { id: "checkin", name: "Daily check-in", line: "Morning: how hard will today be? Evening: how did it go?", keys: ["checkin", "checkinpm"] }] }, { name: "Stay free", tools: [{ id: "record", name: "Your record", line: "Every clean day counts. Close calls beaten. Never resets.", keys: ["amount", "hub"] }, { id: "slip", name: "Had a slip?", line: "Save the slip, keep your days, find what set it off.", min: "2", keys: ["slip", "slipdone"] }, { id: "identity", name: "Who you are now", line: "One sentence, one tap each morning.", min: "5 s" }] }, { name: "Get help (optional)", tools: [{ id: "coach", name: "Talk to a coach", line: "30 days, one to one." }] }];
 const isLive = (t) => !!t.keys && (!t.only || t.only.includes(S.add));
 const TOOLS = GROUPS.flatMap((g) => g.tools.map((t) => Object.assign({ group: g.name }, t)));
 const PH = [{ id: "start", name: "Start", keys: ["pick", "how", "why", "qamt", "qcost", "menu"] }].concat(TOOLS.filter((t) => t.keys).map((t) => ({ id: t.id, name: t.name, keys: t.keys })));
@@ -175,7 +185,7 @@ SCR.menu = { title: () => "Quit " + A().it, render(b) {
     const ul = $("div", "mlist");
     g.tools.forEach((t) => {
       const live = isLive(t);
-      const r = $(live ? "button" : "div", "mrow" + (live ? "" : " soon") + (S.seen[t.id] ? " tdone" : ""));
+      const r = $(live ? "button" : "div", "mrow" + (live ? "" : " soon") + (S.seen[t.id] ? " tdone" + (S.early && S.early[t.id] ? " tearly" : "") : ""));
       if (live) {
         r.type = "button";
         r.dataset.tool = t.id;
@@ -842,11 +852,20 @@ SCR.feel = { title: () => "What you'll feel, and when", render(b) {
   };
 } };
 SCR.hub = { title: () => "Every day: your home screen", render(b) {
+  b.classList.add("hubs");
   const d = perDay2();
   const dn = dayNo();
-  const clean = dn ? dn - 1 : 11;
+  const sl = slipDays2();
+  const dayIso = (k) => {
+    const x = new Date(S.start + "T00:00");
+    x.setDate(x.getDate() + k - 1);
+    return isoDay(x);
+  };
+  const slipped = dn ? Array.from({ length: dn }, (_, k) => k + 1).filter((k) => sl.has(dayIso(k))) : [];
+  const clean = dn ? dn - 1 - slipped.filter((k) => k < dn).length : 11;
   b.append($("p", "kick", dn ? "Day " + dn : "Day 12"), $("h2", "", "Your quit, today"));
   if (!dn) {
+    b.classList.add("hubx");
     b.append($("p", "note", "Example: what it looks like 12 days in, with one slip. Your own days start when you tap Start day 1."));
     const sd = $("button", "ghost", "Start day 1");
     sd.type = "button";
@@ -871,17 +890,17 @@ SCR.hub = { title: () => "Every day: your home screen", render(b) {
   b.append(xp);
   const st = $("div", "strip");
   for (let i = 0; i < 14; i++) {
-    const c = $("i", dn ? dn - 13 + i >= 1 && i < 13 ? "c" : "" : i < 12 ? i === 6 ? "s" : "c" : "");
+    const c = $("i", dn ? slipped.includes(dn - 13 + i) ? "s" : dn - 13 + i >= 1 && i < 13 ? "c" : "" : i < 12 ? i === 6 ? "s" : "c" : "");
     if (dn ? i === 13 : i === 11) c.classList.add("t");
     st.append(c);
   }
-  b.append($("p", "small", dn ? "Your last two weeks: green clean, white outline today" : "Your last two weeks: green clean, red the slip, white outline today"), st);
+  b.append($("p", "small", dn ? "Your last two weeks: green clean, " + (slipped.length ? "red a slip, " : "") + "white outline today" : "Your last two weeks: green clean, red the slip, white outline today"), st);
   const a4 = $("div", "acts4");
-  [["Craving now?", "Help in one tap", "sos", true], ["Check in", "Morning promise, evening result", "checkin"], [toolById("slip").name, toolById("slip").line.replace(/\.$/, ""), "slip"], ["Today's lesson", (dayNo() ? "Day " + dayNo() : "Before day 1") + ", two minutes", "lesson"]].forEach((x) => {
-    const bt = $("button", x[3] ? "hot" : "");
+  [["Craving now?", "Help in one tap", "sos", true], ["Check in", ciState(), "checkin"], [toolById("slip").name, toolById("slip").line.replace(/\.$/, ""), "slip"], ["Today's lesson", (dayNo() ? "Day " + dayNo() : "Before day 1") + ", two minutes", "lesson"]].forEach((x) => {
+    const bt = $("button", x[3] ? "hot" : x[2] === "checkin" ? "keep" : "");
     bt.type = "button";
     bt.append($("span", "", x[0]), $("small", "", x[1]));
-    bt.onclick = () => jump2(x[2]);
+    bt.onclick = () => x[2] === "checkin" ? switchTool2("checkin") : jump2(x[2]);
     a4.append(bt);
   });
   b.append(a4);
@@ -890,7 +909,7 @@ SCR.hub = { title: () => "Every day: your home screen", render(b) {
 let ring = null;
 SCR.sos = { title: () => "Craving now?", render(b) {
   SosTools.render(b);
-}, next: () => "I'm through it" };
+}, inner: (arg, dir) => SosTools.back(dir), backLabel: () => SosTools.backLabel(), next: () => "I'm through it" };
 SCR.sosmore = { title: () => "Ten minutes: how is it now?", render(b) {
   b.append($("h2", "", "Ten minutes. How is it now?"));
   const ans = $("div", "acts4");
@@ -914,7 +933,7 @@ SCR.sosmore = { title: () => "Ten minutes: how is it now?", render(b) {
   b.append(ans, msg);
   b.append($("h3", "", D.sos.moreTitle), $("p", "lead", D.sos.moreLead));
   const l = $("div", "ladder2");
-  D.sos.more.filter((m) => !(/^If you use gum/.test(m.t) && (S.add !== "nicotine" || window.Decide && Decide.gumCut() || S.aids.length && !S.aids.includes("gum")))).forEach((m, i) => {
+  D.sos.more.forEach((m, i) => {
     const r = $("div", "lv");
     r.append($("i", "", String(i + 1)));
     const p = $("p", "", m.t);
@@ -925,7 +944,26 @@ SCR.sosmore = { title: () => "Ten minutes: how is it now?", render(b) {
   b.append(l);
   SosTools.moreExtras(b);
 } };
+const ciDay = () => isoDay(TODAY);
+const amToday = () => S.checkin.on === ciDay();
+const pmToday = () => S.pm.on === ciDay();
+const ciRoll = () => {
+  if (S.checkin.on && S.checkin.on !== ciDay()) S.checkin = { promise: "", hard: null, on: null };
+  if (S.pm.on && S.pm.on !== ciDay()) S.pm = { hard: null, used: null, on: null };
+};
+const ciKey = () => {
+  ciRoll();
+  return (!amToday() && !pmToday() && new Date().getHours() < 17 ? "checkin" : "checkinpm");
+};
+const ciState = () => {
+  ciRoll();
+  if (pmToday()) return S.pm.used === "yes" ? "Today: you used" : "Today: no use";
+  if (amToday()) return "Promise made";
+  return new Date().getHours() < 17 ? "Today's promise" : "How did today go?";
+};
 SCR.checkin = { title: () => "Daily check-in", render(b) {
+  b.classList.add("dz");
+  ciRoll();
   b.append($("p", "kick", "Morning check-in" + (dayNo() ? " · Day " + dayNo() : "")), $("h2", "", "Your promise for today"));
   b.append(field2("One line, in your words", "", S.checkin.promise, (v) => {
     S.checkin.promise = v;
@@ -937,11 +975,30 @@ SCR.checkin = { title: () => "Daily check-in", render(b) {
     draw2();
   }));
   b.append(f);
-  b.append($("p", "small", "This evening it asks how it went, and puts your guess next to the real day. Each check-in rewires one loop."));
+  b.append($("p", "small", "Tonight it asks how it went. Your promise and the result show on Your record."));
+  const ev = $("button", "ghost", "Evening check-in instead");
+  ev.type = "button";
+  ev.onclick = () => {
+    jump2("checkinpm");
+  };
+  b.append(ev);
 }, next: () => "Save (+1 loop)", onNext: () => {
-  S.loops += 1;
-} };
+  if (!amToday()) S.loops += 1;
+  S.checkin.on = ciDay();
+}, endsTool: true };
+const slipDay2 = (e) => {
+  const d = new Date(e.at + "T00:00");
+  d.setDate(d.getDate() - (e.when === "yest" ? 1 : e.when === "earlier" ? 2 : 0));
+  return d;
+};
+const slipLabel2 = (e) => (e.when === "earlier" ? "Slip, noted " : "Slip on ") + (e.when === "earlier" ? new Date(e.at + "T00:00") : slipDay2(e)).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+const slipDays2 = () => {
+  const out = new Set();
+  S.slips.forEach((e) => out.add(isoDay(slipDay2(e))));
+  return out;
+};
 SCR.slip = { title: () => toolById("slip").name, render(b) {
+  b.classList.add("dz");
   b.append($("h2", "", toolById("slip").name), $("p", "lead", "Three quick questions. What you find here is how the next one gets stopped."));
   const f1 = $("div", "field");
   f1.append($("label", "", "When?"), chips2([{ id: "today", label: "Today" }, { id: "yest", label: "Yesterday" }, { id: "earlier", label: "Earlier" }], S.slip.when, (v) => {
@@ -950,55 +1007,45 @@ SCR.slip = { title: () => toolById("slip").name, render(b) {
     draw2();
   }));
   b.append(f1);
-  const f2 = $("div", "field");
-  f2.append($("label", "", "What was going on?"), chips2(D.live.risky.map((r) => ({ id: r.id, label: r.label })), S.slip.where, (v) => {
+  b.append(field2("What was going on?", "", S.slip.where, (v) => {
     S.slip.where = v;
-    save2();
-    draw2();
-  }));
-  b.append(f2);
-  const voices = pickList().map((id) => ({ id: "c:" + id, label: xWord2() + xHelps() + card(id).y })).concat(obFor().filter((o) => S.opicks.includes(o.id) || o.id === "justone").map((o) => ({ id: "o:" + o.id, label: o.says })));
-  const f3 = $("div", "field");
-  f3.append($("label", "", "What did the voice in your head say?"), chips2(voices.concat([{ id: "x:other", label: "Something else" }]), S.slip.voice, (v) => {
+  }, { id: "slip-where", ph: "Where, who with, how you felt" }));
+  b.append(field2("What did the voice in your head say?", "", S.slip.voice, (v) => {
     S.slip.voice = v;
-    save2();
-    draw2();
-  }));
-  b.append(f3);
-}, next: () => "See what it tells you" };
-SCR.slipdone = { title: () => "What the slip tells you", render(b) {
-  const r = D.live.risky.find((x) => x.id === S.slip.where);
-  const v = S.slip.voice;
-  b.append($("h2", "", "Saved. Your " + (dayNo() > 1 ? dayNo() - 1 + " " : "") + "clean days stay yours."), $("p", "lead", "A slip ends a run, not the quit. Here's what it showed you."));
-  if (r) {
-    const x = $("div", "it");
-    const h = $("div", "if");
-    h.append(document.createTextNode("If "), $("span", "", r.label.toLowerCase()), document.createTextNode(", then I…"));
-    x.append($("span", "from", "Added to your if-then plan"), h);
-    const ms = (D.live.momentSwaps.find((m) => m.momentId === r.id) || { cards: [] }).cards;
-    x.append(chips2(ms.map((t) => ({ id: t, label: t })), S.it["s-" + r.id], (t) => {
-      S.it["s-" + r.id] = t;
-      save2();
-      draw2();
-    }));
-    b.append(x);
+  }, { id: "slip-voice", ph: "In your own words" }));
+  const old = S.slips.filter((e, i) => i !== S.slip.i).slice(-3).reverse();
+  if (old.length) {
+    const h = $("div", "box soft slh");
+    old.forEach((e) => h.append($("p", "slrow", slipLabel2(e) + (e.where ? " · " + e.where : "") + (e.voice ? " · “" + e.voice + "”" : ""))));
+    b.append(h);
   }
-  if (v && v[0] !== "x") {
-    const [k, id] = v.split(":");
-    const t = (k === "c" ? card(id).punch : ob(id).punch) || "";
+}, next: () => "See what it tells you", onNext: () => {
+  const s = S.slip;
+  const e = { at: isoDay(TODAY), when: s.when, where: s.where.trim(), voice: s.voice.trim() };
+  if (!e.when && !e.where && !e.voice) return;
+  if (s.i != null && S.slips[s.i]) S.slips[s.i] = e;
+  else {
+    S.slips.push(e);
+    s.i = S.slips.length - 1;
+  }
+} };
+SCR.slipdone = { title: () => "What the slip tells you", render(b) {
+  b.classList.add("dz");
+  b.append($("h2", "", "Saved. Your " + (dayNo() > 2 ? dayNo() - 1 + " clean days stay" : dayNo() === 2 ? "1 clean day stays" : "clean days stay") + " yours."), $("p", "lead", "A slip ends a run, not the quit. Here's what it showed you."));
+  const w = S.slip.where.trim(), v = S.slip.voice.trim();
+  if (w || v) {
     const bx = $("div", "box");
-    bx.append($("small", "small", "The voice said: " + (k === "c" ? xWord2() + xHelps() + card(id).y : ob(id).says)), $("p", "punch", t));
-    if (k === "o" && id === "justone") {
-      para2(bx, window.Decide && Decide.ans(id) || ob(id).core);
-    } else {
-      const rb = $("button", "ghost", "Read that answer again");
-      rb.type = "button";
-      rb.onclick = () => jump2((k === "c" ? "ans:" : "oans:") + id);
-      bx.append(rb);
-    }
+    if (w) bx.append($("small", "small", "What was going on"), $("p", "", w));
+    if (v) bx.append($("small", "small", "The voice said"), $("p", "punch", "“" + v + "”"));
     b.append(bx);
   }
-  b.append($("p", "small", "Your record counts the slip day as not clean, with one line saying so. The days before it all count."));
+  const go = $("button", "ghost", "Add it to your If-then plan");
+  go.type = "button";
+  go.onclick = () => switchTool2("ifthen");
+  b.append(go);
+  b.append($("p", "small dzx", "Your record does not count the slip day as clean. The days before it all count."));
+}, onNext: () => {
+  S.slip = { when: "", where: "", voice: "" };
 } };
 SCR.lesson = { title: () => "Today's lesson", render(b) {
   const dn = dayNo(), q = quitDate2();
@@ -1035,33 +1082,6 @@ SCR.tried = { title: () => "Have you tried to stop before?", render(b) {
     draw2();
   }));
 }, ok: () => !!S.tried };
-SCR.besides = { title: () => "What helps besides apps", render(b) {
-  const P = D.plan2.besides;
-  b.append($("p", "kick", "Get help"), $("h2", "", P.title), $("p", "lead", P.lead));
-  P.cards.forEach((c) => {
-    const bx = $("div", "box");
-    bx.append($("h3", "", c.h), $("p", "", c.p));
-    (c.lines || []).forEach((l2) => bx.append($("p", "small", l2)));
-    if (c.big) {
-      const hc = $("div", "hc");
-      hc.append($("span", "hn", c.big), $("p", "", c.head));
-      bx.append(hc);
-    }
-    b.append(bx);
-  });
-  const l = $("div", "box soft");
-  l.append($("h3", "", "Free links"));
-  P.links.forEach((k) => {
-    const a = $("a", "", k.t);
-    a.href = k.u;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.style.display = "block";
-    a.style.margin = "6px 0";
-    l.append(a);
-  });
-  b.append(l);
-} };
 SCR.day1 = { title: () => "Start day 1", render(b) {
   const q = quitDate2(), dn = dayNo();
   if (dn) {
@@ -1078,28 +1098,60 @@ SCR.day1 = { title: () => "Start day 1", render(b) {
   }
   b.append($("p", "kick", "Your plan"), $("h2", "", "Start day 1"));
   const days = q ? Math.round((q - TODAY) / 864e5) : null;
-  const dbox = $("div", "box");
+  const dbox = $("div", "box d1-box");
   if (q) dbox.append($("p", "big", dstr(q)));
-  if (q) b.append(dbox, $("p", "lead", days > 0 ? "Day 1 is in " + days + (days === 1 ? " day" : " days") + ". Come back on the day, or start today if you're ready." : "Today is the day. Tap when you really start."));
+  if (q && days > 0) {
+    // Day 1 is still ahead (his note, 21 Dec: he set 30 December and "was told to start today in order to move on"): this
+    // step shows the countdown and what to do until then, and he can go on without starting early. On the day it asks.
+    dbox.append($("p", "d1-count", "Day 1 is in " + days + (days === 1 ? " day" : " days") + "."));
+    b.append(dbox);
+    const t = window.QuitPrep && QuitPrep.today();
+    if (t) {
+      const w = $("div", "box d1-today");
+      const h = $("h3", "");
+      h.append($("small", "", "Today"), document.createTextNode(" " + t.title));
+      w.append(h, $("p", "", t.lead));
+      const o = $("button", "ghost", "Open the list for each day");
+      o.type = "button";
+      o.setAttribute("data-testid", "open-prep");
+      o.onclick = () => QuitPrep.open(t.tab);
+      w.append(o);
+      b.append(w);
+    }
+    const early = $("button", "wx-again d1-early", "Start earlier, today");
+    early.type = "button";
+    early.onclick = () => {
+      S.start = isoDay(TODAY);
+      S.when = "own";
+      S.dateOwn = S.start;
+      commit2();
+      draw2();
+    };
+    b.append(early, $("p", "small d1-small", "Your record and check-ins count from this day. Until then they show an example."));
+    return;
+  }
+  if (q) b.append(dbox, $("p", "lead", "Today is the day. Tap when you really start."));
   else b.append($("p", "lead", "Tap when you really start. You can pick a planned date first in Your decision and quit date."));
-  const go1 = $("button", days > 0 ? "ghost" : "hot", days > 0 ? "Start today instead" : "I'm starting today");
+  const go1 = $("button", "hot", "I'm starting today");
   go1.type = "button";
   go1.onclick = () => {
     S.start = isoDay(TODAY);
-    if (q && days > 0) {
-      S.when = "own";
-      S.dateOwn = S.start;
-    }
     commit2();
     draw2();
   };
   b.append(go1);
   b.append($("p", "small", "Until you tap, the screens that count days show an example."));
-}, ok: () => !!S.start, next: () => "Done" };
+}, ok: () => !!S.start || (() => {
+  const q = quitDate2();
+  return !!q && Math.round((q - TODAY) / 864e5) > 0;
+})(), next: () => "Done" };
 SCR.checkinpm = { title: () => "Evening check-in", render(b) {
-  const names = ["", "Easy", "Fine", "Medium", "Hard", "Very hard"], g = S.checkin.hard;
+  b.classList.add("dz");
+  ciRoll();
+  const names = ["", "Easy", "Fine", "Medium", "Hard", "Very hard"], g = amToday() ? S.checkin.hard : null;
   b.append($("p", "kick", "Evening check-in" + (dayNo() ? " · Day " + dayNo() : "")), $("h2", "", "How did today go?"));
   if (g) b.append($("p", "lead", "This morning you guessed: " + names[g] + "."));
+  if (amToday() && S.checkin.promise.trim()) b.append($("p", "small dzx", "Your promise: “" + S.checkin.promise.trim() + "”"));
   const f1 = $("div", "field");
   f1.append($("label", "", "How hard was it, really?"), chips2([1, 2, 3, 4, 5].map((n) => ({ id: n, label: names[n] })), S.pm.hard, (v) => {
     S.pm.hard = v;
@@ -1120,10 +1172,11 @@ SCR.checkinpm = { title: () => "Evening check-in", render(b) {
     sl.onclick = () => switchTool2("slip");
     b.append(sl);
   }
-  if (g && S.pm.hard) b.append($("p", "small", S.pm.hard < g ? "Easier than you thought." : S.pm.hard > g ? "Harder than you thought. Worth a line in your if-then plan." : "Just as you guessed."));
+  if (g && S.pm.hard && S.pm.hard !== g) b.append($("p", "small dzx", S.pm.hard < g ? "Easier than you thought." : "Harder than you thought. Worth a line in your if-then plan."));
 }, next: () => "Save (+1 loop)", onNext: () => {
-  S.loops += 1;
-}, ok: () => !!S.pm.hard && !!S.pm.used };
+  if (!pmToday()) S.loops += 1;
+  S.pm.on = ciDay();
+}, endsTool: true, ok: () => !!S.pm.hard && !!S.pm.used };
 let DB = null;
 const MARKS = {};
 const sentences = (text) => text.split(/\n{2,}/).map((p) => p.split(/(?<=[.!?…][”"’)]?)\s+(?=[“"‘(A-Z0-9])/));

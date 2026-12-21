@@ -59,7 +59,8 @@ function hardBox() {
 function moments(fp) {
   return Q.planMoments(S.add || "other", hardBox(), fp)
 }
-const fitFor = (m) => (S.add === "nicotine" ? (D.live.momentSwaps.find((x) => x.momentId === m.id) || { cards: [] }).cards : [])
+/* "For this moment": a smoker's researched lines for it first, then lines for the moment for every addiction (core.ts, fitLines) */
+const fitFor = (m) => Q.fitLines(S.add || "other", m, S.prods || [], S.add === "nicotine" ? (D.live.momentSwaps.find((x) => x.momentId === m.id) || { cards: [] }).cards : [])
 
 /* ---------- small builders ---------- */
 
@@ -225,7 +226,8 @@ function paint(b) {
   const picked = Q.picksOf(plan, m.id)
   const helped = Q.helpedItems(fp, S.add || "other")
   const tray = $("div", "iv-tray")
-  if (!picked.length) tray.append($("span", "iv-none", helped.length ? "Nothing yet. Start with what helped you before." : "Nothing yet. Tap below."))
+  const worked = Q.helpedFor(helped, m)
+  if (!picked.length) tray.append($("span", "iv-none", worked.length ? "Nothing yet. Try \u201cWorked before\u201d." : "Nothing yet. Try \u201cFor this moment\u201d."))
   picked.forEach((t) => {
     const c = $("button", "iv-pk")
     c.type = "button"
@@ -260,7 +262,8 @@ function tileSheet(body, tile, m, plan) {
   const isOn = (t) => Q.picksOf(plan, m.id).some((p) => p.toLowerCase() === t.toLowerCase())
   const fill = (focusText) => {
     body.replaceChildren()
-    if (tile.id === "helped") body.append($("p", "small", "From your story, most repeated first. Tap to use one here."))
+    if (tile.id === "helped") body.append($("p", "small", "What worked in your past tries, and fits this moment. Tap to use one here."))
+    if (tile.id === "fit") body.append($("p", "small", "Good starting lines for this moment. Tap to use one."))
     if (tile.id === "own" && !plan.own.length) body.append($("p", "small", "Type anything that works for you. It is picked now, and stays here for your other moments."))
     const w = $("div", "iv-chips")
     tile.items = tile.id === "own" ? plan.own : tile.items
@@ -329,7 +332,7 @@ function hardPaint(b) {
   keep()
   b.append($("p", "kick", "Your plan"), $("h2", "", "Which moments will be hardest in your first weeks?"))
   const story = Q.storyRows(h, fp)
-  b.append($("p", "lead", story.length ? "What came up most is ticked. Tick the others that fit, and what else you expect. Each one gets a plan next." : "Tick the moments you expect. Each one gets a plan on the next screen."))
+  b.append($("p", "lead", story.length ? "Your past tries point to these, so they are ticked. Tick what else you expect. Each one gets a plan next." : "Tick the moments you expect. Each one gets a plan on the next screen."))
   const tick = (id) => () => {
     Q.toggleHard(h, id)
     keep()
@@ -353,7 +356,7 @@ function hardPaint(b) {
     b.append(g)
     return w
   }
-  if (story.length) group("What pulled you back before", story, true)
+  if (story.length) group("Past tries show these may be hard", story, true)
   /* the moments he typed sit at the end of the same chips, so they take no line of their own */
   const w = group(story.length ? "Others you might expect" : "Moments people expect", Q.expectedRows(S.add || "other", h, fp), false)
   const own = $("div", "hm-g")
@@ -436,11 +439,11 @@ window.QuitIfThen = {
 /*
  * A small phone (320 x 568): the page's own way for a screen that does not fit, the same as the belief rating screens and
  * the weight screen. Add the steps below one by one, until Back and Next are on screen; a phone that already fits gets none.
- * The steps are in ifthen.css (`.app.ifit1` to `.app.ifit6`), the gentlest first.
+ * The steps are in ifthen.css (`.app.ifit1` to `.app.ifit8`), the gentlest first.
  */
 {
   const app = document.getElementById("app")
-  const STEPS = ["ifit1", "ifit2", "ifit3", "ifit4", "ifit5", "ifit6"]
+  const STEPS = ["ifit1", "ifit2", "ifit3", "ifit4", "ifit5", "ifit6", "ifit7", "ifit8"]
   let busy = false
   const over = (scr) => {
     const end = scr.querySelector(":scope > .foot") || scr

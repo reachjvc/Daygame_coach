@@ -1,14 +1,3 @@
 {
-  "notyet": "That's fine. Your answers so far are saved. When you're ready, come back here and pick a day; your plan is waiting.",
-  "soonLine": "Within two weeks, on a day that isn't a disaster: close enough to keep your nerve, far enough to get ready.",
-  "fact": {
-    "text": "Smokers who picked a quit day in the first week were far more likely to be off at 6 months: about 40 in 100, against about 4 in 100 for those who picked week 13.",
-    "counted": "1,848 smokers in a US quit trial who chose their own day (a model's estimate, a link, not proof)"
-  },
-  "more": [
-    "Each day until then has its own short list (next screen), built from your answers.",
-    "The evening before: your last one, on purpose. Then the rest goes in the bin.",
-    "Day 1 gets its own screen, and you get a check-in on days 2, 7, 14 and 28.",
-    "Day 28 is marked on your calendar: four weeks off is the first big target."
-  ]
+  "notyet": "That's fine. Your answers so far are saved. When you're ready, come back here and pick a day; your plan is waiting."
 }

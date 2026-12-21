@@ -720,6 +720,41 @@ per island: `mzIsle` in the hero's saved state). Short maps (small phones) show 
 in `src/quit/page/js/46-map-zoom-r9.js`; tests: "after the move to the next island" and "the Plan it island" in
 `tests/e2e/quit/tools-for-quitting.spec.ts`.
 
+**0y. His second round of preview notes (21 Dec, evening, notes 3-35 of `notes.jsonl`; chat "Quit notes").** Built by
+7 parts in parallel, merged on branch `n1221-all`. In the tool:
+- If-then: past-try moments read forward ("Past tries show these may be hard"), near-duplicates merge, up to 6 start ticked;
+  one-off starters (a trip, clearing the house) stay in the story strip, never in a moment; "Worked before" shows only what fits;
+  every moment, every addiction gets "For this moment" lines (party: "Tell the people there that I'm not vaping tonight"); own
+  line 140 letters. `src/quit/ifthen/core.ts` (`forward`, `sameKey`, `helpedFor`, `momentLines`), fit steps `ifit1`-`ifit8`.
+- Decision weight: no prescriptive lines; "Get real help" and "Put money on it" open with "From us" (coaching, charity wish); no
+  gum/patches/lozenges anywhere (also Craving now); "Clear it out" is now "Change your surroundings" (take it out, make it harder
+  to get, change your path; per user type, sourced, `env` in `weight.json`); slip plan support per addiction (AA/SMART, MA,
+  GA, quitline). Craving lines are a list (`S.wt.says`, `sayMine`); "Then I will" moved to Until day 1's gap tab (`S.wt.act`).
+  Until then facts per addiction with sources (Lindson 2019: cutting down vs stopping, no clear difference). Start day 1 with day
+  1 ahead shows the countdown and lets him go on; on the day it asks to start (`SCR.day1`, `QuitPrep.today()`).
+- Craving now: 2-minute guided breathing (5 in, 7 out, or own pace), then "How is the craving now?"; back goes to the tools,
+  the menu's button says "Back to map"; own thought at the top of "What is it telling you?"; bubble wrap pops on finger-down;
+  15 fixed path puzzles, all proven solvable (`tests/unit/quit/pathPuzzle.test.ts`). Spec `tests/e2e/quit/sos.spec.ts`.
+  Open, his call: the craving clock. Research and 3 options: `~/.cache/daygame-research/notes-1221/sos-craving-clock.md`
+  (Claude: no countdown, a wave with time counting up).
+- Slip: own words only, last earlier slips shown again (`S.slips`); check-in shows the morning promise before 5 pm, the evening
+  result after, no "just as you guessed"; Your record's check-in button shows the day's state and fits small phones. "What helps
+  besides apps" is deleted everywhere. Spec `tests/e2e/quit/days-tools.spec.ts`.
+- Map: a step used early (Craving now before Start day 1) is no longer skipped (`finishTool2`, `S.early`); no XP or "Done" on
+  the islands; short names on the map (`SHORT`, `isleName` in `46-map-zoom-r9.js`); map height up to 700px.
+- Talk to a coach: 6 short screens (`js/22-coach.js`, words `data/coach.json`, price from `offer.json`), application to a new
+  table `coaching_applications` (`POST /api/quit/coach`, service role only, consent tick, 90 days). Hidden unless `?coach=1`
+  (the preview sets it). The migration `20261221120000_coaching_applications.sql` is NOT applied to live: his go first. What
+  it takes to get paid: `~/.cache/daygame-research/notes-1221/earning-money.md` (Stripe Payment Link after the free call).
+  Security review (21 Dec): safe while hidden. Before the migration goes live and the flag opens: a bot check or shared rate
+  limit on `/api/quit/coach` (the in-memory limit is per server copy; 30 rows an hour then locks real people out), an email
+  confirm step (anyone can apply with someone else's email), a retention rule for accepted rows, and an 18+ tick.
+Pages: "Quit world, round 2" https://claude.ai/artifact/X4f6zG4QopzB1CbYpXK5zG (order of the journey: 3 proposals, db
+`picks/qw2-order`; looks `picks/qw2-look`; source `~/.cache/daygame-research/quit-world-proto/r7/`). "Your story look" v2,
+same link as before, change 6 = one steady, bigger picture (proposal patch in `quit-story/r5-look/`; 7 `storyPicture` tests
+need rewriting if it ships). "Lessons and quotes" https://claude.ai/artifact/4ycpMreeLwhMzGENJNFaCp: only days -3 to 14 exist
+(17 lessons, nicotine text for everyone); 3 checked quotes each (`notes-1221/lessons/quotes.json`, picks `picks/ls-d<day>-quote`).
+
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
 - 2026-11-30, his ask: "make a page where i can look at it, as if it was both on browser and phone, swapping around.
@@ -780,7 +815,7 @@ under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no
 one, as a question, when work reaches its step; not before.
 - Charity hold: the legal check and the payment service, before any real money moves (step: Give your decision weight's
   money card goes past "a saved wish").
-- Coaching page, so "A coach from us" can link somewhere (step: Talk to a coach, B3 below).
+- Coaching page: drafted 21 Dec on his ask (0y), hidden behind `?coach=1`; price and guarantee still his call (B3).
 
 Your answer of 2026-11-28, "do all other things you want to recommend", is a yes to B4, B2, 5 and 8 below.
 

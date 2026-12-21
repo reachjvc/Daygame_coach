@@ -7,19 +7,16 @@
     "decided_p": "I know how a relapse starts, and I won’t follow that thought.",
     "decided_lb": "Decided for good",
     "tell_h": "Tell someone who’ll root for you",
-    "tell_p": "Not someone who’ll tell you it can’t be done.",
-    "tell_hide": "Hiding it from a partner, family or friends? Then telling them is the strongest step of all. Most people will stand by you. Saying it out loud can hurt, but that hurt turns into resolve.",
+    "tell_p": "Someone who believes you can do it.",
+    "tell_hide": "Hiding it from a partner, family or friends? Telling them can be the strongest step of all. Most people stand by you. Saying it out loud can hurt, and that hurt can turn into resolve.",
     "money_h": "Put money on it",
     "money_p": "Money that matters to you. A big step tells your own mind that something real has happened.",
-    "money_opts": ["A coach from us", "A therapist or counsellor", "Money a friend keeps if I slip"],
     "book_h": "Get real help",
-    "book_p": "Not only willpower. Booked, or at home, before day 1.",
-    "clear_h": "Clear it out",
-    "clear_p": "Clear out any stash. Make it harder to get, wherever you can.",
-    "loop_names": ["Trigger", "Urge", "Action", "Payoff"],
-    "loop_cap": "Every habit runs in a loop. Take away what sets it off, and the loop has less to start from.",
+    "book_p": "Willpower is not the only tool. Real help is built for this.",
+    "clear_h": "Change your surroundings",
+    "clear_p": "Habits hang on the places and things around you. What could you take out or change?",
     "new_h": "Something new",
-    "new_p": "A new step gives this try a new shape. What’s yours?",
+    "new_p": "A new step gives this try a new shape. What is yours?",
     "new_ph": "e.g. I tell my brother and give him 500 kr to keep",
     "next1": "Next: Plan for a slip",
     "slip_h": "Plan for a slip",
@@ -38,7 +35,7 @@
     "charity_label": "I’d want a charity hold",
     "charity_note": "The idea: you set money aside. If you slip it goes to a charity, if you don’t it comes back to you. This only saves that you’d want it.",
     "money_note": "Nothing is charged or held here. Your picks are only saved.",
-    "hint0": "Pick at least one card to go on.",
+    "hint0": "Tap a card to add it. One is enough to go on.",
     "tell_name_ph": "Who? A first name",
     "tell_copy": "Copy the message",
     "tell_copied": "Copied",
@@ -57,23 +54,20 @@
     "dec_skip": "I’m not ready to decide",
     "dec_next": "Next",
     "day_h": "Day 1",
-    "day_none": "Pick the day you stop. Your days count from it.",
-    "day_past": "That day has passed. Pick today or a later day.",
+    "day_none": "The day you stop. Your days count from it.",
+    "day_past": "That day has passed. Today or a later day works.",
     "day_today": "today",
     "day_one": "tomorrow",
     "day_n": "in {n} days",
     "close": "Close",
     "say_h": "When a craving comes",
-    "say_p": "It will come, even after you have decided. Pick what you will say to yourself, or write your own.",
+    "say_p": "It will come, even after you have decided. Tap the lines you would tell yourself, one or several. Or write your own.",
     "say_lines": [
       "I have already quit. It doesn’t matter if I get cravings or not. I know I’m making the right decision in not giving in.",
       "A craving is a feeling, not an order. It passes in a few minutes, whether I {verb} or not.",
       "I don’t {verb} anymore. This is what getting free feels like."
     ],
-    "say_own_ph": "Or in your own words",
-    "act_h": "Then I will…",
-    "act_opts": ["Breathe slowly for a minute", "Drink a glass of water", "Go for a short walk", "Text someone", "Read my decision again"],
-    "act_own_ph": "Or what you will do",
+    "say_own_ph": "Write your own line",
     "act_then": "Then:",
     "say_next": "Next: until day 1",
     "notyet_h": "Not ready yet",
@@ -83,241 +77,175 @@
       "From day 1, I don’t {verb}.",
       "I’ve decided. I’m done with {thing}.",
       "For the next three months, quitting {thing} is my one thing."
-    ]
+    ],
+    "ours_h": "From us",
+    "elsewhere_h": "Elsewhere",
+    "coach_h": "Talk to a coach",
+    "coach_p": "One to one, for 30 days.",
+    "coach_open": "See how it works",
+    "coach_pick": "A coach from us",
+    "env_heads": [
+      "Take it out",
+      "Make it harder to get",
+      "Change your path"
+    ],
+    "env_note": "Tap what you could do. Skip what doesn’t fit.",
+    "say_add": "Add",
+    "say_del": "Remove",
+    "money_friend": "Money a friend keeps if I slip"
   },
   "groups": {
     "Nicotine": {
       "thing": "nicotine",
       "book": [
-        "Gum, lozenges or patches at home by day 1",
         "A call with a free quitline",
-        "A doctor or pharmacist visit"
+        "A doctor visit",
+        "A counsellor or therapist"
       ],
-      "bookSafe": "Pregnant, a heart condition or on other medicine? Ask a doctor or pharmacist before you use nicotine products.",
-      "loop": ["Coffee, a break, stress", "The pull to smoke", "A cigarette", "A few minutes of calm"],
-      "slipX": ["Call a quitline", "Start gum or patches"],
       "verb": "use nicotine",
-      "clearP": "Clear out any stash. Make it harder to get, wherever you can.",
       "slipBase": [
         "Write down what led to it",
         "Throw out what’s left",
         "Start again right away",
         "Add one more card",
-        "Book a coach or therapist",
-        "Meetings twice a week, 3 months"
+        "Book a coach or therapist"
+      ],
+      "slipX": [
+        "Call a quitline"
       ]
     },
     "Alcohol": {
       "thing": "drinking",
-      "book": ["A doctor visit first", "A meeting, like AA or SMART Recovery", "A counsellor or therapist"],
-      "bookSafe": "Heavy daily drinkers: see a doctor before you stop. Stopping alcohol suddenly can be dangerous, and a doctor can make it safe.",
-      "clear": [
-        "Pour out what's at home",
-        "Say no to nights out for the first weeks",
-        "Keep no “emergency” bottle"
+      "book": [
+        "A doctor visit first",
+        "A meeting: AA or SMART Recovery",
+        "A counsellor or therapist"
       ],
-      "loop": ["Friday, a bar, a hard day", "The pull to drink", "A drink", "You loosen up"],
-      "slipX": ["See my doctor"],
+      "bookSafe": "Heavy daily drinkers: see a doctor before you stop. Stopping alcohol suddenly can be dangerous, and a doctor can make it safe.",
       "verb": "drink",
-      "clearP": "Clear out any stash. Make it harder to get, wherever you can.",
       "slipBase": [
         "Write down what led to it",
         "Throw out what’s left",
         "Start again right away",
         "Add one more card",
-        "Book a coach or therapist",
-        "Meetings twice a week, 3 months"
+        "Book a coach or therapist"
+      ],
+      "slipX": [
+        "Go to an AA or SMART meeting",
+        "See my doctor"
       ]
     },
     "Weed": {
       "thing": "weed",
-      "book": ["A counsellor or therapist", "A meeting, like Marijuana Anonymous", "A doctor visit"],
-      "loop": ["Evening, boredom, friends", "The pull to smoke", "Weed", "You switch off"],
-      "slipX": [],
+      "book": [
+        "A counsellor or therapist",
+        "A meeting: Marijuana Anonymous or SMART Recovery",
+        "A doctor visit"
+      ],
       "verb": "use weed",
-      "clearP": "Clear out any stash. Make it harder to get, wherever you can.",
       "slipBase": [
         "Write down what led to it",
         "Throw out what’s left",
         "Start again right away",
         "Add one more card",
-        "Book a coach or therapist",
-        "Meetings twice a week, 3 months"
+        "Book a coach or therapist"
+      ],
+      "slipX": [
+        "Go to a Marijuana Anonymous or SMART meeting"
       ]
     },
     "Porn": {
       "thing": "porn",
-      "book": ["A therapist", "A group or a weekly check-in", "A coach"],
-      "clear": [
-        "A blocker, and someone else keeps the password",
-        "Delete saved files and accounts",
-        "Phone stays out of the bedroom"
+      "book": [
+        "A therapist",
+        "A group, in person or online",
+        "A weekly check-in with someone"
       ],
-      "loop": ["Alone, late, phone in bed", "The pull to watch", "Porn", "A short escape"],
-      "slipX": ["Make the blocker stricter"],
       "verb": "watch porn",
-      "clearP": "Make it harder to get to, wherever you can.",
       "slipBase": [
         "Write down what led to it",
         "Start again right away",
         "Add one more card",
-        "Book a coach or therapist",
-        "Meetings twice a week, 3 months"
+        "Book a coach or therapist"
+      ],
+      "slipX": [
+        "Make the blocker stricter"
       ]
     },
     "Gambling": {
       "thing": "gambling",
       "book": [
         "A free gambling helpline",
-        "A meeting, like Gamblers Anonymous",
+        "A meeting: Gamblers Anonymous",
         "A counsellor or therapist"
       ],
-      "clear": [
-        "Block yourself from betting sites and apps",
-        "Turn on your bank's gambling block",
-        "Someone you trust looks after your cards"
-      ],
-      "loop": ["Payday, a game on TV, an ad", "The pull to bet", "A bet", "The rush"],
-      "slipX": ["Block one more site", "Hand my cards to someone"],
       "verb": "gamble",
-      "clearP": "Make it harder to get to, wherever you can.",
-      "slipBase": [
-        "Write down what led to it",
-        "Start again right away",
-        "Add one more card",
-        "Book a coach or therapist",
-        "Meetings twice a week, 3 months"
-      ],
-      "money": ["A coach from us", "A therapist or counsellor"]
-    },
-    "Gaming": {
-      "thing": "gaming",
-      "book": [
-        "A therapist or coach",
-        "A group or a weekly check-in",
-        "A new hobby, booked: a class or a team"
-      ],
-      "clear": [
-        "Uninstall, and someone else changes the password",
-        "Sell or lend out the console",
-        "Turn off gaming notifications"
-      ],
-      "loop": ["Home from work, bored", "The pull to play", "A game", "You forget the day"],
-      "slipX": ["Hand the console to someone"],
-      "verb": "game",
-      "clearP": "Make it harder to get to, wherever you can.",
-      "slipBase": [
-        "Write down what led to it",
-        "Start again right away",
-        "Add one more card",
-        "Book a coach or therapist",
-        "Meetings twice a week, 3 months"
-      ]
-    },
-    "Phone": {
-      "thing": "scrolling",
-      "book": [
-        "A coach or therapist",
-        "A weekly check-in with someone",
-        "A class or team for your evenings"
-      ],
-      "clear": [
-        "Delete the apps, or log out of them",
-        "Someone else sets your screen-time code",
-        "Phone charges outside the bedroom"
-      ],
-      "loop": ["A quiet moment, a ping", "The pull to check", "Scrolling", "Something new to see"],
-      "slipX": ["Delete one more app"],
-      "verb": "scroll",
-      "clearP": "Make it harder to get to, wherever you can.",
       "slipBase": [
         "Write down what led to it",
         "Start again right away",
         "Add one more card",
         "Book a coach or therapist"
+      ],
+      "slipX": [
+        "Block one more site",
+        "Hand my cards to someone",
+        "Go to a Gamblers Anonymous meeting"
+      ],
+      "noMoney": true
+    },
+    "Gaming": {
+      "thing": "gaming",
+      "book": [
+        "A therapist",
+        "A group or a weekly check-in",
+        "A class or team for your evenings"
+      ],
+      "verb": "game",
+      "slipBase": [
+        "Write down what led to it",
+        "Start again right away",
+        "Add one more card",
+        "Book a coach or therapist"
+      ],
+      "slipX": [
+        "Hand the console to someone"
+      ]
+    },
+    "Phone": {
+      "thing": "scrolling",
+      "book": [
+        "A therapist",
+        "A weekly check-in with someone",
+        "A class or team for your evenings"
+      ],
+      "verb": "scroll",
+      "slipBase": [
+        "Write down what led to it",
+        "Start again right away",
+        "Add one more card",
+        "Book a coach or therapist"
+      ],
+      "slipX": [
+        "Delete one more app"
       ]
     },
     "Something else": {
       "thing": "this habit",
-      "book": ["A therapist or counsellor", "A group or a weekly check-in", "A doctor visit"],
-      "clear": [
-        "Get it out of your home",
-        "Delete the numbers, apps or accounts that lead to it",
-        "Keep no “emergency” one"
+      "book": [
+        "A therapist or counsellor",
+        "A group or a weekly check-in",
+        "A doctor visit"
       ],
-      "loop": ["A time, a place, a feeling", "The pull", "The habit", "A short relief"],
-      "slipX": [],
       "verb": "give in to this habit",
-      "clearP": "Clear out any stash. Make it harder to get, wherever you can.",
       "slipBase": [
         "Write down what led to it",
         "Throw out what’s left",
         "Start again right away",
         "Add one more card",
-        "Book a coach or therapist",
-        "Meetings twice a week, 3 months"
-      ]
+        "Book a coach or therapist"
+      ],
+      "slipX": []
     }
-  },
-  "forms": {
-    "cigarettes": [
-      "Throw out every pack, lighter and ashtray",
-      "Keep no “emergency” pack",
-      "Ask friends not to offer you one"
-    ],
-    "roll": [
-      "Throw out the tobacco, papers and filters",
-      "Keep no “emergency” pouch",
-      "Ask friends not to offer you one"
-    ],
-    "vape": [
-      "Throw out every vape, pod and liquid",
-      "Stop any delivery or subscription",
-      "Keep no “emergency” one"
-    ],
-    "pouches": ["Throw out every can", "Stop any delivery or subscription", "Keep no “emergency” can"],
-    "cigar": [
-      "Throw out the cigars, pipe and tobacco",
-      "Keep no “emergency” one",
-      "Ask friends not to offer you one"
-    ],
-    "cigarettes+vape": [
-      "Throw out every pack, vape, pod and lighter",
-      "Stop any delivery or subscription",
-      "Keep no “emergency” one"
-    ],
-    "joint": [
-      "Throw out the stash, papers and grinder",
-      "Delete your dealer's number",
-      "Keep no “emergency” stash"
-    ],
-    "pen": [
-      "Throw out the pen and cartridges",
-      "Delete your dealer's number",
-      "Keep no “emergency” cartridge"
-    ],
-    "edible": ["Throw out every edible", "Delete your dealer's number", "Keep no “emergency” stash"],
-    "nicotine+many": [
-      "Throw out every pack, vape, pod, can and lighter",
-      "Stop any delivery or subscription",
-      "Keep no “emergency” one"
-    ],
-    "weed+many": [
-      "Throw out the stash, papers, pen and cartridges",
-      "Delete your dealer's number",
-      "Keep no “emergency” stash"
-    ]
-  },
-  "formLoop": {
-    "roll": [null, null, "A roll-up", null],
-    "vape": [null, "The pull to vape", "A puff", null],
-    "pouches": [null, "The pull for a pouch", "A pouch", null],
-    "cigar": [null, null, "A cigar", null],
-    "cigarettes+vape": [null, "The pull to smoke or vape", "A cigarette or a puff", null],
-    "pen": [null, "The pull to vape", "A hit", null],
-    "edible": [null, "The pull to get high", "An edible", null],
-    "nicotine+many": [null, "The pull for nicotine", "A cigarette, a puff or a pouch", null],
-    "weed+many": [null, "The pull to get high", "Weed", null]
   },
   "groupOf": {
     "nicotine": "Nicotine",
@@ -328,5 +256,250 @@
     "gaming": "Gaming",
     "phone": "Phone",
     "other": "Something else"
+  },
+  "env": {
+    "cigarettes": {
+      "out": [
+        "Every pack, lighter and ashtray",
+        "No “emergency” pack in the car or a jacket"
+      ],
+      "hard": [
+        "Delete shop apps and saved cards",
+        "Ask friends not to offer you one"
+      ],
+      "way": [
+        "A route that skips the shop",
+        "A new spot for your breaks"
+      ]
+    },
+    "roll": {
+      "out": [
+        "The tobacco, papers, filters and lighter",
+        "No “emergency” pouch in a jacket or bag"
+      ],
+      "hard": [
+        "Delete shop apps and saved cards",
+        "Ask friends not to offer you one"
+      ],
+      "way": [
+        "A route that skips the shop",
+        "A new spot for your breaks"
+      ]
+    },
+    "vape": {
+      "out": [
+        "The vape, spare pods and liquid",
+        "The chargers: bed, desk and car"
+      ],
+      "hard": [
+        "Stop any delivery or subscription",
+        "Delete shop apps and saved cards"
+      ],
+      "way": [
+        "A route that skips the vape shop",
+        "A new spot for your breaks"
+      ]
+    },
+    "pouches": {
+      "out": [
+        "Every can, in jackets, car and bag",
+        "No “emergency” can in a drawer"
+      ],
+      "hard": [
+        "Stop any delivery or subscription",
+        "Delete shop apps and saved cards"
+      ],
+      "way": [
+        "A route that skips the shop",
+        "A new spot for your breaks"
+      ]
+    },
+    "cigar": {
+      "out": [
+        "The cigars, pipe, cutter and lighter",
+        "No “emergency” one"
+      ],
+      "hard": [
+        "Delete shop apps and saved cards",
+        "Ask friends not to offer you one"
+      ],
+      "way": [
+        "A route that skips the shop",
+        "Another seat than the one you smoked in"
+      ]
+    },
+    "cigarettes+vape": {
+      "out": [
+        "Every pack, vape, pod, lighter and charger",
+        "No “emergency” one in the car or a jacket"
+      ],
+      "hard": [
+        "Stop any delivery or subscription",
+        "Delete shop apps and saved cards"
+      ],
+      "way": [
+        "A route that skips the shop",
+        "A new spot for your breaks"
+      ]
+    },
+    "nicotine+many": {
+      "out": [
+        "Every pack, vape, pod, can and lighter",
+        "No “emergency” one in the car or a jacket"
+      ],
+      "hard": [
+        "Stop any delivery or subscription",
+        "Delete shop apps and saved cards"
+      ],
+      "way": [
+        "A route that skips the shop",
+        "A new spot for your breaks"
+      ]
+    },
+    "joint": {
+      "out": [
+        "The stash, papers, grinder and pipe",
+        "Leftovers in jackets, drawers and the car"
+      ],
+      "hard": [
+        "Delete your dealer’s number and chats",
+        "Leave the group chats that arrange it"
+      ],
+      "way": [
+        "A different spot from where you smoked",
+        "See friends somewhere you don’t smoke"
+      ]
+    },
+    "pen": {
+      "out": [
+        "The pen, cartridges and charger",
+        "Leftovers in jackets, drawers and the car"
+      ],
+      "hard": [
+        "Delete your dealer’s number and chats",
+        "Delete the delivery apps and saved cards"
+      ],
+      "way": [
+        "A different spot from where you vaped",
+        "See friends somewhere you don’t vape"
+      ]
+    },
+    "edible": {
+      "out": [
+        "Every edible, in the fridge and cupboards",
+        "Leftovers in jackets, drawers and the car"
+      ],
+      "hard": [
+        "Delete your dealer’s number and chats",
+        "Delete the delivery apps and saved cards"
+      ],
+      "way": [
+        "A different spot from where you used",
+        "See friends somewhere you don’t use"
+      ]
+    },
+    "weed+many": {
+      "out": [
+        "The stash, papers, pen, cartridges and edibles",
+        "Leftovers in jackets, drawers and the car"
+      ],
+      "hard": [
+        "Delete your dealer’s number and chats",
+        "Delete the delivery apps and saved cards"
+      ],
+      "way": [
+        "A different spot from where you used",
+        "See friends somewhere you don’t use"
+      ]
+    },
+    "Alcohol": {
+      "out": [
+        "Every bottle at home, the good ones too",
+        "No “emergency” bottle: fridge, car or shed"
+      ],
+      "hard": [
+        "Delete delivery apps and saved cards",
+        "Ask the people you live with to keep theirs out of sight"
+      ],
+      "way": [
+        "A route home that skips the shop or bar",
+        "See friends where there is no bar"
+      ]
+    },
+    "Porn": {
+      "out": [
+        "Saved files, bookmarks and accounts",
+        "Saved logins and private tabs"
+      ],
+      "hard": [
+        "A blocker, with someone else holding the password",
+        "Log out of the apps and sites you used"
+      ],
+      "way": [
+        "Phone charges outside the bedroom",
+        "Use devices in shared rooms, not behind a door"
+      ]
+    },
+    "Gambling": {
+      "out": [
+        "Betting apps and accounts, deleted",
+        "Saved cards removed from betting sites"
+      ],
+      "hard": [
+        "A blocker on betting sites and apps",
+        "Your bank’s gambling block",
+        "Someone you trust looks after your cards"
+      ],
+      "way": [
+        "Unsubscribe from betting emails and texts",
+        "A route that skips the betting shop"
+      ]
+    },
+    "Gaming": {
+      "out": [
+        "The games, uninstalled and logged out",
+        "The console at a friend’s for 30 days"
+      ],
+      "hard": [
+        "Someone else changes the password",
+        "Saved cards deleted from the game store"
+      ],
+      "way": [
+        "Game notifications and emails off",
+        "Headset and controller out of sight"
+      ]
+    },
+    "Phone": {
+      "out": [
+        "The apps you lose most time to, deleted",
+        "Notifications off, except from people"
+      ],
+      "hard": [
+        "Screen in grayscale",
+        "Someone else sets the screen-time code"
+      ],
+      "way": [
+        "Phone charges outside the bedroom",
+        "Phone out of reach while you work"
+      ]
+    },
+    "Something else": {
+      "out": [
+        "Everything you use it with, out of your home",
+        "No “emergency” one anywhere"
+      ],
+      "hard": [
+        "Delete the numbers, apps and saved cards that lead to it"
+      ],
+      "way": [
+        "The place or route that sets it off: skip it for now"
+      ]
+    }
+  },
+  "envWhy": {
+    "default": "Habits hang on the places and things around you. When students moved university, their habits broke unless their surroundings stayed the same (Wood, Tam & Witt 2005; everyday habits, not addictions).",
+    "Nicotine": "28 in 100 smokers with a smoke-free home had quit 4 years on, against 16 in 100 who allowed smoking at home (4,963 people; a link, not proof). Hyland 2009.",
+    "Phone": "In a trial of 112 people, grayscale cut screen time right away; setting your own limits cut it less (a few weeks). Zimmermann & Sobolev 2023.",
+    "Gambling": "People who shut themselves out of gambling usually say they gamble less, though many still find another way (a review). Gainsbury 2014."
   }
 }

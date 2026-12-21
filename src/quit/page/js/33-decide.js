@@ -5,7 +5,7 @@ window.Decide = (() => {
   let warned = false;
   const NIC = "nicotine";
   const ORIG = { g: {}, slip: null };
-  const GROUPS2 = [{ id: "why", name: "Why reasons" }, { id: "gname", name: "Belief screen names" }, { id: "words", name: "Belief card words" }, { id: "ans", name: "Belief answers" }, { id: "p2words", name: "Part 2: belief words" }, { id: "p2ans", name: "Part 2: answers" }, { id: "bintro", name: "Before the answers" }, { id: "line", name: "Stress answer: one sentence" }, { id: "regroup", name: "Rating screens: grouping" }, { id: "tlook", name: "Timeline look" }, { id: "slip", name: "Slip tool name" }, { id: "gum", name: "Gum line" }];
+  const GROUPS2 = [{ id: "why", name: "Why reasons" }, { id: "gname", name: "Belief screen names" }, { id: "words", name: "Belief card words" }, { id: "ans", name: "Belief answers" }, { id: "p2words", name: "Part 2: belief words" }, { id: "p2ans", name: "Part 2: answers" }, { id: "bintro", name: "Before the answers" }, { id: "line", name: "Stress answer: one sentence" }, { id: "regroup", name: "Rating screens: grouping" }, { id: "tlook", name: "Timeline look" }, { id: "slip", name: "Slip tool name" }];
   const pickOf = (id) => CH[id] && CH[id].pick || [];
   const made = (id) => !!(CH[id] && CH[id].at);
   const tst = $("button", "dc-toast");
@@ -95,7 +95,6 @@ window.Decide = (() => {
     L.push({ id: "regroup", group: "regroup", screens: ["g:fun"], q: "", nic: true, long: true, opts: regroupOpts() });
     L.push({ id: "tlook", group: "tlook", screens: ["lineA", "lineB", "lineC"], q: "Which timeline look? After you pick, the flow shows only that one.", opts: [["lineA", "A: pins on a line"], ["lineB", "B: the curve"], ["lineC", "C: story path"]].map((o) => ({ k: o[0], label: o[1] })) });
     L.push({ id: "slipname", group: "slip", screens: ["slip"], q: "Name of this tool (shows in the menu)", opts: [["a", "Had a slip?", "Find what set it off"], ["b", "Learn from a slip", ""], ["c", "What happened?", ""]].map((o) => ({ k: o[0], label: o[1] + (o[2] ? " · " + o[2] : ""), name: o[1], line: o[2] })) });
-    L.push({ id: "gum", group: "gum", screens: ["sosmore"], q: `Keep the line "If you use gum or lozenges: use one now"? (4 apps have it; it's not in your five steps.)`, opts: [{ k: "keep", label: "Keep it" }, { k: "cut", label: "Cut it" }] });
     LIST = L;
     return L;
   }
@@ -131,7 +130,6 @@ window.Decide = (() => {
     return add === NIC && made("why-" + NIC) ? pickOf("why-" + NIC) : null;
   }
   const tlook = () => pickOf("tlook")[0] || null;
-  const gumCut = () => pickOf("gum")[0] === "cut";
   function apply() {
     GSCR.forEach((g) => {
       ORIG.g[g.id] = ORIG.g[g.id] || g.name;
@@ -156,7 +154,6 @@ window.Decide = (() => {
     if (d.group === "gname") return GSCR.find((g) => "gname-" + g.id === d.id).name === o.k;
     if (d.group === "tlook") return pickOf(d.id)[0] ? pickOf(d.id)[0] === o.k : S.at === o.k;
     if (d.group === "slip") return toolById("slip").name === o.name;
-    if (d.group === "gum") return gumCut() ? o.k === "cut" : o.k === "keep";
     return false;
   }
   async function choose(d, o) {
@@ -330,5 +327,5 @@ window.Decide = (() => {
       }
     });
   }
-  return { init, box, top, word, ans, why, line, bintro, tlook, gumCut, apply, list, CH };
+  return { init, box, top, word, ans, why, line, bintro, tlook, apply, list, CH };
 })();

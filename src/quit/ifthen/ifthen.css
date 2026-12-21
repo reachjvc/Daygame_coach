@@ -29,8 +29,8 @@
 .iv-tray{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;min-height:38px;align-items:center;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:4px 6px}
 .iv-tray::-webkit-scrollbar{display:none}
 .iv-none{color:var(--muted);font-size:14px;padding:0 6px;white-space:nowrap}
-.iv-pk{flex:0 0 auto;max-width:230px;display:inline-flex;align-items:center;gap:6px;font:600 13.5px var(--f);color:var(--accent-ink);background:var(--accent);border:0;border-radius:999px;padding:4px 4px 4px 12px;min-height:34px;cursor:pointer;text-align:left}
-.iv-pk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iv-pk{flex:0 0 auto;max-width:min(260px,78%);display:inline-flex;align-items:center;gap:6px;font:600 13.5px var(--f);color:var(--accent-ink);background:var(--accent);border:0;border-radius:999px;padding:4px 4px 4px 12px;min-height:34px;cursor:pointer;text-align:left}
+.iv-pk span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:1.2}
 .iv-pk b{flex:0 0 auto;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.18);font-size:15px}
 .iv-mt{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);line-height:1.3}
 .iv-mt .ok{color:var(--ok)}
@@ -90,6 +90,16 @@
 .app.ifit4 .iv-if{font-size:15px;-webkit-line-clamp:2}
 .app.ifit5 .iv-why{display:none}
 .app.ifit6 .iv-mt{display:none}
+.app.ifit7 .iv-tabs{gap:4px}
+.app.ifit7 .iv-tab{min-height:28px;padding:1px 8px;font-size:12px;gap:3px}
+.app.ifit7 .iv-tab small{min-width:16px;height:16px}
+.app.ifit7 .iv-pk span{-webkit-line-clamp:1}
+.app.ifit7 .iv-pk{min-height:26px;padding:1px 2px 1px 10px}
+.app.ifit7 .iv-pk b{width:22px;height:22px}
+.app.ifit7 .iv-tray{min-height:30px;padding-top:2px;padding-bottom:2px}
+.app.ifit8 .iv-tile{min-height:32px}
+.app.ifit8 .iv-tile b{font-size:11px;line-height:1.05}
+.app.ifit8 .iv-story{display:none}
 
 /* THE SCREEN BEFORE: which moments will be hardest in the first weeks. His story's moments on top, ticked; then the
    expected ones; then his own. Fits a 360 x 640 phone with no scrolling; a 320 x 568 phone gets the same steps as above. */

@@ -49,6 +49,8 @@ const SERVER_ONLY: Record<string, string> = {
   user_storage_tables:
     "which tables count against the storage allowance and how to find each row's owner, for the nightly recount (20261219100000_storage_allowance_and_earned_numbers.sql)",
   waitlist_emails: "sign-ups for the waitlist, written by the server",
+  coaching_applications:
+    "free-call applications from Talk to a coach (an email and what he quits): written by /api/quit/coach and read by /api/admin/coaching, both with the service role (20261221120000_coaching_applications.sql)",
 }
 
 const OWNER_SHAPED =

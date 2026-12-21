@@ -3,14 +3,14 @@
    Before this, each tile only showed a line describing its tool. Now a tile opens the tool itself, in place of the
    tiles, with the clock still running at the top; "All tools" goes back. Everything fits one phone screen.
    Built on Claude's draft of 18 Dec (quit audit, sos12.js), with three changes:
-   - what he enters here (people, message, photo, riskiest hours, gum at hand) is kept under "qfsos", so it is saved
+   - what he enters here (people, message, photo, riskiest hours) is kept under "qfsos", so it is saved
      with his other answers (his data rule: never only in the browser);
    - the falling-blocks game stays an original path puzzle (a falling-blocks game copies one famous game);
    - "Ride the wave" can read its steps aloud with the phone's own voice; a recorded voice is not made yet.
    SCR.sos (20-screens.js) calls SosTools.render; SCR.sosmore calls SosTools.moreExtras. */
 const SosTools = (() => {
   const KEY = "qfsos";
-  const BLANK = { people: [], msg: "", photo: null, hours: [], aid: false };
+  const BLANK = { people: [], msg: "", photo: null, hours: [], thoughts: [] };
   const get = () => {
     try {
       const v = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -88,18 +88,44 @@ const SosTools = (() => {
     return s;
   };
 
-  /* ---------- Breathe: hold while the circle grows (in, 4 s), let go while it shrinks (out, 6 s) ---------- */
+  /* ---------- Breathe: two minutes, then "how is the craving now?" ----------
+     His note (21 Dec): the circle grew faster than his breaths, and few people sit ten minutes. So: two minutes, ten
+     slow breaths (5 s in, 7 s out; the real quit programs ask for 10 breaths: Smokefree.gov, the US cancer institute),
+     the circle leads. "Set my own pace" hands the circle to his finger: it grows for up to 12 s of holding and shrinks
+     over 14 s, so a long breath is never cut short by the circle. When the two minutes end he says how the craving is. */
   function breathe(box) {
-    const MIN = 0.42, IN = 4, OUT = 6, ROUNDS = 10;
-    let s = MIN, holding = false, rounds = 0, topped = false, last = 0;
+    const MIN = 0.5, IN = 5, OUT = 7, LEN = 120, GROW = 12, SHRINK = 14;
+    let mode = "guide", s = MIN, holding = false, started = null, ended = false, last = 0;
+    const line = $("p", "small s2-line");
     const st = $("div", "s2-breathe");
     const c = $("div", "s2-orb");
-    const say = $("b", "s2-say", "Hold");
-    const cnt = $("p", "small s2-c", "Round 0 of " + ROUNDS);
+    const say = $("b", "s2-say", "Ready");
+    const cnt = $("p", "small s2-c", mmss(LEN));
+    const row = $("div", "s2-row");
+    const check = $("div", "s2-check");
+    check.hidden = true;
     st.append(c, say);
-    box.append(st, cnt);
+    const lineFor = () => (mode === "guide" ? "Breathe in while the circle grows, out while it shrinks. Two minutes, then check the craving." : "Hold the circle while you breathe in. Let go to breathe out. Your pace.");
+    line.textContent = lineFor();
+    const go = btn("btn", "Start", () => {
+      if (started != null) return;
+      started = performance.now();
+      go.hidden = true;
+      pace.hidden = true;
+      vib(10);
+    });
+    const pace = btn("ghost", "Set my own pace", () => {
+      mode = mode === "guide" ? "mine" : "guide";
+      pace.textContent = mode === "guide" ? "Set my own pace" : "Follow the circle";
+      pace.setAttribute("aria-pressed", String(mode === "mine"));
+      line.textContent = lineFor();
+    });
+    pace.setAttribute("aria-pressed", "false");
+    row.append(go, pace);
+    box.append(line, st, cnt, row, check);
     const down = (e) => {
       e.preventDefault();
+      if (mode !== "mine" || started == null || ended) return;
       holding = true;
       c.classList.add("on");
       vib(10);
@@ -113,30 +139,61 @@ const SosTools = (() => {
     ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => c.addEventListener(ev, up));
     c.tabIndex = 0;
     c.setAttribute("role", "button");
-    c.setAttribute("aria-label", "Hold to breathe in, let go to breathe out");
+    c.setAttribute("aria-label", "Hold to breathe in, let go to breathe out (only when you set your own pace)");
     c.addEventListener("keydown", (e) => {
       if (e.key === " " || e.key === "Enter") down(e);
     });
     c.addEventListener("keyup", up);
+    const ease = (u) => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, u)))) / 2;
+    const finish = () => {
+      ended = true;
+      holding = false;
+      c.classList.remove("on");
+      say.textContent = "Done";
+      cnt.textContent = "Two minutes done.";
+      vib([20, 60, 20]);
+      asking();
+    };
+    const asking = () => {
+      check.hidden = false;
+      check.replaceChildren($("p", "s2-cap", "How is the craving now?"));
+      const r = $("div", "s2-row");
+      const less = btn("btn", "Weaker or gone", () => {
+        check.replaceChildren($("p", "s2-cap", "Good. You rode it, and it did not win."), again(false));
+      });
+      const same = btn("ghost", "Still there", () => {
+        check.replaceChildren($("p", "s2-cap", "That's normal. Waves come back. Breathe two more, or pick another tool."), again(true));
+      });
+      r.append(less, same);
+      check.append(r);
+    };
+    const again = (both) => {
+      const r = $("div", "s2-row");
+      r.append(btn(both ? "btn" : "ghost", "Breathe two more minutes", () => openView("breathe")));
+      if (both) r.append(btn("ghost", "Another tool", () => openView("shelf")));
+      return r;
+    };
     const step = (t) => {
       if (!box.isConnected) return;
       const dt = last ? Math.min(0.1, (t - last) / 1000) : 0;
       last = t;
-      if (holding) s = Math.min(1, s + (dt * (1 - MIN)) / IN);
-      else s = Math.max(MIN, s - (dt * (1 - MIN)) / OUT);
-      if (s >= 0.97 && !topped) {
-        topped = true;
-        vib(15);
+      if (started != null && !ended) {
+        const el = (t - started) / 1000;
+        if (el >= LEN) return finish();
+        cnt.textContent = mmss(LEN - el);
+        if (mode === "guide") {
+          const k = el % (IN + OUT);
+          const inn = k < IN;
+          s = MIN + (1 - MIN) * (inn ? ease(k / IN) : 1 - ease((k - IN) / OUT));
+          say.textContent = inn ? "Breathe in" : "Breathe out";
+        } else {
+          if (holding) s = Math.min(1, s + (dt * (1 - MIN)) / GROW);
+          else s = Math.max(MIN, s - (dt * (1 - MIN)) / SHRINK);
+          say.textContent = holding ? (s >= 0.97 ? "Let go" : "Breathe in") : s > MIN + 0.01 ? "Breathe out" : "Hold to breathe in";
+        }
       }
-      /* a round counts once the breath out is well under way */
-      if (topped && !holding && s <= 0.75) {
-        topped = false;
-        rounds = Math.min(ROUNDS, rounds + 1);
-        cnt.textContent = rounds >= ROUNDS ? "Ten rounds. Well done." : "Round " + rounds + " of " + ROUNDS;
-      }
-      say.textContent = holding ? (s >= 0.97 ? "Let go" : "Breathe in") : s > MIN + 0.01 ? "Breathe out" : "Hold";
       c.style.transform = "scale(" + s.toFixed(3) + ")";
-      raf = requestAnimationFrame(step);
+      if (!ended) raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
   }
@@ -366,41 +423,19 @@ const SosTools = (() => {
   /* a tile is a set of open sides, as bits: 1 up, 2 right, 4 down, 8 left; a quarter turn moves each bit one side round */
   const rot = (m) => ((m << 1) | (m >> 3)) & 15;
   const DIR = [[1, -1, 0, 4], [2, 0, 1, 8], [4, 1, 0, 1], [8, 0, -1, 2]]; /* bit, dRow, dCol, the side it meets */
-  function makePuzzle(N) {
-    for (let tries = 0; tries < 200; tries++) {
-      const r0 = Math.floor(Math.random() * N);
-      const seen = new Set([r0 + ",0"]);
-      const path = [[r0, 0]];
-      const walk = (r, c) => {
-        if (c === N - 1 && Math.random() < 0.6) return true;
-        const opts = DIR.map((d) => [r + d[1], c + d[2]]).filter(([a, b]) => a >= 0 && a < N && b >= 0 && b < N && !seen.has(a + "," + b)).sort(() => Math.random() - 0.5);
-        for (const [a, b] of opts) {
-          seen.add(a + "," + b);
-          path.push([a, b]);
-          if (walk(a, b)) return true;
-          path.pop();
-          seen.delete(a + "," + b);
-        }
-        return c === N - 1;
-      };
-      if (!walk(r0, 0) || path.length < N + 2) continue;
-      const g = Array.from({ length: N }, () => Array(N).fill(0));
-      path.forEach(([r, c], i) => {
-        const side = (a, b) => DIR.find((d) => r + d[1] === a && c + d[2] === b)[0];
-        g[r][c] |= i === 0 ? 8 : side(...path[i - 1]);
-        g[r][c] |= i === path.length - 1 ? 2 : side(...path[i + 1]);
-      });
-      const SH = [5, 3, 5, 6, 3, 9, 12, 10]; /* straights and corners for the tiles off the path */
-      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!g[r][c]) g[r][c] = SH[Math.floor(Math.random() * SH.length)];
-      const start = g.map((row) => row.map((m) => {
-        let x = m;
-        for (let k = Math.floor(Math.random() * 4); k > 0; k--) x = rot(x);
-        return x;
-      }));
-      const P = { N, r0, rEnd: path[path.length - 1][0], g: start };
-      if (!lit(P).solved) return P; /* never hand out a puzzle that is already solved */
+  /* The boards are fixed (data/sos.json, "puzzles"); every one is checked solvable by tests/unit/quit/pathPuzzle.test.ts.
+     They come in random order, every board once before any comes again. */
+  let bag = [];
+  function makePuzzle() {
+    if (!bag.length) {
+      bag = D.sos.puzzles.map((_, i) => i);
+      for (let i = bag.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [bag[i], bag[j]] = [bag[j], bag[i]];
+      }
     }
-    return null;
+    const q = D.sos.puzzles[bag.pop()];
+    return { N: q.n, r0: q.from, rEnd: q.to, g: q.g.map((row) => [...row].map((ch) => parseInt(ch, 16))) };
   }
   /* which tiles join the walker on the left; solved when the path leaves on the right at the flag's row */
   function lit(P) {
@@ -433,11 +468,9 @@ const SosTools = (() => {
     return s;
   }
   function puzzle(box) {
-    const size = innerHeight < 620 && innerWidth < 720 ? 4 : 5; /* a small phone gets bigger tiles */
-    let P = makePuzzle(size), moves = 0;
+    let P = makePuzzle(), moves = 0;
     const wrap = $("div", "s2-pz");
     const grid = $("div", "s2-grid");
-    grid.style.gridTemplateColumns = "repeat(" + size + ",1fr)";
     const lw = $("div", "s2-end");
     const rw = $("div", "s2-end s2-flag");
     lw.innerHTML = '<svg viewBox="0 0 30 40" aria-hidden="true"><circle cx="15" cy="9" r="6" fill="#e8e8e8"/><path d="M15 16 L15 29 M15 29 L8 39 M15 29 L22 39 M5 20 L25 20" stroke="#e8e8e8" stroke-width="3.5" stroke-linecap="round"/></svg>';
@@ -445,7 +478,7 @@ const SosTools = (() => {
     const msg = $("p", "small s2-c", "Tap tiles to turn them. Join you to the flag.");
     msg.setAttribute("aria-live", "polite");
     const again = btn("ghost", "New puzzle", () => {
-      P = makePuzzle(size);
+      P = makePuzzle();
       moves = 0;
       again.hidden = true;
       msg.textContent = "Tap a tile to turn it.";
@@ -461,10 +494,15 @@ const SosTools = (() => {
     const paint = () => {
       const L = lit(P);
       grid.replaceChildren();
+      grid.style.gridTemplateColumns = "repeat(" + P.N + ",1fr)";
+      grid.dataset.solved = String(L.solved);
+      grid.dataset.from = String(P.r0);
+      grid.dataset.to = String(P.rEnd);
       for (let r = 0; r < P.N; r++)
         for (let c = 0; c < P.N; c++) {
           const b = btn("s2-t");
           b.setAttribute("aria-label", "Tile " + (r + 1) + "-" + (c + 1));
+          b.dataset.sides = String(P.g[r][c]);
           b.append(tileSvg(P.g[r][c], L.on.has(r + "," + c)));
           b.onclick = () => {
             if (lit(P).solved) return;
@@ -489,17 +527,33 @@ const SosTools = (() => {
     paint();
   }
 
-  /* ---------- Bubble wrap: tap or drag a finger across to pop ---------- */
+  /* ---------- Bubble wrap: tap or drag a finger across to pop ----------
+     His note (21 Dec): "either it is delayed, or my pc is lagging ... a nice touchy feeling". A bubble now pops on the
+     finger going down (never on the click that follows), with no transition in front of it: the bubble squashes and a
+     ring bursts the same frame, the phone buzzes where it can. The pop sound is off until he turns it on (it was on
+     for everyone before), and its sound is made once, ahead, so the first pop is never late. */
   let actx = null;
-  const pop = () => {
+  let popBuf = null;
+  const soundReady = () => {
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      const n = actx.sampleRate * 0.05;
-      const buf = actx.createBuffer(1, n, actx.sampleRate);
-      const d = buf.getChannelData(0);
-      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6);
+      if (actx.state === "suspended") actx.resume();
+      if (!popBuf) {
+        const n = Math.floor(actx.sampleRate * 0.05);
+        popBuf = actx.createBuffer(1, n, actx.sampleRate);
+        const d = popBuf.getChannelData(0);
+        for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6);
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
+  const pop = () => {
+    if (!actx || !popBuf) return;
+    try {
       const src = actx.createBufferSource();
-      src.buffer = buf;
+      src.buffer = popBuf;
       const f = actx.createBiquadFilter();
       f.type = "bandpass";
       f.frequency.value = 1600 + Math.random() * 900;
@@ -513,7 +567,7 @@ const SosTools = (() => {
   };
   function bubbles(box) {
     const N = 36;
-    let popped = 0, down = false;
+    let popped = 0, down = false, sound = false;
     const sheet = $("div", "s2-wrap");
     const cnt = $("p", "small s2-c", "0 popped");
     const again = btn("ghost", "New sheet", () => {
@@ -522,16 +576,24 @@ const SosTools = (() => {
       cnt.textContent = popped + " popped";
     });
     again.hidden = true;
+    const snd = btn("ghost s2-snd", "Sound: off", () => {
+      sound = !sound && soundReady();
+      snd.textContent = "Sound: " + (sound ? "on" : "off");
+      snd.setAttribute("aria-pressed", String(sound));
+    });
+    snd.setAttribute("aria-pressed", "false");
+    if (!window.AudioContext && !window.webkitAudioContext) snd.hidden = true;
     const hit = (b) => {
       if (!b || b.classList.contains("p")) return;
       b.classList.add("p");
       popped++;
+      vib(12);
+      if (sound) pop();
       cnt.textContent = popped + " popped";
-      pop();
-      vib(8);
       if (!sheet.querySelector(".s2-b:not(.p)")) {
-        cnt.textContent = "Sheet done: " + popped + " popped.";
+        cnt.textContent = "All popped";
         again.hidden = false;
+        vib([20, 50, 20]);
       }
     };
     const fill = () => {
@@ -545,7 +607,7 @@ const SosTools = (() => {
     sheet.addEventListener("pointerdown", (e) => {
       down = true;
       if (sheet.releasePointerCapture) sheet.releasePointerCapture(e.pointerId);
-      hit(at(e));
+      hit(e.target.closest ? e.target.closest(".s2-b") : null);
     });
     sheet.addEventListener("pointermove", (e) => {
       if (down) hit(at(e));
@@ -554,12 +616,53 @@ const SosTools = (() => {
       down = false;
     }));
     fill();
-    box.append(sheet, cnt, again);
+    const row = $("div", "s2-row s2-brow");
+    row.append(cnt, snd, again);
+    box.append(sheet, row);
   }
 
-  /* ---------- What is it telling you?: the page's own answers to his beliefs ---------- */
+  /* ---------- What is it telling you?: his own words first, then the page's answers to the common beliefs ----------
+     His note (21 Dec): "at the top, let them input their own". What he types is answered with a way of looking at any
+     thought (a thought is not an order: "I'm having the thought that ..."), and is kept with his other answers. */
   function telling(box) {
+    const own = $("form", "s2-own");
+    own.noValidate = true;
+    const inp = $("input");
+    inp.type = "text";
+    inp.maxLength = 140;
+    inp.autocomplete = "off";
+    inp.placeholder = "Type what it's telling you";
+    inp.setAttribute("aria-label", "What the craving is telling you, in your words");
+    const ask = btn("btn", "Answer it");
+    ask.type = "submit";
+    own.append(inp, ask);
+    box.append(own);
+    const recent = get().thoughts.slice(0, 2);
+    let mine = null;
+    if (recent.length) {
+      mine = chips(recent.map((t) => ({ id: t, label: "“" + t + "”" })), null, (t) => {
+        inp.value = t;
+        answerOwn(t);
+      });
+      mine.classList.add("s2-mine");
+      box.append(mine);
+    }
     tellingInfo(box);
+    const out = box.querySelector(".tellans");
+    function answerOwn(text) {
+      out.replaceChildren();
+      out.append($("p", "punch", "“" + text + "”"), $("p", "", "Say it this way instead: “I'm having the thought that " + text.replace(/[.!?]+$/, "") + ".”"), $("p", "", "It's a thought, not an order. Is it true right now? And what happens in twenty minutes if you do what it says?"));
+    }
+    own.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = inp.value.trim();
+      if (!text) {
+        inp.focus();
+        return;
+      }
+      put({ thoughts: [text].concat(get().thoughts.filter((t) => t !== text)).slice(0, 6) });
+      answerOwn(text);
+    });
   }
 
   /* ---------- Your reasons: his reasons from the start, his photo, what he has kept ---------- */
@@ -627,7 +730,7 @@ const SosTools = (() => {
   /* ---------- Set up for later: each line opens what it sets up; done ones get a tick ---------- */
   const HOURS = ["Morning", "Lunch", "Afternoon", "After work", "Evening", "Late night"];
   const setupItems = () => D.sos.setup.items.filter((x) => fitLine(x));
-  const isDone = (x, v) => (/people/i.test(x) ? v.people.length > 0 : /photo/i.test(x) ? !!v.photo : /hours/i.test(x) ? v.hours.length > 0 : !!v.aid);
+  const isDone = (x, v) => (/people/i.test(x) ? v.people.length > 0 : /photo/i.test(x) ? !!v.photo : /hours/i.test(x) ? v.hours.length > 0 : false);
   function setup(box) {
     const v = get();
     const items = setupItems();
@@ -655,8 +758,6 @@ const SosTools = (() => {
           r.after(hb);
           return;
         }
-        put({ aid: !get().aid });
-        paintView();
       };
       list.append(r);
     });
@@ -683,6 +784,16 @@ const SosTools = (() => {
   let clockIv = 0;
   const stopClock = () => clearInterval(clockIv);
 
+  /* The top arrow and the Back button at the bottom come here first: inside a tool they go to the tools (his note, 21 Dec:
+     "send them back to the menu of craving tools"); on the tools they leave to the map. */
+  function back(dir) {
+    if (dir >= 0 || view === "shelf") return false;
+    stopAll();
+    view = "shelf";
+    return true; /* the page draws this screen again, on the tools */
+  }
+  const backLabel = () => (view === "shelf" ? "Back to map" : "Back to tools");
+
   function openView(v) {
     stopAll();
     if (v !== "shelf" && v !== "setup") used.add(v);
@@ -698,6 +809,8 @@ const SosTools = (() => {
     if (view === "shelf") paintShelf();
     else paintPanel(opts || {});
     tickClock();
+    const gb = root.closest(".scr") && root.closest(".scr").querySelector(":scope > .foot [data-testid=back]");
+    if (gb) gb.textContent = backLabel();
     requestAnimationFrame(fitPanel);
   }
 
@@ -750,14 +863,13 @@ const SosTools = (() => {
 
   function paintPanel(opts) {
     const bar = $("div", "s2-bar");
-    const back = btn("s2-back", "‹ All tools", () => openView("shelf"));
     const tb = $("b", "", mmss(left()));
     tb.setAttribute("role", "timer");
     tb.setAttribute("aria-label", "Time left");
     clockEls.push([tb, null]);
     const clk = $("span", "s2-mini");
     clk.append(tb, $("small", "", " left"));
-    bar.append(back, clk);
+    bar.append(clk);
     const panel = $("section", "s2-panel");
     if (view === "setup") {
       panel.append($("h3", "", D.sos.setup.title));
@@ -770,7 +882,6 @@ const SosTools = (() => {
       const t = tileById(view);
       panel.append($("h3", "", t.name));
       if (!["breathe", "reasons", "puzzle", "bubbles"].includes(view)) panel.append($("p", "small s2-line", t.line));
-      else if (view === "breathe") panel.append($("p", "small s2-line", "Hold the circle and breathe in while it grows. Let go and breathe out while it shrinks."));
       TOOLS[view](panel);
     }
     root.append(bar, panel);
@@ -824,6 +935,6 @@ const SosTools = (() => {
   }
 
   addEventListener("resize", () => requestAnimationFrame(fitPanel));
-  return { render, moreExtras, used, get };
+  return { render, moreExtras, used, get, back, backLabel };
 })();
 window.SosTools = SosTools;

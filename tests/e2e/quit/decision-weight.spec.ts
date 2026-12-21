@@ -180,12 +180,126 @@ test("@phone a drinker's real-help card carries the doctor line", async ({ page 
   await expect(app.locator(".wx-sheet")).toContainText("Heavy daily drinkers: see a doctor before you stop")
 })
 
-test("@phone a weed user's clear-out card names weed things, not packs or vapes", async ({ page }) => {
+// His note, 21 Dec: "Clear it out" showed the trigger with a line through it, but "we cannot clear out coffee, a break or
+// stress, so you built this wrong". It now offers things a person can take out or change: what they use, the way to get it, the path.
+test("@phone a weed user's surroundings card offers weed things to take out, not packs or vapes", async ({ page }) => {
   const app = await openAs(page, { add: "weed", prods: ["joint"] })
   await openScreen(page, "wcards")
-  await app.getByRole("button", { name: /Clear it out/ }).click()
-  await expect(app.locator(".wx-sheet")).toContainText("Throw out the stash, papers and grinder")
+  await app.getByRole("button", { name: /Change your surroundings/ }).click()
+  await expect(app.locator(".wx-sheet")).toContainText("The stash, papers, grinder and pipe")
+  await expect(app.locator(".wx-sheet")).toContainText("Delete your dealer’s number and chats")
   await expect(app.locator(".wx-sheet")).not.toContainText(/pack|vape|nicotine/i)
+})
+
+test("@phone the surroundings card has no picture of a trigger crossed out, and no feeling to clear", async ({ page }) => {
+  const app = await openAs(page, { add: "nicotine", prods: ["vape"] })
+  await openScreen(page, "wcards")
+  await app.getByRole("button", { name: /Change your surroundings/ }).click()
+  const sheet = app.locator(".wx-sheet")
+  await expect(sheet.locator(".wx-loop")).toHaveCount(0)
+  await expect(sheet).not.toContainText(/coffee|stress|trigger/i)
+  await expect(sheet.getByRole("heading", { name: "Take it out" })).toBeVisible()
+  await expect(sheet.getByRole("heading", { name: "Make it harder to get" })).toBeVisible()
+  await expect(sheet.getByRole("heading", { name: "Change your path" })).toBeVisible()
+})
+
+test("@phone a vaper is offered chargers and pods, a drinker bottles, a gambler a betting block", async ({ page }) => {
+  for (const [user, words] of [
+    [{ add: "nicotine", prods: ["vape"] }, "The chargers"],
+    [{ add: "alcohol", prods: ["drink"] }, "No “emergency” bottle"],
+    [{ add: "gambling", prods: [] }, "A blocker on betting sites and apps"],
+  ] as const) {
+    const app = await openAs(page, { ...user, prods: [...user.prods] })
+    await openScreen(page, "wcards")
+    await app.getByRole("button", { name: /Change your surroundings/ }).click()
+    await expect(app.locator(".wx-sheet")).toContainText(words)
+  }
+})
+
+test("@phone tapping something in the surroundings card ticks the card", async ({ page }) => {
+  const app = await openAs(page, { add: "porn", prods: [] })
+  await openScreen(page, "wcards")
+  await app.getByRole("button", { name: /Change your surroundings/ }).click()
+  await app.getByRole("button", { name: "Phone charges outside the bedroom" }).click()
+  await app.getByRole("button", { name: "Done", exact: true }).click()
+  await expect(app.locator('.wx-card[data-id="clear"]')).toHaveAttribute("aria-pressed", "true")
+})
+
+test("@phone the surroundings card fits one phone screen for every user type", async ({ page }) => {
+  test.setTimeout(240_000)
+  const types = await userTypes(page)
+  const tooTall: string[] = []
+  for (const t of types) {
+    for (const ph of [{ w: 320, h: 568 }, { w: 360, h: 640 }]) {
+      await page.setViewportSize({ width: ph.w, height: ph.h })
+      const app = await openAs(page, t)
+      await openScreen(page, "wcards")
+      await app.getByRole("button", { name: /Change your surroundings/ }).click()
+      await expect(app.locator(".wx-sheet")).toBeVisible()
+      const measure = () =>
+        page.evaluate(() => {
+          const s = document.querySelector(".wx-sheet")!
+          return s.scrollHeight - s.clientHeight
+        })
+      await expect.poll(measure, { timeout: 1000 }).toBeLessThanOrEqual(1).catch(() => {})
+      const hidden = await measure()
+      if (hidden > 1) tooTall.push(`${t.add}/${t.prods.join("+") || "-"} ${ph.w}x${ph.h}: ${hidden}px hidden`)
+    }
+  }
+  expect(tooTall, "popups that need scrolling on a phone").toEqual([])
+})
+
+// His ask, 21 Dec: tapping "Get real help" and "Put money on it" should open OUR options (coaching, charity).
+test("@phone Get real help opens with our coaching first, and picking it ticks the card", async ({ page }) => {
+  const app = await openAs(page, { add: "nicotine", prods: ["vape"] })
+  await openScreen(page, "wcards")
+  await app.getByRole("button", { name: /Get real help/ }).click()
+  const sheet = app.locator(".wx-sheet")
+  await expect(sheet.getByTestId("our-coach")).toContainText("Talk to a coach")
+  await sheet.getByTestId("our-coach").click()
+  await expect(sheet.getByTestId("our-coach")).toHaveAttribute("aria-pressed", "true")
+  await app.getByRole("button", { name: "Done", exact: true }).click()
+  await expect(app.locator('.wx-card[data-id="book"]')).toHaveAttribute("aria-pressed", "true")
+})
+
+test("@phone Put money on it opens with our coaching and our charity hold side by side", async ({ page }) => {
+  const app = await openAs(page, { add: "weed", prods: ["joint"] })
+  await openScreen(page, "wcards")
+  await app.getByRole("button", { name: /Put money on it/ }).click()
+  const sheet = app.locator(".wx-sheet")
+  await expect(sheet.getByTestId("our-coach")).toBeVisible()
+  await expect(sheet.getByTestId("charity-idea")).toBeVisible()
+})
+
+test("@phone a gambler is still offered our coaching under Put money on it", async ({ page }) => {
+  const app = await openAs(page, { add: "gambling", prods: [] })
+  await openScreen(page, "wcards")
+  await app.getByRole("button", { name: /Put money on it/ }).click()
+  await expect(app.locator(".wx-sheet").getByTestId("our-coach")).toBeVisible()
+})
+
+// His note, 21 Dec: "dont offer gum, lozenges etc as a get real help, that is not the vibe of what we're doing".
+test("@phone a smoker's real help offers a quitline and a doctor, never gum, lozenges or patches", async ({ page }) => {
+  const app = await openAs(page, { add: "nicotine", prods: ["cigarettes"] })
+  await openScreen(page, "wcards")
+  await app.getByRole("button", { name: /Get real help/ }).click()
+  const sheet = app.locator(".wx-sheet")
+  await expect(sheet.getByRole("button", { name: "A call with a free quitline" })).toBeVisible()
+  await expect(sheet).not.toContainText(/gum|lozenge|patch/i)
+  await expect(sheet).not.toContainText(/before day 1/i)
+})
+
+test("@phone each addiction's real help names the support that exists for it", async ({ page }) => {
+  for (const [user, name] of [
+    [{ add: "alcohol", prods: ["drink"] }, /AA or SMART Recovery/],
+    [{ add: "weed", prods: ["joint"] }, /Marijuana Anonymous/],
+    [{ add: "gambling", prods: [] }, /Gamblers Anonymous/],
+  ] as const) {
+    const app = await openAs(page, { ...user, prods: [...user.prods] })
+    await openScreen(page, "wcards")
+    await app.getByRole("button", { name: /Get real help/ }).click()
+    await expect(app.locator(".wx-sheet").getByRole("button", { name })).toBeVisible()
+  }
 })
 
 test("@phone the slip plan offers a quitline to a smoker and not to a porn user", async ({ page }) => {
@@ -196,6 +310,16 @@ test("@phone the slip plan offers a quitline to a smoker and not to a porn user"
   await openScreen(page, "wslip")
   await expect(app.getByRole("button", { name: "Call a quitline" })).toHaveCount(0)
   await expect(app.getByRole("button", { name: "Make the blocker stricter" })).toBeVisible()
+})
+
+test("@phone the slip plan offers no gum or patches, and a drinker is offered a meeting", async ({ page }) => {
+  let app = await openAs(page, { add: "nicotine", prods: ["cigarettes"] })
+  await openScreen(page, "wslip")
+  await expect(app.locator(".wx-grid2")).not.toContainText(/gum|patch|lozenge/i)
+  app = await openAs(page, { add: "alcohol", prods: ["drink"] })
+  await openScreen(page, "wslip")
+  await expect(app.getByRole("button", { name: "Go to an AA or SMART meeting" })).toBeVisible()
+  await expect(app.locator(".wx-grid2")).not.toContainText(/twice a week/i)
 })
 
 test("@phone his line is on the slip plan", async ({ page }) => {
@@ -260,23 +384,75 @@ test("@phone Next opens the craving popup with ready lines and room for the user
   await expect(sheet).toBeVisible()
   await expect(sheet.locator(".wx-line")).toHaveCount(3)
   await expect(sheet.getByTestId("say-next")).toBeDisabled()
-  await sheet.getByPlaceholder("Or in your own words").fill("Ten minutes, then it's gone.")
+  await sheet.getByPlaceholder("Write your own line").fill("Ten minutes, then it's gone.")
   await expect(sheet.getByTestId("say-next")).toBeEnabled()
   await sheet.getByTestId("say-next").click()
   await expect(app.getByRole("heading", { name: "Until day 1" })).toBeVisible()
 })
 
-test("@phone the craving line and what to do then are shown on Craving now?", async ({ page }) => {
+test("@phone the lines picked for a craving are shown on Craving now?", async ({ page }) => {
   const app = await openAs(page, { add: "alcohol", prods: ["drink"] })
   await openScreen(page, "decide")
   await app.locator("#wx-dec").fill("I stop tomorrow.")
   await app.getByTestId("next").click()
   await app.locator(".wx-line").first().click()
-  await app.getByRole("button", { name: "Go for a short walk" }).click()
   await app.getByTestId("say-next").click()
   await openScreen(page, "sos")
   await expect(app.locator(".wx-mine")).toContainText("I have already quit")
-  await expect(app.locator(".wx-mine")).toContainText("Then: Go for a short walk")
+})
+
+// His note, 21 Dec (Make your decision, "When a craving comes"): "let users click and input multiple".
+test("@phone the craving popup takes several ready lines at once, and Craving now? shows them all", async ({ page }) => {
+  const app = await openAs(page, { add: "nicotine", prods: ["vape"] })
+  await openScreen(page, "decide")
+  await app.locator("#wx-dec").fill("I stop tomorrow.")
+  await app.getByTestId("next").click()
+  const lines = app.locator(".wx-lines .wx-line")
+  await lines.nth(0).click()
+  await lines.nth(2).click()
+  await expect(lines.nth(0)).toHaveAttribute("aria-pressed", "true")
+  await expect(lines.nth(2)).toHaveAttribute("aria-pressed", "true")
+  await app.getByTestId("say-next").click()
+  await openScreen(page, "sos")
+  await expect(app.locator(".wx-mine-l")).toHaveCount(2)
+  await expect(app.locator(".wx-mine")).toContainText("I have already quit")
+  await expect(app.locator(".wx-mine")).toContainText("I don’t use nicotine anymore")
+})
+
+test("@phone the craving popup takes several lines of the user's own, and one can be removed", async ({ page }) => {
+  const app = await openAs(page, { add: "gaming", prods: [] })
+  await openScreen(page, "decide")
+  await app.locator("#wx-dec").fill("I stop tomorrow.")
+  await app.getByTestId("next").click()
+  const own = app.getByPlaceholder("Write your own line")
+  await own.fill("It passes.")
+  await app.getByRole("button", { name: "Add", exact: true }).click()
+  await app.getByPlaceholder("Write your own line").fill("I am the one who decides.")
+  await app.getByPlaceholder("Write your own line").press("Enter")
+  await expect(app.locator(".wx-mine-row")).toHaveCount(2)
+  await app.getByRole("button", { name: "Remove: It passes." }).click()
+  await expect(app.locator(".wx-mine-row")).toHaveCount(1)
+  await app.getByTestId("say-next").click()
+  await openScreen(page, "sos")
+  await expect(app.locator(".wx-mine")).toContainText("I am the one who decides.")
+  await expect(app.locator(".wx-mine")).not.toContainText("It passes.")
+})
+
+test("@phone a single craving line saved before this change still shows on Craving now?", async ({ page }) => {
+  const app = await openAs(page, { add: "porn", prods: [] }, { wt: { say: "1", sayOwn: "My own old line." } })
+  await openScreen(page, "sos")
+  await expect(app.locator(".wx-mine")).toContainText("A craving is a feeling, not an order")
+  await expect(app.locator(".wx-mine")).toContainText("My own old line.")
+})
+
+test("@phone the craving popup no longer asks what to do then: that moved to the 80% exercise", async ({ page }) => {
+  const app = await openAs(page, { add: "nicotine", prods: ["vape"] })
+  await openScreen(page, "decide")
+  await app.locator("#wx-dec").fill("I stop tomorrow.")
+  await app.getByTestId("next").click()
+  await expect(app.getByRole("dialog", { name: "When a craving comes" })).toBeVisible()
+  await expect(app.getByText("Then I will…")).toHaveCount(0)
+  await expect(app.getByRole("button", { name: "Go for a short walk" })).toHaveCount(0)
 })
 
 test("@phone the day picked on the decision is the day Start day 1 counts toward", async ({ page }) => {

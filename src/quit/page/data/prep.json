@@ -1,40 +1,56 @@
 {
-  "lead": "One short list a day. Each one uses what you told us.",
+  "lead": "A short list for each day, built from what you told us. Take what helps.",
   "tabs": {
     "wait": {
       "short": "Until then",
-      "title": "Don't quit yet",
-      "lead": "Until {d3}, use it like you do now. No cutting down, no deals. Just watch it.",
+      "title": "Until then: just notice",
+      "lead": "Until {d3} there is nothing to change. It's a good time to watch how it fits into your days.",
       "jobs": [
         {
           "id": "ask",
-          "t": "Each time, ask: what is this giving me?"
+          "t": "Each time, wonder what it is giving you"
         },
         {
           "id": "when",
-          "t": "Notice when you want it most."
+          "t": "Notice when you want it most"
         }
       ],
       "fact": {
-        "nicotine": "Stopping on one set day beat cutting down first: 22 in 100 against 16 in 100 still off at 6 months (697 smokers).",
-        "alcohol": "Drink every day, or wake up shaky or sweaty? See a doctor before day 1. Stopping heavy drinking all at once can be dangerous."
+        "nicotine": {
+          "t": "Across 22 trials, stopping on a set day did as well as cutting down first: 12 in 100 were still off at 6 months either way. In the biggest trial it did better: 22 against 16 in 100.",
+          "src": "Lindson 2019, Cochrane review; the biggest trial had 697 smokers"
+        },
+        "alcohol": {
+          "t": "Of people who beat alcohol dependence, problems came back for 7 in 100 who stayed off drink and 27 in 100 who drank lightly.",
+          "src": "Dawson 2007: a link, not a trial"
+        },
+        "weed": {
+          "t": "Of 193 daily users trying to change on their own, 85 in 100 tried cutting down and 46 tried stopping. Almost every try lasted under a week.",
+          "src": "Hughes 2016, volunteers paid for daily calls"
+        },
+        "porn": {
+          "t": "Of 186 men who wanted help with porn, 40 in 100 had tried to quit completely 4 or more times, and 46 in 100 had tried cutting back 4 or more times.",
+          "src": "Kraus 2016, a survey of volunteers"
+        }
       },
-      "leadBy": {
-        "alcohol": "Until {d3}, drink like you do now. No deals. Just watch it."
+      "factH": "What studies found",
+      "warnH": "Before you stop",
+      "warn": {
+        "alcohol": "Drink every day, or wake up shaky or sweaty? See a doctor before day 1: stopping all at once can be dangerous."
       }
     },
     "why": {
       "short": "Why",
       "title": "Remember why",
-      "lead": "Read why you're doing this. Make it hard to forget.",
+      "lead": "Your reasons, in your words.",
       "jobs": [
         {
           "id": "read",
-          "t": "Read them out loud. Which one hits hardest?"
+          "t": "Read them out loud: which one hits hardest?"
         },
         {
           "id": "paper",
-          "t": "Write your decision on paper. Put it where you'll see it each morning."
+          "t": "Write your decision on paper, where you'll see it in the morning"
         }
       ],
       "noWhy": "You haven't picked your reasons yet.",
@@ -44,12 +60,12 @@
     },
     "head": {
       "short": "Your head",
-      "title": "Know what your head will say",
-      "lead": "Around day 2 your head starts arguing. You already have the answers.",
+      "title": "What your head may say",
+      "lead": "Around day 2 your head may start arguing. You already have the answers.",
       "jobs": [
         {
           "id": "read",
-          "t": "Read these today, and once a day in week 1"
+          "t": "Read these today, and again through week 1"
         }
       ],
       "noBeliefs": "You haven't rated your beliefs yet. It's where your head's lines come from.",
@@ -66,7 +82,7 @@
         },
         {
           "id": "no",
-          "t": "Practise saying it out loud: {no}"
+          "t": "Say it out loud once: {no}"
         },
         {
           "id": "help",
@@ -79,21 +95,29 @@
     "gap": {
       "short": "The gap",
       "title": "Fill the gap",
-      "lead": "{X} gives you something real. Take it away and put nothing back, and you go back. So pick what gives you most of it:",
+      "lead": "{X} gives you something real. Which of these could give you most of it?",
       "forWhen": "For when you want to {y}:",
-      "jobs": [
-        {
-          "id": "ready",
-          "t": "Get ready to do one of these tomorrow"
-        }
-      ],
+      "jobs": [],
       "noGives": "Beliefs finds what {it} gives you. Then you pick what gives you most of it instead.",
-      "noGivesBtn": "Go to Beliefs"
+      "noGivesBtn": "Go to Beliefs",
+      "then": {
+        "h": "When a craving comes, then I will…",
+        "opts": [
+          "Breathe slowly for a minute",
+          "Drink a glass of water",
+          "Go for a short walk",
+          "Text someone",
+          "Read my decision again"
+        ],
+        "own": "Or what you will do"
+      },
+      "part1": "What replaces it",
+      "part2": "Then I will…"
     },
     "clear": {
-      "short": "Clear out",
-      "title": "Clear it out",
-      "lead": "Tonight. After this, nothing in reach.",
+      "short": "Out of reach",
+      "title": "Out of reach",
+      "lead": "The evening before: what you could take out of reach.",
       "noStash": "No emergency stash."
     },
     "day1": {
@@ -119,7 +143,7 @@
   "by": {
     "nicotine": {
       "no": "'No thanks, I've stopped.'",
-      "help": "Get patches, gum or lozenges if you'll use them. Patch plus gum works better than one alone.",
+      "help": "A free quitline can talk you through the first days, if you want company.",
       "last": "Your last one, slowly, on purpose. Notice what it really gives you.",
       "stash": {
         "cigarettes": "pack and lighter",
@@ -146,7 +170,7 @@
     },
     "weed": {
       "no": "'I'm good, I've stopped.'",
-      "help": "Plan your first evenings now: something to do from 8 to bedtime, and a set time to sleep.",
+      "help": "Your first evenings are the hard part: what could fill the hours from 8 to bedtime, and when will you sleep?",
       "last": "Your last one, slowly, on purpose. Notice what it really gives you.",
       "bin": "Bin the weed, papers, grinder, pipe and pen.",
       "clear": [
@@ -155,7 +179,7 @@
       ]
     },
     "porn": {
-      "help": "Put a blocker on your phone and laptop, and let someone else keep the password.",
+      "help": "A blocker on your phone and laptop, with someone else holding the password, makes it harder to get to.",
       "bin": "Delete saved files, bookmarks and accounts.",
       "clear": [
         "Phone charges outside the bedroom from tonight",
@@ -163,7 +187,7 @@
       ]
     },
     "gambling": {
-      "help": "Turn on the gambling block in your bank app, and put a free blocker like BetBlocker on your phone.",
+      "help": "Your bank app may have a gambling block, and a free blocker like BetBlocker can go on your phone.",
       "bin": "Delete every betting app and account, and remove your saved cards.",
       "clear": [
         "Unsubscribe from every betting email and text",
@@ -171,7 +195,7 @@
       ]
     },
     "gaming": {
-      "help": "Plan your evenings now: something to do in the hours you used to play.",
+      "help": "The hours you used to play are open now: what could fill them?",
       "bin": "Uninstall the games and log out of every account.",
       "clear": [
         "Give the console or controller to a friend for 30 days",
@@ -179,7 +203,7 @@
       ]
     },
     "phone": {
-      "help": "Turn on screen time limits, and let someone else set the code.",
+      "help": "Screen-time limits are harder to dodge when someone else sets the code.",
       "bin": "Delete the two apps you lose the most time to.",
       "clear": [
         "Phone charges outside the bedroom from tonight",
@@ -187,7 +211,7 @@
       ]
     },
     "other": {
-      "help": "Make it hard to get: what would you have to do to get it on day 1? Make that longer.",
+      "help": "Think of what it takes to get it on day 1. More steps give you more time to change your mind.",
       "bin": "Get rid of everything you use it with.",
       "clear": [
         "Delete the apps, numbers and saved cards that get it to you"

@@ -1,0 +1,84 @@
+{
+  "menuLine": "30 days, one to one.",
+  "intro": {
+    "kick": "Talk to a coach",
+    "title": "30 days, one to one",
+    "lead": "Want a person in your corner? Here is how it works.",
+    "forTitle": "This is for you if",
+    "for": [
+      "You tried to quit before and it did not stick.",
+      "You keep saying \"tomorrow\".",
+      "You want a person, not another app."
+    ]
+  },
+  "how": {
+    "kick": "How it works",
+    "title": "From first call to day {days}",
+    "steps": [
+      "Apply for a free 15-minute call.",
+      "We talk. I tell you honestly if I can help.",
+      "If we both say yes, you pay and we start.",
+      "Then {days} days of daily check-ins by text."
+    ],
+    "guaranteeTitle": "My guarantee",
+    "freeOf": "free of {it}",
+    "freeOfOther": "free of this"
+  },
+  "faq": {
+    "kick": "Questions",
+    "title": "Before you apply",
+    "items": [
+      {
+        "q": "Is this medical help?",
+        "a": "No. It is coaching: a plan and a person who checks in with you every day. Take medicine or have a health condition? Ask your doctor first. Stopping heavy drinking or some pills all at once can be dangerous."
+      },
+      {
+        "q": "Does it work for what I quit?",
+        "a": "The plan is the same for any habit: nicotine, weed, drinking, porn, gaming, gambling, scrolling. Only the swaps change. Tell me yours on the call."
+      },
+      {
+        "q": "Do I need the free tools first?",
+        "a": "No. They help, and they stay free."
+      },
+      {
+        "q": "What does the call cost?",
+        "a": "Nothing. It is 15 minutes. You decide after it."
+      },
+      {
+        "q": "What happens to what I send?",
+        "a": "Only I read it. I keep your name, email and answers to book the call. If we do not start, I delete them after 90 days. Ask me and I delete them sooner."
+      }
+    ]
+  },
+  "apply": {
+    "kick": "Free 15-minute call",
+    "title": "Who should I write to?",
+    "nameLabel": "Your name",
+    "emailLabel": "Your email",
+    "ageLine": "You must be 18 or older.",
+    "next": "Next"
+  },
+  "get": {
+    "kick": "What you get",
+    "title": "A coach for {days} days",
+    "extra": "The free tools, used together with you.",
+    "priceLabel": "for {days} days",
+    "priceNote": "You pay only after the free call, and only if we both say yes."
+  },
+  "about": {
+    "kick": "Free 15-minute call",
+    "title": "What are you quitting?",
+    "quitLabel": "What do you want to quit?",
+    "whyLabel": "In one line: why now?",
+    "consentId": "coach-v1",
+    "consent": "Yes, you may keep my name, email and answers to book and hold this call, and write to me about coaching. They can include health information. I can ask you to delete them any time.",
+    "send": "Send my application",
+    "sending": "Sending...",
+    "errorTooMany": "Too many tries from here. Please try again in an hour.",
+    "errorOther": "That did not go through. Check your connection and try again.",
+    "sentKick": "Sent",
+    "sentTitle": "Got it, {name}.",
+    "sentLead": "I will email you at {email} to book your free call. Check your spam folder if you do not see it.",
+    "sentButton": "Back to the menu"
+  }
+}

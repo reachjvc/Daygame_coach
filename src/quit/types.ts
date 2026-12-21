@@ -25,7 +25,6 @@ export const QUIT_TOOL_IDS = [
   "record",
   "slip",
   "identity",
-  "besides",
   "coach",
 ] as const
 export type QuitToolId = (typeof QUIT_TOOL_IDS)[number]
@@ -202,15 +201,6 @@ export interface QuitCostSwap {
   text: string
 }
 
-export interface QuitBesides {
-  id: string
-  text: string
-  link?: string
-  /** A phone number to call, in international form (+1…), shown as a Call link. */
-  tel?: string
-  refs?: QuitRef[]
-}
-
 export interface QuitFeltBin {
   label: string
   from: number
@@ -308,7 +298,6 @@ export interface QuitAddictionFull {
   symptomCourseNote: string
   tapeForward: string[]
   costSwaps: QuitCostSwap[]
-  besides: QuitBesides[]
   felt: QuitFelt | null
   lessons: QuitLesson[]
   bands: QuitBand[]

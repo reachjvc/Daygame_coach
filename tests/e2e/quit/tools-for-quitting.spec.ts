@@ -315,6 +315,9 @@ test("@phone an alcohol user's What you'll feel opens with the doctor line", asy
 // His note (21 Dec 2026): Craving now "needs major work ... we need to actually fill it out". Its tiles only described
 // their tools; now a tile opens the tool itself (src/quit/page/js/15-sos-tools.js).
 const openCraving = async (page: Page) => {
+  await page.addInitScript(() => {
+    ;(window as unknown as { __tapGuard: number }).__tapGuard = 0
+  })
   await page.route("**/api/quit/answers", (r) => r.abort())
   await page.goto("/quit")
   await page.locator("#app .tile", { hasText: "Nicotine" }).click()
@@ -322,13 +325,13 @@ const openCraving = async (page: Page) => {
   await expect(page.getByRole("heading", { name: "Craving now?" })).toBeVisible()
 }
 
-test("@phone Craving now: a tile opens a working tool, and All tools goes back", async ({ page }) => {
+test("@phone Craving now: a tile opens a working tool, and Back goes back to the tools", async ({ page }) => {
   await openCraving(page)
   await page.getByRole("button", { name: /^Bubble wrap/ }).click()
   await page.locator("#app .s2-b").first().click()
   await expect(page.locator("#app").getByText("1 popped")).toBeVisible()
-  await page.getByRole("button", { name: "‹ All tools" }).click()
-  await expect(page.getByRole("heading", { name: "Craving now?" })).toBeVisible()
+  await page.getByRole("button", { name: "Back to tools" }).click()
+  await expect(page.getByRole("button", { name: /^Bubble wrap/ })).toBeVisible()
 })
 
 test("@phone Craving now: a person to text is kept with the answers", async ({ page }) => {
@@ -1072,6 +1075,31 @@ test("@phone the Plan it island shows a stone for each of its steps", async ({ p
   await expect(front).toHaveCount(4)
   for (let i = 0; i < 4; i++) await expect(front.nth(i).locator(".mz5-badge")).toBeVisible()
   await expect(page.locator('#app .mz5-stop.mz5-main')).toHaveAttribute("data-isle", "2")
+})
+
+// His note (2026-12-21): "it skipped a step, since i had already used the craving now tool, that should not happen".
+// A step used early (Craving now before Start day 1) is not a step walked: the map still takes him to it, in its place.
+test("@phone a step used early is not skipped: the map still takes him to it", async ({ page }) => {
+  await page.addInitScript(() => {
+    ;(window as unknown as { __tapGuard: number }).__tapGuard = 0 // the page ignores a tap in a screen's first moment
+  })
+  await mapAs(page, "nicotine")
+  await markDone(page, ["beliefs", "past", "how", "ifthen", "weight", "symptoms", "date"])
+  await expect(page.locator("#app .mz5-settled")).toBeVisible({ timeout: 30000 })
+  // Craving now, used while Start day 1 is still the next step
+  await page.locator('#app .mz5-stop[data-tool="sos"] .mz5-badge').click()
+  await page.getByRole("button", { name: "I'm through it" }).click()
+  await page.getByRole("button", { name: /Gone, or almost/ }).click()
+  await page.locator("button.mw").click()
+  await expect(page.locator("#app .w-map")).toBeVisible()
+  // then Start day 1 is done
+  await page.evaluate(() => {
+    const f = JSON.parse(localStorage.getItem("qf4") || "{}")
+    f.seen = { ...f.seen, day1: true }
+    localStorage.setItem("qf4", JSON.stringify(f))
+  })
+  await page.reload()
+  await expect(page.locator("#app .mz5-stop.mz5-main")).toHaveAttribute("data-tool", "sos")
 })
 
 // Coming back from a step can level the hero up; the level-up scene covers the map. The zoom-out waits for it to close,
