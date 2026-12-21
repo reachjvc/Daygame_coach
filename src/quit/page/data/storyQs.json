@@ -1,0 +1,32 @@
+[
+  {
+    "id": "start",
+    "q": "How did it start?",
+    "hint": "Who you were with, how old, why you tried it.",
+    "ph": "e.g. 17, at parties, everyone did it"
+  },
+  {
+    "id": "grow",
+    "q": "How did it grow?",
+    "hint": "When did it go from sometimes to every day?",
+    "ph": "e.g. at uni it became every break"
+  },
+  {
+    "id": "feel",
+    "q": "How did it feel then, and how does it feel now?",
+    "hint": "",
+    "ph": "e.g. it felt grown-up. Now I hide it"
+  },
+  {
+    "id": "tries",
+    "q": "When did you try to stop, and what pulled you back?",
+    "hint": "",
+    "ph": "e.g. lasted 3 weeks, then a stressful exam"
+  },
+  {
+    "id": "helped",
+    "q": "What helped, even for a while?",
+    "hint": "",
+    "ph": "e.g. running, telling my girlfriend"
+  }
+]

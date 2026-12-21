@@ -341,3 +341,38 @@ SCR.ifthen = {
     paint(host)
   },
 }
+
+/*
+ * A small phone (320 x 568): the page's own way for a screen that does not fit, the same as the belief rating screens and
+ * the weight screen. Add the steps below one by one, until Back and Next are on screen; a phone that already fits gets none.
+ * The steps are in ifthen.css (`.app.ifit1` to `.app.ifit6`), the gentlest first.
+ */
+{
+  const app = document.getElementById("app")
+  const STEPS = ["ifit1", "ifit2", "ifit3", "ifit4", "ifit5", "ifit6"]
+  let busy = false
+  const over = (scr) => {
+    const end = scr.querySelector(":scope > .foot") || scr
+    return end.getBoundingClientRect().bottom + scrollY + parseFloat(getComputedStyle(scr).paddingBottom) - innerHeight
+  }
+  const fit = () => {
+    if (busy || !app) return
+    busy = true
+    try {
+      app.classList.remove(...STEPS)
+      const scr = app.querySelector(".scr.iv-scr")
+      if (!scr || innerWidth >= 720 || Math.abs(app.getBoundingClientRect().width - document.documentElement.clientWidth) > 2) return
+      for (const s of STEPS) {
+        if (over(scr) <= 0) break
+        app.classList.add(s)
+      }
+    } finally {
+      busy = false
+    }
+  }
+  if (app) {
+    new MutationObserver(fit).observe(app, { childList: true, subtree: true })
+    addEventListener("resize", fit)
+    if (document.fonts) document.fonts.ready.then(fit)
+  }
+}

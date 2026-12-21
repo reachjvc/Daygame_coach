@@ -1,0 +1,130 @@
+{
+  "nicotine": {
+    "tile": "Nicotine",
+    "X": "Nicotine",
+    "it": "nicotine",
+    "kind": "money",
+    "how": "How do you take it?",
+    "prods": [
+      {
+        "id": "cigarettes",
+        "ic": "smoking",
+        "tile": "Cigarettes",
+        "one": "cigarette",
+        "many": "cigarettes",
+        "n": 12,
+        "per": "day",
+        "pk": "cig_pack20",
+        "div": 20
+      },
+      {
+        "id": "roll",
+        "ic": "roll",
+        "tile": "Roll-ups",
+        "one": "roll-up",
+        "many": "roll-ups",
+        "n": 10,
+        "per": "day"
+      },
+      {
+        "id": "vape",
+        "ic": "vaping",
+        "tile": "Vape",
+        "one": "disposable vape",
+        "many": "disposable vapes",
+        "n": 1,
+        "per": "day",
+        "pk": "vape_disposable",
+        "div": 1
+      },
+      {
+        "id": "pouches",
+        "ic": "snus",
+        "tile": "Nicotine pouches",
+        "one": "can of pouches",
+        "many": "cans of pouches",
+        "n": 4,
+        "per": "week",
+        "pk": "pouch_can",
+        "div": 1
+      },
+      {
+        "id": "cigar",
+        "ic": "cigar",
+        "tile": "Cigars or pipe",
+        "one": "cigar",
+        "many": "cigars",
+        "n": 2,
+        "per": "week",
+        "pk": "cigar",
+        "div": 1
+      }
+    ]
+  },
+  "alcohol": {
+    "tile": "Alcohol",
+    "X": "Drinking",
+    "it": "drinking",
+    "kind": "money",
+    "prods": [
+      {
+        "id": "drink",
+        "ic": "alcohol",
+        "tile": "Drinks",
+        "one": "drink",
+        "many": "drinks",
+        "n": 2,
+        "per": "day",
+        "pk": "beer_bar_050",
+        "div": 1
+      }
+    ]
+  },
+  "weed": {
+    "tile": "Weed",
+    "X": "Weed",
+    "it": "weed",
+    "kind": "money",
+    "how": "How do you take it?",
+    "prods": [
+      {
+        "id": "joint",
+        "ic": "joint",
+        "tile": "Joints",
+        "one": "joint",
+        "many": "joints",
+        "n": 2,
+        "per": "day",
+        "pk": "weed_preroll",
+        "div": 1
+      },
+      {
+        "id": "pen",
+        "ic": "vaping",
+        "tile": "Vape pen",
+        "one": "cartridge",
+        "many": "cartridges",
+        "n": 1,
+        "per": "week",
+        "pk": "weed_cart",
+        "div": 1
+      },
+      {
+        "id": "edible",
+        "ic": "edible",
+        "tile": "Edibles",
+        "one": "edible",
+        "many": "edibles",
+        "n": 1,
+        "per": "day",
+        "pk": "weed_edible",
+        "div": 1
+      }
+    ]
+  },
+  "porn": {"tile": "Porn", "X": "Porn", "it": "porn", "kind": "time", "hours": 1},
+  "gambling": {"tile": "Gambling", "X": "Gambling", "it": "gambling", "kind": "stake"},
+  "gaming": {"tile": "Gaming", "X": "Gaming", "it": "gaming", "kind": "time", "hours": 3},
+  "phone": {"tile": "Phone & social media", "X": "Scrolling", "it": "scrolling", "kind": "time", "hours": 4},
+  "other": {"tile": "Something else", "X": "It", "it": "it", "kind": "time", "hours": 2}
+}

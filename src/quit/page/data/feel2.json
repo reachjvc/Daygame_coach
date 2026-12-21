@@ -1,0 +1,904 @@
+{
+  "nicotine": {
+    "short": "Studies are mostly of cigarette smokers.",
+    "who": "Mostly adult cigarette smokers: clinic clients (several studies on nicotine gum), volunteers, and smokers paid to stay off in the lab. Vapes and nicotine pouches are far less studied; these findings may not carry over.",
+    "groups": [
+      {
+        "id": "wk1",
+        "when": "Week 1",
+        "title": "The hard first days",
+        "weeks": [3, 2, 1, 1, 0, 0],
+        "feelings": ["Short temper", "Anxiety", "Low mood", "Hard to focus", "Restlessness", "Bad sleep"],
+        "claims": [
+          {
+            "text": "These six are strongest in the first week. Most fade within 2 to 4 weeks (one daily-diary study: 10 days). Some people feel them for months.",
+            "refs": ["hughes2007", "shiffman2006", "west1989", "nhs"]
+          },
+          {
+            "text": "Later, anxiety ends up lower. Studies that followed people from 7 weeks on found less anxiety in those who stayed off than in those who kept smoking.",
+            "refs": ["taylor2014", "mcdermott2013"]
+          },
+          {
+            "text": "The focus nicotine gave you was modest: lab studies found small-to-medium gains, and the fog of the first weeks usually lifts by about week 4.",
+            "refs": ["heishman2010", "pomerleau1997", "west1987"]
+          }
+        ],
+        "helps": [
+          {
+            "text": "Move when it gets rough, even a short walk. Lab studies found exercise lowers cravings and withdrawal feelings for a while (one review: up to about 50 minutes).",
+            "refs": ["taylor2007", "haasova2013"]
+          },
+          {
+            "text": "Cigarette smokers: go easier on coffee. Without smoke, caffeine stays in your body longer, so the same cup hits harder: clearance fell by about a third within days, and levels rose to about double by week 3.",
+            "refs": ["swanson1997", "faber2004", "cdc"],
+            "prods": ["cigarettes", "roll", "cigar"]
+          },
+          {"text": "Get up at the same time every day."}
+        ]
+      },
+      {
+        "id": "hunger",
+        "when": "Weeks 1-4 and longer",
+        "title": "Hunger that lingers",
+        "weeks": null,
+        "feelings": ["Hunger", "Bigger appetite", "Weight gain"],
+        "claims": [
+          {
+            "text": "Hunger stays up after mood and focus settle. In two 4-week studies of people quitting with nicotine gum it was still raised at week 4; women abstaining 31 days also had higher appetite.",
+            "refs": ["west1987", "west1989", "gilbert2002"]
+          },
+          {
+            "text": "Most people gain some weight: about 4 to 5 kg on average after a year, most of it in the first 3 months. It varies a lot: about 1 in 6 lost weight.",
+            "refs": ["aubin2012", "hartmann2021", "nci"]
+          }
+        ],
+        "helps": [{"text": "Keep healthy snacks close."}]
+      },
+      {
+        "id": "waves",
+        "when": "Months",
+        "title": "Cravings come in waves",
+        "weeks": null,
+        "feelings": ["Craving waves", "Place and people cues", "Stress triggers"],
+        "claims": [
+          {
+            "text": "Urges fade but can return. A year on, about 1 in 3 people still off had some urges, none strong. Of ex-smokers 1 to 10 years out, 59% had wanted one in the past year.",
+            "refs": ["ussher2013", "hughes2010", "nci"]
+          },
+          {
+            "text": "Cravings set off by smoking cues fade slower than general craving. In two lab studies of paid abstainers, cue cravings did not drop over 2 to 5 weeks while general craving and withdrawal eased.",
+            "refs": ["bedi2011", "bradstreet2014"]
+          }
+        ],
+        "helps": [
+          {
+            "text": "Know your triggers (certain people, places, moods) and plan what you will do instead."
+          }
+        ]
+      }
+    ],
+    "refs": {
+      "aubin2012": {
+        "short": "Aubin 2012",
+        "cite": "Aubin HJ, Farley A, Lycett D, Lahmek P, Aveyard P (2012). Weight gain in smokers after quitting cigarettes: meta-analysis. BMJ 345:e4439.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/22782848/",
+        "says": "62 studies: untreated quitters gained on average 1.12 kg at 1 month, 4.23 kg at 6 months and 4.67 kg at 12 months; most gain within 3 months; about 16% lost weight, 13% gained over 10 kg."
+      },
+      "bedi2011": {
+        "short": "Bedi 2011",
+        "cite": "Bedi G, Preston KL, Epstein DH, Heishman SJ, Marrone GF, Shaham Y, et al (2011). Incubation of cue-induced cigarette craving during abstinence in human smokers. Biological Psychiatry 69(7):708-11.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/20817135/",
+        "says": "86 smokers paid to abstain 7, 14 or 35 days: craving set off by smoking cues did not fall with abstinence, and on some measures was higher at day 35 than day 7, while background craving and withdrawal eased."
+      },
+      "bradstreet2014": {
+        "short": "Bradstreet 2014",
+        "cite": "Bradstreet MP, Higgins ST, McClernon FJ, Kozink RV, Skelly JM, Washio Y, et al (2014). Examining the effects of initial smoking abstinence on response to smoking-related stimuli and response inhibition in a human laboratory model. Psychopharmacology 231(10):2145-58.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/24337077/",
+        "says": "Smokers paid to abstain 15 days: general craving fell more with abstinence, but no difference in cue reactivity itself (reactions to smoking-related images)."
+      },
+      "cdc": {
+        "short": "CDC",
+        "cite": "CDC. 7 Common Withdrawal Symptoms (Tips From Former Smokers). cdc.gov (last reviewed Sept 27, 2024).",
+        "link": "https://www.cdc.gov/TOBACCO/CAMPAIGN/TIPS/QUIT-SMOKING/7-COMMON-WITHDRAWAL-SYMPTOMS/",
+        "says": "Caffeine lasts longer in the body after quitting; try cutting back; some physical activity helps shake loose jumpiness; trouble sleeping and bigger appetite are common early."
+      },
+      "faber2004": {
+        "short": "Faber 2004",
+        "cite": "Faber MS, Fuhr U (2004). Time response of cytochrome P450 1A2 activity on cessation of heavy smoking. Clinical Pharmacology & Therapeutics 76(2):178-84.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/15289794/",
+        "says": "12 heavy smokers (20+ cigarettes/day) stopped smoking: the body's caffeine clearance fell by 36% (half-life of the change about 39 hours), reaching a new steady state within days."
+      },
+      "gilbert2002": {
+        "short": "Gilbert 2002",
+        "cite": "Gilbert DG, McClernon FJ, Rabinovich NE, Plath LC, Masson CL, Anderson AE (2002). Mood disturbance fails to resolve across 31 days of cigarette abstinence in women. Journal of Consulting and Clinical Psychology 70(1):142-52.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/11860040/",
+        "says": "96 female smokers paid to abstain 31 days: depression, tension, anger, irritability and appetite stayed above smoker levels; the physical side of anxiety dropped to smoker levels by week 2. Women only, paid abstainers."
+      },
+      "haasova2013": {
+        "short": "Haasova 2013",
+        "cite": "Haasova M, Warren FC, Ussher M, Janse Van Rensburg K, Faulkner G, Cropley M, et al (2013). The acute effects of physical activity on cigarette cravings: systematic review and meta-analysis with individual participant data. Addiction 108(1):26-37.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/22861822/",
+        "says": "Meta-analysis of short bouts of exercise in temporarily abstaining smokers: clearly lower craving than controls (effect about -1.9 to -2.0); all studies pointed the same way."
+      },
+      "hartmann2021": {
+        "short": "Hartmann-Boyce 2021",
+        "cite": "Hartmann-Boyce J, Theodoulou A, Farley A, Hajek P, Lycett D, Jones LL, et al (2021). Interventions for preventing weight gain after smoking cessation. Cochrane Database of Systematic Reviews 10:CD006219.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/34611902/",
+        "says": "Cochrane review (37 + 83 trials): opens by stating most people who stop smoking gain weight; no intervention has a clearly useful long-term effect on weight gain."
+      },
+      "heishman2010": {
+        "short": "Heishman 2010",
+        "cite": "Heishman SJ, Kleykamp BA, Singleton EG (2010). Meta-analysis of the acute effects of nicotine and smoking on human performance. Psychopharmacology 210(4):453-69.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/20414766/",
+        "says": "Meta-analysis of 41 lab studies in non-deprived adults: nicotine improved six of nine performance areas (attention, memory, fine motor), effect sizes 0.16 to 0.44 (small to medium)."
+      },
+      "hughes2007": {
+        "short": "Hughes 2007",
+        "cite": "Hughes JR (2007). Effects of abstinence from tobacco: valid symptoms and time course. Nicotine & Tobacco Research 9(3):315-27.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/17365764/",
+        "says": "Review of 120 papers: anger, anxiety, depression, trouble concentrating, impatience, insomnia and restlessness are valid withdrawal symptoms that peak in week 1 and last 2-4 weeks. Does not rate hunger or craving."
+      },
+      "hughes2010": {
+        "short": "Hughes 2010",
+        "cite": "Hughes JR (2010). Craving among long-abstinent smokers: an Internet survey. Nicotine & Tobacco Research 12(4):459-62.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/20164170/",
+        "says": "Online survey of 403 former smokers (off 1-10 years): 59% had wanted to smoke in the last year, but clinically significant in only 11%. Self-report, internet sample."
+      },
+      "mcdermott2013": {
+        "short": "McDermott 2013",
+        "cite": "McDermott MS, Marteau TM, Hollands GJ, Hankins M, Aveyard P (2013). Change in anxiety following successful and unsuccessful attempts at smoking cessation: cohort study. British Journal of Psychiatry 202(1):62-7.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/23284151/",
+        "says": "491 smokers in English NHS clinics, 6 months on: anxiety fell by 9 points in those who stayed off and rose by 3 points in those who relapsed."
+      },
+      "nci": {
+        "short": "NCI",
+        "cite": "National Cancer Institute (US NIH). Handling Nicotine Withdrawal and Triggers When You Decide To Quit Tobacco. cancer.gov (reviewed Jan 3, 2022).",
+        "link": "https://www.cancer.gov/about-cancer/causes-prevention/risk/tobacco/withdrawal-fact-sheet",
+        "says": "Common symptoms: cravings, irritability, trouble concentrating, insomnia, restlessness, anxiety, depression, hunger. Worst in week 1 (peak first 3 days); some people for months. Weight gain usually under 10 pounds. Mild cravings can return months or years later. People with past depression often have stronger withdrawal."
+      },
+      "nhs": {
+        "short": "NHS",
+        "cite": "NHS (England), Better Health: Quit smoking. Managing nicotine withdrawal symptoms. nhs.uk (page read 2026-12-21).",
+        "link": "https://www.nhs.uk/better-health/quit-smoking/staying-smoke-free/managing-nicotine-withdrawal-symptoms",
+        "says": "Lists trouble concentrating, restless, trouble sleeping, irritable, anxious or low in mood; strongest in the first week, especially the first 3 days; lasts 3 to 4 weeks on average, longer for some."
+      },
+      "pomerleau1997": {
+        "short": "Pomerleau 1997",
+        "cite": "Pomerleau CS (1997). Co-factors for smoking and evolutionary psychobiology. Addiction 92(4):397-408.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/9177061/",
+        "says": "Review: nicotine produces 'small but reliable adjustments' in attention and related functions. Review/theory paper, not a trial; weakest source here."
+      },
+      "shiffman2006": {
+        "short": "Shiffman 2006",
+        "cite": "Shiffman S, Patten C, Gwaltney C, Paty J, Gnys M, Kassel J, et al (2006). Natural history of nicotine withdrawal. Addiction 101(12):1822-32.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/17156182/",
+        "says": "214 cigarette smokers kept an electronic diary for up to 21 days after quitting: all measured symptoms were back at baseline within 10 days (sleep disturbance and arousal showed no change over time). Shorter than older studies."
+      },
+      "swanson1997": {
+        "short": "Swanson 1997",
+        "cite": "Swanson JA, Lee JW, Hopp JW, Berk LS (1997). The impact of caffeine use on tobacco cessation and withdrawal. Addictive Behaviors 22(1):55-68.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/9022872/",
+        "says": "162 caffeine-using smokers quitting: those who kept their caffeine intake saw caffeine levels rise steadily to 203% of baseline by week 3. Caffeine abstainers felt more tired early on and did not quit more or have fewer other symptoms."
+      },
+      "taylor2007": {
+        "short": "Taylor 2007",
+        "cite": "Taylor AH, Ussher MH, Faulkner G (2007). The acute effects of exercise on cigarette cravings, withdrawal symptoms, affect and smoking behaviour: a systematic review. Addiction 102(4):534-43.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/17286639/",
+        "says": "Review of 14 studies: all 12 that compared exercise with rest found less craving and withdrawal; effects lasted up to 50 minutes. Nearly all participants were abstaining only for the experiment."
+      },
+      "taylor2014": {
+        "short": "Taylor 2014",
+        "cite": "Taylor G, McNeill A, Girling A, Farley A, Lindson-Hawley N, Aveyard P (2014). Change in mental health after smoking cessation: systematic review and meta-analysis. BMJ 348:g1151.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/24524926/",
+        "says": "26 studies, mental health measured 7 weeks to 9 years after quitting: quitters had lower anxiety, depression and stress than people who kept smoking (anxiety effect -0.37, CI -0.70 to -0.03). Observational."
+      },
+      "ussher2013": {
+        "short": "Ussher 2013",
+        "cite": "Ussher M, Beard E, Abikoye G, Hajek P, West R (2013). Urge to smoke over 52 weeks of abstinence. Psychopharmacology 226(1):83-9.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/23052572/",
+        "says": "452 quitters, CO-verified; urges fall steadily, but at 6 months 13% still had strong urges; at 12 months none had strong urges, 34% had some (only 38 people measured at week 52)."
+      },
+      "west1987": {
+        "short": "West 1987",
+        "cite": "West RJ, Hajek P, Belcher M (1987). Time course of cigarette withdrawal symptoms during four weeks of treatment with nicotine chewing gum. Addictive Behaviors 12(2):199-203.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/3630807/",
+        "says": "52 clinic smokers off 4 weeks with nicotine gum: mood and concentration back to baseline within 4 weeks while hunger stayed up; at week 4, 35% still had strong urges."
+      },
+      "west1989": {
+        "short": "West 1989",
+        "cite": "West R, Hajek P, Belcher M (1989). Time course of cigarette withdrawal symptoms while using nicotine gum. Psychopharmacology 99(1):143-5.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/2506601/",
+        "says": "147 clinic smokers who stayed off 4 weeks (using nicotine gum): irritability, depression, trouble concentrating and restlessness peaked in week 1 or 2 and were back to baseline by week 4; hunger was more persistent."
+      }
+    }
+  },
+  "alcohol": {
+    "short": "Studies are mostly of men treated for alcohol problems.",
+    "who": "Mostly men in inpatient treatment for alcohol dependence (a few studies include women or do not say). Not people who drink lightly.",
+    "groups": [
+      {
+        "id": "wk1",
+        "when": "Week 1",
+        "title": "The first week",
+        "weeks": [3, 2, 1, 1, 0, 0],
+        "feelings": ["Shaking", "Sweating", "Sickness", "Anxiety", "Low mood", "Bad sleep"],
+        "claims": [
+          {
+            "text": "Seizures can strike in the first 2 days after the last drink. Delirium tremens (confusion, seeing things) usually starts on day 2 to 4.",
+            "refs": ["asam2020", "mirijello2015"]
+          },
+          {
+            "text": "If you drink heavily every day: shaking, sweating, feeling sick, anxiety and bad sleep start within about 6 to 24 hours of the last drink. They usually last 3 to 7 days; mild cases can pass in 2 to 7.",
+            "refs": ["nhs2024", "mirijello2015", "asam2020"]
+          },
+          {
+            "text": "Low mood is worst at the start and fades fast. Of 191 men starting treatment, 42 in 100 were clearly depressed at first and 6 in 100 after 4 weeks.",
+            "refs": ["brown1988", "liappas2002", "heilig2010"]
+          },
+          {
+            "text": "Anxiety is high at first: 40 in 100 men had clearly raised anxiety at the start of treatment. One study found most back in the normal range by week 2; a review says 3 to 6 weeks.",
+            "refs": ["brown1991", "heilig2010"]
+          }
+        ],
+        "helps": [
+          {
+            "text": "Seizure, confusion, or seeing or hearing things that are not there: call emergency services now."
+          },
+          {
+            "text": "Plan one thing you enjoy for your hardest hour each day. Mood that stays low for weeks: tell a doctor."
+          }
+        ]
+      },
+      {
+        "id": "months",
+        "when": "Months",
+        "title": "What lingers",
+        "weeks": null,
+        "feelings": ["Poor sleep", "Flat, no pleasure", "Craving at cues"],
+        "claims": [
+          {
+            "text": "Sleep stays light and broken for weeks and mends slowly, in some people over a year or more.",
+            "refs": ["drummond1998", "brower2001", "angarita2016"]
+          },
+          {
+            "text": "Food, friends and fun can feel flat for a while. Among 102 people treated for alcohol dependence, low pleasure was found in every group, from 15 days to 12 months off. Reviews say it eases the longer you stay off.",
+            "refs": ["martinotti2008", "garfield2014", "hatzi2011"]
+          },
+          {
+            "text": "Reminders of drinking, like the sight or taste of a drink, raise craving in people with alcohol dependence.",
+            "refs": ["carter1999", "courtney2015", "li2015"]
+          }
+        ],
+        "helps": [
+          {
+            "text": "Use your if-then plan for the places and moments you used to drink in. Same wake-up time every day."
+          }
+        ]
+      }
+    ],
+    "refs": {
+      "angarita2016": {
+        "short": "Angarita 2016",
+        "cite": "Angarita GA, Emadi N, Hodges S, Morgan PT. Sleep abnormalities associated with alcohol, cannabis, cocaine, and opiate use: a comprehensive review. Addict Sci Clin Pract 2016.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/27117064/",
+        "says": "Time to fall asleep is longer in drinking, acute withdrawal and weeks 2-8; may normalize after 5-9 months. Deep-sleep deficits: improved at 3 months and normalized at 9 months in some studies; others "
+      },
+      "asam2020": {
+        "short": "ASAM 2020",
+        "cite": "American Society of Addiction Medicine (2020). The ASAM Clinical Practice Guideline on Alcohol Withdrawal Management. J Addict Med 14(3S Suppl 1):1-72.",
+        "link": "https://www.asam.org/docs/default-source/quality-science/the_asam_clinical_practice_guideline_on_alcohol-1.pdf",
+        "says": "Withdrawal signs begin 6-24 h after the last drink; seizures from 8 h up to 48 h; delirium 72-96 h, usually 2-3 days; safe outpatient care only with limited risk factors (e.g. past seizures/delirium, long heavy drinking); irritability, anxiety, sleep trouble can persist for weeks."
+      },
+      "brower2001": {
+        "short": "Brower 2001",
+        "cite": "Brower KJ (2001). Alcohol's effects on sleep in alcoholics. Alcohol Res Health 25(2):110-125.",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2778757/",
+        "says": "Review of sleep studies, mostly men: insomnia a subacute withdrawal symptom lasting about 5 weeks in one study; sleep latency normalises by 5-9 months; some abnormalities persist 1-3 years."
+      },
+      "brown1988": {
+        "short": "Brown 1988",
+        "cite": "Brown SA, Schuckit MA (1988). Changes in depression among abstinent alcoholics. J Stud Alcohol 49(5):412-417.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/3216643/",
+        "says": "191 male alcoholics in inpatient treatment, interviewed within 48 h of admission and weekly for 4 weeks: 42% clearly depressed at intake, 6% at week 4; biggest drop at week 2."
+      },
+      "brown1991": {
+        "short": "Brown 1991",
+        "cite": "Brown SA, Irwin M, Schuckit MA (1991). Changes in anxiety among abstinent male alcoholics. J Stud Alcohol 52(1):55-61.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/1994124/",
+        "says": "171 male alcoholics in inpatient treatment: 40% had clearly raised anxiety at admission; by the second week scores typically back in the normal range, still falling each week."
+      },
+      "carter1999": {
+        "short": "Carter 1999",
+        "cite": "Carter BL, Tiffany ST (1999). Meta-analysis of cue-reactivity in addiction research. Addiction 94(3):327-340.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/10605857/",
+        "says": "Meta-analysis of 41 studies (alcoholics, smokers, cocaine and heroin users) comparing drug-related vs neutral cues: craving rose with drug cues; effect smaller in alcoholics (+0.53) than other groups."
+      },
+      "courtney2015": {
+        "short": "Courtney 2015",
+        "cite": "Courtney KE, Ghahremani DG, Ray LA (2015). The effect of alcohol priming on neural markers of alcohol cue-reactivity. Am J Drug Alcohol Abuse 41(4):300-308.",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4651007/",
+        "says": "20 adults with alcohol dependence (mean age 29): self-reported craving rose and stayed higher for alcohol versus water taste cues."
+      },
+      "drummond1998": {
+        "short": "Drummond 1998",
+        "cite": "Drummond SP, Gillin JC, Smith TL, DeModena A (1998). The sleep of abstinent pure primary alcoholic patients: natural course and relationship to relapse. Alcohol Clin Exp Res 22(8):1796-1802.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/9835298/",
+        "says": "Male alcoholic inpatients tested at 16 days (n=29), 19 weeks (29), 14 months (9), 27 months (4): sleep short, fragmented, shallow early; improves slowly over at least a year; some facets abnormal at 27 months."
+      },
+      "garfield2014": {
+        "short": "Garfield 2014",
+        "cite": "Garfield JBB, Lubman DI, Yucel M. Anhedonia in substance use disorders: a systematic review of its nature, course and clinical correlates. Aust N Z J Psychiatry 2014.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/24270310/",
+        "says": "Anhedonia is elevated in people dependent on many substances, typically appears as a result of substance use, diminishes with abstinence, and predicts more craving and relapse."
+      },
+      "hatzi2011": {
+        "short": "Hatzigiakoumis 2011",
+        "cite": "Hatzigiakoumis DS, Martinotti G, Di Giannantonio M, Janiri L (2011). Anhedonia and substance dependence: clinical correlates and treatment options. Front Psychiatry 2:10.",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3089992/",
+        "says": "Review: anhedonia is a frequent feature in alcoholics during acute and chronic withdrawal."
+      },
+      "heilig2010": {
+        "short": "Heilig 2010",
+        "cite": "Heilig M, Egli M, Crabbe JC, Becker HC (2010). Acute withdrawal, protracted abstinence and negative affect in alcoholism: are they linked? Addict Biol 15(2):169-184.",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3268458/",
+        "says": "Narrative review (human and animal data): depressed mood and anxiety in early withdrawal abate over 3-6 weeks in most patients; anxiety can linger, an anhedonic/dysphoric state and sleep disturbances often extend into protracted abstinence."
+      },
+      "li2015": {
+        "short": "Li 2015",
+        "cite": "Li P, Wu P, Xin X, et al. (2015). Incubation of alcohol craving during abstinence in patients with alcohol dependence. Addict Biol 20(3):513-522.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/24698092/",
+        "says": "Four groups of 80 male inpatient alcoholics tested once each at 7, 14, 30 or 60 days off: cue-induced craving was highest at 60 days (lab test, not real life)."
+      },
+      "liappas2002": {
+        "short": "Liappas 2002",
+        "cite": "Liappas J, Paparrigopoulos T, Tzavellas E, Christodoulou G (2002). Impact of alcohol detoxification on anxiety and depressive symptoms. Drug Alcohol Depend 68(2):215-220.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/12234651/",
+        "says": "28 inpatient alcoholics assessed weekly over 4-5 weeks: high anxiety and depression at intake, scores notably reduced after detoxification."
+      },
+      "martinotti2008": {
+        "short": "Martinotti 2008",
+        "cite": "Martinotti G, Di Nicola M, Reina D, et al. (2008). Alcohol protracted withdrawal syndrome: the role of anhedonia. Subst Use Misuse 43(3-4):271-284.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/18365930/",
+        "says": "102 detoxified people with alcohol dependence in remission, grouped 15-30, 30-90, 90-180, 180-360 days off: anhedonia and withdrawal symptoms found in all groups."
+      },
+      "mirijello2015": {
+        "short": "Mirijello 2015",
+        "cite": "Mirijello A, D'Angelo C, Ferrulli A, et al. (2015). Identification and management of alcohol withdrawal syndrome. Drugs 75(4):353-365.",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4978420/",
+        "says": "Review: symptoms start 6-24 h after stopping; seizures generally after 24-48 h; delirium tremens usually 48-72 h, up to 10 days later; mild-to-moderate withdrawal disappears within 2-7 days; some symptoms persist weeks to months."
+      },
+      "nhs2024": {
+        "short": "NHS",
+        "cite": "NHS. Alcohol misuse (symptoms and when to get help). NHS website, nhs.uk.",
+        "link": "https://www.nhs.uk/conditions/alcohol-misuse/",
+        "says": "Withdrawal symptoms (anxiety, trouble sleeping, sickness, racing heart, sweating, shaking, seizures) begin within 6-12 hours and usually last 3-7 days; some may last a few months; get medical help before stopping."
+      },
+      "nice2011": {
+        "short": "NICE 2011",
+        "cite": "National Institute for Health and Care Excellence (2011). Alcohol-use disorders: diagnosis, assessment and management of harmful drinking and alcohol dependence (CG115), section 1.3.4.",
+        "link": "https://www.nice.org.uk/guidance/cg115/chapter/Recommendations",
+        "says": "For people who typically drink over 15 UK units a day (or AUDIT 20+), consider assessment for assisted withdrawal; inpatient care considered if past withdrawal seizures or delirium tremens."
+      }
+    },
+    "safety": {"refs": ["nhs2024", "nice2011", "asam2020"]}
+  },
+  "weed": {
+    "short": "Studies are mostly of heavy daily smokers.",
+    "who": "Mostly heavy daily or near-daily users, mostly men, who smoked it: 18 to 469 people per study (US lab units and surveys, one Danish rehab group on several drugs). Not everyone gets withdrawal: 47 in 100 regular users in one pooled review, 12 in 100 frequent users in a US survey (Bahji 2020, Livne 2019).",
+    "groups": [
+      {
+        "id": "wk1",
+        "when": "Weeks 1 to 2",
+        "title": "The hard first two weeks",
+        "weeks": [3, 2, 1, 0, 0, 0],
+        "feelings": [
+          "Nervous",
+          "Restless",
+          "Bad sleep",
+          "Short temper",
+          "Low mood",
+          "Vivid dreams",
+          "Less appetite"
+        ],
+        "claims": [
+          {
+            "text": "These feelings usually start on days 1 to 3 and are strongest in the first days, around days 2 to 6 in one study. Most ease within 2 to 3 weeks.",
+            "refs": ["budney2003", "lee2014", "bonnet2017"]
+          },
+          {
+            "text": "Nervousness, restlessness and trouble sleeping are the typical early ones. A Danish group rated sleep worst around day 1, nerves around day 4, restlessness around day 6.",
+            "refs": ["budney2003", "hesse2013"]
+          },
+          {
+            "text": "Short temper and anger are strongest in roughly the first 10 days. Studies differ on the peak: days 0 to 3 in a US lab unit, about day 14 in a Danish rehab group.",
+            "refs": ["lee2014", "hesse2013", "kouri2000", "budney2003"]
+          },
+          {
+            "text": "Low mood is common and lifts with time: worst in the first 10 days in one US study, and falling steadily over the first month in a Danish one.",
+            "refs": ["kouri2000", "hesse2013"]
+          },
+          {
+            "text": "Strange, vivid dreams come later than the rest. They peaked around day 11 in the Danish group and grew over time on a US lab unit.",
+            "refs": ["hesse2013", "lee2014", "bonnet2017"]
+          },
+          {
+            "text": "Less appetite and an upset stomach happen too, but less often: about 4 in 10 and 1 in 8 in one survey. A Danish study found no clear timing for appetite.",
+            "refs": ["levin2010", "budney2003", "hesse2013"]
+          }
+        ],
+        "helps": [
+          {
+            "text": "Small meals and water, even if you are not hungry. Move when the restlessness hits."
+          },
+          {"text": "Tell people close to you it is withdrawal. Walk before you reply to anything."}
+        ]
+      },
+      {
+        "id": "wk3",
+        "when": "Weeks 3 to 6",
+        "title": "The slow tail",
+        "weeks": null,
+        "feelings": ["Poor sleep", "Cravings"],
+        "claims": [
+          {
+            "text": "Most withdrawal has eased by weeks 3 to 4: up to 14 to 21 days in one review, though some effects lasted the full 28 days of one US study.",
+            "refs": ["bonnet2017", "kouri2000"]
+          },
+          {
+            "text": "Sleep is the one that most often drags on. Trouble falling asleep rose over time on a US lab unit, and a survey looking back said it lasted far longer than craving or temper.",
+            "refs": ["lee2014", "levin2010"]
+          },
+          {
+            "text": "Craving is the most reported feeling: 3 in 4 in a survey, about half on a lab unit, where it eased over weeks. Looking back, people said about 4 months on average.",
+            "refs": ["levin2010", "lee2014"]
+          }
+        ],
+        "helps": [{"text": "Same wake-up time every day, a hot shower, no screens in bed."}]
+      }
+    ],
+    "refs": {
+      "bahji2020": {
+        "short": "Bahji 2020",
+        "cite": "Bahji A, Stephenson C, Tyo R, Hawken ER, Seitz DP (2020). Prevalence of cannabis withdrawal symptoms among people with regular or dependent use of cannabinoids: a systematic review and meta-analysis. JAMA Netw Open 3(4):e202370.",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146100/",
+        "says": "47 studies, 23,518 people with regular or dependent cannabis use: withdrawal syndrome in 47% overall (17% general-population samples, 54% outpatient, 87% inpatient)."
+      },
+      "bonnet2017": {
+        "short": "Bonnet 2017",
+        "cite": "Bonnet U, Preuss UW (2017). The cannabis withdrawal syndrome: current insights. Subst Abuse Rehabil 8:9-37.",
+        "link": "https://www.dovepress.com/the-cannabis-withdrawal-syndrome-current-insights-peer-reviewed-fulltext-article-SAR",
+        "says": "Review of withdrawal after long-term regular use: one course peaks between days 2 and 6; it usually lasts up to 3 weeks (14-21 days in one sample); brain cannabinoid receptors return to normal in about 4 weeks; strange dreams come delayed."
+      },
+      "budney2003": {
+        "short": "Budney 2003",
+        "cite": "Budney AJ, Moore BA, Vandrey RG, Hughes JR (2003). The time course and significance of cannabis withdrawal. J Abnorm Psychol 112(3):393-402.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/12943018/",
+        "says": "18 heavy marijuana users stopped for 45 days: anger, anxiety, less appetite, irritability, restlessness, shakiness, sleep problems and stomach pain followed a withdrawal pattern. Start days 1-3, peak days 2-6, most effects 4-14 days."
+      },
+      "hesse2013": {
+        "short": "Hesse 2013",
+        "cite": "Hesse M, Thylstrup B (2013). Time-course of the DSM-5 cannabis withdrawal symptoms in poly-substance abusers. BMC Psychiatry 13:258.",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4015312/",
+        "says": "90 patients in 18 Danish rehab centres (80% men, mean age 29; 67 in the time-course analysis, most on several drugs). Fitted peaks by days since last cannabis use: sleep ~day 1, nerves ~4, low mood ~5, restless ~6, vivid dreams ~11, irritability/anger ~14. No link to time for appetite loss."
+      },
+      "kouri2000": {
+        "short": "Kouri 2000",
+        "cite": "Kouri EM, Pope HG (2000). Abstinence symptoms during withdrawal from chronic marijuana use. Exp Clin Psychopharmacol 8(4):483-492.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/11127420/",
+        "says": "Chronic marijuana users watched for 28 days of abstinence: more anxiety, irritability, tension and physical symptoms, lower mood and appetite; most pronounced in the first 10 days, some for the full 28 days."
+      },
+      "lee2014": {
+        "short": "Lee 2014",
+        "cite": "Lee D, Schroeder JR, Karschner EL, Goodwin RS, Hirvonen J, Gorelick DA, Huestis MA (2014). Cannabis withdrawal in chronic, frequent cannabis smokers during sustained abstinence within a closed residential environment. Am J Addict, pp. 234-242.",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3986824/",
+        "says": "29 men who smoked about 10 joints a day, watched on a closed unit for up to 30 days. Irritability and anxiety greatest days 0-3; craving fell; strange dreams and trouble falling asleep rose over time; sleep trouble persisted."
+      },
+      "levin2010": {
+        "short": "Levin 2010",
+        "cite": "Levin KH, Copersino ML, Heishman SJ, Liu F, Kelly DL, Boggs DL, Gorelick DA (2010). Cannabis withdrawal symptoms in non-treatment-seeking adult cannabis smokers. Drug Alcohol Depend 111(1-2):120-127.",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2930056/",
+        "says": "469 adults who smoked cannabis, looking back on their hardest quit attempt (Table 1, 432 for timing): craving 75.7% (mean 114 days), trouble falling asleep 46.9% (mean 756 days, very wide spread), less appetite 38.8%, upset stomach 13.0%, irritable 45.0% (mean 113 days)."
+      },
+      "livne2019": {
+        "short": "Livne 2019",
+        "cite": "Livne O, Shmulewitz D, Lev-Ran S, Hasin DS (2019). DSM-5 cannabis withdrawal syndrome: demographic and clinical correlates in U.S. adults. Drug Alcohol Depend 195:170-177.",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6359953/",
+        "says": "US national survey, 1,527 people using cannabis 3+ times a week: 12.1% had the withdrawal syndrome."
+      }
+    },
+    "whoRefs": ["bahji2020", "livne2019"]
+  },
+  "porn": {
+    "short": "No study followed this week by week.",
+    "who": "Adults with compulsive porn or sex use: 19 to 28 people in brain-scan studies, 9 men in treatment, 104 forum journal writers, and two short trials (176 students, mostly women; 30 men). No study followed feelings week by week, so no timeline is shown.",
+    "groups": [
+      {
+        "id": "urges",
+        "when": "Cravings",
+        "title": "Cravings, and what sets them off",
+        "weeks": null,
+        "feelings": ["Strong urges", "Wanting more", "Stress", "Low mood", "Loneliness"],
+        "claims": [
+          {
+            "text": "In two brain-scan studies, people with compulsive porn use wanted more when they saw sexual cues than people without the problem. They did not enjoy the pictures more.",
+            "refs": ["voon2014", "gola2017"]
+          },
+          {
+            "text": "Doctors describe the problem as failing to control intense, repeated sexual urges. In quit journals, men wrote that cravings came from many cues.",
+            "refs": ["kraus2018", "fernandez2021"]
+          },
+          {
+            "text": "Men in treatment linked porn binges to low mood, stress and anxiety (a 10-week diary of nine men). Quit journals said upset feelings became a cue. One lab test with a sad film found craving fell.",
+            "refs": ["wordecha2018", "fernandez2021", "sassover2024"]
+          }
+        ],
+        "helps": [
+          {
+            "text": "Name it: \"this is a craving\". Stand up and change rooms before you decide anything."
+          },
+          {"text": "Ten slow breaths, or a walk, before you decide anything."}
+        ]
+      },
+      {
+        "id": "early",
+        "when": "First 1-2 weeks",
+        "title": "No clear withdrawal wave",
+        "weeks": null,
+        "feelings": ["Mood often steady"],
+        "claims": [
+          {
+            "text": "Two short tests found no rise in withdrawal-type feelings when people stopped. 7 days without porn changed nothing against a control group (176 students). 10 days without sex left 30 men no worse.",
+            "refs": ["fernandez2023", "sassover2024"]
+          }
+        ],
+        "helps": [
+          {
+            "text": "A slip is a bad hour, not a lost month. Write down what set it off, and carry on."
+          }
+        ]
+      }
+    ],
+    "refs": {
+      "fernandez2021": {
+        "short": "Fernandez 2021",
+        "cite": "Fernandez DP, Kuss DJ, Griffiths MD (2021). The pornography \"rebooting\" experience: a qualitative analysis of abstinence journals on an online pornography abstinence forum. Archives of Sexual Behavior 50(2):711-728.",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7889567/",
+        "says": "104 journals by men on a quit forum: staying abstinent was hard because of habit and cravings from many cues; 55 wrote of at least one lapse; upset feelings had become a cue. Self-selected writers, no timeline."
+      },
+      "fernandez2023": {
+        "short": "Fernandez 2023",
+        "cite": "Fernandez DP, Kuss DJ, Justice LV, Fernandez EF, Griffiths MD (2023). Effects of a 7-day pornography abstinence period on withdrawal-related symptoms in regular pornography users: a randomized controlled study. Archives of Sexual Behavior 52(4):1819-1840.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/36652136/",
+        "says": "176 regular users (mostly female students), 7 days of abstinence vs normal use: no difference in craving, mood or withdrawal scores. Only an exploratory hint of more craving in daily heavy users."
+      },
+      "gola2017": {
+        "short": "Gola 2017",
+        "cite": "Gola M, Wordecha M, Sescousse G, Lew-Starowicz M, Kossowski B, Wypych M, et al. (2017). Can pornography be addictive? An fMRI study of men seeking treatment for problematic pornography use. Neuropsychopharmacology 42(10):2021-2031.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/28409565/",
+        "says": "28 men seeking treatment vs 24 men without the problem: stronger brain reaction to cues that predict erotic pictures, not to the pictures themselves; linked to more 'wanting'."
+      },
+      "kraus2018": {
+        "short": "Kraus 2018",
+        "cite": "Kraus SW, Krueger RB, Briken P, First MB, Stein DJ, Kaplan MS, et al. (2018). Compulsive sexual behaviour disorder in the ICD-11. World Psychiatry 17(1):109-110.",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5775124/",
+        "says": "Describes the WHO ICD-11 diagnosis: a lasting failure to control intense, repeated sexual urges, with distress or harm. Strong sexual interest alone does not count."
+      },
+      "sassover2024": {
+        "short": "Sassover 2024",
+        "cite": "Sassover E, Kushnir T, Weinstein AM (2024). Investigating mood-modification, withdrawal, and sensitization in compulsive sexual behaviour. Frontiers in Psychiatry 15:1421028.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/39465047/",
+        "says": "Three small studies. A sad film lowered craving for porn. In 30 men who stopped sex for 10 days (14 with compulsive use), symptoms fell, not rose."
+      },
+      "voon2014": {
+        "short": "Voon 2014",
+        "cite": "Voon V, Mole TB, Banca P, Porter L, Morris L, Mitchell S, et al. (2014). Neural correlates of sexual cue reactivity in individuals with and without compulsive sexual behaviours. PLoS One 9(7):e102419.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/25013940/",
+        "says": "19 people with compulsive sexual behaviour vs 19 healthy volunteers in a brain scan: more sexual desire, same liking, stronger reaction in craving-related brain areas."
+      },
+      "wordecha2018": {
+        "short": "Wordecha 2018",
+        "cite": "Wordecha M, Wilk M, Kowalewska E, Skorko M, Lapinski A, Gola M (2018). \"Pornographic binges\" as a key characteristic of males seeking treatment for compulsive sexual behaviors: qualitative and quantitative 10-week-long diary assessment. Journal of Behavioral Addictions 7(2):433-444.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/29865868/",
+        "says": "Nine treatment-seeking men, 10-week diary: binges went with lower mood and more stress or anxiety; cause and effect unknown; patterns differed from man to man."
+      }
+    }
+  },
+  "gambling": {
+    "short": "No study followed this week by week.",
+    "who": "Adults with a gambling problem: 17 to 19 people in brain-scan studies, 75 Gamblers Anonymous members, 158 people getting help, 101 who had just quit, 270 after inpatient treatment, and 312 community gamblers. No study followed feelings week by week, so no timeline is shown.",
+    "groups": [
+      {
+        "id": "urges",
+        "when": "Urges",
+        "title": "Urges and thoughts of winning",
+        "weeks": null,
+        "feelings": ["Craving", "Strong urges", "Thoughts of winning", "Need for money"],
+        "claims": [
+          {
+            "text": "In two brain-scan studies, gambling pictures set off reward areas more in people with a gambling problem than in people without. In one, their craving rose after gambling pictures.",
+            "refs": ["limbrick2017", "goudriaan2010"]
+          },
+          {
+            "text": "Stronger urges to gamble went with more slips: seen in 158 people getting gambling help, and in 75 Gamblers Anonymous members.",
+            "refs": ["smith2015", "oei2008"]
+          },
+          {
+            "text": "Thoughts about winning and needing money were the main reasons people gave for big slips. In two follow-ups, more gambling-related beliefs also went with relapse.",
+            "refs": ["hodgins2004", "oei2008", "smith2015"]
+          }
+        ],
+        "helps": [
+          {
+            "text": "Put ten minutes between the urge and the bet. Walk before you decide anything about money."
+          },
+          {
+            "text": "When \"I'm due a win\" shows up, read your own written answer to it. Tell your person before the next bet."
+          }
+        ]
+      },
+      {
+        "id": "cutdown",
+        "when": "When you cut down",
+        "title": "Restless and irritable",
+        "weeks": null,
+        "feelings": ["Restless", "Irritable"],
+        "claims": [
+          {
+            "text": "Feeling restless or irritable when you cut down or stop is a listed sign of gambling disorder. In one study of 312 community gamblers, 1 in 4 had it.",
+            "refs": ["apa2024", "cunningham2009"]
+          }
+        ],
+        "helps": [{"text": "Move your body for ten minutes. It is a feeling, and it moves."}]
+      }
+    ],
+    "refs": {
+      "apa2024": {
+        "short": "APA",
+        "cite": "American Psychiatric Association. What is gambling disorder? Psychiatry.org, patient and family page (accessed 2026-12-21).",
+        "link": "https://www.psychiatry.org/patients-families/gambling-disorder/what-is-gambling-disorder",
+        "says": "Lists the signs used to diagnose gambling disorder (at least four in the past year), including restlessness or irritability when trying to cut down or stop."
+      },
+      "cunningham2009": {
+        "short": "Cunningham-Williams 2009",
+        "cite": "Cunningham-Williams RM, Gattis MN, Dore PM, Shi P, Spitznagel EL (2009). Towards DSM-V: considering other withdrawal-like symptoms of pathological gambling disorder. International Journal of Methods in Psychiatric Research 18(1):13-22.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/19197945/",
+        "says": "312 community-recruited adult gamblers, phone interviews: one quarter had restlessness or irritability; no time course reported."
+      },
+      "goudriaan2010": {
+        "short": "Goudriaan 2010",
+        "cite": "Goudriaan AE, de Ruiter MB, van den Brink W, Oosterlaan J, Veltman DJ (2010). Brain activation patterns associated with cue reactivity and craving in abstinent problem gamblers, heavy smokers and healthy controls: an fMRI study. Addiction Biology 15(4):491-503.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/20840335/",
+        "says": "17 treatment-seeking problem gamblers vs 17 controls and 18 smokers: more brain activation to gambling pictures; craving tracked that activation."
+      },
+      "hodgins2004": {
+        "short": "Hodgins 2004",
+        "cite": "Hodgins DC, el-Guebaly N (2004). Retrospective and prospective reports of precipitants to relapse in pathological gambling. Journal of Consulting and Clinical Psychology 72(1):72-80.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/14756616/",
+        "says": "101 pathological gamblers who had recently quit, followed 12 months: only 8% stayed gambling-free; big relapses were mostly put down to thoughts about winning and needing money."
+      },
+      "limbrick2017": {
+        "short": "Limbrick-Oldfield 2017",
+        "cite": "Limbrick-Oldfield EH, Mick I, Cocks RE, McGonigle J, Sharman SP, Goldstone AP, et al. (2017). Neural substrates of cue reactivity and craving in gambling disorder. Translational Psychiatry 7(1):e992.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/28045460/",
+        "says": "19 people with gambling disorder in treatment vs 19 controls: craving ratings rose after gambling cues; reward brain areas reacted more to gambling cues but not to food cues."
+      },
+      "oei2008": {
+        "short": "Oei 2008",
+        "cite": "Oei TP, Gordon LM (2008). Psychosocial factors related to gambling abstinence and relapse in members of Gamblers Anonymous. Journal of Gambling Studies 24(1):91-105.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/17674163/",
+        "says": "75 Gamblers Anonymous members in Queensland: those who relapsed had more urges and more mistaken gambling beliefs; meeting attendance and social support went with staying abstinent."
+      },
+      "smith2015": {
+        "short": "Smith 2015",
+        "cite": "Smith DP, Battersby MW, Pols RG, Harvey PW, Oakes JE, Baigent MF (2015). Predictors of relapse in problem gambling: a prospective cohort study. Journal of Gambling Studies 31(1):299-313.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/24065314/",
+        "says": "158 treatment- and support-seeking gamblers in South Australia: urge to gamble was linked with relapse; gambling-related beliefs too, more weakly."
+      }
+    }
+  },
+  "gaming": {
+    "short": "Small studies; none went past day 4.",
+    "who": "Adults 18-36, mostly men, in small studies: 69 with gaming disorder and 69 regular gamers; 24 gamers (9 with gaming disorder) off for 3.5 days; 143 men and 1,360 people in treatment trials. No study followed daily feelings past day 4.",
+    "groups": [
+      {
+        "id": "wk1",
+        "when": "Days 1 to 4",
+        "title": "The first days",
+        "weeks": [2, null, null, null, null, null],
+        "feelings": ["Urge to play", "Short temper", "Restless", "Bored", "Flat"],
+        "claims": [
+          {
+            "text": "Of 69 gamers with a gaming problem, 85 in 100 felt withdrawal-type feelings when they stopped, and the urge to play was the strongest. A review of 34 studies names irritability and restlessness most often.",
+            "refs": ["yen22", "kaptsis16rev"]
+          },
+          {
+            "text": "The urge starts about half a day to a day after stopping. It does not just fade: in 9 gamers off for 3.5 days it dipped on day 2, then crept back on days 3 and 4.",
+            "refs": ["yen22", "kaptsis16"]
+          },
+          {
+            "text": "81 in 100 of 69 gamers with a gaming problem felt bored or unable to enjoy things. In a pilot of 24 gamers off for 3.5 days, upbeat feelings dropped on day 1 and stayed lower.",
+            "refs": ["yen22", "kaptsis16"]
+          },
+          {
+            "text": "Most of it eases within about a day of staying off. In 21 gamers the scores were lower by the first night. In 24 gamers off 3.5 days, the biggest drop came in the first 24 hours.",
+            "refs": ["yen22", "kaptsis16"]
+          }
+        ],
+        "helps": [{"text": "Fill the first evenings before the urge arrives."}]
+      }
+    ],
+    "refs": {
+      "kaptsis16": {
+        "short": "Kaptsis 2016",
+        "cite": "Kaptsis D, King DL, Delfabbro PH, Gradisar M (2016). Trajectories of abstinence-induced Internet gaming withdrawal symptoms: a prospective pilot study. Addictive Behaviors Reports 4:24-30.",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5835835/",
+        "says": "24 gamers (9 with gaming disorder), 84 hours off: withdrawal fell (largest in first 24 h) and was unlikely to intensify; IGD group strongest-craving mean 2.56 at baseline, 1.56 day 2, 1.89 days 3-4; positive affect fell (linear trend p=.01), negative affect fell too. Pilot, self-selected."
+      },
+      "kaptsis16rev": {
+        "short": "Kaptsis 2016 review",
+        "cite": "Kaptsis D, King DL, Delfabbro PH, Gradisar M (2016). Withdrawal symptoms in internet gaming disorder: a systematic review. Clinical Psychology Review 43:58-66.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/26704173/",
+        "says": "34 studies: evidence on gaming withdrawal very underdeveloped; irritability and restlessness are the most consistently named symptoms. (Record read through the Europe PMC copy of the PubMed entry; PubMed page itself showed a cookie wall.)"
+      },
+      "yen22": {
+        "short": "Yen 2022",
+        "cite": "Yen JY, Lin PC, Wu HC, Ko CH (2022). The withdrawal-related affective, gaming urge, and anhedonia symptoms of internet gaming disorder during abstinence. Journal of Behavioral Addictions 11(2):481-491.",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9295250",
+        "says": "69 people with gaming disorder + 69 regular gamers: 85.5% had withdrawal symptoms, gaming urge most associated; 80% had urge, 81% anhedonia (boredom, no pleasure), 78% affective; urge and anhedonia began about 0.5-1 day after stopping, affective 1-2 days; in 21 who kept off, scores fell by the first night."
+      }
+    }
+  },
+  "phone": {
+    "short": "Short breaks, and the results differ.",
+    "who": "Mostly students and adults under 35 who took breaks or capped use: 1 to 28 days. Mostly social media (Facebook, Instagram, TikTok), one trial took away the whole phone for 72 hours. Volunteers; samples 51 to 1,661.",
+    "groups": [
+      {
+        "id": "wk1",
+        "when": "Days 1-7",
+        "title": "The first days off",
+        "weeks": [1, null, null, null, null, null],
+        "feelings": ["Urge to check", "Fear of missing out", "Filling the gap"],
+        "claims": [
+          {
+            "text": "Studies disagree. With phones handed in for 72 hours, withdrawal scores were a little higher than in people who kept theirs, and fell over the 3 days. In 51 students who cut social media for a week, craving did not rise.",
+            "refs": ["eide18", "wadsley23"]
+          },
+          {
+            "text": "Studies disagree on fear of missing out. It was higher in people whose phone was held for 72 hours. It was lower after 7 days off social media in 61 adults, and fell in both groups in a 3-week limit trial.",
+            "refs": ["eide18", "brownkuss20", "hunt18"]
+          },
+          {
+            "text": "Many fill the gap with other apps. After 7 days off social media, adults said they needed to fill the time with other apps. Students capped at 10 minutes a day moved to messaging and did not cut total screen time.",
+            "refs": ["brownkuss20", "collis22"]
+          }
+        ],
+        "helps": [{"text": "Plan the empty hour, so the phone is not the default."}]
+      },
+      {
+        "id": "mood",
+        "when": "Mood, longer breaks",
+        "title": "Mood and longer breaks",
+        "weeks": null,
+        "feelings": ["Calmer or lonelier", "Flat", "Pull to go back"],
+        "claims": [
+          {
+            "text": "Some week-long trials found gains. 154 adults off four apps for a week had better well-being and less depression and anxiety than people who carried on. 1,095 Danes off Facebook for a week were more satisfied with life.",
+            "refs": ["lambert22", "tromholt16"]
+          },
+          {
+            "text": "Others found the opposite or a trade-off. In 68 people told to abstain, life satisfaction fell and loneliness and bad mood rose. In 138 Facebook users, 5 days off lowered a stress hormone and also life satisfaction.",
+            "refs": ["vally19", "vanman18"]
+          },
+          {
+            "text": "Pooled together, the picture is flat. Ten studies (4,674 people) found no clear effect of a social media break on mood or life satisfaction. Students capped at 10 minutes a day showed none either.",
+            "refs": ["lemahieu25", "collis22"]
+          },
+          {
+            "text": "Two longer trials found small gains. Students limited to about 30 minutes a day for 3 weeks had less loneliness and depression. 1,661 Facebook users off for 4 weeks had slightly better well-being; about 80 in 100 said it was good for them.",
+            "refs": ["hunt18", "allcott20"]
+          },
+          {
+            "text": "Does length matter? Studies disagree. A reanalysis found breaks under a week made mental health slightly worse and a week or more slightly better. A 10-study review found no link between length and mood.",
+            "refs": ["thrul25", "lemahieu25"]
+          },
+          {
+            "text": "Use creeps back when the limit ends. In 111 students held to 2 hours a day for 3 weeks, screen time rose fast afterwards. In iPhone users with mobile internet blocked 2 weeks, it went 314, 161, then 265 minutes a day.",
+            "refs": ["pieh25", "castelo25"]
+          }
+        ],
+        "helps": [{"text": "Replace the contact, not just the feed: call or meet someone today."}]
+      }
+    ],
+    "refs": {
+      "allcott20": {
+        "short": "Allcott 2020",
+        "cite": "Allcott H, Braghieri L, Eichmeyer S, Gentzkow M (2020). The welfare effects of social media. American Economic Review 110(3):629-676.",
+        "link": "https://www.aeaweb.org/articles?id=10.1257/aer.20190658",
+        "says": "Randomised trial, 1,661 US Facebook users in the analysis sample, 4 weeks deactivated: freed about 60 min/day; small but significant gain in subjective well-being (index +0.09 SD; happiness, life satisfaction, depression, anxiety); about 80% of the treatment group said deactivation was good for them; large persistent drop in later use. Numbers read from the Nov 2019 working-paper PDF (Stanford); the AER page abstract confirms direction."
+      },
+      "brownkuss20": {
+        "short": "Brown & Kuss 2020",
+        "cite": "Brown L, Kuss DJ (2020). Fear of missing out, mental wellbeing, and social connectedness: a seven-day social media abstinence trial. International Journal of Environmental Research and Public Health 17(12):4566.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/32599962/",
+        "says": "61 adults, 7 days off social media, no control group: fear of missing out fell, wellbeing and connectedness rose; interviews: boredom and habit drive scrolling, and people felt a need to fill time with non-social apps. (Abstract read via Europe PMC copy of the PubMed entry.)"
+      },
+      "castelo25": {
+        "short": "Castelo 2025",
+        "cite": "Castelo N, Kushlev K, Ward AF, Esterman M, Reiner PB (2025). Blocking mobile internet on smartphones improves sustained attention, mental health, and subjective well-being. PNAS Nexus 4(2):pgaf017.",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11834938/",
+        "says": "467 US/Canada iPhone users enrolled (average age 32), 2 weeks of blocked mobile internet; in people who sent screenshots, screen time was 314 min/day at baseline, 161 during the block, 265 after it ended. Only 119 of 467 met the compliance definition."
+      },
+      "collis22": {
+        "short": "Collis & Eggers 2022",
+        "cite": "Collis A, Eggers F (2022). Effects of restricting social media usage on wellbeing and performance: a randomized control trial among students. PLoS ONE 17(8):e0272416.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/36001541/",
+        "says": "Students randomised to 10 minutes a day of Facebook, Instagram and Snapchat over an academic year: they moved to instant messaging, total device time did not fall, no significant effect on well-being or grades. (Abstract read via Europe PMC copy of the PubMed entry.)"
+      },
+      "eide18": {
+        "short": "Eide 2018",
+        "cite": "Eide TA, Aarestad SH, Andreassen CS, Bilder RM, Pallesen S (2018). Smartphone restriction and its effect on subjective withdrawal related scores. Frontiers in Psychology 9:1444.",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6099124/",
+        "says": "127 people aged 18-48 (72% women), randomised: 67 handed in phones for 72 h, 60 kept them. Withdrawal (SWS) and fear-of-missing-out scores were higher in the restricted group; both groups' scores were highest early and fell by the end; no group-by-time difference. Authors: could not identify trends in negative effects; scale not validated; no baseline."
+      },
+      "hunt18": {
+        "short": "Hunt 2018",
+        "cite": "Hunt MG, Marx R, Lipson C, Young J (2018). No more FOMO: limiting social media decreases loneliness and depression. Journal of Social and Clinical Psychology 37(10):751-768.",
+        "link": "https://doi.org/10.1521/jscp.2018.37.10.751",
+        "says": "143 Penn undergraduates, 3 weeks: limited group (10 min per platform per day) had less loneliness and depression than controls; both groups had less anxiety and fear of missing out than at baseline. (Abstract read through the Crossref record of the DOI; publisher page blocked.)"
+      },
+      "lambert22": {
+        "short": "Lambert 2022",
+        "cite": "Lambert J, Barnstable G, Minter E, Cooper J, McEwan D (2022). Taking a one-week break from social media improves well-being, depression, and anxiety: a randomized controlled trial. Cyberpsychology, Behavior, and Social Networking 25(5):287-293.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/35512731/",
+        "says": "154 adults (mean age 29.6), 1 week off Facebook, Instagram, Twitter, TikTok vs usual use: well-being +4.9, depression -2.2, anxiety -1.7 points (all with CIs excluding 0). (Abstract read via Europe PMC copy of the PubMed entry.)"
+      },
+      "lemahieu25": {
+        "short": "Lemahieu 2025",
+        "cite": "Lemahieu L, Vander Zwalmen Y, Mennes M, et al. (2025). The effects of social media abstinence on affective well-being and life satisfaction: a systematic review and meta-analysis. Scientific Reports 15:7581.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/40038410/",
+        "says": "10 studies, N=4,674: no significant effect of abstinence on positive affect, negative affect or life satisfaction; abstinence length was not significantly related to the outcomes. (Abstract read via Europe PMC copy of the PubMed entry.)"
+      },
+      "pieh25": {
+        "short": "Pieh 2025",
+        "cite": "Pieh C, Humer E, Hoenigl A, et al. (2025). Smartphone screen time reduction improves mental health: a randomized controlled trial. BMC Medicine 23:107.",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11846175/",
+        "says": "111 students (mean age 22.7), screen time cut to 2 h/day or less for 3 weeks: screen time 285 min/day at baseline, 129 during, 226 in the first week after; by follow-up it was approaching the initial level. Better mood, sleep, stress after 3 weeks."
+      },
+      "thrul25": {
+        "short": "Thrul 2025",
+        "cite": "Thrul J, Devkota J, AlJuboori D, Regan T, Alomairah S, Vidal C (2025). Social media reduction or abstinence interventions are providing mental health benefits: reanalysis of a published meta-analysis. Psychology of Popular Media 14:207-209.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/40453192/",
+        "says": "Reanalysis of a 27-study meta-analysis (7 dropped as not reduction/abstinence): interventions under 1 week gave worse mental health (d -0.175), 1 week or longer better (d 0.156); suggests about 3 weeks may be ideal, to be confirmed. (Abstract read via Europe PMC copy of the PubMed entry.)"
+      },
+      "tromholt16": {
+        "short": "Tromholt 2016",
+        "cite": "Tromholt M (2016). The Facebook experiment: quitting Facebook leads to higher levels of well-being. Cyberpsychology, Behavior, and Social Networking 19(11):661-666.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/27831756/",
+        "says": "1,095 participants in Denmark, 1 week off Facebook vs carry on: life satisfaction and positive emotions higher; larger in heavy, passive and envious users. (Abstract read via Europe PMC copy of the PubMed entry.)"
+      },
+      "vally19": {
+        "short": "Vally 2019",
+        "cite": "Vally Z, D'Souza CG (2019). Abstinence from social media use, subjective well-being, stress, and loneliness. Perspectives in Psychiatric Care 55(4):752-759.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/31402459/",
+        "says": "68 people randomised to abstain or not: abstainers had lower life satisfaction, more negative affect and more loneliness than controls. (Abstract read via Europe PMC copy of the PubMed entry.)"
+      },
+      "vanman18": {
+        "short": "Vanman 2018",
+        "cite": "Vanman EJ, Baker R, Tobin SJ (2018). The burden of online friends: the effects of giving up Facebook on stress and well-being. Journal of Social Psychology 158(4):496-507.",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/29558267/",
+        "says": "138 Facebook users, 5 days off vs usual use: lower salivary cortisol and lower life satisfaction. (Abstract read via Europe PMC copy of the PubMed entry.)"
+      },
+      "wadsley23": {
+        "short": "Wadsley 2023",
+        "cite": "Wadsley M, Ihssen N (2023). Restricting social networking site use for one week produces varied effects on mood but does not increase explicit or implicit desires to use SNSs. PLoS ONE 18(11):e0293467.",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10631628/",
+        "says": "51 Durham students aged 18-25 asked to stay off social media 7 days; only 7 fully managed, use fell about 83%. Craving (explicit and implicit) did not change; positive affect lower; negative affect and boredom slightly lower in exploratory tests (overall boredom effect p=.059)."
+      }
+    }
+  },
+  "other": {
+    "who": "Every habit is different, and no study covers 'something else' as a whole. Pick the habit on the first screen to see what studies found.",
+    "groups": [],
+    "refs": {}
+  }
+}

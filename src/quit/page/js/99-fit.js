@@ -1,0 +1,30 @@
+(() => {
+  const app = document.getElementById("app");
+  if (!app) return;
+  const STEPS = ["ff1", "ff2", "ff3", "ff4", "ff5", "ff6", "ff7", "ff8"];
+  let busy = false;
+  const fit = () => {
+    if (busy) return;
+    busy = true;
+    try {
+      app.classList.remove(...STEPS);
+      const box = app.querySelector(".scr .fg");
+      if (!box || innerWidth >= 720 || Math.abs(app.getBoundingClientRect().width - document.documentElement.clientWidth) > 2) return;
+      const scr = box.closest(".scr");
+      const over = () => {
+        const end = scr.querySelector(":scope > .foot") || scr;
+        return end.getBoundingClientRect().bottom + scrollY + parseFloat(getComputedStyle(scr).paddingBottom) - innerHeight;
+      };
+      for (const s of STEPS) {
+        if (over() <= 0) break;
+        app.classList.add(s);
+      }
+    } finally {
+      busy = false;
+    }
+  };
+  new MutationObserver(fit).observe(app, { childList: true, subtree: true });
+  addEventListener("resize", fit);
+  if (document.fonts) document.fonts.ready.then(fit);
+  fit();
+})();

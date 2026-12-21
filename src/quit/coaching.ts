@@ -3,7 +3,6 @@ import tooltext from "./data/tooltext.json"
 import { getAddiction } from "./data"
 import { getOffer } from "./offer"
 import { isAddictionId, isViewable } from "./menu"
-import { yearlyCostFromRecord } from "./tools/cost/logic"
 import { isTodo, type QuitAddictionId } from "./types"
 
 export const coachingText = coaching
@@ -32,9 +31,4 @@ export function catchText(id: QuitAddictionId, preview = false): string | null {
   if (!isViewable(id, preview)) return null
   const text = getAddiction(id)?.catch
   return typeof text === "string" && text.trim() !== "" && !isTodo(text) ? text : null
-}
-
-/** His yearly cost from the shared record (`quit-v1[a].record.unit`): count a day × price × 365. Null without a count or a price. */
-export function yearlyCost(stored: unknown): number | null {
-  return yearlyCostFromRecord(stored)
 }

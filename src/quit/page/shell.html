@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tools for quitting · 10K Days Club</title>
+<meta name="description" content="Free tools for quitting: find what keeps you hooked, see what it costs, and plan your way out.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-icon.png">
+<script src="/quit-save.js"></script>
+<script src="/app-widget.js" defer></script>
+<script src="/app-buzz.js" defer></script>
+<meta name="claude:search" content="A clickable phone prototype of a quit tool: a warrior walks a map, the user rates beliefs about their habit on six screens with 1 to 5 buttons, then reads an answer book in a journal. Works for nicotine, weed, alcohol, porn and more. Has a review bar to skip ahead.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>@@base.css@@</style>
+
+
+<style id="public">@@public.css@@</style>
+<style id="feelgroups">@@feelgroups.css@@</style>
+<header class="top" hidden><div id="dchoices" hidden></div><p id="dbnote" hidden></p><button type="button" id="restart" hidden></button><div id="seg" hidden><button type="button" data-v="phone"></button><button type="button" data-v="computer"></button></div></header>
+<div class="stage">
+  <div class="dev phone" id="dev" data-testid="phone">
+    <div class="frame">
+      
+      <div class="app" id="app" aria-live="polite"></div>
+    </div>
+  </div>
+  <aside class="rv" id="rv" hidden><button type="button" class="rvbar" id="rvbar" hidden></button><div class="rvin" id="rvin"></div></aside>
+</div>
+<section class="p2" id="p2" hidden></section>
+<script src="/quit-picks.js"></script>
+<script type="application/json" id="qfdata">@@data@@</script>
+<script>@@notes-kit.js@@</script>
+<script>@@main.js@@</script>

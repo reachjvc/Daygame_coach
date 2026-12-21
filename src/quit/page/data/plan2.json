@@ -1,0 +1,101 @@
+{
+  "moments": {
+    "after-food": "I've just eaten",
+    "coffee": "I'm having a coffee",
+    "drinks": "I'm drinking",
+    "work-break": "I'm on a work break",
+    "stress": "I'm stressed",
+    "bored": "I'm bored",
+    "others-smoking": "I'm around people who smoke or vape",
+    "late-night": "I'm alone late at night",
+    "waking": "I've just woken up",
+    "driving": "I'm in the car"
+  },
+  "aids": {
+    "title": "What will help you",
+    "lead": "Pick everything you'll use. Have it at home by day 1. A craving on day 1 is not the time to go shopping.",
+    "opts": [
+      {
+        "id": "gum",
+        "label": "Nicotine gum or lozenges",
+        "line": "For a sudden craving: one in your mouth when it hits."
+      },
+      {
+        "id": "patch",
+        "label": "Nicotine patches",
+        "line": "A steady dose all day, so there are fewer sharp cravings."
+      },
+      {
+        "id": "pill",
+        "label": "A quit pill from a doctor",
+        "line": "Needs a prescription. Ask what suits you.",
+        "fact": "23 in 100 were still off after 6 months on varenicline, against 10 in 100 on a dummy pill.",
+        "counted": "smokers who wanted to quit, in 41 trials (17,395 people)"
+      },
+      {
+        "id": "talk",
+        "label": "A quitline or counsellor",
+        "line": "Free in many places. A trained person helps you plan and checks in after your date.",
+        "fact": "11 in 100 were still off after 6 months with one-to-one counselling, against 7 in 100 with brief advice.",
+        "counted": "smokers in 27 counselling trials (11,100 people)"
+      },
+      {
+        "id": "person",
+        "label": "One person who knows my date",
+        "line": "Someone who doesn't use, who you can text on a hard day."
+      },
+      {
+        "id": "none",
+        "label": "None, I'll do it on my own",
+        "line": "That works for some people. It makes your if-then plan and your first week matter more.",
+        "fact": "3 to 5 in 100 quit tries made alone, with no medicine or support, were still smoke-free 6 to 12 months later.",
+        "counted": "smokers quitting on their own, in 15 studies"
+      }
+    ],
+    "by": [
+      {"id": "have", "label": "I already have it"},
+      {"id": "day1", "label": "I'll have it by day 1"},
+      {"id": "need", "label": "I still need to get it"}
+    ],
+    "needLine": "Get it before day 1. Gum and patches: any pharmacy. A pill: a doctor. Or call a quitline: they can often post patches or gum.",
+    "safety": "If you're pregnant, have a heart condition or take other medicine, ask a doctor or pharmacist before you use nicotine products or a quit pill."
+  },
+  "besides": {
+    "title": "What helps besides apps",
+    "lead": "Free help that real quitters use. Pick one and do it this week.",
+    "cards": [
+      {
+        "h": "Call a quitline",
+        "p": "Free and confidential. A trained person helps you plan and checks in after your date.",
+        "lines": [
+          "US: 1-800-QUIT-NOW goes to your state's line. Some states post free patches or gum to people who qualify.",
+          "England: the National Smokefree Helpline, 0300 123 1044 (England only; check the opening hours)."
+        ],
+        "big": "11 vs 7 in 100",
+        "head": "were still off after 6 months: one-to-one counselling, against brief advice.",
+        "counted": "smokers in 27 counselling trials (11,100 people)"
+      },
+      {
+        "h": "Talk to a doctor or pharmacist",
+        "p": "About patches, gum or a quit pill that suits you.",
+        "big": "23 vs 10 in 100",
+        "head": "were still off after 6 months: on varenicline, a quit pill from a doctor, against a dummy pill.",
+        "counted": "smokers who wanted to quit, in 41 trials (17,395 people)"
+      },
+      {
+        "h": "Free texts and web help",
+        "p": "US: text QUITNOW to 333888, or use smokefree.gov. Elsewhere: search for your country's free quitline."
+      }
+    ],
+    "links": [
+      {
+        "t": "Smokefree.gov: explore quit methods (US)",
+        "u": "https://smokefree.gov/tools-tips/quit-methods/explore-quit-methods"
+      },
+      {
+        "t": "NHS: explore your support options (England)",
+        "u": "https://www.nhs.uk/better-health/quit-smoking/ready-to-quit-smoking/explore-your-support-options/"
+      }
+    ]
+  }
+}

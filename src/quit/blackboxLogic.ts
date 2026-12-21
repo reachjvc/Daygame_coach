@@ -2,7 +2,11 @@ import type { BlackBoxRecord, ViceEndingId } from "@/src/vice/types"
 import { living, removeAttempt, stampFor, startAttempt } from "@/src/vice/blackbox/blackboxStore"
 import { VICES } from "@/src/vice/data/vices"
 import type { QuitBelief, QuitEnding } from "./types"
-import { localDate } from "./tools/common"
+
+/** Local date as YYYY-MM-DD. */
+function localDate(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+}
 
 /** The Black Box ending of a thought: the belief's `blackBoxEnding`, else "other". */
 export function endingForBelief(beliefId: string | null, beliefs: Pick<QuitBelief, "id" | "blackBoxEnding">[]): ViceEndingId {

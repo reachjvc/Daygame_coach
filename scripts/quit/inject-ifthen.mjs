@@ -10,6 +10,7 @@
  * page's own pieces (S, SCR, D, $, IC, ...), and its look goes in a style block of its own. Both are cut out and put in
  * again on every run, so running it twice changes nothing, and a change to the source (core.ts, page.js, insteads.json,
  * ifthen.css) reaches the page by running it once. The code runs when the page loads and replaces `SCR.ifthen`.
+ * `npm run quit:build` (scripts/quit/build-page.mjs) builds the whole page from src/quit/page/ and runs this injection as its last steps.
  * `tests/unit/quit/ifthenPage.test.ts` runs the check, so a source change that was never built fails a test.
  *
  * The page's earlier If-then screen (one pick per moment, rows from beliefs) is cut out of the page text, so no second

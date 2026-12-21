@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Irritable, short-tempered",
+    "weeks": [3, 2, 1, 1, 0, 0],
+    "text": "Peaks in week one. Gone within 10 days to 4 weeks for most people.",
+    "help": "Move. In 12 lab studies, cravings, withdrawal and bad mood dropped during exercise and stayed lower for up to 50 minutes."
+  },
+  {
+    "name": "Anxious",
+    "weeks": [3, 2, 1, 1, 0, 0],
+    "text": "Peaks in week one, then fades. In people hooked on nicotine who stayed off, anxiety fell from the first week.",
+    "help": "Ten slow breaths, or a walk, before you decide anything."
+  },
+  {
+    "name": "Low mood",
+    "weeks": [3, 2, 1, 1, 0, 0],
+    "text": "Peaks in week one. Gone within 10 days to 4 weeks for most people.",
+    "help": "Plan one thing you enjoy for your hardest hour."
+  },
+  {
+    "name": "Foggy, hard to focus",
+    "weeks": [3, 2, 1, 1, 0, 0],
+    "text": "Peaks in week one and lifts within 2 to 4 weeks. The boost nicotine gave was small.",
+    "help": "Short work blocks, and the hard task first thing."
+  },
+  {
+    "name": "Restless",
+    "weeks": [3, 2, 1, 1, 0, 0],
+    "text": "Peaks in week one. Gone within 10 days to 4 weeks for most people.",
+    "help": "If you smoked: cut coffee to about half, starting before day 1. Without smoke, the same coffee hits about twice as hard."
+  },
+  {
+    "name": "Sleep",
+    "weeks": [3, 2, 1, 1, 0, 0],
+    "text": "Bad sleep peaks in week one and can last 2 to 4 weeks.",
+    "help": "Same wake-up time every day, and no coffee after lunch."
+  },
+  {
+    "name": "Cravings set off by places and people",
+    "weeks": [2, 2, 3, 3, 3, 2],
+    "text": "They come in sudden waves, set off by places and moments you used to use in, and cause many slips. In a lab study they got stronger from day 7 to day 35, while other withdrawal faded. A year on, about 1 in 3 people still off had some urges, none strong.",
+    "help": "Your if-then plan is built for exactly these moments."
+  }
+]

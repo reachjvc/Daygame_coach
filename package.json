@@ -10,6 +10,8 @@
     "build": "bash scripts/build.sh --webpack",
     "start": "next start",
     "lint": "eslint .",
+    "quit:build": "node scripts/quit/build-page.mjs",
+    "quit:check": "node scripts/quit/build-page.mjs --check",
     "lint:ratchet": "node scripts/lint-ratchet.mjs",
     "audit:ratchet": "node scripts/audit-ratchet.mjs",
     "test": "vitest run",

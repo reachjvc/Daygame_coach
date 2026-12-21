@@ -1,0 +1,310 @@
+{
+  "text": {
+    "title": "Give your decision weight",
+    "lead": "We have to make a decision to change, and we can make that decision stronger. It has to stand against the echoes of your past.",
+    "boost": "You’re already doing something new: building a real plan. Each card below makes your decision stronger.",
+    "tell_h": "Tell someone who’ll root for you",
+    "tell_p": "Not someone who’ll tell you it can’t be done.",
+    "tell_hide": "Hiding it from a partner, family or friends? Then telling them is the strongest step of all. Most people will stand by you. Saying it out loud can hurt, but that hurt turns into resolve.",
+    "money_h": "Put money on it",
+    "money_p": "Money that matters to you. A big step tells your own mind that something real has happened.",
+    "money_opts": ["A coach from us", "A therapist or counsellor", "Money a friend keeps if I slip"],
+    "book_h": "Get real help",
+    "book_p": "Not only willpower. Booked, or at home, before day 1.",
+    "clear_h": "Clear it out",
+    "clear_p": "Clear out any stash. Make it harder to get, wherever you can.",
+    "loop_names": ["Trigger", "Urge", "Action", "Payoff"],
+    "loop_cap": "Every habit runs in a loop. Take away what sets it off, and the loop has less to start from.",
+    "new_h": "Something new",
+    "new_p": "A new step gives this try a new shape. What’s yours?",
+    "new_ph": "e.g. I tell my brother and give him 500 kr to keep",
+    "next1": "Next: Plan for a slip",
+    "slip_h": "Plan for a slip",
+    "slip_lead": "Having a plan for a slip is just smart strategy. Make it now, while you’re strong.",
+    "slip_q": "If I slip, I will:",
+    "slip_opts": [
+      "Write down what led to it",
+      "Throw out what’s left",
+      "Start again right away",
+      "Add one more card",
+      "Book a coach or therapist",
+      "Meetings twice a week, 3 months"
+    ],
+    "slipline": "A slip is not the end of your quit. What you do next is what counts.",
+    "next2": "Next: What you’ll feel",
+    "charity_label": "I’d want a charity hold",
+    "charity_note": "The idea: you set money aside. If you slip it goes to a charity, if you don’t it comes back to you. This only saves that you’d want it.",
+    "money_note": "Nothing is charged or held here. Your picks are only saved.",
+    "hint0": "Pick at least one card to go on.",
+    "tell_name_ph": "Who? A first name",
+    "tell_copy": "Copy the message",
+    "tell_copied": "Copied",
+    "tell_copy_fail": "Could not copy: select the text",
+    "tell_sms": "Open in messages",
+    "slip_own_ph": "Or in your own words",
+    "dec_kick": "Your decision",
+    "dec_h": "Make your decision",
+    "dec_lead": "Write it in your own words. Or tap a line to start from, then make it yours.",
+    "dec_ph": "I decide that…",
+    "dec_start": "Start from a line",
+    "dec_clear": "Start again",
+    "dec_backed": "Backed by",
+    "dec_none": "Nothing yet. Each card you add gives your decision more weight.",
+    "dec_cards": "Open the cards",
+    "dec_craving_h": "When a craving comes, say:",
+    "dec_craving": "I have already quit. It doesn’t matter if I get cravings or not. I know I’m making the right decision in not giving in.",
+    "dec_skip": "I’m not ready to decide",
+    "dec_next": "Next: Your quit date",
+    "dec_yours": "Your decision",
+    "slip_plan_h": "Your plan for a slip",
+    "starts": [
+      "From day 1, I don’t {verb}.",
+      "I’ve decided. I’m done with {thing}.",
+      "For the next three months, quitting {thing} is my one thing."
+    ]
+  },
+  "groups": {
+    "Nicotine": {
+      "thing": "nicotine",
+      "book": [
+        "Gum, lozenges or patches at home by day 1",
+        "A call with a free quitline",
+        "A doctor or pharmacist visit"
+      ],
+      "bookSafe": "Pregnant, a heart condition or on other medicine? Ask a doctor or pharmacist before you use nicotine products.",
+      "loop": ["Coffee, a break, stress", "The pull to smoke", "A cigarette", "A few minutes of calm"],
+      "slipX": ["Call a quitline", "Start gum or patches"],
+      "verb": "use nicotine",
+      "clearP": "Clear out any stash. Make it harder to get, wherever you can.",
+      "slipBase": [
+        "Write down what led to it",
+        "Throw out what’s left",
+        "Start again right away",
+        "Add one more card",
+        "Book a coach or therapist",
+        "Meetings twice a week, 3 months"
+      ]
+    },
+    "Alcohol": {
+      "thing": "drinking",
+      "book": ["A doctor visit first", "A meeting, like AA or SMART Recovery", "A counsellor or therapist"],
+      "bookSafe": "Heavy daily drinkers: see a doctor before you stop. Stopping alcohol suddenly can be dangerous, and a doctor can make it safe.",
+      "clear": [
+        "Pour out what's at home",
+        "Say no to nights out for the first weeks",
+        "Keep no “emergency” bottle"
+      ],
+      "loop": ["Friday, a bar, a hard day", "The pull to drink", "A drink", "You loosen up"],
+      "slipX": ["See my doctor"],
+      "verb": "drink",
+      "clearP": "Clear out any stash. Make it harder to get, wherever you can.",
+      "slipBase": [
+        "Write down what led to it",
+        "Throw out what’s left",
+        "Start again right away",
+        "Add one more card",
+        "Book a coach or therapist",
+        "Meetings twice a week, 3 months"
+      ]
+    },
+    "Weed": {
+      "thing": "weed",
+      "book": ["A counsellor or therapist", "A meeting, like Marijuana Anonymous", "A doctor visit"],
+      "loop": ["Evening, boredom, friends", "The pull to smoke", "Weed", "You switch off"],
+      "slipX": [],
+      "verb": "use weed",
+      "clearP": "Clear out any stash. Make it harder to get, wherever you can.",
+      "slipBase": [
+        "Write down what led to it",
+        "Throw out what’s left",
+        "Start again right away",
+        "Add one more card",
+        "Book a coach or therapist",
+        "Meetings twice a week, 3 months"
+      ]
+    },
+    "Porn": {
+      "thing": "porn",
+      "book": ["A therapist", "A group or a weekly check-in", "A coach"],
+      "clear": [
+        "A blocker, and someone else keeps the password",
+        "Delete saved files and accounts",
+        "Phone stays out of the bedroom"
+      ],
+      "loop": ["Alone, late, phone in bed", "The pull to watch", "Porn", "A short escape"],
+      "slipX": ["Make the blocker stricter"],
+      "verb": "watch porn",
+      "clearP": "Make it harder to get to, wherever you can.",
+      "slipBase": [
+        "Write down what led to it",
+        "Start again right away",
+        "Add one more card",
+        "Book a coach or therapist",
+        "Meetings twice a week, 3 months"
+      ]
+    },
+    "Gambling": {
+      "thing": "gambling",
+      "book": [
+        "A free gambling helpline",
+        "A meeting, like Gamblers Anonymous",
+        "A counsellor or therapist"
+      ],
+      "clear": [
+        "Block yourself from betting sites and apps",
+        "Turn on your bank's gambling block",
+        "Someone you trust looks after your cards"
+      ],
+      "loop": ["Payday, a game on TV, an ad", "The pull to bet", "A bet", "The rush"],
+      "slipX": ["Block one more site", "Hand my cards to someone"],
+      "verb": "gamble",
+      "clearP": "Make it harder to get to, wherever you can.",
+      "slipBase": [
+        "Write down what led to it",
+        "Start again right away",
+        "Add one more card",
+        "Book a coach or therapist",
+        "Meetings twice a week, 3 months"
+      ],
+      "money": ["A coach from us", "A therapist or counsellor"]
+    },
+    "Gaming": {
+      "thing": "gaming",
+      "book": [
+        "A therapist or coach",
+        "A group or a weekly check-in",
+        "A new hobby, booked: a class or a team"
+      ],
+      "clear": [
+        "Uninstall, and someone else changes the password",
+        "Sell or lend out the console",
+        "Turn off gaming notifications"
+      ],
+      "loop": ["Home from work, bored", "The pull to play", "A game", "You forget the day"],
+      "slipX": ["Hand the console to someone"],
+      "verb": "game",
+      "clearP": "Make it harder to get to, wherever you can.",
+      "slipBase": [
+        "Write down what led to it",
+        "Start again right away",
+        "Add one more card",
+        "Book a coach or therapist",
+        "Meetings twice a week, 3 months"
+      ]
+    },
+    "Phone": {
+      "thing": "scrolling",
+      "book": [
+        "A coach or therapist",
+        "A weekly check-in with someone",
+        "A class or team for your evenings"
+      ],
+      "clear": [
+        "Delete the apps, or log out of them",
+        "Someone else sets your screen-time code",
+        "Phone charges outside the bedroom"
+      ],
+      "loop": ["A quiet moment, a ping", "The pull to check", "Scrolling", "Something new to see"],
+      "slipX": ["Delete one more app"],
+      "verb": "scroll",
+      "clearP": "Make it harder to get to, wherever you can.",
+      "slipBase": [
+        "Write down what led to it",
+        "Start again right away",
+        "Add one more card",
+        "Book a coach or therapist"
+      ]
+    },
+    "Something else": {
+      "thing": "this habit",
+      "book": ["A therapist or counsellor", "A group or a weekly check-in", "A doctor visit"],
+      "clear": [
+        "Get it out of your home",
+        "Delete the numbers, apps or accounts that lead to it",
+        "Keep no “emergency” one"
+      ],
+      "loop": ["A time, a place, a feeling", "The pull", "The habit", "A short relief"],
+      "slipX": [],
+      "verb": "give in to this habit",
+      "clearP": "Clear out any stash. Make it harder to get, wherever you can.",
+      "slipBase": [
+        "Write down what led to it",
+        "Throw out what’s left",
+        "Start again right away",
+        "Add one more card",
+        "Book a coach or therapist",
+        "Meetings twice a week, 3 months"
+      ]
+    }
+  },
+  "forms": {
+    "cigarettes": [
+      "Throw out every pack, lighter and ashtray",
+      "Keep no “emergency” pack",
+      "Ask friends not to offer you one"
+    ],
+    "roll": [
+      "Throw out the tobacco, papers and filters",
+      "Keep no “emergency” pouch",
+      "Ask friends not to offer you one"
+    ],
+    "vape": [
+      "Throw out every vape, pod and liquid",
+      "Stop any delivery or subscription",
+      "Keep no “emergency” one"
+    ],
+    "pouches": ["Throw out every can", "Stop any delivery or subscription", "Keep no “emergency” can"],
+    "cigar": [
+      "Throw out the cigars, pipe and tobacco",
+      "Keep no “emergency” one",
+      "Ask friends not to offer you one"
+    ],
+    "cigarettes+vape": [
+      "Throw out every pack, vape, pod and lighter",
+      "Stop any delivery or subscription",
+      "Keep no “emergency” one"
+    ],
+    "joint": [
+      "Throw out the stash, papers and grinder",
+      "Delete your dealer's number",
+      "Keep no “emergency” stash"
+    ],
+    "pen": [
+      "Throw out the pen and cartridges",
+      "Delete your dealer's number",
+      "Keep no “emergency” cartridge"
+    ],
+    "edible": ["Throw out every edible", "Delete your dealer's number", "Keep no “emergency” stash"],
+    "nicotine+many": [
+      "Throw out every pack, vape, pod, can and lighter",
+      "Stop any delivery or subscription",
+      "Keep no “emergency” one"
+    ],
+    "weed+many": [
+      "Throw out the stash, papers, pen and cartridges",
+      "Delete your dealer's number",
+      "Keep no “emergency” stash"
+    ]
+  },
+  "formLoop": {
+    "roll": [null, null, "A roll-up", null],
+    "vape": [null, "The pull to vape", "A puff", null],
+    "pouches": [null, "The pull for a pouch", "A pouch", null],
+    "cigar": [null, null, "A cigar", null],
+    "cigarettes+vape": [null, "The pull to smoke or vape", "A cigarette or a puff", null],
+    "pen": [null, "The pull to vape", "A hit", null],
+    "edible": [null, "The pull to get high", "An edible", null],
+    "nicotine+many": [null, "The pull for nicotine", "A cigarette, a puff or a pouch", null],
+    "weed+many": [null, "The pull to get high", "Weed", null]
+  },
+  "groupOf": {
+    "nicotine": "Nicotine",
+    "alcohol": "Alcohol",
+    "weed": "Weed",
+    "porn": "Porn",
+    "gambling": "Gambling",
+    "gaming": "Gaming",
+    "phone": "Phone",
+    "other": "Something else"
+  }
+}

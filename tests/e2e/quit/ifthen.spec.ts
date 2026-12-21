@@ -277,6 +277,20 @@ test.describe("with a story", () => {
   })
 })
 
+for (const withStory of [false, true]) {
+  test(`@phone it fits a small 320 x 568 phone on every moment, ${withStory ? "with" : "without"} his story`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    const app = await openPlan(page, "Weed", undefined, { story: withStory ? STORY : undefined })
+    const tabs = app.locator(".iv-tab:not(.iv-edit)")
+    const n = await tabs.count()
+    expect(n).toBeGreaterThanOrEqual(3)
+    for (let i = 0; i < n; i++) {
+      await tabs.nth(i).click()
+      expect(await fitsOneScreen(page), `moment ${i + 1} of ${n}`).toBeLessThanOrEqual(0)
+    }
+  })
+}
+
 test("@phone nothing runs sideways on a wide screen, and the title shows", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   const app = await openPlan(page, "Weed", undefined, { story: STORY })

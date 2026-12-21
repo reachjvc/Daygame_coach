@@ -9,6 +9,7 @@
  * that line, so it can use the page's own pieces (S, SCR, chips, ...). The story's look goes in a style block of its own.
  * Both are cut out and put in again on every run, so running it twice changes nothing, and a change to the source
  * (core.ts, page.js, picture.js, options.json, story.css) reaches the page by running it once.
+ * `npm run quit:build` (scripts/quit/build-page.mjs) builds the whole page from src/quit/page/ and runs this injection as its last steps.
  * `tests/unit/quit/storyPage.test.ts` runs the check, so a source change that was never built fails a test.
  */
 import { readFileSync, writeFileSync } from "node:fs"

@@ -1,0 +1,127 @@
+{
+  "now": {"img": "", "facts": ["", "", "", ""]},
+  "patterns": [
+    {
+      "id": "count",
+      "name": "",
+      "line": "",
+      "verdict": "",
+      "shots": [
+        {"k": "nic-smokefree-gov-cig-plan", "img": "", "who": "", "how": ""},
+        {"k": "nic-health-canada-cigs", "img": "", "who": "", "how": ""},
+        {"k": "nic-nhs-plan-price", "img": "", "who": "", "how": ""},
+        {"k": "alc-niaaa-spending-calc", "img": "", "who": "", "how": ""}
+      ]
+    },
+    {
+      "id": "week",
+      "name": "",
+      "line": "",
+      "verdict": "",
+      "shots": [
+        {"k": "nic-smokefree-gov-vape-plan", "img": "", "who": "", "how": ""},
+        {"k": "alc-quitzilla", "img": "", "who": "", "how": ""},
+        {"k": "other-iamsober-savings-calc", "img": "", "who": "", "how": ""},
+        {"k": "other-gamblingtherapy-spend", "img": "", "who": "", "how": ""}
+      ]
+    },
+    {
+      "id": "buy",
+      "name": "",
+      "line": "",
+      "verdict": "",
+      "shots": [
+        {"k": "weed-iu-cannabis-calc", "img": "", "who": "", "how": ""},
+        {"k": "alc-iu-spending-calc", "img": "", "who": "", "how": ""},
+        {"k": "nic-quithq-qld-pouch", "img": "", "who": "", "how": ""}
+      ]
+    },
+    {
+      "id": "filled",
+      "name": "",
+      "line": "",
+      "verdict": "",
+      "shots": [
+        {"k": "alc-finder-au-cost-calc", "img": "", "who": "", "how": ""},
+        {"k": "nic-unvapeme-calculator", "img": "", "who": "", "how": ""},
+        {"k": "alc-hse-ie-drinks-calc", "img": "", "who": "", "how": ""}
+      ]
+    },
+    {
+      "id": "kind",
+      "name": "",
+      "line": "",
+      "verdict": "",
+      "shots": [
+        {"k": "nic-quitnic-calculator-vape", "img": "", "who": "", "how": ""},
+        {"k": "nic-vapeclub-calculator", "img": "", "who": "", "how": ""},
+        {"k": "nic-ecigone-vape-calc", "img": "", "who": "", "how": ""},
+        {"k": "nic-stanford-reach-vape-cost", "img": "", "who": "", "how": ""}
+      ]
+    },
+    {
+      "id": "time",
+      "name": "",
+      "line": "",
+      "verdict": "",
+      "shots": [
+        {"k": "other-everaccountable-porn", "img": "", "who": "", "how": ""},
+        {"k": "other-pushscroll-phone-q", "img": "", "who": "", "how": ""},
+        {"k": "other-habitdoom-phone", "img": "", "who": "", "how": ""},
+        {"k": "other-gambleaware-spend-year", "img": "", "who": "", "how": ""},
+        {"k": "alc-acuk-typical-week-days", "img": "", "who": "", "how": ""}
+      ]
+    }
+  ],
+  "rules": [["", ""], ["", ""], ["", ""], ["", ""], ["", ""], ["", ""]],
+  "rows": [
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""},
+    {"add": "", "sub": "", "now": "", "new": "", "price": "", "tn": "", "tw": ""}
+  ],
+  "attack": [
+    {"k": "cig", "name": "", "found": ["", "", ""], "did": ""},
+    {"k": "roll", "name": "", "found": ["", "", ""], "did": ""},
+    {"k": "vape", "name": "", "found": ["", "", ""], "did": ""},
+    {"k": "pouch", "name": "", "found": ["", "", ""], "did": ""},
+    {"k": "alc", "name": "", "found": ["", "", ""], "did": ""},
+    {"k": "weed", "name": "", "found": ["", "", ""], "did": ""},
+    {"k": "porn", "name": "", "found": ["", "", ""], "did": ""},
+    {"k": "gamephone", "name": "", "found": ["", "", ""], "did": ""},
+    {"k": "gamble", "name": "", "found": ["", "", ""], "did": ""},
+    {"k": "ux", "name": "", "found": ["", "", ""], "did": ""}
+  ],
+  "notTaken": ["", "", ""],
+  "choices": [
+    {"k": "stall", "q": "", "opts": [["", ""], ["", ""]], "lean": ""},
+    {"k": "lasts", "q": "", "opts": [["", ""], ["", ""]], "lean": ""},
+    {"k": "base", "q": "", "opts": [["", ""], ["", ""]], "lean": ""},
+    {"k": "gamb", "q": "", "opts": [["", ""], ["", ""]], "lean": ""},
+    {"k": "world", "q": "", "opts": [["", ""], ["", ""]], "lean": ""}
+  ],
+  "also": [{"k": "be-beliefs", "text": ""}],
+  "counts": {"products": 110, "records": 106, "shots": 23}
+}

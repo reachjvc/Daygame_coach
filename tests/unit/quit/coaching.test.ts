@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { addictionFromParam, catchText, formatUsd, priceText, stepsText, yearlyCost } from "@/src/quit/coaching"
+import { addictionFromParam, catchText, formatUsd, priceText, stepsText } from "@/src/quit/coaching"
 import { getAddiction } from "@/src/quit/data"
 import { visibleItems, privacyDoc } from "@/src/quit/privacyText"
 
@@ -16,13 +16,6 @@ describe("offer and page rules", () => {
     const text = JSON.stringify(stepsText()) + readFileSync("src/quit/data/tooltext.json", "utf8")
     expect(text).not.toMatch(/spots? left|countdown|hurry|only \d+ left/i)
   })
-})
-
-describe("cost line from the shared record", () => {
-  it("reads quit-v1[a].record.unit: count a day x price x 365", () => {
-    expect(yearlyCost({ unit: { id: "cigarettes", perDay: 10, priceUsd: 0.5, priceBasis: "typed" } })).toBe(1825)
-  })
-  it.each([[undefined], [null], ["x"], [{}], [{ unit: { id: "vape", perDay: null, priceUsd: 14.07, priceBasis: "default" } }]])("ignores %j", (v) => expect(yearlyCost(v)).toBeNull())
 })
 
 describe("catch paragraph", () => {

@@ -1,0 +1,11 @@
+{
+  "stress": {"iff": "a day goes badly", "cid": "cope"},
+  "offered": {"iff": "someone offers me one", "cid": "social"},
+  "drinks": {"iff": "I'm drinking", "cid": "social"},
+  "empty-evening": {"iff": "the evening is empty", "cid": "bored"},
+  "boredom": {"iff": "I'm bored", "cid": "bored"},
+  "fight": {"iff": "I've had a fight", "cid": "cope"},
+  "just-one": {"iff": "I think \"just one\"", "cid": "relax"},
+  "celebration": {"iff": "there's something to celebrate", "cid": "reward"},
+  "no-sleep": {"iff": "I can't sleep", "cid": "sleep"}
+}

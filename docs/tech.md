@@ -29,6 +29,7 @@ In `docs/tech/` (read when the job touches it):
 - `database-and-backups.md`: reading the live database, the two Supabase CLIs, keys, RLS status, every backup and restore.
 - `live-site.md`: what is live, crashes, the notifications clock, rollbacks never to run, the two servers on his PC (LIVE database).
 - `app.md`: the app plan and his asks for it.
+- The quit page (`public/quit-tool.html`) is a built file: its one source is `src/quit/page/` (plus `src/quit/story/`, `src/quit/ifthen/`). Build: `npm run quit:build`; a unit test fails when the file is not what the source builds. Never edit the file by hand. Details: `Plans/quit-finish.md`, "Where things are".
 
 In `.claude/rules/` (each loads by itself when you touch its folders):
 - `database.md` (database code), `testing.md` (every test rule, the test database, dev servers), `ui.md` (screens, look

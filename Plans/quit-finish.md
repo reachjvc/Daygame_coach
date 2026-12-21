@@ -113,7 +113,7 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
   other addictions' pages redirect (307) to /quit/nicotine; their browser tests are gone, one test checks the
   redirects. The app's separate Beliefs tile left with them (the belief test is inside the flow). The old pages
   (`app/quit`) and the lab (`src/quit/lab`) are deleted; the old tools' parts in `src/quit/tools` and
-  `src/quit/components` stay until the rebuild below deletes them. Addresses served by a file in `public/` are listed
+  `src/quit/components` stayed until 21 Dec, when they were deleted (never mounted; checked by import, route and test search). Addresses served by a file in `public/` are listed
   in `src/shared/staticPages.mjs`; pages link to them with `components/SiteLink.tsx`, a plain link (`next/link`
   fetches them in the background and gets 404, which kept the live check red from 16 Dec). Known flaw of the
   stopgap page: the back and restart buttons and one link are 40px tall, under the 44px phone minimum; the rebuild
@@ -675,16 +675,14 @@ come in chat; every change goes straight into the live tool (rule in `review-pag
 
 **Your story is live (21 Dec).** It replaced the old past-attempts screens in `public/quit-tool.html`. The page is a built file, so the story's source is
 in the repo (`src/quit/story/`: `core.ts` data and read functions, `page.js` screens, `picture.js`, `story.css`) and `node scripts/quit/inject-story.mjs`
-puts it into the page (`--check` says if the page is out of date; never rebuild the page from the private prototype without re-running it). Saved in the
+puts it into the page (`--check` says if the page is out of date; `npm run quit:build` runs it with the rest of the page). Saved in the
 browser value `qfstory` (synced like the other `qf*` answers), one story per kind of user; shape in `core.ts`; the If-then plan reads it with
 `storyForPlan(readStory(answers, userType))` (in the page: `QuitStory.forPlan(QuitStory.current())`).
-The React `src/quit/tools/past` is not mounted anywhere.
 
 **The If-then plan is live (21 Dec): his pick A, with his story in it.** Source `src/quit/ifthen/` (`core.ts` what it shows and keeps, `page.js` the screen,
-`insteads.json` the researched lines, `ifthen.css`), put into the page by `node scripts/quit/inject-ifthen.mjs` (`--check`; run it again whenever the page is rebuilt
-or `inject-story.mjs` runs). Every addiction gets moments (smokers: the ones they ticked; then what pulled them back in Your story; then defaults up to 3).
+`insteads.json` the researched lines, `ifthen.css`), put into the page by `node scripts/quit/inject-ifthen.mjs` (`--check`; `npm run quit:build` runs it too). Every addiction gets moments (smokers: the ones they ticked; then what pulled them back in Your story; then defaults up to 3).
 What helped them before is the first tile (ready to tap); a strip on top shows it. Picks are kept as `it2` in `qf4`; the old one-pick answers carry over once.
-Open: belief-based rows and the old timeline rows are gone (the story replaces the timeline); 320x568 phones scroll (360x640 fits).
+Open: belief-based rows and the old timeline rows are gone (the story replaces the timeline). 320x568 phones fit since 21 Dec (the screen tightens in steps `ifit1` to `ifit6`, like the rating screens).
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
@@ -774,7 +772,7 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
 ## Where things are
 
 - Live: https://10kdaysclub.com/quit (Tools for quitting).
-- Code: `src/quit/` (tools in `src/quit/tools/<id>/`, data in `src/quit/data/`), pages in `app/quit/`, Black Box in
+- Code: `src/quit/` (the live page's source in `src/quit/page/`, data in `src/quit/data/`; the old React tools were deleted 21 Dec), Black Box in
   `src/vice/blackbox/`, tests in `tests/unit/quit/` and `tests/e2e/quit/`.
 - Content rules: `docs/research/addiction-one-pagers/RULEBOOK.md`; private appendix
   `~/.cache/daygame-research/one-pagers-v2/rulebook-private.md`. Source data: `docs/research/addiction-one-pagers/08-v3/`.
@@ -782,22 +780,24 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
   Rebuild: `python3 build.py`, `node test.cjs`, copy `out/index.html` to the scratchpad and publish to the same URL.
   Research behind it (private): `~/research/quit-flow-2026-12-01/` (craving and quit date in real apps, what quitters
   say each addiction gives them plus 248 alternatives, the stats rewrite, the part-2 answers).
-- Live quit tool (2026-12-16): `public/quit-tool.html`, served at /quit by a rewrite in `next.config.mjs`; it loads `public/quit-save.js` (saving), `public/app-widget.js` and `public/app-buzz.js` (app only; `build_public.py` adds all three tags, a test fails if one is lost). Also `public/quit-picks.js`, the belief pick's rules
-  (the prototype build inlines it from the repo, `QUIT_PICKS_JS` names another copy; `build_public.py` swaps it for the script tag, `quitPicks.test.ts` fails if the tag is lost).
-  Update it: `python3 build_public.py` in `~/.cache/daygame-research/quit-tool-live/` (reads the prototype's built page,
-  `quit-beliefs9/out/index.html`; prints LEFT: with any private name still in it), copy `out/quit-tool.html` to
-  `public/`, ship. Checks: `node walk2.cjs` (door to the last belief screen, phone and computer). The build blanks the
-  prototype's `review` data (his notes per screen) since 2026-12-16. Review parts the prototype adds later must join the hidden list in its
-  `<style id="public">` (17 Dec: the yellow "look here" box `.lh` showed to visitors; a browser test now guards it). Stopgap until the rebuild (see 2026-12-16 above).
+- Live quit tool: `public/quit-tool.html`, served at /quit by a rewrite in `next.config.mjs`. **One source, in the repo (21 Dec): `src/quit/page/`**
+  (`shell.html`, the styles, `data/<part>.json`, `js/NN-*.js` in load order, `notes-kit.js`). Change the source, run `npm run quit:build`
+  (puts the page together, then Your story and the If-then plan from `src/quit/story/` and `src/quit/ifthen/`), commit both. Never edit
+  `public/quit-tool.html` by hand: `tests/unit/quit/pageBuild.test.ts` (`npm run quit:check`) fails when the page is not exactly what the
+  source builds, so the page and its source cannot drift apart. The page loads `public/quit-save.js` (saving), `public/app-widget.js`,
+  `public/app-buzz.js` (app only) and `public/quit-picks.js` (the belief pick's rules); the tags sit in `shell.html`, tests fail if one is lost.
+  The first repo build of 21 Dec is byte for byte the page that was live. The old private route (the prototype `quit-beliefs9/` plus
+  `quit-tool-live/build_public.py`) is history now: do not rebuild from it, it lacks the live patches of 21 Dec. The page's code has no
+  comments (the old clean-up removed them) and the code files are cut by content, not by the prototype's files. Keep private names
+  out of `src/quit/page/` (the same test checks it). Check: `node walk2.cjs` is retired with the prototype; use the e2e specs in `tests/e2e/quit/`.
   Belief rating screens fit every phone (his ask 19 Dec: "it should be on all phones ... app or a browser"): `fit13.css`
   and `fit13.js` in the prototype tighten each screen in up to 6 steps until Back and Next are on screen. Hard check: the
   test "every belief rating screen fits on one phone screen" (14 user types x 10 phone sizes). Any new rating screen or
   belief wording must pass it.
 - What you'll feel, and when (21 Dec, his note: bunch them up, less red, never one study): the screen groups feelings that peak
   together (2 to 3 tabs per addiction, grey bars, every claim shows 2+ studies; tests `tests/unit/quit/feelScreen.test.ts` and
-  the phone-fit test). Words and sources: `data/feel2.json` in the prototype, made by `data/make_feel2.py.txt` from the checked
-  research (`~/.cache/daygame-research/symptoms/research/`); screen `SCR.feel` in `app.js`, `feel2.css`, `feelfit.js`.
-  The old React tool in `src/quit/tools/symptoms/` is not served (every old quit address is "not found").
+  the phone-fit test). Words and sources: `src/quit/page/data/feel2.json` (made from the checked
+  research in `~/.cache/daygame-research/symptoms/research/`); the screen `SCR.feel` is in `src/quit/page/js/20-screens.js`, its look in `feelgroups.css`.
 - Quit tools archive (2026-12-16, his ask before the belief tool takes /quit/nicotine): the live menu and all 13 tools,
   clickable, frozen at 854703fa, https://claude.ai/artifact/2YSQccLoWSTC7Z53hTjVTV. Source and rebuild steps:
   `~/.cache/daygame-research/quit-archive-2026-12-16/build/` (build.mjs, test.cjs).

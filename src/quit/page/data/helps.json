@@ -1,0 +1,593 @@
+{
+  "cards": [
+    {
+      "id": "cope",
+      "y": "cope with stress and anxiety",
+      "group": "feel",
+      "hide": [],
+      "core": [
+        "Stress is real, and so is the urge that shows up with it. That's the trick: two problems arrive at the same time.",
+        "Look at what's still there after you use: the deadline, the argument, the bill, the message you're dreading. Nothing got solved. What went away was the craving. You solved the smaller problem and called it coping.",
+        "If it really helped with stress, people who use it every day would handle pressure better than people who don't. They don't. They have the same stress as everyone else, plus one more: the need for the next one. Over time it adds stress of its own, too: money, health, hiding it, planning your day around it.",
+        "And you already cope without it more often than you think: at work, on a plane, in a meeting you can't leave. You got through those, and the urge passed."
+      ],
+      "test": null,
+      "punch": "It fixes the craving. The problem is still waiting.",
+      "fact": {
+        "nicotine": {
+          "text": "Anxiety and low mood improved more in people who quit smoking than in people who kept smoking. Mental health did not get worse after quitting.",
+          "counted": "adults who smoked, in 15 studies of anxiety and 34 of depression (one review, 2021)"
+        }
+      },
+      "lines": {
+        "alcohol": "Alcohol eases the first hour. As it wears off, the anxiety comes back stronger, and that's when the next drink looks like the answer.",
+        "weed": "Weed puts distance between you and the problem. The problem doesn't move, and the days without it get more anxious, not less.",
+        "porn": "It's an escape hatch: ten minutes where the stress can't reach you. It's waiting when you come back, along with the low feeling after.",
+        "gaming": "A few hours away from the problem feel like rest. The problem got a few hours bigger.",
+        "phone": "Scrolling pulls you away from what's stressing you, then hands you more: news, other people's lives, lost time.",
+        "gambling": "Gambling adds the heaviest stress there is: money you can't get back."
+      },
+      "coreBy": {
+        "nicotine": [
+          "You believe nicotine takes the edge off stress, or helps you handle anxiety.",
+          "If you believe that, you'll want it every time things get tense. And that want is exactly what makes quitting feel so hard.",
+          "So does nicotine really ease stress, or is something else going on?",
+          "If it eased stress, people who use it would handle pressure better than people who don't. They don't.",
+          "In fact, studies find that people who use nicotine are more stressed and more anxious than people who don't, not less.",
+          "Here is the trick it plays on your brain.",
+          "Soon after each one, a low, restless tension starts to build. That's withdrawal. The next one ends it, and the relief feels just like calm.",
+          "So your brain files nicotine as a stress reliever, when it's really a stress maker."
+        ]
+      },
+      "share": {
+        "nicotine": 28,
+        "alcohol": 19,
+        "weed": 20,
+        "porn": 16,
+        "gaming": 13,
+        "phone": 4,
+        "gambling": 10
+      },
+      "rword": "deal with stress",
+      "punchHidden": "It fixes the craving. The problem is still waiting."
+    },
+    {
+      "id": "enjoy",
+      "y": "feel good",
+      "group": "feel",
+      "hide": [],
+      "core": [
+        "Some of it feels good. That's not in doubt. The question is whether you enjoy it, or feel bad without it.",
+        "Think of something you really enjoy: a good meal, a film, a day by the sea. You love it while it's happening. But you don't get restless when it's not around. You don't plan your day around it. You can take it or leave it.",
+        "Now look at this habit. Can you take it or leave it? If a few days without it makes you irritable, the pleasure isn't the main thing. The relief is.",
+        "Remember the very first time. For most people it wasn't great. You learned to like it, and what you learned to like is the craving stopping.",
+        "Some of the good moments are real: the people, the break, the ritual. Those stay. What goes is the need, and with it the feeling that you're missing out."
+      ],
+      "test": null,
+      "punch": "If you can't leave it, you're not just enjoying it.",
+      "fact": {},
+      "lines": {
+        "alcohol": "The first drink is pleasant. The rest of the night is chasing that first one.",
+        "weed": "If the high gets flatter and you need more for the same thing, the fun is fading while the need grows.",
+        "porn": "Watch yourself afterwards: is it pleasure, or relief with a bit of emptiness?",
+        "gaming": "If you're grinding a game you no longer enjoy, to keep a streak or a rank, that's the hook talking.",
+        "phone": "Ask yourself after an hour of scrolling: was that fun? Most people say no.",
+        "gambling": "The buzz is in the waiting, not the winning, and it's gone the moment the money is."
+      },
+      "coreBy": {
+        "nicotine": [
+          "You believe nicotine makes you feel good. It lifts you when you're low, and it makes the good moments better.",
+          "But think about that. Can one thing pick you up when you're down, calm you when you're tense, and make you happier when you're already happy?",
+          "What really happens is the same every time. As nicotine leaves your body, withdrawal adds a thin layer of unease on top of whatever you already feel. The next one removes that layer, and the relief is real. That's why it seems to help.",
+          "But it only takes away the discomfort the last one caused. It brings you back to your own normal, never above it.",
+          "Think back to your very first one. Most people coughed, or felt dizzy or sick. If nicotine itself felt good, the first one would have been the best one.",
+          "Once you see this, quitting stops feeling like giving up a pleasure. You're only giving up the dip."
+        ]
+      },
+      "share": {
+        "nicotine": 17,
+        "alcohol": 21,
+        "weed": 25,
+        "porn": 12,
+        "gaming": 15,
+        "phone": 6,
+        "gambling": 22
+      },
+      "rword": "feel good",
+      "punchHidden": "If you can't leave it, you're not just enjoying it."
+    },
+    {
+      "id": "escape",
+      "y": "escape",
+      "group": "feel",
+      "hide": [],
+      "core": [],
+      "test": null,
+      "punch": "",
+      "fact": {},
+      "lines": {},
+      "coreBy": {
+        "nicotine": [
+          "You believe nicotine helps you escape.",
+          "But when you come back, has anything changed? The deadline, the argument, the worry are all still there, waiting for you.",
+          "What you did escape, for those few minutes, was the restless itch that nicotine put there itself. You felt better than a moment before, so it seemed like a break from your problems.",
+          "And stepping away does help. Leaving a tense room and taking a few breaths calms anyone down. People who don't use nicotine do it all the time, and they don't need an excuse to go.",
+          "So the break did the work, and nicotine took the credit.",
+          "You can keep the break. You don't need the trap that comes with it."
+        ]
+      },
+      "share": {
+        "nicotine": 7,
+        "alcohol": 33,
+        "weed": 34,
+        "porn": 35,
+        "gaming": 41,
+        "phone": 22,
+        "gambling": 26
+      },
+      "rword": "switch off and escape",
+      "punchHidden": ""
+    },
+    {
+      "id": "relax",
+      "y": "relax",
+      "group": "feel",
+      "hide": [],
+      "core": [
+        "The calm you feel is real. Where it comes from is the trick.",
+        "Think about it this way: if it truly relaxed people, the ones who use it every day would be the calmest people you know. They aren't. They're the ones checking the time until the next one.",
+        "Here's what happens. When the last one wears off, a low unease starts to build: restless, a bit on edge, an itch you barely notice. The next one ends it, and that relief feels like calm. Then it wears off and the itch starts again.",
+        "People who don't use it don't carry that itch. Sitting in the same chair, they're already where you're trying to get to, and they got there for free.",
+        "So it doesn't add calm to your day. It takes calm away, then sells a little of it back to you, many times a day."
+      ],
+      "test": null,
+      "punch": "It pays back what it took.",
+      "fact": {
+        "nicotine": {
+          "text": "Over a year, stress fell more in heavy smokers who stayed off than in those who kept smoking.",
+          "counted": "469 hospital heart patients, highly dependent smokers who wanted to stop, followed for a year (one study, 2010)"
+        }
+      },
+      "lines": {
+        "alcohol": "Drink slows you down for an evening. Then the body pushes back: the next day you're jumpier than before, and the next drink fixes the jumpiness the last one made.",
+        "weed": "Skip a day and daily smokers get irritable, restless and sleep badly. That's the unease the next joint ends.",
+        "porn": "The urge builds, you give in, and it stops for a while. That stop feels like release. The urge itself was trained by the habit.",
+        "gaming": "One more match feels like switching off. But the restlessness you feel away from the game is something the game built.",
+        "phone": "The itch to check builds every few minutes. Checking stops it, and that feels like calm. The itch is what the phone trained.",
+        "gambling": "The calm comes when the bet is placed: the itch stops for a moment. It starts again the moment the result is in."
+      },
+      "coreBy": {
+        "nicotine": [
+          "You believe nicotine helps you relax. After a meal, at the end of the day, with your feet up.",
+          "Look at when those moments happen. You're sitting down. The work is done. The day is over. Those moments are relaxing on their own.",
+          "Someone who doesn't use nicotine sits in the same chair, after the same meal, and feels the same calm. They're already there.",
+          "So why does it feel like the nicotine did it? Because a low restlessness had been building since your last one. It ends right as you sit down, and your brain files the two together.",
+          "Meanwhile the nicotine itself pushes your heart rate and blood pressure up. That's the opposite of what your body does when it relaxes.",
+          "Keep the moment. It was never the nicotine's."
+        ]
+      },
+      "share": {"nicotine": 9, "alcohol": 12, "weed": 9, "porn": 5, "gaming": 11, "phone": 6, "gambling": 2},
+      "rword": "relax and unwind",
+      "punchHidden": "It pays back what it took."
+    },
+    {
+      "id": "coffee",
+      "y": "enjoy my morning coffee",
+      "group": "fun",
+      "hide": ["alcohol", "weed", "porn", "gaming", "phone", "gambling"],
+      "core": [],
+      "test": null,
+      "punch": "",
+      "fact": {},
+      "lines": {},
+      "coreBy": {
+        "nicotine": [
+          "You believe nicotine makes your morning coffee better, and the morning wouldn't feel right without it.",
+          "But look at what happened overnight. You went a whole night without nicotine, and your body spent it in mild withdrawal. It's so mild it doesn't even wake you up.",
+          "So the first one of the day feels special for one reason: it ends the longest gap you have. The coffee just happens to be in your hand.",
+          "People who don't use nicotine enjoy their coffee every morning too. They aren't missing anything, because they have no gap to fill.",
+          "Watch yourself next time. Most people are half on their phone, barely tasting either one. What you're protecting is the habit of putting the two together, not a real pleasure.",
+          "Keep the coffee. It was always the good part."
+        ]
+      },
+      "share": {"nicotine": 11, "alcohol": 6, "weed": 3, "porn": 1, "gaming": 2, "phone": 2, "gambling": 2},
+      "rword": "take a break, treat myself",
+      "punchHidden": ""
+    },
+    {
+      "id": "buzz",
+      "y": "get a buzz or a thrill",
+      "group": "fun",
+      "hide": ["phone"],
+      "core": [],
+      "test": null,
+      "punch": "",
+      "fact": {},
+      "lines": {},
+      "coreBy": {
+        "nicotine": [
+          "You believe nicotine gives you a buzz, a little rush you can't get anywhere else.",
+          "Do you remember your first one? Most people felt dizzy, coughed or felt sick. That was nicotine's real effect on a brain that didn't need it yet.",
+          "The buzz you feel now is something else. The more you use nicotine, the more your brain leans on it, and the less of its own feel-good chemical it makes. Each hit only brings you back up to where people who don't use it are all day. Over time, it doesn't even get you all the way there.",
+          "So the rush isn't a bonus on top of normal. It's a short climb out of a dip the last one dug.",
+          "When you stop, the dip goes, and so does the need to climb out of it."
+        ]
+      },
+      "punchHidden": ""
+    },
+    {
+      "id": "bored",
+      "y": "beat boredom",
+      "group": "fun",
+      "hide": [],
+      "core": [
+        "Boredom is real, and it's normal. It's a signal: go do something. For years you've given that signal the same answer every time.",
+        "Ask yourself: when you use, does the dull moment turn into something exciting? Or does it just get filled for a few minutes, and then you're bored again, only now you've also used?",
+        "And if boredom were the reason, you'd only use when you're bored. But you also use when you're busy, stressed, happy and out with friends. The habit isn't following your boredom. It's following the clock.",
+        "This is why the first weeks without it can feel strangely empty. You're not only missing the thing itself. You're missing something to do with your hands and your time. That's normal, and it's fixable: an empty moment has a hundred possible answers. A walk, a call, a game, a page of a book, a job you've been putting off."
+      ],
+      "test": null,
+      "punch": "Boredom has a hundred answers. You were sold one.",
+      "fact": {
+        "nicotine": {
+          "text": "People who played a falling-blocks game for three minutes rated their cravings 13.9 points lower out of 100.",
+          "counted": "31 students in one study, 15 of them played; cravings of all kinds, nicotine among them (2015)"
+        }
+      },
+      "lines": {
+        "alcohol": "Drinking doesn't make the evening interesting. It blurs it, and the things that do beat boredom, people and plans, get pushed out.",
+        "weed": "High, the boring evening feels fine, so you never change it. The boredom is still there tomorrow.",
+        "porn": "Endless new clips train you to need more novelty, so normal life feels duller. The cure for boredom makes it worse.",
+        "gaming": "The game is never boring because it was built not to be. Real life can't compete with that, until you give it a few weeks.",
+        "phone": "Every scroll serves something new, so a minute of nothing starts to feel unbearable. The more you scroll, the less boredom you can stand.",
+        "gambling": "The buzz of a bet makes everything else look flat. Real life didn't get boring; the bar got moved."
+      },
+      "coreBy": {
+        "nicotine": [
+          "You believe nicotine helps with boredom. But does it really?",
+          "When you light up, does the dull grey of boredom turn into real excitement? Or does it just give you something to do for a few minutes?",
+          "And why does that something have to be nicotine? You could call a friend or take a walk.",
+          "If it's for boredom, why do you also reach for it when you're busy, happy or in a rush?",
+          "Would anyone choose to stay hooked for life, and pay for it every day, just to fill a few dull minutes? Minutes that people who don't use it seem to get through just fine?",
+          "Here's what's really going on. A bored mind has room to notice the small, constant itch of withdrawal. That's why the urge feels strongest when nothing is happening.",
+          "Fill the minutes with anything. Nicotine was never the cure for them."
+        ]
+      },
+      "share": {
+        "nicotine": 7,
+        "alcohol": 6,
+        "weed": 9,
+        "porn": 12,
+        "gaming": 11,
+        "phone": 16,
+        "gambling": 13
+      },
+      "rword": "beat boredom",
+      "punchHidden": "Boredom has a hundred answers. You were sold one."
+    },
+    {
+      "id": "reward",
+      "y": "reward myself",
+      "group": "fun",
+      "hide": [],
+      "core": [
+        "This one is almost purely trained.",
+        "You finished something, so you get it. It's the same loop you could build with a chocolate, a coffee or a walk. The good feeling is real: it's the feeling of a reward you've learned to expect.",
+        "The trouble is what you picked as the reward. Each win now ends with something that costs you: money, health, time, and the next craving. You're celebrating your effort by doing yourself a small harm.",
+        "And notice how the rewards spread. First it was after a hard day. Then after a meeting, after a meal, after the gym, after nothing much. When everything earns a reward, nothing does. The habit just found a nicer name.",
+        "You can keep the loop and change the prize. Pick a reward that leaves you better off, and use it in exactly the same spots. Within a few weeks the old one stops feeling like the only treat."
+      ],
+      "test": null,
+      "punch": "Keep the reward. Change the prize.",
+      "fact": {},
+      "lines": {
+        "alcohol": "'I've earned this' slowly turns into every day being earned.",
+        "weed": "The evening joint as a prize turns every evening into the prize, and the day into the wait.",
+        "porn": "It becomes the prize for getting through the day, and the day starts to feel like the wait.",
+        "gaming": "'One game after work' as a reward turns into the whole evening.",
+        "phone": "The 'quick break' as a reward is rarely quick, and you come back more tired than you left.",
+        "gambling": "A win feels like a reward and a loss feels like a reason to play again. Both keep you betting."
+      },
+      "coreBy": {
+        "nicotine": [
+          "You believe nicotine is your reward. You finish something hard, and you've earned one.",
+          "But is it a reward, or is it relief? By the time the job is done, you've usually gone a while without nicotine, and the small itch has been building in the background the whole time. The one you 'earned' mostly ends that itch.",
+          "The good feeling is real. It's the feeling of a reward you've trained yourself to expect, the same loop you could build with a coffee or a walk.",
+          "A real reward adds something to your day. This one only pays back what the last one took, and sets you up for the next.",
+          "Once you see that, quitting doesn't feel like losing a reward. There was never one to lose."
+        ]
+      },
+      "share": {"nicotine": 11, "alcohol": 6, "weed": 3, "porn": 1, "gaming": 2, "phone": 2, "gambling": 2},
+      "rword": "take a break, treat myself",
+      "punchHidden": "Keep the reward. Change the prize."
+    },
+    {
+      "id": "company",
+      "y": "feel less alone",
+      "group": "fun",
+      "hide": ["gambling"],
+      "core": [],
+      "test": null,
+      "punch": "",
+      "fact": {},
+      "lines": {},
+      "coreBy": {
+        "nicotine": [
+          "You believe nicotine keeps you company. It's there when no one else is.",
+          "It does feel like an old friend. It's always in your pocket, and it never says no.",
+          "But look at what happens when you're alone. Loneliness already hurts, and withdrawal adds its own itch on top. The next one removes the itch, and you feel a little better than a moment before. So your brain decides it helped with the loneliness.",
+          "It didn't touch the loneliness. That's still there when it's finished.",
+          "A real friend makes your life bigger. This one costs you money and health, and it gives you a reason to stay in instead of reaching out.",
+          "The feeling of company was the itch going quiet. Real company is still out there."
+        ]
+      },
+      "share": {"nicotine": 5, "alcohol": 5, "weed": 7, "porn": 10, "gaming": 6, "phone": 9, "gambling": 3},
+      "rword": "feel less alone",
+      "punchHidden": ""
+    },
+    {
+      "id": "social",
+      "y": "join in",
+      "group": "fun",
+      "hide": ["porn"],
+      "core": [
+        "What you'd miss isn't the substance. It's the people.",
+        "The break with colleagues, the balcony at the party, the round at the bar, the friends online. That's where conversations happen, and nobody wants to be the one who steps away.",
+        "Here's the thing: the belonging is real, and it doesn't come from what's in your hand. Your friends are there for each other, not for what they're holding. When you go along and hold something else, almost nobody notices, and the ones who do usually ask out of curiosity, not judgement.",
+        "Some will say they wish they could stop too. People who quit often become the one others come to when they want to try.",
+        "And if a friendship really only exists while you're using together, that's worth knowing. That isn't belonging. That's company for a habit."
+      ],
+      "test": null,
+      "punch": "The people are the point. The habit was never the glue.",
+      "fact": {
+        "nicotine": {
+          "text": "A person's own chance of smoking fell by 36% when a friend quit.",
+          "counted": "12,067 adults in one US town and their friends, followed over many years (one study, 2008)"
+        }
+      },
+      "lines": {
+        "alcohol": "Most of the night is the people, not the drink. Hold an alcohol-free drink and nobody asks.",
+        "weed": "If smoking is the only thing you do together, that's worth noticing.",
+        "porn": null,
+        "gaming": "Play something else with your friends, or meet them outside the game. The friendship travels.",
+        "phone": "Online, you're connected to everyone and with no one. Message one friend directly instead of scrolling past forty.",
+        "gambling": "Betting with mates: the group is the point, the bet is the cost."
+      },
+      "coreBy": {
+        "nicotine": [
+          "You believe nicotine helps you join in: the smoke break, the balcony at the party, passing a vape around.",
+          "But look closely at what you'd miss. It isn't the nicotine. It's the people, the talk, being part of the group. That belonging is real. Nicotine just isn't what gives it to you.",
+          "Plenty of people stand on that balcony without smoking, and nobody thinks twice about it.",
+          "Once nicotine has no hold on you, you can stand with friends while they smoke and not want one at all. And you won't need to lecture them about it either.",
+          "The fun comes from the people you're with, not from what's in your hand. It always did."
+        ]
+      },
+      "share": {
+        "nicotine": 13,
+        "alcohol": 14,
+        "weed": 11,
+        "porn": 0,
+        "gaming": 14,
+        "phone": 14,
+        "gambling": 2
+      },
+      "rword": "be social and fit in",
+      "punchHidden": "The people are the point. The habit was never the glue."
+    },
+    {
+      "id": "confidence",
+      "y": "feel confident",
+      "group": "fun",
+      "hide": ["nicotine", "weed", "porn", "gaming", "phone", "gambling"],
+      "core": [],
+      "test": null,
+      "punch": "",
+      "fact": {},
+      "lines": {},
+      "punchHidden": ""
+    },
+    {
+      "id": "achieve",
+      "y": "feel I'm getting somewhere",
+      "group": "fun",
+      "hide": ["nicotine", "alcohol", "weed", "porn", "phone"],
+      "core": [],
+      "test": null,
+      "punch": "",
+      "fact": {},
+      "lines": {},
+      "share": {"nicotine": 0, "alcohol": 0, "weed": 0, "porn": 0, "gaming": 9, "phone": 0, "gambling": 6},
+      "rword": "feel I'm getting somewhere",
+      "punchHidden": ""
+    },
+    {
+      "id": "bigwin",
+      "y": "hope for a big win",
+      "group": "fun",
+      "hide": ["nicotine", "alcohol", "weed", "porn", "gaming", "phone"],
+      "core": [],
+      "test": null,
+      "punch": "",
+      "fact": {},
+      "lines": {},
+      "share": {"nicotine": 0, "alcohol": 0, "weed": 0, "porn": 0, "gaming": 0, "phone": 0, "gambling": 39},
+      "rword": "hope for a big win",
+      "punchHidden": ""
+    },
+    {
+      "id": "new",
+      "y": "find something new and exciting",
+      "group": "fun",
+      "hide": ["nicotine", "alcohol", "weed", "porn", "gaming", "gambling"],
+      "core": [],
+      "test": null,
+      "punch": "",
+      "fact": {},
+      "lines": {},
+      "share": {"nicotine": 0, "alcohol": 0, "weed": 0, "porn": 0, "gaming": 1, "phone": 17, "gambling": 1},
+      "rword": "keep up and learn things",
+      "punchHidden": ""
+    },
+    {
+      "id": "normal",
+      "y": "feel normal",
+      "group": "body",
+      "hide": ["porn", "gaming", "phone", "gambling"],
+      "core": [],
+      "test": null,
+      "punch": "",
+      "fact": {},
+      "lines": {},
+      "coreBy": {
+        "nicotine": [
+          "You believe you need nicotine just to feel normal. Without it you're on edge and can't think straight.",
+          "That feeling is real. But look at where it comes from. People who use nicotine go into withdrawal every time they finish one. Within a few hours, most of it has left your body, and the edge starts.",
+          "So the 'normal' the next one gives you is only a return to how you felt before you ever started. People who don't use it feel that way all day, and pay nothing for it.",
+          "And the withdrawal itself is milder than you think. You go through it every night in your sleep, and it doesn't even wake you up.",
+          "To lose the fear, you need the facts, not the stories. Without nicotine, normal is just where you live."
+        ]
+      },
+      "share": {"nicotine": 14, "alcohol": 6, "weed": 9, "porn": 1, "gaming": 2, "phone": 4, "gambling": 2},
+      "rword": "feel normal",
+      "punchHidden": ""
+    },
+    {
+      "id": "focus",
+      "y": "focus",
+      "group": "body",
+      "hide": [],
+      "core": [
+        "Ask yourself what broke your focus in the first place.",
+        "Very often it was the urge itself. It sat in the back of your head, pulling at you, until you gave in. After that you could think again, so the habit got the credit.",
+        "If it really sharpened the mind, people who use it every day would be sharper than people who don't. They aren't. People who never started concentrate just fine, all day, without breaks to feed anything.",
+        "There's a second thing going on. When you step away to use, you also stand up, leave the screen, get some air and let your mind wander off the problem for a few minutes. That pause is real, and it helps. But it's the pause doing the work, not what's in your hand. You can keep the pause.",
+        "The first weeks off it can feel foggy. That fog lifts. The pull that kept interrupting you doesn't come back."
+      ],
+      "test": null,
+      "punch": "The pause did the work. The habit took the credit.",
+      "fact": {
+        "nicotine": {
+          "text": "Nicotine gave real but small gains in attention and memory. Trouble concentrating after stopping lasts 2 to 4 weeks.",
+          "counted": "lab volunteers and smokers who stopped, 41 lab studies (one review, 2010)"
+        }
+      },
+      "lines": {
+        "alcohol": "If you need 'one to take the edge off' before you can work, that edge is the craving talking.",
+        "weed": "High, weed slows short-term memory and attention. It feels like deep focus; it's tunnel vision.",
+        "porn": "The urge to look 'just once' sits in the back of your mind until you give in. Without it, that space comes back.",
+        "gaming": "Games hand out a reward every few seconds. After a while, slow work starts to feel unbearable by comparison.",
+        "phone": "Every 'quick check' drops the thread you were holding, and getting back into deep work takes minutes each time.",
+        "gambling": "Checking odds and results eats the same attention you need for the work in front of you."
+      },
+      "coreBy": {
+        "nicotine": [
+          "You believe nicotine helps you focus. But if it did, wouldn't people who use it be sharper than people who don't?",
+          "Studies show that when nicotine users try to concentrate, the need for the next one keeps pulling at their attention.",
+          "So they use it to quiet that pull, and then give nicotine the credit for their focus. It should get the blame for breaking their focus in the first place.",
+          "The break helps too. Standing up and letting your mind drift for a few minutes clears your head. A glass of water or a lap of the office does the same.",
+          "Once you see the trick, the urge at your desk fades, and your focus is yours again."
+        ]
+      },
+      "share": {"nicotine": 8, "alcohol": 2, "weed": 14, "porn": 0, "gaming": 0, "phone": 0, "gambling": 0},
+      "rword": "focus and get going",
+      "punchHidden": "The pause did the work. The habit took the credit."
+    },
+    {
+      "id": "sleep",
+      "y": "sleep",
+      "group": "body",
+      "hide": ["nicotine", "gaming", "gambling"],
+      "core": [
+        "Being knocked out isn't the same as resting.",
+        "If it really helped people sleep, the ones who use it every night would sleep better than people who don't. They don't. Good sleepers fall asleep with nothing at all.",
+        "What happens is this: the habit trains your body to expect it at bedtime. Without it, you lie there restless, and it feels like you can't sleep without it. But that restlessness is the craving, not insomnia. Your body slept fine before the habit started, and it will again.",
+        "Most of what makes sleep hard is the same for everyone: screens in bed, a racing head, a bedtime that moves around. Those have answers that cost nothing: the same wake-up time every day, a dark cool room, the phone outside the bedroom.",
+        "The first few nights off it can be rough. That passes, usually within a week or two. What comes after is sleep that actually rests you."
+      ],
+      "test": null,
+      "punch": "Knocked out isn't rested.",
+      "fact": {},
+      "lines": {
+        "nicotine": null,
+        "alcohol": "Alcohol gets you to sleep faster, then breaks up the second half of the night: you wake more and get less deep sleep.",
+        "weed": "Daily users who stop often sleep badly and dream vividly for a week or two. That's withdrawal, and it passes.",
+        "porn": "It works like an off switch. But the late-night session pushes bedtime later and leaves you wired, not rested.",
+        "gaming": "'One more match' at midnight is how a seven-hour night becomes five.",
+        "phone": "A screen in bed pushes sleep later, and 'five minutes' turns into an hour.",
+        "gambling": null
+      },
+      "share": {"nicotine": 2, "alcohol": 2, "weed": 5, "porn": 4, "gaming": 1, "phone": 2, "gambling": 0},
+      "rword": "fall asleep",
+      "punchHidden": "Knocked out isn't rested."
+    },
+    {
+      "id": "thin",
+      "y": "stay thin",
+      "group": "body",
+      "hide": ["porn", "gaming", "phone", "gambling"],
+      "core": [
+        "If it kept people thin, you'd never see an overweight smoker or drinker. You see plenty.",
+        "There are two reasons people believe it. First, a craving and a hunger pang feel alike, so you use instead of eating, and it gets the credit for keeping hunger away. Second, almost everyone knows someone who quit and put on weight.",
+        "That weight mostly comes from swapping one habit for another: reaching for food every time the old craving shows up. If you know that's coming, you can plan for it. Keep snacks you don't mind eating a lot of, move a bit more in the first months, and remember that cravings pass whether or not you eat.",
+        "Some people do gain a few kilos. Compare that honestly with what you're quitting. A little weight is easy to lose later. Years of using are not."
+      ],
+      "test": null,
+      "punch": "A few kilos weigh less than what you're carrying now.",
+      "fact": {
+        "nicotine": {
+          "text": "A year after quitting, 16 in 100 people who quit without help had lost weight, and 37 in 100 had gained less than 5 kg.",
+          "counted": "people who quit smoking in quit trials (one review, 2012)"
+        }
+      },
+      "lines": {
+        "alcohol": "Alcohol is calories that don't fill you up, and it makes late-night food look great. Drinking usually adds weight.",
+        "weed": "Weed brings the munchies. It doesn't keep anyone thin.",
+        "porn": null,
+        "gaming": null,
+        "phone": null,
+        "gambling": null
+      },
+      "coreBy": {
+        "nicotine": [
+          "You believe nicotine keeps your weight down. Is that true?",
+          "If it did, you'd never see an overweight smoker, and there are plenty.",
+          "When you use nicotine, it can feel like your hunger goes away. All that really happened is that you ignored your hunger for five minutes. People who don't use nicotine do that all day without noticing.",
+          "Nicotine does speed up your body a little, but nowhere near enough to keep you slim.",
+          "Most weight gain after quitting comes from feeling you've given something up, and filling that gap with food. When you don't feel you've lost anything, there's no gap to fill."
+        ]
+      },
+      "punchHidden": "A few kilos weigh less than what you're carrying now."
+    },
+    {
+      "id": "pain",
+      "y": "deal with pain",
+      "group": "body",
+      "hide": ["nicotine", "alcohol", "porn", "gaming", "phone", "gambling"],
+      "core": [],
+      "test": null,
+      "punch": "",
+      "fact": {},
+      "lines": {},
+      "punchHidden": ""
+    },
+    {
+      "id": "sex",
+      "y": "release sexual tension",
+      "group": "body",
+      "hide": ["nicotine", "alcohol", "weed", "gaming", "phone", "gambling"],
+      "core": [],
+      "test": null,
+      "punch": "",
+      "fact": {},
+      "lines": {},
+      "share": {"nicotine": 0, "alcohol": 1, "weed": 1, "porn": 10, "gaming": 0, "phone": 0, "gambling": 0},
+      "rword": "release sexual tension",
+      "punchHidden": ""
+    }
+  ],
+  "groups": [
+    {"id": "feel", "name": "Feelings"},
+    {"id": "fun", "name": "Fun and company"},
+    {"id": "body", "name": "Body and head"}
+  ]
+}

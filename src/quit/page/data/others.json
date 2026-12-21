@@ -1,0 +1,331 @@
+{
+  "meta": {
+    "made": "2026-12-01",
+    "part": "Beliefs tool, Part 2: the other common beliefs (Part 1 “<X> helps me ___” is written separately)"
+  },
+  "intro": {
+    "title": "Why beliefs matter",
+    "paras": [
+      "You don’t keep doing something that gives you nothing. Somewhere, you believe it helps: it calms you, it’s your reward, it gets you through the evening.",
+      "Those beliefs run on autopilot. You don’t stop to check them. The urge shows up already carrying its reason.",
+      "And most of them are half true. The relief is real. But often it’s relief from an unease the habit made in the first place. It feels like it helps, so it must help. That’s the trick.",
+      "That’s why fighting the urge is so tiring. As long as you believe it gives you something, quitting feels like losing something. See the belief for what it is, and the pull loses its grip."
+    ],
+    "steps": []
+  },
+  "beliefs": [
+    {
+      "id": "control",
+      "says": "I can stop anytime I want.",
+      "core": [
+        "Maybe you can. Most people can stop for a day, a week, even a month. Stopping isn’t the hard part. You stop every time you finish one.",
+        "The real question is what happens in your head while you’re stopped. Does it go quiet? Or do you count the days, notice it at the usual times, and feel relief when the break is over? That isn’t control. That’s waiting.",
+        "Real control would look boring. You’d skip it without noticing, the way you skip a food you don’t care about. Nobody boasts about going a week without carrots. And if you’d really chosen it freely, you wouldn’t need to prove you can stop.",
+        "Try one more question: if you could go back to the day before you started, would you start again? Most people say no. And “I can stop anytime” is the perfect reason never to test it, because there’s always later."
+      ],
+      "test": "Skip one of your usual times today. Afterwards, write down whether you forgot about it or counted the minutes.",
+      "punch": "Control means not wanting it, not waiting for it.",
+      "fact": {
+        "text": "About 90 in 100 smokers said that if they could do it over again, they would not have started.",
+        "counted": "Over 8,000 adult smokers in Canada, the US, the UK and Australia, phone survey in 2002",
+        "quote": "The proportion of smokers who agreed or agreed strongly with the statement \"If you had to do it over again, you would not have started smoking\" was extremely high--about 90%--and nearly identical across the four countries."
+      },
+      "lines": {
+        "nicotine": "A day without it while you’re busy proves little. Watch the evening, the drink, the drive: does it stay quiet there?",
+        "alcohol": "A dry month you count down to the end of isn’t freedom. It’s a month of waiting. Notice how that first drink after it feels.",
+        "weed": "A tolerance break is planned so the high works better when you’re back. That’s managing it, not being free of it.",
+        "porn": "A streak you count, break and reset is the same loop with a scoreboard. The question is whether the urge still runs the show.",
+        "gaming": "“One more match”, then stopping at 2 am, is a test you’ve already run. Check what time you meant to stop last night.",
+        "phone": "Putting it down is easy. The test is how long before your hand picks it up again without you deciding to.",
+        "gambling": "“I’ll stop when I’m ahead” never comes: ahead, you want more; behind, you want it back."
+      }
+    },
+    {
+      "id": "habit",
+      "says": "It’s just a habit.",
+      "core": [
+        "We drop habits all the time. A new job changes your mornings. Drive in a country where they keep left, and within a day your hands adjust. A plain habit, on its own, lets go easily.",
+        "So if this were just a habit, it would have gone the first time you decided you were done with it. It didn’t. Something keeps pulling you back.",
+        "That something is the itch it leaves behind. Each time ends with a small unease, and the next time settles it. The coffee, the couch, the late night are only the places where the itch shows up, not the reason.",
+        "Calling it a habit sounds harmless, but it sends you after the wrong target: you fight your routines instead of seeing what they hide. Once you see the itch for what it is, there’s far less to fight."
+      ],
+      "test": "The next time you reach for it today, pause for ten seconds and name what you felt right before: bored, tense, restless, or nothing.",
+      "punch": "Habits don’t pull you back. Hooks do.",
+      "fact": null,
+      "lines": {
+        "nicotine": "Coffee and a cigarette feel like one routine. Have the coffee without it: it tastes the same. The pull was never the coffee.",
+        "alcohol": "If the beer after work were only a routine, a cold soda in the same chair would do the job. Try it once and notice what feels missing.",
+        "weed": "The evening joint feels like part of winding down. Notice how restless the evening gets without one. A routine doesn’t do that.",
+        "porn": "A habit doesn’t escalate. If you need newer or stronger than a year ago, that’s the hook, not a routine.",
+        "gaming": "Loot, ranks and daily streaks are built to bring you back. That pull is designed, not a habit you just happen to have.",
+        "phone": "Each check chases a small “maybe something new”. Apps are built so that “maybe” never runs out.",
+        "gambling": "A habit doesn’t make you chase losses or raise the stakes to feel the same buzz. A hook does."
+      }
+    },
+    {
+      "id": "willpower",
+      "says": "Quitting takes willpower, and I don’t have enough.",
+      "core": [
+        "You only need willpower to not do something you still want to do. Nobody needs willpower to skip a food they don’t like.",
+        "That’s why quitting by force feels so hard. Part of you wants to stop. Part of you still believes it gives you something. The two pull against each other all day, and you’re the rope. Every craving turns into a small battle, and you have to win every one.",
+        "It isn’t a weak will. Most people who struggle here are stubborn in the rest of their life: work, training, money. It takes a strong will to keep doing something while knowing every reason not to.",
+        "So the job isn’t to grow more willpower. It’s to end the tug of war. People who stay off usually aren’t better at resisting. They stop wanting it, because they’ve seen it gives them nothing worth having. No want, nothing to resist."
+      ],
+      "test": "When an urge hits today, ask it one question: “What exactly will you give me?” Write down the honest answer.",
+      "punch": "Willpower is for things you still want.",
+      "fact": null,
+      "lines": {
+        "nicotine": "Every craving you sit through while still wishing you could smoke makes the next cigarette look more precious. That’s why white-knuckle quits so often end with “just one”.",
+        "alcohol": "Sitting in the bar forcing yourself not to order is the hardest way to do it. The pull drops when you stop seeing the drink as the treat you’re missing.",
+        "weed": "Counting the days until you “can” smoke again is a break, not a quit, and it runs on willpower. Count what you got back instead.",
+        "porn": "Willpower runs thinnest late at night, alone and tired, which is exactly when the urge shows up. Don’t plan on winning that fight; take away the reason for it.",
+        "gaming": "Forcing yourself off while you still think gaming is the best part of your day sets you up for a weekend binge.",
+        "phone": "Willpower against apps built by whole teams of engineers isn’t a fair fight. Change the setup, phone in another room, so you’re not fighting all day.",
+        "gambling": "Fighting every ad and every match on willpower wears you out. Block the apps and sites so you don’t have to win that fight all day."
+      }
+    },
+    {
+      "id": "hard",
+      "says": "Quitting is really hard. I’ve tried before and failed.",
+      "core": [
+        "Crossing a road is easy. Try it on your hands, at night, dressed in black, and it gets hard. The road didn’t change. The way you went about it did.",
+        "Most quit attempts go about it the hard way. You stop, but you still believe you’re giving something up. So every day off feels like a loss you have to put up with. That feeling is what makes it miserable, not the stopping itself.",
+        "Past attempts aren’t proof you can’t. They show you a way that doesn’t work. Look at how the last one ended. Usually it wasn’t pain you couldn’t bear. It was a thought: “just one”, “I deserve it”, “this week is too much”.",
+        "That’s good news, because a thought can be seen through. Plenty of people who were sure they never could are free now. Many of them had tried and failed before, too."
+      ],
+      "test": "Write one line about your last attempt: the exact thought you had right before you went back.",
+      "punch": "It’s not hard. It’s been done the hard way.",
+      "fact": {
+        "text": "In the US, about 59 in 100 adults who had ever smoked had quit by 2015.",
+        "counted": "US adults who had ever smoked, national health survey in 2015",
+        "quote": "As of 2015, 59.1% of adults who had ever smoked had quit."
+      },
+      "lines": {
+        "nicotine": "You’ve heard it’s harder than heroin. Yet most people who ever smoked have quit. Some needed several tries; the last one is the one that counts.",
+        "alcohol": "For most drinkers the hard part is social: the round, the toast, the “why aren’t you drinking?” Have your answer ready and half of it is gone.",
+        "weed": "Weed is called “not addictive”, so failing to stop can feel like something’s wrong with you. Nothing is. It hooks people too, and people get out every day.",
+        "porn": "Streaks that ended in a binge don’t make you hopeless. Usually you were counting days while still believing you were missing out.",
+        "gaming": "If past tries ended with reinstalling “just to check”, the problem was the door you left open, not you.",
+        "phone": "You don’t quit the phone. You quit the feeds and the checking, which is a much smaller job than it sounds.",
+        "gambling": "Past tries that ended with one “last” bet show where the trap is: the idea of winning it back. Close that door and the rest gets easier."
+      }
+    },
+    {
+      "id": "withdrawal",
+      "was": "b2",
+      "says": "Quitting will feel awful. I can’t face the withdrawal.",
+      "core": [
+        "You already know withdrawal. It starts each time you finish one: that low, restless feeling before the next. You’ve slept through it every night for years, and it never once woke you up.",
+        "So the physical part is mild. It feels empty and unsettled, a bit like hunger. What turns it into a bad week is the other part: the thought “I want one and I can’t have one”, on repeat.",
+        "That thought is a fight, and fights wear you out. The feeling is real, but most of its force comes from believing you’re missing something. Think of waiting for a late dinner: you notice the hunger, but it never frightens you.",
+        "When you stop seeing it as a loss, the fight goes. What’s left is a few odd, empty days that peak early and then fade. Annoying, not hell. And each one is a step out, not a step into something worse."
+      ],
+      "test": "Next time an urge hits today, set a timer and watch it without acting. Write down how long until it eases.",
+      "punch": "Withdrawal isn’t what quitting starts. It’s what quitting ends.",
+      "fact": {
+        "text": "In people who stopped smoking, anger, anxiety, low mood, restlessness and poor sleep peaked in the first week and lasted 2 to 4 weeks.",
+        "counted": "One author’s review of 120 studies of smokers who stopped; it left out craving and hunger",
+        "quote": "Anger, anxiety, depression, difficulty concentrating, impatience, insomnia, and restlessness are valid withdrawal symptoms that peak within the first week and last 2-4 weeks."
+      },
+      "lines": {
+        "nicotine": "The empty, restless feeling is real but mild. The worst is usually the first week; after that it fades.",
+        "alcohol": "Safety first: if you drink heavily every day, stopping suddenly can be dangerous. See a doctor before you stop. Lighter drinkers can expect a few restless evenings and patchy sleep.",
+        "weed": "Expect irritability, poor sleep, vivid dreams and less appetite, mostly in the first week or two; sleep can take a little longer. Uncomfortable, not dangerous.",
+        "porn": "There’s nothing physical to fear. Expect restlessness and strong urges at your usual times, mostly late at night. Unfed, they fade.",
+        "gaming": "Expect boredom and a restless itch at your usual gaming times. Fill those hours before they arrive.",
+        "phone": "Expect phantom buzzes and a twitchy urge to check at first. Then a quieter head.",
+        "gambling": "Expect restlessness, irritability and thoughts of the next bet. They fade. Money worries are real: deal with them with someone you trust, never with another bet."
+      }
+    },
+    {
+      "id": "missout",
+      "says": "Life will be boring without it. I’ll always miss it.",
+      "core": [
+        "This fear keeps more people stuck than any craving: the idea that every party, every evening, every win from now on will have a hole in it.",
+        "But look at what you’d actually lose. Not the evenings, the friends, the music or the wins. Those stay. You’d lose the thing that keeps interrupting them: the itch, the planning, the “when can I have one”, the low afterwards.",
+        "People who never started don’t walk around missing it. They aren’t bored at parties. They’re just at the party. Ask someone who stopped years ago whether they miss it. Many will say they barely think about it.",
+        "You only miss it forever if you keep believing you lost something good. Quit thinking “poor me”, and you’ll mope and count the days. Quit seeing it as getting rid of something, and there’s nothing to miss. People who stay off tend to end up in a better mood, not a worse one."
+      ],
+      "test": "Write down the best day you had this month and what made it good. Then count how many of those things needed it.",
+      "punch": "Nothing to give up. Just something to get rid of.",
+      "fact": {
+        "text": "Across 26 studies, people who quit smoking ended up less anxious, low and stressed, with better mood and quality of life, than people who kept smoking.",
+        "counted": "Adults in 26 studies followed from 7 weeks to 9 years; quitters compared with smokers, which shows a link, not proof",
+        "quote": "Smoking cessation is associated with reduced depression, anxiety, and stress and improved positive mood and quality of life compared with continuing to smoke."
+      },
+      "lines": {
+        "nicotine": "Meals, coffee, nights out: the good parts were never in the cigarette. Notice how often you leave a good conversation to go have one.",
+        "alcohol": "The fear is the sober party. Give it three nights out. Many find it’s the same party, they remember it, and the morning after is theirs.",
+        "weed": "Evenings can feel flat at first. Give it a few weeks before you judge what evenings without it feel like.",
+        "porn": "Your sex life doesn’t shrink. The real thing just stops competing with an endless screen.",
+        "gaming": "You’d lose the grind, not the fun. Friends, competition and the thrill of getting good can move to a sport, a court or a table.",
+        "phone": "You won’t miss the feed you can’t remember. You keep the calls, the maps and the music.",
+        "gambling": "The thrill of the game can stay. Watch the match with nothing on it, and notice you still care who wins."
+      }
+    },
+    {
+      "id": "justone",
+      "was": "b4",
+      "says": "Just one won’t hurt.",
+      "core": [
+        "On its own, one probably wouldn’t do much harm. But it’s never really one. It’s the first link of a chain.",
+        "Here’s what one does: it feeds the itch just enough to wake it up. A few hours later a voice says “that was fine, another won’t hurt either.” And because nothing bad happened, the next one is easier to allow.",
+        "That’s how most people got hooked in the first place: one at a party, one to try. It’s also how most quits end. Not with a big decision, but with one small exception.",
+        "Cutting down works the same way. Every one you allow becomes the highlight you wait for, so it feels more precious, not less. You end up thinking about it more than before you started counting.",
+        "So the real choice is never “one or none”. It’s “the whole chain, or none”."
+      ],
+      "test": "Each time the “just one” thought shows up today, write down the time and what set it off.",
+      "punch": "One is how all of them start.",
+      "fact": {
+        "text": "Of daily smokers on a nicotine patch who smoked at all in their second week off, 83 in 100 were smoking again at 6 months.",
+        "counted": "Daily smokers (15+ a day) on the active patch in one US quit trial of 88 people; a link, not proof that one causes relapse",
+        "quote": "Among active nicotine patch patients who smoked at all during week 2 after quitting, 83% and 97% (studies 1 and 2, respectively) were smoking at 6-month follow-up."
+      },
+      "lines": {
+        "nicotine": "One drag at a party, one hit off a friend’s vape: that’s how most smokers started, and how most quits end.",
+        "alcohol": "If you’ve decided to stop, one drink also lowers the guard against the second. Decide before you go out, not at the bar.",
+        "weed": "One hit after a break hits hard, and that strong hit is exactly what makes the next one feel worth it.",
+        "porn": "“Just a quick look” becomes an hour of searching. The search, not the one clip, is the hook.",
+        "gaming": "“One match” is how the night goes. Each match is built to end with a reason to start the next.",
+        "phone": "“Just a quick check” rarely stays one. Notice how many apps you open after the one you meant to.",
+        "gambling": "A small win makes you want more; a small loss makes you want it back. Either way, one bet restarts the chain."
+      }
+    },
+    {
+      "id": "safer",
+      "was": "b5",
+      "says": "Mine’s the lighter kind. It doesn’t really count.",
+      "core": [
+        "Lighter, cleaner, softer, cheaper: there’s almost always a “safer” version, and switching to it feels like progress.",
+        "Sometimes it really is less harmful. But ask a different question: is it setting you free? The pull doesn’t care what shape it comes in. Less harmful and less hooked are two different things. If your usual ran out, would you go without, or take whatever kind was around? If it’s the second, the hook is the same.",
+        "The lighter kind has a catch too: it’s easier to have anywhere, at any time. So it tends to spread into more of your day, not less. Be honest: do you use it more often now than you used the old kind?",
+        "Switching kinds can be a step down. It isn’t a way out. The way out is not needing any kind at all. Then which kind is safest stops mattering."
+      ],
+      "test": "Today, count every time you reach for your “lighter” version. Write the number down tonight.",
+      "punch": "A step down isn’t a way out.",
+      "fact": {
+        "text": "In a UK trial, vapes helped more smokers stop smoking than patches or gum did. But a year later, 80 in 100 of the vape quitters were still vaping; of those who quit with patches or gum, 9 in 100 still used them.",
+        "counted": "886 adults at UK NHS stop-smoking services; the 80 in 100 counts the 79 people in the vape group who were off cigarettes at one year",
+        "quote": "The 1-year abstinence rate was 18.0% in the e-cigarette group, as compared with 9.9% in the nicotine-replacement group ... Among participants with 1-year abstinence, those in the e-cigarette group were more likely than those in the nicotine-replacement group to use their assigned product at 52 weeks (80% [63 of 79 participants] vs. 9% [4 of 44 participants])."
+      },
+      "lines": {
+        "nicotine": "A vape or pouch can be less harmful than smoke. It’s still nicotine, and with no need to step outside, it can run all day.",
+        "alcohol": "Beer instead of spirits, wine instead of beer. The drink changes; the “I need one” doesn’t.",
+        "weed": "Edibles, CBD, a “light” strain. Edibles can take about two hours to kick in, so people take more while waiting. Same hook.",
+        "porn": "“Only soft stuff”, “only Instagram”. The search for something newer is the hook, and it rarely stays soft.",
+        "gaming": "“Only mobile games” or “only one game”. Daily rewards and streaks are there to bring you back every day.",
+        "phone": "“It’s only YouTube, not TikTok.” Swapping one feed for another moves the scrolling; it doesn’t end it.",
+        "gambling": "“Poker is skill”, “crypto isn’t gambling”, “just scratch cards”. If you chase losses or need bigger stakes for the same buzz, the label doesn’t matter."
+      }
+    },
+    {
+      "id": "onlywhen",
+      "was": "b10",
+      "says": "I only do it on weekends or when I drink. That doesn’t count.",
+      "core": [
+        "A rule like “only on weekends” or “only when I drink” feels like proof you’re in charge. But look at why you need a rule at all. Nobody makes rules for things that don’t pull at them.",
+        "The rule has a side effect, too: waiting. All week, the allowed time becomes the thing you count down to. That makes it feel more precious, not less. Ask yourself how often you think about it on a Wednesday.",
+        "And there’s a reason drinking is so often the trigger. It lowers your guard. The part of you that says “not tonight” goes quiet after a few. So “only when I drink” often means “only when I’m least able to say no”.",
+        "It still counts. It’s the same pull, kept on a timetable, and timetables have a way of stretching. Living by the timetable is still living by the pull."
+      ],
+      "test": "Count your “allowed” times over the last month, and how many times the rule got stretched. Write both numbers down.",
+      "punch": "A timetable isn’t freedom.",
+      "fact": {
+        "text": "In the first week of quitting, drinking, being around other smokers and low mood each raised the urge to smoke and the chance of a slip.",
+        "counted": "300 women in a US quit-smoking treatment study, tracked for 7 days from their quit day",
+        "quote": "Alcohol consumption, presence of others smoking, and negative affect were, independently and in combination, associated with increase in smoking urge and lapse."
+      },
+      "lines": {
+        "nicotine": "“Only when I drink” is how many social smokers stay smokers: a drink in one hand, and the night decides the rest.",
+        "alcohol": "“Only on weekends” can still mean Friday to Sunday, plus a Monday spent recovering. Count the hours it takes, not just the days.",
+        "weed": "“Only on weekends” or “only with friends”. If Thursday is spent looking forward to it, it’s already in your week.",
+        "porn": "“Only when I’m single” or “only when I can’t sleep”. Those times come round a lot, and the rule bends to fit.",
+        "gaming": "“Only after work” has a way of ending at 2 am. Write down tonight what time you actually stopped.",
+        "phone": "“Only in bed” is the last hour before sleep and the first one after waking. That’s prime time, not a small slot.",
+        "gambling": "“Only on big matches” or “only after a few drinks”. There’s always a big match, and drinks make the stake feel smaller."
+      }
+    },
+    {
+      "id": "nottime",
+      "was": "b12",
+      "says": "I’ll quit when things calm down.",
+      "core": [
+        "When life is stressful, it feels like the wrong time to lose your crutch. When life is calm, there’s no urgency, so why bother? Each sounds reasonable. Together they mean never.",
+        "Look back at the last year. How many calm weeks were there, really? There’s always a deadline, a move, a breakup, a trip. “When things calm down” keeps moving.",
+        "Waiting doesn’t make it easier either. The longer it runs, the more of your days it’s woven into. Every month you wait is another month of the same loop, and of promising yourself next month.",
+        "And it isn’t really helping with the stress. It settles a tension it created, then adds its own: money, sleep, the low afterwards. Many people find a hard stretch gets lighter once it’s gone, not heavier.",
+        "You don’t need a calm month. You need a date."
+      ],
+      "test": "Look at your calendar for the last four weeks and count the calm days. Then mark a quit day within the next few weeks.",
+      "punch": "Someday isn’t on the calendar.",
+      "fact": {
+        "text": "In a quit trial where smokers picked their own quit day, the model expected about 40 in 100 who picked week 1 to be off at 6 months, against about 4 in 100 who picked week 13.",
+        "counted": "1,848 smokers in a US cash-reward quit trial; a link, not proof that waiting causes failure",
+        "quote": "In the fully adjusted model, the probability of being abstinent at 6 months if the participant selected a quit date in weeks 1, 5, 10, and 13 were 39.6, 22.6, 10.9, and 4.3%, respectively."
+      },
+      "lines": {
+        "nicotine": "Exams, a new job, a breakup: there’s always a reason. People who stop tend to end up less stressed, not more.",
+        "alcohol": "Birthdays, summer, Christmas, the stag do. The drinking calendar never has a gap. Pick a date that isn’t an occasion.",
+        "weed": "If weed is how you calm down, a calm stretch never quite arrives on its own.",
+        "porn": "“After this stressful week” turns into a year of stressful weeks. An ordinary Tuesday is a fine start.",
+        "gaming": "“After this season” or “after the new release”. There’s always a next season; that’s how games are built.",
+        "phone": "The feed never pauses, so a quiet week won’t come. Start with one change today: notifications off.",
+        "gambling": "“After I win it back” isn’t a date. It’s another bet. Pick a real day on the calendar."
+      }
+    },
+    {
+      "id": "toolate",
+      "was": "b1",
+      "says": "I’ve done it too long. It’s too late for me.",
+      "core": [
+        "After ten or fifteen years, it can feel set in concrete. Years of mornings, nights out and bad days, all with it. Surely that’s too deep to undo.",
+        "But years don’t work the way you’d think. Every day runs the same loop: a bit of unease, then a bit of relief. Someone fifteen years in runs the same loop as someone one year in, just more times. The loop itself is no harder to break.",
+        "A long run can even help. You know exactly what it costs. You stopped expecting it to make life better a long time ago, and you’ve got years of proof that it doesn’t. The further it has dragged you down, the bigger the relief when you’re out.",
+        "Your body and your head start to recover soon after you stop, at any age. Waiting another year doesn’t get you a better start. It gets you another year of the loop."
+      ],
+      "test": "Write down the longest stretch you’ve gone without it since you started, and what was going on then.",
+      "punch": "Years in doesn’t mean years to get out.",
+      "fact": {
+        "text": "In two US quit trials, how many years people had smoked, and how much, did not reliably predict who managed to stop.",
+        "counted": "200 daily smokers (15+ a day) aged 21 to 65 in two nicotine-patch trials",
+        "quote": "Pretreatment markers, such as the Fagerstrom Tolerance Questionnaire score, number of cigarettes smoked per day, years smoked, expired air carbon monoxide level, or baseline blood nicotine and cotinine levels, showed no consistent relationship with successful smoking cessation across both studies."
+      },
+      "lines": {
+        "nicotine": "Even people who stopped at 60 gained years of life, and stopping earlier gains more.",
+        "alcohol": "Long-time drinkers often notice better sleep, mood and energy in the first weeks off. Heavy daily drinkers: see a doctor before you stop.",
+        "weed": "If you’ve smoked since your teens, you may not know who you are without it. That’s not a reason to stay. It’s what you get to find out.",
+        "porn": "“My brain is wired this way after all these years” sounds final. Brains keep changing with what you do every day, at any age.",
+        "gaming": "Years of gaming don’t lock you in. The hours are what you get back, starting this week.",
+        "phone": "You’ve had a smartphone most of your adult life. Your attention isn’t broken. It has just never had a break.",
+        "gambling": "Years of losses can make it feel like you have to keep going to make them count. The money’s gone either way; stopping protects what’s left."
+      }
+    },
+    {
+      "id": "personality",
+      "says": "I’ve got an addictive personality. It’s in my genes.",
+      "core": [
+        "It can look that way. You get hooked on things, you go all in, you’re never quite satisfied. So it must be who you are.",
+        "But look at the order. The restlessness, the craving, the all-or-nothing: that is what any hook does to anyone who keeps feeding it. Those traits came with the habit. They aren’t proof you were born for it. Before you were hooked, you didn’t need it to get through an evening.",
+        "Genes and life do play a part in how quickly someone gets hooked: family, stress, starting young. That’s about how you got in. It doesn’t decide whether you can get out.",
+        "And “it’s just who I am” is a trap of its own. If you’re built this way, why try? That thought can keep you stuck longer than any gene.",
+        "Most people who were ever hooked end up out of it. Same people. Same genes."
+      ],
+      "test": "List three things you once did a lot and later dropped without a fight. Your personality didn’t stop you then.",
+      "punch": "It’s not who you are. It’s what hooked you.",
+      "fact": {
+        "text": "Of US adults who had ever been dependent, about 84 in 100 for nicotine, 91 for alcohol and 97 for cannabis were expected to stop being dependent at some point in life.",
+        "counted": "US adults in a 2001-2002 national survey who had ever been dependent: 6,937 on nicotine, 4,781 on alcohol, 530 on cannabis. “Stop being dependent” means no longer meeting the criteria, not always quitting; half took about 26, 14 and 6 years",
+        "quote": "Life-time cumulative probability estimates of dependence remission were 83.7% for nicotine, 90.6% for alcohol, 97.2% for cannabis and 99.2% for cocaine."
+      },
+      "lines": {
+        "nicotine": "Nicotine hooks a large share of the people who try it, whatever their personality. That says more about nicotine than about you.",
+        "alcohol": "Calling yourself “the addictive type” makes every drink feel like fate. It isn’t. A pattern you learned is a pattern you can drop.",
+        "weed": "The risk rises with how young you started and how often you use. Both are about the use, not about who you are.",
+        "porn": "Endless new content hooks almost anyone with a normal sex drive. Getting hooked says you’re human, not broken.",
+        "gaming": "If you go all in on everything, that drive is useful. Point it at something that pays you back.",
+        "phone": "Feeds hook people of every personality. That’s what they’re built to do.",
+        "gambling": "Gambling problems can run in families, but they’re not a sentence. What keeps you betting is the chase, and the chase can be seen for what it is."
+      }
+    }
+  ]
+}

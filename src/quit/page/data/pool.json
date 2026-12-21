@@ -1,0 +1,2100 @@
+{
+  "relax": [
+    {
+      "t": "Evening walk, no phone",
+      "first": "Walk one loop of your block after dinner",
+      "act": {"kind": "now", "label": "Walk now"}
+    },
+    {
+      "t": "A book in bed",
+      "first": "Borrow one free e-book or audiobook from your library",
+      "act": {"kind": "link", "label": "Free library app (Libby)"}
+    },
+    {
+      "t": "One episode of a comfort show",
+      "first": "Pick a show you already know and love",
+      "act": {"kind": "now", "label": "Put one episode on"}
+    },
+    {
+      "t": "Music with headphones, eyes closed",
+      "first": "Make a 20-minute calm playlist",
+      "act": {"kind": "now", "label": "Play it now"}
+    },
+    {
+      "t": "Get out in nature",
+      "first": "Pick one easy trail for this weekend",
+      "act": {"kind": "link", "label": "Free trail finder (AllTrails)"}
+    },
+    {
+      "t": "A hot tea ritual",
+      "first": "Buy one tea you like; make it at your old using time",
+      "act": {"kind": "now", "label": "Put the kettle on"}
+    },
+    {
+      "t": "Hot shower or bath",
+      "first": "Run it at the time you used to start",
+      "act": {"kind": "now", "label": "Start the shower now"}
+    },
+    {
+      "t": "Sauna",
+      "first": "Find the nearest public sauna or pool with one",
+      "act": {"kind": "link", "label": "Saunas near me"}
+    },
+    {
+      "t": "Twenty minutes of yoga",
+      "first": "Play one free beginner video",
+      "act": {"kind": "link", "label": "Free yoga videos (Yoga With Adriene)"}
+    },
+    {
+      "t": "Guided relaxation in bed (yoga nidra)",
+      "first": "Play one 20-minute track lying down",
+      "act": {"kind": "link", "label": "Free guided tracks (Insight Timer)"}
+    },
+    {
+      "t": "Cook something slow",
+      "first": "Pick one recipe that takes an hour and cook it tonight",
+      "act": {"kind": "now", "label": "Start cooking"}
+    },
+    {
+      "t": "Time with an animal",
+      "first": "Walk a dog for a shelter or a neighbour",
+      "act": {"kind": "link", "label": "Animal shelters near me"}
+    },
+    {
+      "t": "A long hug",
+      "first": "Ask your partner or a friend for one",
+      "act": {"kind": "now", "label": "Ask for a hug"}
+    },
+    {
+      "t": "Build something with your hands",
+      "first": "Start a LEGO set, model or small repair tonight",
+      "act": {"kind": "now", "label": "Start now"}
+    },
+    {
+      "t": "A warm evening drink",
+      "first": "Hot chocolate or herbal tea in your old glass or mug",
+      "act": {"kind": "now", "label": "Make one now"}
+    }
+  ],
+  "cope": [
+    {
+      "t": "Two minutes of slow breathing",
+      "first": "Breathe in for 4, out for 6, ten times",
+      "act": {"kind": "link", "label": "Free NHS breathing guide"}
+    },
+    {
+      "t": "Walk it off until the wave passes",
+      "first": "Shoes on, walk 10 minutes, phone stays home",
+      "act": {"kind": "now", "label": "Walk 10 minutes now"}
+    },
+    {
+      "t": "A hard workout to burn the stress",
+      "first": "Do 20 squats or push-ups right now",
+      "act": {"kind": "link", "label": "Free workouts, no sign-up (Darebee)"}
+    },
+    {
+      "t": "Run it out",
+      "first": "Start week 1 of a couch-to-5K plan today",
+      "act": {"kind": "link", "label": "Free Couch to 5K app (NHS)"}
+    },
+    {
+      "t": "Dump it on paper",
+      "first": "Write the 3 things stressing you, and one next step",
+      "act": {"kind": "now", "label": "Write 3 lines now"}
+    },
+    {
+      "t": "Tell one person",
+      "first": "Text a friend: 'rough day, got 5 minutes?'",
+      "act": {"kind": "text", "label": "Text a friend"}
+    },
+    {
+      "t": "Talk to a professional",
+      "first": "Call your doctor and ask about talking therapy",
+      "act": {"kind": "call", "label": "Call your doctor's office"}
+    },
+    {
+      "t": "Something in the mouth when it spikes",
+      "first": "Put gum or mints in every jacket and bag",
+      "act": {"kind": "now", "label": "Grab gum or a mint"}
+    },
+    {
+      "t": "Keep the pause, drop the hit",
+      "first": "Step outside 5 minutes, same spot, nothing in hand",
+      "act": {"kind": "now", "label": "Step outside now"}
+    },
+    {
+      "t": "Ten minutes of guided calm",
+      "first": "Play one free 10-minute session",
+      "act": {"kind": "link", "label": "Free meditation app (Medito)"}
+    },
+    {
+      "t": "Cold water reset",
+      "first": "Splash cold water on your face for 30 seconds",
+      "act": {"kind": "now", "label": "Cold water now"}
+    },
+    {
+      "t": "Read or post in the quit group",
+      "first": "Read 3 posts from people on day 30+",
+      "act": {
+        "kind": "link",
+        "label": "Open the quit community",
+        "urlBy": {
+          "nicotine": "https://www.reddit.com/r/stopsmoking/",
+          "alcohol": "https://www.reddit.com/r/stopdrinking/",
+          "weed": "https://www.reddit.com/r/leaves/",
+          "porn": "https://www.reddit.com/r/pornfree/",
+          "gaming": "https://www.reddit.com/r/StopGaming/",
+          "phone": "https://www.reddit.com/r/nosurf/",
+          "gambling": "https://www.reddit.com/r/problemgambling/"
+        }
+      }
+    },
+    {
+      "t": "Hit something (safely)",
+      "first": "Find a boxing gym near you and book a free trial",
+      "act": {"kind": "link", "label": "Boxing gyms near me"}
+    },
+    {
+      "t": "One loud song, nothing else",
+      "first": "Headphones on, one song, eyes closed",
+      "act": {"kind": "now", "label": "Play one song now"}
+    },
+    {
+      "t": "A stress plan for the week",
+      "first": "Pick 2 tips from the list and put them in your calendar",
+      "act": {"kind": "link", "label": "Free NHS stress tips"}
+    }
+  ],
+  "focus": [
+    {
+      "t": "First 30 minutes of the day phone-free",
+      "first": "Charge the phone outside the bedroom tonight",
+      "act": {"kind": "now", "label": "Move the charger"}
+    },
+    {
+      "t": "Walk 10 minutes before hard work",
+      "first": "Walk, then start the task",
+      "act": {"kind": "now", "label": "Walk now"}
+    },
+    {
+      "t": "Coffee or tea instead",
+      "first": "Make a cup at your old using time",
+      "act": {"kind": "now", "label": "Make a cup"}
+    },
+    {
+      "t": "Work in 25-minute blocks",
+      "first": "Start one timer, one task",
+      "act": {"kind": "link", "label": "Free focus timer"}
+    },
+    {
+      "t": "Work next to someone (online)",
+      "first": "Book one free session",
+      "act": {"kind": "link", "label": "Free body-doubling sessions (Focusmate)"}
+    },
+    {
+      "t": "Write the one task down",
+      "first": "One line on paper, start the first step",
+      "act": {"kind": "now", "label": "Write it now"}
+    },
+    {
+      "t": "Cold water to wake up",
+      "first": "30 seconds of cold at the end of your shower",
+      "act": {"kind": "now", "label": "Do it now"}
+    },
+    {
+      "t": "Exercise in the morning",
+      "first": "Lay your gym or running clothes out tonight",
+      "act": {"kind": "now", "label": "Lay them out"}
+    },
+    {
+      "t": "Ask a doctor about ADHD",
+      "first": "Read the checklist, then book a visit",
+      "act": {"kind": "link", "label": "ADHD signs (NHS)"}
+    },
+    {
+      "t": "Learn something daily",
+      "first": "One 20-minute lesson",
+      "act": {"kind": "link", "label": "Free courses (Khan Academy)"}
+    },
+    {
+      "t": "Clear your head on paper",
+      "first": "Write 5 minutes before work",
+      "act": {"kind": "now", "label": "Write now"}
+    },
+    {
+      "t": "Stretch for 10 minutes",
+      "first": "One short yoga video",
+      "act": {"kind": "link", "label": "Free yoga videos"}
+    },
+    {
+      "t": "Sleep 7-8 hours",
+      "first": "Set a bedtime alarm tonight",
+      "act": {"kind": "link", "label": "NHS sleep tips"}
+    },
+    {
+      "t": "Calm background music",
+      "first": "Play a lofi stream while working",
+      "act": {"kind": "link", "label": "Free lofi music"}
+    }
+  ],
+  "bored": [
+    {
+      "t": "Read",
+      "first": "Borrow one free book tonight",
+      "act": {"kind": "link", "label": "Free library app (Libby)"}
+    },
+    {"t": "Walk", "first": "Walk one new street", "act": {"kind": "now", "label": "Walk now"}},
+    {
+      "t": "Find a hobby that fits you",
+      "first": "Answer the hobby quiz",
+      "act": {"kind": "link", "label": "Free hobby finder (Game Quitters)"}
+    },
+    {
+      "t": "A DIY project",
+      "first": "Pick one thing in your home to fix or build",
+      "act": {"kind": "now", "label": "Start now"}
+    },
+    {
+      "t": "Gym session",
+      "first": "Do one 30-minute session",
+      "act": {"kind": "link", "label": "Free workouts (Darebee)"}
+    },
+    {
+      "t": "Sit with boredom on purpose",
+      "first": "Sit 10 minutes, no phone; let it pass",
+      "act": {"kind": "now", "label": "Set a 10-minute timer"}
+    },
+    {
+      "t": "Learn guitar",
+      "first": "Lesson 1 today",
+      "act": {"kind": "link", "label": "Free guitar lessons"}
+    },
+    {
+      "t": "Learn to draw",
+      "first": "Do lesson 1 of a free course",
+      "act": {"kind": "link", "label": "Free drawing course (Drawabox)"}
+    },
+    {
+      "t": "Cook a new recipe",
+      "first": "Pick one tonight",
+      "act": {"kind": "now", "label": "Start cooking"}
+    },
+    {
+      "t": "Clean or sort one corner",
+      "first": "One drawer, one shelf, 15 minutes",
+      "act": {"kind": "now", "label": "Do one now"}
+    },
+    {
+      "t": "Chess puzzles",
+      "first": "Solve 5 puzzles",
+      "act": {"kind": "link", "label": "Free chess puzzles (Lichess)"},
+      "hide": ["phone"]
+    },
+    {
+      "t": "A language, 10 minutes a day",
+      "first": "Do lesson 1",
+      "act": {"kind": "link", "label": "Free language app (Duolingo)"}
+    },
+    {
+      "t": "Audiobook while you do chores",
+      "first": "Download one free audiobook",
+      "act": {"kind": "link", "label": "Free audiobooks (LibriVox)"}
+    },
+    {
+      "t": "Keep a hobby set up and in reach",
+      "first": "Leave the guitar, book or sketchpad on the sofa",
+      "act": {"kind": "now", "label": "Set it out now"}
+    },
+    {
+      "t": "Volunteer",
+      "first": "Pick one online or local role",
+      "act": {"kind": "link", "label": "Volunteer roles (Idealist)"}
+    },
+    {
+      "t": "Learn to code",
+      "first": "Do the first free lesson",
+      "act": {"kind": "link", "label": "Free coding course (freeCodeCamp)"}
+    },
+    {
+      "t": "Make a plan with a friend",
+      "first": "Text: 'free Saturday? walk, food or gym?'",
+      "act": {"kind": "text", "label": "Text a friend"}
+    }
+  ],
+  "sleep": [
+    {
+      "t": "A paper book in bed",
+      "first": "Put a book on your pillow now",
+      "act": {"kind": "link", "label": "Libraries near me"}
+    },
+    {
+      "t": "Phone charges in the kitchen, cheap alarm clock",
+      "first": "Move the charger tonight",
+      "act": {"kind": "now", "label": "Move the charger"}
+    },
+    {
+      "t": "Herbal tea and an early bedtime",
+      "first": "Buy one sleepy tea; make it at 9 pm",
+      "act": {"kind": "now", "label": "Make a cup"}
+    },
+    {
+      "t": "Tire your body in the day",
+      "first": "Walk or train before 6 pm",
+      "act": {"kind": "now", "label": "Plan it now"}
+    },
+    {
+      "t": "The same routine every night",
+      "first": "Pick 3 steps you will do every night",
+      "act": {"kind": "link", "label": "NHS: how to get to sleep"}
+    },
+    {
+      "t": "No screens in the last hour",
+      "first": "Set a 1-hour-before-bed alarm",
+      "act": {"kind": "now", "label": "Set the alarm"}
+    },
+    {
+      "t": "A sleep story or audiobook on a timer",
+      "first": "Play one free sleep track",
+      "act": {"kind": "link", "label": "Free sleep tracks (Medito)"}
+    },
+    {
+      "t": "Guided rest in bed (yoga nidra)",
+      "first": "Play one track with lights off",
+      "act": {"kind": "link", "label": "Free yoga nidra tracks"}
+    },
+    {
+      "t": "Steady background noise",
+      "first": "Pick rain or fan noise",
+      "act": {"kind": "link", "label": "Free noise machine (myNoise)"}
+    },
+    {
+      "t": "A free insomnia program",
+      "first": "Install and do the first sleep diary entry",
+      "act": {"kind": "link", "label": "Free CBT-I Coach app"}
+    },
+    {
+      "t": "Warm shower 1-2 hours before bed",
+      "first": "Set it as step 1 of your routine",
+      "act": {"kind": "now", "label": "Plan it tonight"}
+    },
+    {
+      "t": "Awake after 20 minutes? Get up",
+      "first": "Read in dim light until sleepy",
+      "act": {"kind": "now", "label": "Do it tonight"}
+    },
+    {
+      "t": "Write tomorrow's list before bed",
+      "first": "3 lines on paper",
+      "act": {"kind": "now", "label": "Write it now"}
+    },
+    {
+      "t": "Ask a doctor if it lasts weeks",
+      "first": "Book a visit if bad sleep lasts over 3 weeks",
+      "act": {"kind": "call", "label": "Call your doctor's office"}
+    }
+  ],
+  "reward": [
+    {
+      "t": "Same break, same spot, no smoke",
+      "first": "Step out at your usual time, 5 minutes",
+      "act": {"kind": "now", "label": "Step outside now"}
+    },
+    {
+      "t": "Walk round the block",
+      "first": "One loop, then back",
+      "act": {"kind": "now", "label": "Walk now"}
+    },
+    {
+      "t": "Sit outside and watch the world",
+      "first": "Sit 5 minutes, nothing in hand",
+      "act": {"kind": "now", "label": "Go sit outside"}
+    },
+    {
+      "t": "A hot drink ritual",
+      "first": "Make tea or coffee at your old break time",
+      "act": {"kind": "now", "label": "Put the kettle on"}
+    },
+    {
+      "t": "A small daily treat",
+      "first": "Pick one: dark chocolate, a nice drink, a pastry",
+      "act": {"kind": "now", "label": "Pick your treat"}
+    },
+    {
+      "t": "Spend the money you save on yourself",
+      "first": "Track the money you save and pick a reward",
+      "act": {
+        "kind": "link",
+        "label": "Free quit tracker",
+        "urlBy": {
+          "nicotine": "https://www.nhs.uk/better-health/quit-smoking/",
+          "alcohol": "https://iamsober.com/",
+          "weed": "https://iamsober.com/",
+          "porn": "https://iamsober.com/",
+          "gaming": "https://iamsober.com/",
+          "phone": "https://screenzen.co/",
+          "gambling": "https://iamsober.com/"
+        }
+      }
+    },
+    {
+      "t": "A weekly reward meal",
+      "first": "Pick one day for your favourite food",
+      "act": {"kind": "now", "label": "Pick the day"}
+    },
+    {
+      "t": "Stretch at your desk",
+      "first": "Do the 5-minute office routine",
+      "act": {"kind": "link", "label": "Free office workout (Darebee)"}
+    },
+    {
+      "t": "Two minutes of breathing",
+      "first": "Play one short session",
+      "act": {"kind": "link", "label": "Free meditation app (Medito)"}
+    },
+    {
+      "t": "A reward drink that is not alcohol",
+      "first": "Stock one drink you love: kombucha, ginger beer, juice",
+      "act": {"kind": "now", "label": "Buy it next shop"}
+    },
+    {
+      "t": "Call someone on your break",
+      "first": "Pick one person to call at break time",
+      "act": {"kind": "call", "label": "Call a friend"}
+    },
+    {
+      "t": "Plan a trip with the saved money",
+      "first": "Pick a place and a date",
+      "act": {"kind": "now", "label": "Pick a place"}
+    },
+    {
+      "t": "Play with your pet",
+      "first": "Five minutes, phone away",
+      "act": {"kind": "now", "label": "Go now"}
+    },
+    {
+      "t": "A paper puzzle",
+      "first": "Keep a sudoku or crossword book at work",
+      "act": {"kind": "now", "label": "Buy one"}
+    }
+  ],
+  "moment": [
+    {
+      "t": "Same break, same spot, no smoke",
+      "first": "Step out at your usual time, 5 minutes",
+      "act": {"kind": "now", "label": "Step outside now"}
+    },
+    {
+      "t": "Walk round the block",
+      "first": "One loop, then back",
+      "act": {"kind": "now", "label": "Walk now"}
+    },
+    {
+      "t": "Sit outside and watch the world",
+      "first": "Sit 5 minutes, nothing in hand",
+      "act": {"kind": "now", "label": "Go sit outside"}
+    },
+    {
+      "t": "A hot drink ritual",
+      "first": "Make tea or coffee at your old break time",
+      "act": {"kind": "now", "label": "Put the kettle on"}
+    },
+    {
+      "t": "A small daily treat",
+      "first": "Pick one: dark chocolate, a nice drink, a pastry",
+      "act": {"kind": "now", "label": "Pick your treat"}
+    },
+    {
+      "t": "Spend the money you save on yourself",
+      "first": "Track the money you save and pick a reward",
+      "act": {
+        "kind": "link",
+        "label": "Free quit tracker",
+        "urlBy": {
+          "nicotine": "https://www.nhs.uk/better-health/quit-smoking/",
+          "alcohol": "https://iamsober.com/",
+          "weed": "https://iamsober.com/",
+          "porn": "https://iamsober.com/",
+          "gaming": "https://iamsober.com/",
+          "phone": "https://screenzen.co/",
+          "gambling": "https://iamsober.com/"
+        }
+      }
+    },
+    {
+      "t": "A weekly reward meal",
+      "first": "Pick one day for your favourite food",
+      "act": {"kind": "now", "label": "Pick the day"}
+    },
+    {
+      "t": "Stretch at your desk",
+      "first": "Do the 5-minute office routine",
+      "act": {"kind": "link", "label": "Free office workout (Darebee)"}
+    },
+    {
+      "t": "Two minutes of breathing",
+      "first": "Play one short session",
+      "act": {"kind": "link", "label": "Free meditation app (Medito)"}
+    },
+    {
+      "t": "A reward drink that is not alcohol",
+      "first": "Stock one drink you love: kombucha, ginger beer, juice",
+      "act": {"kind": "now", "label": "Buy it next shop"}
+    },
+    {
+      "t": "Call someone on your break",
+      "first": "Pick one person to call at break time",
+      "act": {"kind": "call", "label": "Call a friend"}
+    },
+    {
+      "t": "Plan a trip with the saved money",
+      "first": "Pick a place and a date",
+      "act": {"kind": "now", "label": "Pick a place"}
+    },
+    {
+      "t": "Play with your pet",
+      "first": "Five minutes, phone away",
+      "act": {"kind": "now", "label": "Go now"}
+    },
+    {
+      "t": "A paper puzzle",
+      "first": "Keep a sudoku or crossword book at work",
+      "act": {"kind": "now", "label": "Buy one"}
+    }
+  ],
+  "social": [
+    {
+      "t": "Keep the smoke break, skip the smoke",
+      "first": "Go out with them, bring a coffee or water",
+      "act": {"kind": "now", "label": "Join the break with a coffee"},
+      "hide": ["alcohol", "weed", "porn", "gaming", "phone", "gambling"]
+    },
+    {
+      "t": "Order a 0.0 beer or soda with lime",
+      "first": "Decide your drink before you get to the bar",
+      "act": {"kind": "now", "label": "Pick your drink now"},
+      "hide": ["nicotine", "weed", "porn", "gaming", "phone", "gambling"]
+    },
+    {
+      "t": "Meet a friend for a walk or a coffee",
+      "first": "Text: 'coffee and a walk this week?'",
+      "act": {"kind": "text", "label": "Text a friend"}
+    },
+    {
+      "t": "Join a team sport",
+      "first": "Find a beginner or social team",
+      "act": {"kind": "link", "label": "Sports clubs near me"}
+    },
+    {
+      "t": "Board game or D&D night",
+      "first": "Find one game night near you",
+      "act": {"kind": "link", "label": "Board game cafes near me"}
+    },
+    {
+      "t": "A group around a hobby",
+      "first": "Join one group and go to one event",
+      "act": {"kind": "link", "label": "Find a group (Meetup)"}
+    },
+    {
+      "t": "parkrun on Saturday",
+      "first": "Find your nearest one; walking is fine",
+      "act": {"kind": "link", "label": "Find a parkrun"}
+    },
+    {
+      "t": "Climbing gym (people talk between climbs)",
+      "first": "Book one beginner session",
+      "act": {"kind": "link", "label": "Bouldering gyms near me"}
+    },
+    {
+      "t": "Martial arts class",
+      "first": "Book one free trial",
+      "act": {"kind": "link", "label": "Martial arts gyms near me"}
+    },
+    {
+      "t": "Family time",
+      "first": "Call one family member and plan a visit",
+      "act": {"kind": "call", "label": "Call family"}
+    },
+    {
+      "t": "Build confidence talking to people",
+      "first": "Visit one club meeting as a guest",
+      "act": {"kind": "link", "label": "Find a club (Toastmasters)"}
+    },
+    {
+      "t": "Meet others who are quitting",
+      "first": "Join one free online meeting",
+      "act": {"kind": "link", "label": "Free online meetings (SMART)"}
+    },
+    {
+      "t": "Tell friends you stopped, suggest another plan",
+      "first": "Text: 'I've stopped. Food instead of the bar?'",
+      "act": {"kind": "text", "label": "Text your friends"}
+    },
+    {
+      "t": "Cook for friends",
+      "first": "Invite 2 people for dinner",
+      "act": {"kind": "text", "label": "Text two friends"}
+    },
+    {
+      "t": "A language exchange partner",
+      "first": "Set up a free profile and say hi to one person",
+      "act": {"kind": "link", "label": "Free language exchange (Tandem)"}
+    }
+  ],
+  "enjoy": [
+    {
+      "t": "The high after a hard workout",
+      "first": "Do one 20-minute session today",
+      "act": {"kind": "link", "label": "Free workouts (Darebee)"}
+    },
+    {
+      "t": "A free 5K run every Saturday",
+      "first": "Find your nearest parkrun and go this week",
+      "act": {"kind": "link", "label": "Find a parkrun"}
+    },
+    {
+      "t": "A bike ride with no destination",
+      "first": "Ride 30 minutes this week",
+      "act": {"kind": "now", "label": "Go for a ride"}
+    },
+    {
+      "t": "Play a match",
+      "first": "Find a pickup game or a social league",
+      "act": {"kind": "link", "label": "Sports clubs near me"}
+    },
+    {
+      "t": "Boxing or martial arts",
+      "first": "Book one free trial",
+      "act": {"kind": "link", "label": "Martial arts gyms near me"}
+    },
+    {
+      "t": "Climbing",
+      "first": "Book one beginner session",
+      "act": {"kind": "link", "label": "Bouldering gyms near me"}
+    },
+    {
+      "t": "Game night with friends",
+      "first": "Invite 2 friends for board games or chess",
+      "act": {"kind": "text", "label": "Text two friends"}
+    },
+    {
+      "t": "A good film or series",
+      "first": "Pick one and watch it properly",
+      "act": {"kind": "now", "label": "Put it on"}
+    },
+    {
+      "t": "Cook and eat something great",
+      "first": "Pick a dish you love and make it",
+      "act": {"kind": "now", "label": "Start cooking"}
+    },
+    {
+      "t": "Play an instrument",
+      "first": "Lesson 1 of a free course",
+      "act": {"kind": "link", "label": "Free guitar lessons"}
+    },
+    {
+      "t": "Time with a dog",
+      "first": "Walk a friend's or a shelter dog",
+      "act": {"kind": "now", "label": "Ask a friend with a dog"}
+    },
+    {
+      "t": "Hike somewhere new",
+      "first": "Pick one new trail",
+      "act": {"kind": "link", "label": "Free trail finder (AllTrails)"}
+    },
+    {
+      "t": "Coffee in the sun",
+      "first": "Take your morning coffee outside",
+      "act": {"kind": "now", "label": "Take it outside now"}
+    },
+    {
+      "t": "A video game you love",
+      "first": "Play one session with a stop time",
+      "act": {"kind": "now", "label": "Play one session"},
+      "hide": ["gaming", "phone", "gambling"]
+    },
+    {
+      "t": "A night with your partner",
+      "first": "Plan one date this week",
+      "act": {"kind": "now", "label": "Plan a date"}
+    },
+    {
+      "t": "Dance",
+      "first": "Find a beginner class or put music on at home",
+      "act": {"kind": "link", "label": "Dance classes near me"}
+    }
+  ],
+  "n-switchoff": [
+    {
+      "t": "Exercise so hard there is no room to think",
+      "first": "Do one 15-minute workout today",
+      "act": {"kind": "link", "label": "Free workouts, no sign-up (Darebee)"}
+    },
+    {
+      "t": "Bouldering: a puzzle for the whole body",
+      "first": "Book one beginner session",
+      "act": {"kind": "link", "label": "Bouldering gyms near me"}
+    },
+    {
+      "t": "Boxing or martial arts class",
+      "first": "Book one free trial class this week",
+      "act": {"kind": "link", "label": "Martial arts gyms near me"}
+    },
+    {
+      "t": "A gripping novel",
+      "first": "Borrow one thriller tonight",
+      "act": {"kind": "link", "label": "Free library app (Libby)"}
+    },
+    {
+      "t": "A whole film, phone in another room",
+      "first": "Pick the film before you sit down",
+      "act": {"kind": "now", "label": "Put a film on"}
+    },
+    {
+      "t": "Build or fix something",
+      "first": "Pick one small project: a model, a shelf, a repair",
+      "act": {"kind": "now", "label": "Start now"}
+    },
+    {
+      "t": "Learn a song on guitar",
+      "first": "Play lesson 1 of a free beginner course",
+      "act": {"kind": "link", "label": "Free guitar lessons (JustinGuitar)"}
+    },
+    {
+      "t": "Long walk with an audiobook",
+      "first": "Download one free audiobook",
+      "act": {"kind": "link", "label": "Free audiobooks (LibriVox)"}
+    },
+    {
+      "t": "Cook a new recipe start to finish",
+      "first": "Pick one recipe you have never made",
+      "act": {"kind": "now", "label": "Start cooking"}
+    },
+    {
+      "t": "Team sport",
+      "first": "Find a club with a beginner or social team",
+      "act": {"kind": "link", "label": "Sports clubs near me"}
+    },
+    {
+      "t": "Sauna, then a cold shower",
+      "first": "Do 3 rounds this week",
+      "act": {"kind": "link", "label": "Saunas near me"}
+    },
+    {
+      "t": "Chess puzzles",
+      "first": "Solve 5 puzzles, free, no account needed",
+      "act": {"kind": "link", "label": "Free chess puzzles (Lichess)"}
+    },
+    {
+      "t": "Ten minutes to turn the head off",
+      "first": "Lie down and play one 10-minute rest track",
+      "act": {"kind": "link", "label": "Free 10-minute rest tracks"}
+    },
+    {
+      "t": "Gardening",
+      "first": "Pot one plant, or ask about a community garden plot",
+      "act": {"kind": "link", "label": "Community gardens near me"}
+    },
+    {
+      "t": "Look at what you are escaping from",
+      "first": "Read the free guide for men on low mood",
+      "act": {"kind": "link", "label": "Free men's guide (HeadsUpGuys)"}
+    },
+    {
+      "t": "A story video game for an hour",
+      "first": "Pick one game with an ending",
+      "act": {"kind": "now", "label": "Play one session"},
+      "hide": ["gaming", "phone", "gambling"]
+    }
+  ],
+  "n-down": [
+    {
+      "t": "Daylight for 20 minutes",
+      "first": "Go outside before noon, no sunglasses",
+      "act": {"kind": "now", "label": "Go outside now"}
+    },
+    {
+      "t": "Move your body",
+      "first": "Do one 15-minute session at home",
+      "act": {"kind": "link", "label": "Free home workouts (NHS)"}
+    },
+    {
+      "t": "Call someone who knows you",
+      "first": "Call, do not text; say you are having a rough day",
+      "act": {"kind": "call", "label": "Call a friend"}
+    },
+    {
+      "t": "Let it out on paper",
+      "first": "Write for 5 minutes without stopping",
+      "act": {"kind": "now", "label": "Write now"}
+    },
+    {
+      "t": "A guide made for men with low mood",
+      "first": "Read one page of the free guide",
+      "act": {"kind": "link", "label": "Free men's guide (HeadsUpGuys)"}
+    },
+    {
+      "t": "Talk to a doctor",
+      "first": "Book a visit and say: I feel down most days",
+      "act": {"kind": "call", "label": "Call your doctor's office"}
+    },
+    {
+      "t": "A free helpline, any country",
+      "first": "Find your country's free line and save it in your phone",
+      "act": {"kind": "link", "label": "Find a free helpline"}
+    },
+    {
+      "t": "Get a free plan for your mind",
+      "first": "Answer 5 questions, get your plan",
+      "act": {"kind": "link", "label": "Free Mind Plan (NHS)"}
+    },
+    {
+      "t": "Cook a proper meal",
+      "first": "Make one real dinner tonight",
+      "act": {"kind": "now", "label": "Start cooking"}
+    },
+    {
+      "t": "Time with an animal",
+      "first": "Offer to walk dogs at a shelter",
+      "act": {"kind": "link", "label": "Animal shelters near me"}
+    },
+    {
+      "t": "Be around people doing something",
+      "first": "Join a club with a weekly meet",
+      "act": {"kind": "link", "label": "Find a group (Meetup)"}
+    },
+    {
+      "t": "Finish one small thing",
+      "first": "Clean one surface or do one dish",
+      "act": {"kind": "now", "label": "Do one now"}
+    },
+    {
+      "t": "Five steps to feel better",
+      "first": "Pick one step for this week",
+      "act": {"kind": "link", "label": "Free NHS guide"}
+    },
+    {
+      "t": "A meeting with people who get it",
+      "first": "Join one free online meeting tonight",
+      "act": {"kind": "link", "label": "Free online meetings (SMART)"}
+    },
+    {
+      "t": "Yoga class or video",
+      "first": "One 20-minute video",
+      "act": {"kind": "link", "label": "Free yoga videos"}
+    }
+  ],
+  "n-lonely": [
+    {
+      "t": "Call or text one friend now",
+      "first": "Call; no answer? Text: 'thinking of you, how are you?'",
+      "act": {"kind": "call", "label": "Call a friend"}
+    },
+    {
+      "t": "A free online meeting tonight",
+      "first": "Join with camera off if you like",
+      "act": {
+        "kind": "link",
+        "label": "Find a meeting",
+        "urlBy": {
+          "nicotine": "https://nicotine-anonymous.org/",
+          "alcohol": "https://www.aa.org/find-aa",
+          "weed": "https://www.marijuana-anonymous.org/meetings/find",
+          "porn": "https://meetings.smartrecovery.org/meetings/",
+          "gaming": "https://meetings.smartrecovery.org/meetings/",
+          "phone": "https://meetings.smartrecovery.org/meetings/",
+          "gambling": "https://gamblersanonymous.org/find-a-meeting/"
+        }
+      }
+    },
+    {
+      "t": "Post in the quit group",
+      "first": "Write one line about your day",
+      "act": {
+        "kind": "link",
+        "label": "Open the quit community",
+        "urlBy": {
+          "nicotine": "https://www.reddit.com/r/stopsmoking/",
+          "alcohol": "https://www.reddit.com/r/stopdrinking/",
+          "weed": "https://www.reddit.com/r/leaves/",
+          "porn": "https://www.reddit.com/r/pornfree/",
+          "gaming": "https://www.reddit.com/r/StopGaming/",
+          "phone": "https://www.reddit.com/r/nosurf/",
+          "gambling": "https://www.reddit.com/r/problemgambling/"
+        }
+      }
+    },
+    {
+      "t": "Go where people are",
+      "first": "Take your book to a library or cafe",
+      "act": {"kind": "link", "label": "Libraries near me"}
+    },
+    {
+      "t": "Join a group around a hobby",
+      "first": "Go to one event",
+      "act": {"kind": "link", "label": "Find a group (Meetup)"}
+    },
+    {
+      "t": "Team sport",
+      "first": "Find a social team",
+      "act": {"kind": "link", "label": "Sports clubs near me"}
+    },
+    {
+      "t": "Volunteer with others",
+      "first": "Pick one local role",
+      "act": {"kind": "link", "label": "Volunteer roles (Idealist)"}
+    },
+    {
+      "t": "Walk shelter dogs",
+      "first": "Ask a shelter if they need walkers",
+      "act": {"kind": "link", "label": "Animal shelters near me"}
+    },
+    {
+      "t": "parkrun on Saturday",
+      "first": "Go once; the coffee after is the social part",
+      "act": {"kind": "link", "label": "Find a parkrun"}
+    },
+    {
+      "t": "A men's shed (workshop for men)",
+      "first": "Find one near you (UK, Ireland, Australia and more)",
+      "act": {"kind": "link", "label": "Find a Men's Shed"}
+    },
+    {
+      "t": "Say yes to the next invite",
+      "first": "Reply yes to the next plan you get",
+      "act": {"kind": "now", "label": "Say yes"}
+    },
+    {
+      "t": "Visit family",
+      "first": "Call and set a date",
+      "act": {"kind": "call", "label": "Call family"}
+    },
+    {
+      "t": "If it gets dark, talk to someone now",
+      "first": "Save your free helpline number",
+      "act": {"kind": "link", "label": "Find a free helpline"}
+    },
+    {
+      "t": "A language exchange partner",
+      "first": "Say hi to one person",
+      "act": {"kind": "link", "label": "Free language exchange (Tandem)"}
+    },
+    {
+      "t": "Find a friend (not a date)",
+      "first": "Set up a friends-only profile",
+      "act": {"kind": "link", "label": "Bumble BFF"}
+    }
+  ],
+  "n-normal": [
+    {
+      "t": "Patch plus gum or lozenge",
+      "first": "Ask a pharmacist for both today",
+      "act": {"kind": "link", "label": "NHS quit smoking guide"},
+      "hide": ["alcohol", "weed", "porn", "gaming", "phone", "gambling"]
+    },
+    {
+      "t": "Ask a doctor about quit medicine",
+      "first": "Book a visit and ask what can help",
+      "act": {"kind": "call", "label": "Call your doctor's office"}
+    },
+    {
+      "t": "Heavy daily drinker? See a doctor before stopping",
+      "first": "Call today; stopping suddenly can be dangerous",
+      "act": {"kind": "call", "label": "Call your doctor's office"},
+      "hide": ["nicotine", "weed", "porn", "gaming", "phone", "gambling"]
+    },
+    {
+      "t": "Track the days and see it get easier",
+      "first": "Install a free tracker and set day 1",
+      "act": {
+        "kind": "link",
+        "label": "Free quit tracker",
+        "urlBy": {
+          "nicotine": "https://www.nhs.uk/better-health/quit-smoking/",
+          "alcohol": "https://iamsober.com/",
+          "weed": "https://iamsober.com/",
+          "porn": "https://iamsober.com/",
+          "gaming": "https://iamsober.com/",
+          "phone": "https://screenzen.co/",
+          "gambling": "https://iamsober.com/"
+        }
+      }
+    },
+    {
+      "t": "Ride the wave: it peaks and passes",
+      "first": "Set a 10-minute timer and wait it out",
+      "act": {"kind": "now", "label": "Set a timer"}
+    },
+    {
+      "t": "Cut down step by step",
+      "first": "Write a plan: less each week, a stop date",
+      "act": {"kind": "now", "label": "Write the plan"},
+      "hide": ["porn", "gaming", "phone", "gambling"]
+    },
+    {
+      "t": "Water and regular meals",
+      "first": "Fill a big bottle now",
+      "act": {"kind": "now", "label": "Fill a bottle"}
+    },
+    {
+      "t": "Sleep and rest more at first",
+      "first": "Go to bed 1 hour earlier this week",
+      "act": {"kind": "now", "label": "Set a bedtime"}
+    },
+    {
+      "t": "Sauna or hot shower for the sweats",
+      "first": "Book one session",
+      "act": {"kind": "link", "label": "Saunas near me"}
+    },
+    {
+      "t": "A daily check-in with others quitting",
+      "first": "Post your day count",
+      "act": {
+        "kind": "link",
+        "label": "Open the quit community",
+        "urlBy": {
+          "nicotine": "https://www.reddit.com/r/stopsmoking/",
+          "alcohol": "https://www.reddit.com/r/stopdrinking/",
+          "weed": "https://www.reddit.com/r/leaves/",
+          "porn": "https://www.reddit.com/r/pornfree/",
+          "gaming": "https://www.reddit.com/r/StopGaming/",
+          "phone": "https://www.reddit.com/r/nosurf/",
+          "gambling": "https://www.reddit.com/r/problemgambling/"
+        }
+      }
+    },
+    {
+      "t": "Walk when it hits",
+      "first": "Walk 10 minutes",
+      "act": {"kind": "now", "label": "Walk now"}
+    },
+    {
+      "t": "A meeting with people who get it",
+      "first": "Join one free meeting",
+      "act": {
+        "kind": "link",
+        "label": "Find a meeting",
+        "urlBy": {
+          "nicotine": "https://nicotine-anonymous.org/",
+          "alcohol": "https://www.aa.org/find-aa",
+          "weed": "https://www.marijuana-anonymous.org/meetings/find",
+          "porn": "https://meetings.smartrecovery.org/meetings/",
+          "gaming": "https://meetings.smartrecovery.org/meetings/",
+          "phone": "https://meetings.smartrecovery.org/meetings/",
+          "gambling": "https://gamblersanonymous.org/find-a-meeting/"
+        }
+      }
+    }
+  ],
+  "n-hands": [
+    {
+      "t": "Water bottle always in hand",
+      "first": "Fill one and carry it everywhere",
+      "act": {"kind": "now", "label": "Fill a bottle"}
+    },
+    {
+      "t": "Sugar-free gum",
+      "first": "Gum in every pocket",
+      "act": {"kind": "now", "label": "Buy a pack"}
+    },
+    {
+      "t": "Toothpicks or cinnamon sticks",
+      "first": "Keep a pack where your cigarettes were",
+      "act": {"kind": "now", "label": "Buy a pack"},
+      "hide": ["alcohol"]
+    },
+    {
+      "t": "Sparkling water in a nice glass",
+      "first": "Chill a few bottles",
+      "act": {"kind": "now", "label": "Chill some now"}
+    },
+    {
+      "t": "A mug of tea or coffee",
+      "first": "Make one at your old using time",
+      "act": {"kind": "now", "label": "Make a cup"}
+    },
+    {
+      "t": "A straw or pen to hold",
+      "first": "Keep one in your pocket",
+      "act": {"kind": "now", "label": "Grab one"},
+      "hide": ["alcohol"]
+    },
+    {
+      "t": "Lollipops",
+      "first": "Keep a bag in the car and desk",
+      "act": {"kind": "now", "label": "Buy a bag"}
+    },
+    {
+      "t": "Fidget toy",
+      "first": "Keep one in your pocket",
+      "act": {"kind": "now", "label": "Grab one"}
+    },
+    {
+      "t": "Sunflower seeds",
+      "first": "Eat them at your old spot",
+      "act": {"kind": "now", "label": "Buy a bag"},
+      "hide": ["alcohol"]
+    },
+    {"t": "Mints", "first": "Mints in every bag", "act": {"kind": "now", "label": "Buy some"}},
+    {
+      "t": "Crunchy snacks: carrots, nuts",
+      "first": "Prep a box for tomorrow",
+      "act": {"kind": "now", "label": "Prep a box"}
+    },
+    {
+      "t": "A 0.0 beer or mocktail",
+      "first": "Stock 6 cans of a 0.0 beer you like",
+      "act": {"kind": "now", "label": "Buy some"},
+      "hide": ["nicotine"]
+    },
+    {
+      "t": "Ginger beer or fizzy water for the burn",
+      "first": "Try a spicy ginger beer",
+      "act": {"kind": "now", "label": "Buy one"},
+      "hide": ["nicotine"]
+    },
+    {
+      "t": "Zero-nicotine pouch or inhaler",
+      "first": "Ask a pharmacist for an inhaler",
+      "act": {"kind": "now", "label": "Ask today"},
+      "hide": ["alcohol"]
+    },
+    {
+      "t": "Brush or floss after meals",
+      "first": "Toothbrush at work and in your bag",
+      "act": {"kind": "now", "label": "Pack one"},
+      "hide": ["alcohol"]
+    },
+    {
+      "t": "Doodle, spin a pen, solve a cube",
+      "first": "Keep a notebook or puzzle cube within reach",
+      "act": {"kind": "now", "label": "Grab one"}
+    }
+  ],
+  "n-sex": [
+    {
+      "t": "Release without porn",
+      "first": "Use your imagination only; no screen in the room",
+      "act": {"kind": "now", "label": "Phone out of the room"}
+    },
+    {
+      "t": "Intimacy with your partner",
+      "first": "Plan time together this week",
+      "act": {"kind": "now", "label": "Plan it"}
+    },
+    {
+      "t": "Talk openly with your partner",
+      "first": "Say: 'I'm quitting porn, I want us closer'",
+      "act": {"kind": "now", "label": "Have the talk"}
+    },
+    {
+      "t": "Hard workout when the urge hits",
+      "first": "20 push-ups or a 10-minute run",
+      "act": {"kind": "link", "label": "Free workouts (Darebee)"}
+    },
+    {
+      "t": "Phone sleeps outside the bedroom",
+      "first": "Move the charger tonight",
+      "act": {"kind": "now", "label": "Move the charger"}
+    },
+    {
+      "t": "A free site blocker",
+      "first": "Install and block your trigger sites",
+      "act": {"kind": "link", "label": "Free blocker (Cold Turkey)"}
+    },
+    {
+      "t": "A free adult-content filter for your whole wifi",
+      "first": "Set it on your router or phone",
+      "act": {"kind": "link", "label": "Free filter (CleanBrowsing)"}
+    },
+    {
+      "t": "Delete the apps that trigger you",
+      "first": "Delete one app now",
+      "act": {"kind": "now", "label": "Delete one now"}
+    },
+    {
+      "t": "Clean up your feeds",
+      "first": "Tap 'not interested' on every trigger post",
+      "act": {"kind": "now", "label": "Do it now"}
+    },
+    {
+      "t": "Go on real dates",
+      "first": "Ask someone out this week",
+      "act": {"kind": "now", "label": "Ask someone"}
+    },
+    {
+      "t": "Text a friend when the urge hits",
+      "first": "Text: 'distract me for 5 minutes'",
+      "act": {"kind": "text", "label": "Text a friend"}
+    },
+    {
+      "t": "A quit community",
+      "first": "Read 3 success posts",
+      "act": {"kind": "link", "label": "Open the quit community"}
+    },
+    {
+      "t": "Write the urge down",
+      "first": "Note the time, mood and trigger",
+      "act": {"kind": "now", "label": "Write it now"}
+    },
+    {
+      "t": "Go a while without masturbating too",
+      "first": "Try 7 days and see how it feels",
+      "act": {"kind": "now", "label": "Start today"}
+    },
+    {
+      "t": "Talk to a doctor or sex therapist",
+      "first": "Book a visit",
+      "act": {"kind": "call", "label": "Call your doctor's office"}
+    }
+  ],
+  "n-progress": [
+    {
+      "t": "Learn to code, lesson by lesson",
+      "first": "Do lesson 1",
+      "act": {"kind": "link", "label": "Free coding course (freeCodeCamp)"}
+    },
+    {
+      "t": "A strength program you log",
+      "first": "Do day 1 of a free beginner routine",
+      "act": {"kind": "link", "label": "Free beginner routine"}
+    },
+    {
+      "t": "From the couch to 5K",
+      "first": "Week 1, run 1",
+      "act": {"kind": "link", "label": "Free Couch to 5K (NHS)"}
+    },
+    {
+      "t": "Climbing grades",
+      "first": "Book one beginner session",
+      "act": {"kind": "link", "label": "Bouldering gyms near me"}
+    },
+    {
+      "t": "A chess rating that goes up",
+      "first": "Play one game a day, free",
+      "act": {"kind": "link", "label": "Free chess (Lichess)"}
+    },
+    {
+      "t": "An instrument",
+      "first": "Lesson 1 today",
+      "act": {"kind": "link", "label": "Free guitar lessons"}
+    },
+    {
+      "t": "Drawing, step by step",
+      "first": "Do lesson 1",
+      "act": {"kind": "link", "label": "Free drawing course (Drawabox)"}
+    },
+    {
+      "t": "Martial arts belts",
+      "first": "Book one free trial",
+      "act": {"kind": "link", "label": "Martial arts gyms near me"}
+    },
+    {
+      "t": "Turn your habits into a game",
+      "first": "Add 3 habits and earn points",
+      "act": {"kind": "link", "label": "Free habit game (Habitica)"}
+    },
+    {
+      "t": "A course for your career",
+      "first": "Do the first lecture",
+      "act": {"kind": "link", "label": "Free CS50 course (Harvard)"}
+    },
+    {
+      "t": "One new dish a week",
+      "first": "Pick this week's dish",
+      "act": {"kind": "now", "label": "Pick one now"}
+    },
+    {
+      "t": "A language streak",
+      "first": "Lesson 1 today",
+      "act": {"kind": "link", "label": "Free language app (Duolingo)"}
+    },
+    {
+      "t": "A league or team",
+      "first": "Find a beginner team",
+      "act": {"kind": "link", "label": "Sports clubs near me"}
+    },
+    {
+      "t": "Volunteer and see what you build",
+      "first": "Pick one role",
+      "act": {"kind": "link", "label": "Volunteer roles (Idealist)"}
+    },
+    {
+      "t": "Pay off a debt, one by one",
+      "first": "List debts, smallest first",
+      "act": {"kind": "now", "label": "Write the list"},
+      "hide": ["gaming"]
+    }
+  ],
+  "n-info": [
+    {
+      "t": "Read books instead of feeds",
+      "first": "Borrow one book tonight",
+      "act": {"kind": "link", "label": "Free library app (Libby)"}
+    },
+    {
+      "t": "News once a day, from one place",
+      "first": "Read one page at one set time",
+      "act": {"kind": "link", "label": "BBC News"}
+    },
+    {
+      "t": "Long podcasts instead of short clips",
+      "first": "Pick one episode for your walk",
+      "act": {"kind": "link", "label": "Free talks (TED podcasts)"}
+    },
+    {
+      "t": "A free course on something you are curious about",
+      "first": "Do the first lesson",
+      "act": {"kind": "link", "label": "Free courses (Khan Academy)"}
+    },
+    {
+      "t": "A language",
+      "first": "Lesson 1 today",
+      "act": {"kind": "link", "label": "Free language app (Duolingo)"}
+    },
+    {
+      "t": "Turn off feeds and short videos",
+      "first": "Turn off Shorts or Reels in settings",
+      "act": {"kind": "link", "label": "Free app limits (ScreenZen)"}
+    },
+    {
+      "t": "Go to the library",
+      "first": "Get a library card this week",
+      "act": {"kind": "link", "label": "Libraries near me"}
+    },
+    {
+      "t": "A 'look it up later' list on paper",
+      "first": "Write questions down, look up once a day",
+      "act": {"kind": "now", "label": "Start the list"}
+    },
+    {
+      "t": "Free classic books",
+      "first": "Download one",
+      "act": {"kind": "link", "label": "Free e-books (Standard Ebooks)"}
+    },
+    {
+      "t": "One documentary an evening",
+      "first": "Pick one on a topic you like",
+      "act": {"kind": "now", "label": "Pick one now"}
+    },
+    {
+      "t": "Ask a person instead of searching",
+      "first": "Ask a friend what they know about it",
+      "act": {"kind": "text", "label": "Text a friend"}
+    },
+    {
+      "t": "Write what you learned",
+      "first": "3 lines in a notebook",
+      "act": {"kind": "now", "label": "Write now"}
+    }
+  ],
+  "n-bigwin": [
+    {
+      "t": "Pay off one debt, smallest first",
+      "first": "List every debt, smallest at the top",
+      "act": {"kind": "now", "label": "Write the list"}
+    },
+    {
+      "t": "Watch your savings grow instead",
+      "first": "Open a savings pot and move a small amount today",
+      "act": {"kind": "now", "label": "Open your bank app"}
+    },
+    {
+      "t": "Earn extra: a second job or extra shifts",
+      "first": "Ask your boss for one extra shift",
+      "act": {"kind": "now", "label": "Ask today"}
+    },
+    {
+      "t": "Buy the thing you said you would buy \"if I won\"",
+      "first": "Save toward it week by week",
+      "act": {"kind": "now", "label": "Pick the thing"}
+    },
+    {
+      "t": "Block yourself from betting sites",
+      "first": "Sign up to your country's self-ban (Denmark: ROFUS)",
+      "act": {"kind": "link", "label": "ROFUS self-ban (Denmark)"}
+    },
+    {
+      "t": "A free gambling blocker",
+      "first": "Install it on your phone and computer",
+      "act": {"kind": "link", "label": "Free blocker (BetBlocker)"}
+    },
+    {
+      "t": "Let someone you trust hold the money",
+      "first": "Ask them to hold your cards for a month",
+      "act": {"kind": "call", "label": "Call someone you trust"}
+    },
+    {
+      "t": "Free help, any country",
+      "first": "Open a free chat with a counsellor",
+      "act": {"kind": "link", "label": "Free support (Gambling Therapy)"}
+    },
+    {
+      "t": "A Gamblers Anonymous meeting",
+      "first": "Join one, online or in person",
+      "act": {"kind": "link", "label": "Find a GA meeting"}
+    },
+    {
+      "t": "Learn how money really grows",
+      "first": "Watch one free lesson",
+      "act": {"kind": "link", "label": "Free money course (Khan Academy)"}
+    },
+    {
+      "t": "Count what you have kept since you stopped",
+      "first": "Track money saved in a free app",
+      "act": {"kind": "link", "label": "Free quit tracker"}
+    },
+    {
+      "t": "A skill game with no money in it",
+      "first": "Play one chess game",
+      "act": {"kind": "link", "label": "Free chess (Lichess)"}
+    }
+  ],
+  "escape": [
+    {
+      "t": "Exercise so hard there is no room to think",
+      "first": "Do one 15-minute workout today",
+      "act": {"kind": "link", "label": "Free workouts, no sign-up (Darebee)"}
+    },
+    {
+      "t": "Bouldering: a puzzle for the whole body",
+      "first": "Book one beginner session",
+      "act": {"kind": "link", "label": "Bouldering gyms near me"}
+    },
+    {
+      "t": "Boxing or martial arts class",
+      "first": "Book one free trial class this week",
+      "act": {"kind": "link", "label": "Martial arts gyms near me"}
+    },
+    {
+      "t": "A gripping novel",
+      "first": "Borrow one thriller tonight",
+      "act": {"kind": "link", "label": "Free library app (Libby)"}
+    },
+    {
+      "t": "A whole film, phone in another room",
+      "first": "Pick the film before you sit down",
+      "act": {"kind": "now", "label": "Put a film on"}
+    },
+    {
+      "t": "Build or fix something",
+      "first": "Pick one small project: a model, a shelf, a repair",
+      "act": {"kind": "now", "label": "Start now"}
+    },
+    {
+      "t": "Learn a song on guitar",
+      "first": "Play lesson 1 of a free beginner course",
+      "act": {"kind": "link", "label": "Free guitar lessons (JustinGuitar)"}
+    },
+    {
+      "t": "Long walk with an audiobook",
+      "first": "Download one free audiobook",
+      "act": {"kind": "link", "label": "Free audiobooks (LibriVox)"}
+    },
+    {
+      "t": "Cook a new recipe start to finish",
+      "first": "Pick one recipe you have never made",
+      "act": {"kind": "now", "label": "Start cooking"}
+    },
+    {
+      "t": "Team sport",
+      "first": "Find a club with a beginner or social team",
+      "act": {"kind": "link", "label": "Sports clubs near me"}
+    },
+    {
+      "t": "Sauna, then a cold shower",
+      "first": "Do 3 rounds this week",
+      "act": {"kind": "link", "label": "Saunas near me"}
+    },
+    {
+      "t": "Chess puzzles",
+      "first": "Solve 5 puzzles, free, no account needed",
+      "act": {"kind": "link", "label": "Free chess puzzles (Lichess)"}
+    },
+    {
+      "t": "Ten minutes to turn the head off",
+      "first": "Lie down and play one 10-minute rest track",
+      "act": {"kind": "link", "label": "Free 10-minute rest tracks"}
+    },
+    {
+      "t": "Gardening",
+      "first": "Pot one plant, or ask about a community garden plot",
+      "act": {"kind": "link", "label": "Community gardens near me"}
+    },
+    {
+      "t": "Look at what you are escaping from",
+      "first": "Read the free guide for men on low mood",
+      "act": {"kind": "link", "label": "Free men's guide (HeadsUpGuys)"}
+    },
+    {
+      "t": "A story video game for an hour",
+      "first": "Pick one game with an ending",
+      "act": {"kind": "now", "label": "Play one session"},
+      "hide": ["gaming", "phone", "gambling"]
+    }
+  ],
+  "company": [
+    {
+      "t": "Call or text one friend now",
+      "first": "Call; no answer? Text: 'thinking of you, how are you?'",
+      "act": {"kind": "call", "label": "Call a friend"}
+    },
+    {
+      "t": "A free online meeting tonight",
+      "first": "Join with camera off if you like",
+      "act": {
+        "kind": "link",
+        "label": "Find a meeting",
+        "urlBy": {
+          "nicotine": "https://nicotine-anonymous.org/",
+          "alcohol": "https://www.aa.org/find-aa",
+          "weed": "https://www.marijuana-anonymous.org/meetings/find",
+          "porn": "https://meetings.smartrecovery.org/meetings/",
+          "gaming": "https://meetings.smartrecovery.org/meetings/",
+          "phone": "https://meetings.smartrecovery.org/meetings/",
+          "gambling": "https://gamblersanonymous.org/find-a-meeting/"
+        }
+      }
+    },
+    {
+      "t": "Post in the quit group",
+      "first": "Write one line about your day",
+      "act": {
+        "kind": "link",
+        "label": "Open the quit community",
+        "urlBy": {
+          "nicotine": "https://www.reddit.com/r/stopsmoking/",
+          "alcohol": "https://www.reddit.com/r/stopdrinking/",
+          "weed": "https://www.reddit.com/r/leaves/",
+          "porn": "https://www.reddit.com/r/pornfree/",
+          "gaming": "https://www.reddit.com/r/StopGaming/",
+          "phone": "https://www.reddit.com/r/nosurf/",
+          "gambling": "https://www.reddit.com/r/problemgambling/"
+        }
+      }
+    },
+    {
+      "t": "Go where people are",
+      "first": "Take your book to a library or cafe",
+      "act": {"kind": "link", "label": "Libraries near me"}
+    },
+    {
+      "t": "Join a group around a hobby",
+      "first": "Go to one event",
+      "act": {"kind": "link", "label": "Find a group (Meetup)"}
+    },
+    {
+      "t": "Team sport",
+      "first": "Find a social team",
+      "act": {"kind": "link", "label": "Sports clubs near me"}
+    },
+    {
+      "t": "Volunteer with others",
+      "first": "Pick one local role",
+      "act": {"kind": "link", "label": "Volunteer roles (Idealist)"}
+    },
+    {
+      "t": "Walk shelter dogs",
+      "first": "Ask a shelter if they need walkers",
+      "act": {"kind": "link", "label": "Animal shelters near me"}
+    },
+    {
+      "t": "parkrun on Saturday",
+      "first": "Go once; the coffee after is the social part",
+      "act": {"kind": "link", "label": "Find a parkrun"}
+    },
+    {
+      "t": "A men's shed (workshop for men)",
+      "first": "Find one near you (UK, Ireland, Australia and more)",
+      "act": {"kind": "link", "label": "Find a Men's Shed"}
+    },
+    {
+      "t": "Say yes to the next invite",
+      "first": "Reply yes to the next plan you get",
+      "act": {"kind": "now", "label": "Say yes"}
+    },
+    {
+      "t": "Visit family",
+      "first": "Call and set a date",
+      "act": {"kind": "call", "label": "Call family"}
+    },
+    {
+      "t": "If it gets dark, talk to someone now",
+      "first": "Save your free helpline number",
+      "act": {"kind": "link", "label": "Find a free helpline"}
+    },
+    {
+      "t": "A language exchange partner",
+      "first": "Say hi to one person",
+      "act": {"kind": "link", "label": "Free language exchange (Tandem)"}
+    },
+    {
+      "t": "Find a friend (not a date)",
+      "first": "Set up a friends-only profile",
+      "act": {"kind": "link", "label": "Bumble BFF"}
+    }
+  ],
+  "normal": [
+    {
+      "t": "Patch plus gum or lozenge",
+      "first": "Ask a pharmacist for both today",
+      "act": {"kind": "link", "label": "NHS quit smoking guide"},
+      "hide": ["alcohol", "weed", "porn", "gaming", "phone", "gambling"]
+    },
+    {
+      "t": "Ask a doctor about quit medicine",
+      "first": "Book a visit and ask what can help",
+      "act": {"kind": "call", "label": "Call your doctor's office"}
+    },
+    {
+      "t": "Heavy daily drinker? See a doctor before stopping",
+      "first": "Call today; stopping suddenly can be dangerous",
+      "act": {"kind": "call", "label": "Call your doctor's office"},
+      "hide": ["nicotine", "weed", "porn", "gaming", "phone", "gambling"]
+    },
+    {
+      "t": "Track the days and see it get easier",
+      "first": "Install a free tracker and set day 1",
+      "act": {
+        "kind": "link",
+        "label": "Free quit tracker",
+        "urlBy": {
+          "nicotine": "https://www.nhs.uk/better-health/quit-smoking/",
+          "alcohol": "https://iamsober.com/",
+          "weed": "https://iamsober.com/",
+          "porn": "https://iamsober.com/",
+          "gaming": "https://iamsober.com/",
+          "phone": "https://screenzen.co/",
+          "gambling": "https://iamsober.com/"
+        }
+      }
+    },
+    {
+      "t": "Ride the wave: it peaks and passes",
+      "first": "Set a 10-minute timer and wait it out",
+      "act": {"kind": "now", "label": "Set a timer"}
+    },
+    {
+      "t": "Cut down step by step",
+      "first": "Write a plan: less each week, a stop date",
+      "act": {"kind": "now", "label": "Write the plan"},
+      "hide": ["porn", "gaming", "phone", "gambling"]
+    },
+    {
+      "t": "Water and regular meals",
+      "first": "Fill a big bottle now",
+      "act": {"kind": "now", "label": "Fill a bottle"}
+    },
+    {
+      "t": "Sleep and rest more at first",
+      "first": "Go to bed 1 hour earlier this week",
+      "act": {"kind": "now", "label": "Set a bedtime"}
+    },
+    {
+      "t": "Sauna or hot shower for the sweats",
+      "first": "Book one session",
+      "act": {"kind": "link", "label": "Saunas near me"}
+    },
+    {
+      "t": "A daily check-in with others quitting",
+      "first": "Post your day count",
+      "act": {
+        "kind": "link",
+        "label": "Open the quit community",
+        "urlBy": {
+          "nicotine": "https://www.reddit.com/r/stopsmoking/",
+          "alcohol": "https://www.reddit.com/r/stopdrinking/",
+          "weed": "https://www.reddit.com/r/leaves/",
+          "porn": "https://www.reddit.com/r/pornfree/",
+          "gaming": "https://www.reddit.com/r/StopGaming/",
+          "phone": "https://www.reddit.com/r/nosurf/",
+          "gambling": "https://www.reddit.com/r/problemgambling/"
+        }
+      }
+    },
+    {
+      "t": "Walk when it hits",
+      "first": "Walk 10 minutes",
+      "act": {"kind": "now", "label": "Walk now"}
+    },
+    {
+      "t": "A meeting with people who get it",
+      "first": "Join one free meeting",
+      "act": {
+        "kind": "link",
+        "label": "Find a meeting",
+        "urlBy": {
+          "nicotine": "https://nicotine-anonymous.org/",
+          "alcohol": "https://www.aa.org/find-aa",
+          "weed": "https://www.marijuana-anonymous.org/meetings/find",
+          "porn": "https://meetings.smartrecovery.org/meetings/",
+          "gaming": "https://meetings.smartrecovery.org/meetings/",
+          "phone": "https://meetings.smartrecovery.org/meetings/",
+          "gambling": "https://gamblersanonymous.org/find-a-meeting/"
+        }
+      }
+    }
+  ],
+  "sex": [
+    {
+      "t": "Release without porn",
+      "first": "Use your imagination only; no screen in the room",
+      "act": {"kind": "now", "label": "Phone out of the room"}
+    },
+    {
+      "t": "Intimacy with your partner",
+      "first": "Plan time together this week",
+      "act": {"kind": "now", "label": "Plan it"}
+    },
+    {
+      "t": "Talk openly with your partner",
+      "first": "Say: 'I'm quitting porn, I want us closer'",
+      "act": {"kind": "now", "label": "Have the talk"}
+    },
+    {
+      "t": "Hard workout when the urge hits",
+      "first": "20 push-ups or a 10-minute run",
+      "act": {"kind": "link", "label": "Free workouts (Darebee)"}
+    },
+    {
+      "t": "Phone sleeps outside the bedroom",
+      "first": "Move the charger tonight",
+      "act": {"kind": "now", "label": "Move the charger"}
+    },
+    {
+      "t": "A free site blocker",
+      "first": "Install and block your trigger sites",
+      "act": {"kind": "link", "label": "Free blocker (Cold Turkey)"}
+    },
+    {
+      "t": "A free adult-content filter for your whole wifi",
+      "first": "Set it on your router or phone",
+      "act": {"kind": "link", "label": "Free filter (CleanBrowsing)"}
+    },
+    {
+      "t": "Delete the apps that trigger you",
+      "first": "Delete one app now",
+      "act": {"kind": "now", "label": "Delete one now"}
+    },
+    {
+      "t": "Clean up your feeds",
+      "first": "Tap 'not interested' on every trigger post",
+      "act": {"kind": "now", "label": "Do it now"}
+    },
+    {
+      "t": "Go on real dates",
+      "first": "Ask someone out this week",
+      "act": {"kind": "now", "label": "Ask someone"}
+    },
+    {
+      "t": "Text a friend when the urge hits",
+      "first": "Text: 'distract me for 5 minutes'",
+      "act": {"kind": "text", "label": "Text a friend"}
+    },
+    {
+      "t": "A quit community",
+      "first": "Read 3 success posts",
+      "act": {"kind": "link", "label": "Open the quit community"}
+    },
+    {
+      "t": "Write the urge down",
+      "first": "Note the time, mood and trigger",
+      "act": {"kind": "now", "label": "Write it now"}
+    },
+    {
+      "t": "Go a while without masturbating too",
+      "first": "Try 7 days and see how it feels",
+      "act": {"kind": "now", "label": "Start today"}
+    },
+    {
+      "t": "Talk to a doctor or sex therapist",
+      "first": "Book a visit",
+      "act": {"kind": "call", "label": "Call your doctor's office"}
+    }
+  ],
+  "achieve": [
+    {
+      "t": "Learn to code, lesson by lesson",
+      "first": "Do lesson 1",
+      "act": {"kind": "link", "label": "Free coding course (freeCodeCamp)"}
+    },
+    {
+      "t": "A strength program you log",
+      "first": "Do day 1 of a free beginner routine",
+      "act": {"kind": "link", "label": "Free beginner routine"}
+    },
+    {
+      "t": "From the couch to 5K",
+      "first": "Week 1, run 1",
+      "act": {"kind": "link", "label": "Free Couch to 5K (NHS)"}
+    },
+    {
+      "t": "Climbing grades",
+      "first": "Book one beginner session",
+      "act": {"kind": "link", "label": "Bouldering gyms near me"}
+    },
+    {
+      "t": "A chess rating that goes up",
+      "first": "Play one game a day, free",
+      "act": {"kind": "link", "label": "Free chess (Lichess)"}
+    },
+    {
+      "t": "An instrument",
+      "first": "Lesson 1 today",
+      "act": {"kind": "link", "label": "Free guitar lessons"}
+    },
+    {
+      "t": "Drawing, step by step",
+      "first": "Do lesson 1",
+      "act": {"kind": "link", "label": "Free drawing course (Drawabox)"}
+    },
+    {
+      "t": "Martial arts belts",
+      "first": "Book one free trial",
+      "act": {"kind": "link", "label": "Martial arts gyms near me"}
+    },
+    {
+      "t": "Turn your habits into a game",
+      "first": "Add 3 habits and earn points",
+      "act": {"kind": "link", "label": "Free habit game (Habitica)"}
+    },
+    {
+      "t": "A course for your career",
+      "first": "Do the first lecture",
+      "act": {"kind": "link", "label": "Free CS50 course (Harvard)"}
+    },
+    {
+      "t": "One new dish a week",
+      "first": "Pick this week's dish",
+      "act": {"kind": "now", "label": "Pick one now"}
+    },
+    {
+      "t": "A language streak",
+      "first": "Lesson 1 today",
+      "act": {"kind": "link", "label": "Free language app (Duolingo)"}
+    },
+    {
+      "t": "A league or team",
+      "first": "Find a beginner team",
+      "act": {"kind": "link", "label": "Sports clubs near me"}
+    },
+    {
+      "t": "Volunteer and see what you build",
+      "first": "Pick one role",
+      "act": {"kind": "link", "label": "Volunteer roles (Idealist)"}
+    },
+    {
+      "t": "Pay off a debt, one by one",
+      "first": "List debts, smallest first",
+      "act": {"kind": "now", "label": "Write the list"},
+      "hide": ["gaming"]
+    }
+  ],
+  "new": [
+    {
+      "t": "Read books instead of feeds",
+      "first": "Borrow one book tonight",
+      "act": {"kind": "link", "label": "Free library app (Libby)"}
+    },
+    {
+      "t": "News once a day, from one place",
+      "first": "Read one page at one set time",
+      "act": {"kind": "link", "label": "BBC News"}
+    },
+    {
+      "t": "Long podcasts instead of short clips",
+      "first": "Pick one episode for your walk",
+      "act": {"kind": "link", "label": "Free talks (TED podcasts)"}
+    },
+    {
+      "t": "A free course on something you are curious about",
+      "first": "Do the first lesson",
+      "act": {"kind": "link", "label": "Free courses (Khan Academy)"}
+    },
+    {
+      "t": "A language",
+      "first": "Lesson 1 today",
+      "act": {"kind": "link", "label": "Free language app (Duolingo)"}
+    },
+    {
+      "t": "Turn off feeds and short videos",
+      "first": "Turn off Shorts or Reels in settings",
+      "act": {"kind": "link", "label": "Free app limits (ScreenZen)"}
+    },
+    {
+      "t": "Go to the library",
+      "first": "Get a library card this week",
+      "act": {"kind": "link", "label": "Libraries near me"}
+    },
+    {
+      "t": "A 'look it up later' list on paper",
+      "first": "Write questions down, look up once a day",
+      "act": {"kind": "now", "label": "Start the list"}
+    },
+    {
+      "t": "Free classic books",
+      "first": "Download one",
+      "act": {"kind": "link", "label": "Free e-books (Standard Ebooks)"}
+    },
+    {
+      "t": "One documentary an evening",
+      "first": "Pick one on a topic you like",
+      "act": {"kind": "now", "label": "Pick one now"}
+    },
+    {
+      "t": "Ask a person instead of searching",
+      "first": "Ask a friend what they know about it",
+      "act": {"kind": "text", "label": "Text a friend"}
+    },
+    {
+      "t": "Write what you learned",
+      "first": "3 lines in a notebook",
+      "act": {"kind": "now", "label": "Write now"}
+    }
+  ],
+  "bigwin": [
+    {
+      "t": "Pay off one debt, smallest first",
+      "first": "List every debt, smallest at the top",
+      "act": {"kind": "now", "label": "Write the list"}
+    },
+    {
+      "t": "Watch your savings grow instead",
+      "first": "Open a savings pot and move a small amount today",
+      "act": {"kind": "now", "label": "Open your bank app"}
+    },
+    {
+      "t": "Earn extra: a second job or extra shifts",
+      "first": "Ask your boss for one extra shift",
+      "act": {"kind": "now", "label": "Ask today"}
+    },
+    {
+      "t": "Buy the thing you said you would buy \"if I won\"",
+      "first": "Save toward it week by week",
+      "act": {"kind": "now", "label": "Pick the thing"}
+    },
+    {
+      "t": "Block yourself from betting sites",
+      "first": "Sign up to your country's self-ban (Denmark: ROFUS)",
+      "act": {"kind": "link", "label": "ROFUS self-ban (Denmark)"}
+    },
+    {
+      "t": "A free gambling blocker",
+      "first": "Install it on your phone and computer",
+      "act": {"kind": "link", "label": "Free blocker (BetBlocker)"}
+    },
+    {
+      "t": "Let someone you trust hold the money",
+      "first": "Ask them to hold your cards for a month",
+      "act": {"kind": "call", "label": "Call someone you trust"}
+    },
+    {
+      "t": "Free help, any country",
+      "first": "Open a free chat with a counsellor",
+      "act": {"kind": "link", "label": "Free support (Gambling Therapy)"}
+    },
+    {
+      "t": "A Gamblers Anonymous meeting",
+      "first": "Join one, online or in person",
+      "act": {"kind": "link", "label": "Find a GA meeting"}
+    },
+    {
+      "t": "Learn how money really grows",
+      "first": "Watch one free lesson",
+      "act": {"kind": "link", "label": "Free money course (Khan Academy)"}
+    },
+    {
+      "t": "Count what you have kept since you stopped",
+      "first": "Track money saved in a free app",
+      "act": {"kind": "link", "label": "Free quit tracker"}
+    },
+    {
+      "t": "A skill game with no money in it",
+      "first": "Play one chess game",
+      "act": {"kind": "link", "label": "Free chess (Lichess)"}
+    }
+  ],
+  "coffee": [
+    {
+      "t": "Same break, same spot, no smoke",
+      "first": "Step out at your usual time, 5 minutes",
+      "act": {"kind": "now", "label": "Step outside now"}
+    },
+    {
+      "t": "Walk round the block",
+      "first": "One loop, then back",
+      "act": {"kind": "now", "label": "Walk now"}
+    },
+    {
+      "t": "Sit outside and watch the world",
+      "first": "Sit 5 minutes, nothing in hand",
+      "act": {"kind": "now", "label": "Go sit outside"}
+    },
+    {
+      "t": "A hot drink ritual",
+      "first": "Make tea or coffee at your old break time",
+      "act": {"kind": "now", "label": "Put the kettle on"}
+    },
+    {
+      "t": "A small daily treat",
+      "first": "Pick one: dark chocolate, a nice drink, a pastry",
+      "act": {"kind": "now", "label": "Pick your treat"}
+    },
+    {
+      "t": "Spend the money you save on yourself",
+      "first": "Track the money you save and pick a reward",
+      "act": {
+        "kind": "link",
+        "label": "Free quit tracker",
+        "urlBy": {
+          "nicotine": "https://www.nhs.uk/better-health/quit-smoking/",
+          "alcohol": "https://iamsober.com/",
+          "weed": "https://iamsober.com/",
+          "porn": "https://iamsober.com/",
+          "gaming": "https://iamsober.com/",
+          "phone": "https://screenzen.co/",
+          "gambling": "https://iamsober.com/"
+        }
+      }
+    },
+    {
+      "t": "A weekly reward meal",
+      "first": "Pick one day for your favourite food",
+      "act": {"kind": "now", "label": "Pick the day"}
+    },
+    {
+      "t": "Stretch at your desk",
+      "first": "Do the 5-minute office routine",
+      "act": {"kind": "link", "label": "Free office workout (Darebee)"}
+    },
+    {
+      "t": "Two minutes of breathing",
+      "first": "Play one short session",
+      "act": {"kind": "link", "label": "Free meditation app (Medito)"}
+    },
+    {
+      "t": "A reward drink that is not alcohol",
+      "first": "Stock one drink you love: kombucha, ginger beer, juice",
+      "act": {"kind": "now", "label": "Buy it next shop"}
+    },
+    {
+      "t": "Call someone on your break",
+      "first": "Pick one person to call at break time",
+      "act": {"kind": "call", "label": "Call a friend"}
+    },
+    {
+      "t": "Plan a trip with the saved money",
+      "first": "Pick a place and a date",
+      "act": {"kind": "now", "label": "Pick a place"}
+    },
+    {
+      "t": "Play with your pet",
+      "first": "Five minutes, phone away",
+      "act": {"kind": "now", "label": "Go now"}
+    },
+    {
+      "t": "A paper puzzle",
+      "first": "Keep a sudoku or crossword book at work",
+      "act": {"kind": "now", "label": "Buy one"}
+    }
+  ]
+}

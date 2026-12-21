@@ -1,0 +1,349 @@
+{
+  "pick": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [
+      {"you": "", "where": "", "did": ""},
+      {"did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""}
+    ]
+  },
+  "how": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""}
+    ]
+  },
+  "amount": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [{"you": "", "where": "", "did": ""}],
+    "opts": [["", ""]]
+  },
+  "cost": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [{"you": "", "where": "", "did": ""}],
+    "opts": [["", ""]]
+  },
+  "why": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""}
+    ]
+  },
+  "own": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [{"you": "", "where": "", "did": ""}, {"you": "", "where": "", "did": ""}]
+  },
+  "grid": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""}
+    ],
+    "opts": [["", ""], ["", ""], ["", ""]]
+  },
+  "ans": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""}
+    ]
+  },
+  "ans:own": {"short": "", "name": "", "ask": "", "changed": [{"did": ""}]},
+  "others": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""}
+    ]
+  },
+  "oans": {"short": "", "name": "", "ask": "", "changed": [{"you": "", "where": "", "did": ""}]},
+  "bdone": {"short": "", "name": "", "ask": "", "changed": [{"did": ""}]},
+  "story": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [{"you": "", "where": "", "did": ""}, {"you": "", "where": "", "did": ""}]
+  },
+  "lineA": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [{"you": "", "where": "", "did": ""}, {"you": "", "where": "", "did": ""}]
+  },
+  "lineB": {"short": "", "name": "", "ask": "", "changed": [{"did": ""}]},
+  "lineC": {"short": "", "name": "", "ask": "", "changed": [{"did": ""}]},
+  "tries": {"short": "", "name": "", "ask": "", "changed": [{"you": "", "where": "", "did": ""}]},
+  "hope": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [{"you": "", "where": "", "did": ""}],
+    "opts": [["", ""]]
+  },
+  "date": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""}
+    ],
+    "opts": [["", ""]]
+  },
+  "prep": {"short": "", "name": "", "ask": "", "changed": [{"you": "", "where": "", "did": ""}]},
+  "ifthen": {"short": "", "name": "", "ask": "", "changed": [{"you": "", "where": "", "did": ""}]},
+  "feel": {"short": "", "name": "", "ask": "", "changed": [{"you": "", "where": "", "did": ""}]},
+  "hub": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [{"you": "", "where": "", "did": ""}],
+    "opts": [["", ""]]
+  },
+  "sos": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [{"you": "", "where": "", "did": ""}],
+    "opts": [["", ""], ["", ""]]
+  },
+  "sosmore": {"short": "", "name": "", "ask": "", "changed": [{"you": "", "where": "", "did": ""}]},
+  "checkin": {"short": "", "name": "", "ask": "", "changed": [{"did": ""}]},
+  "slip": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [{"you": "", "where": "", "did": ""}],
+    "opts": [["", ""], ["", ""], ["", ""]]
+  },
+  "slipdone": {"short": "", "name": "", "ask": "", "changed": [{"did": ""}]},
+  "lesson": {"short": "", "name": "", "ask": "", "changed": [{"did": ""}]},
+  "_cards": {
+    "relax": "",
+    "cope": "",
+    "focus": "",
+    "bored": "",
+    "sleep": "",
+    "reward": "",
+    "moment": "",
+    "social": "",
+    "enjoy": "",
+    "thin": ""
+  },
+  "menu": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [
+      {"you": "", "where": "", "did": ""},
+      {"did": ""},
+      {"did": ""},
+      {"did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""}
+    ]
+  },
+  "g": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"did": ""}
+    ]
+  },
+  "g:feel": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"did": ""}
+    ],
+    "opts": [
+      ["", ""],
+      ["", ""],
+      ["", ""],
+      ["", ""],
+      ["", ""],
+      ["", ""],
+      ["", ""],
+      ["", ""],
+      ["", ""],
+      ["", ""]
+    ]
+  },
+  "g:fun": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [{"you": "", "where": "", "did": ""}, {"did": ""}],
+    "opts": [
+      ["", ""],
+      ["", ""],
+      ["", ""],
+      ["", ""],
+      ["", ""],
+      ["", ""],
+      ["", ""],
+      ["", ""],
+      ["", ""],
+      ["", ""]
+    ]
+  },
+  "g:body": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [{"did": ""}],
+    "opts": [
+      ["", ""],
+      ["", ""],
+      ["", ""],
+      ["", ""],
+      ["", ""],
+      ["", ""],
+      ["", ""],
+      ["", ""],
+      ["", ""],
+      ["", ""]
+    ]
+  },
+  "bintro": {"short": "", "name": "", "ask": "", "changed": [{"you": "", "where": "", "did": ""}]},
+  "ans:cope": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""}
+    ],
+    "own": [
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""}
+    ]
+  },
+  "ans:relax": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""}
+    ],
+    "own": [{"you": "", "where": "", "did": ""}, {"you": "", "where": "", "did": ""}]
+  },
+  "ans:escape": {
+    "short": "",
+    "name": "",
+    "ask": "",
+    "changed": [
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""},
+      {"you": "", "where": "", "did": ""}
+    ],
+    "own": [{"you": "", "where": "", "did": ""}]
+  },
+  "og": {"short": "", "name": "", "ask": "", "changed": [{"you": "", "where": "", "did": ""}]},
+  "bno": {"short": "", "name": "", "ask": "", "changed": [{"did": ""}]}
+}

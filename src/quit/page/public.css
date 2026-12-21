@@ -1,0 +1,8 @@
+
+html,body{background:var(--bg,#fff)}
+header.top,#rv,#p2,[data-review],.dbnote,.b7-skip,.lh,.dc-toast,.rv-only,.hl-btn,.hl-sheet{display:none!important}
+.stage{display:block!important;padding:0!important;margin:0 auto!important;max-width:560px!important;min-height:100dvh}
+@media (min-width:900px){.stage{max-width:860px!important}}
+.dev,.dev.phone,.dev.computer{width:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;background:none!important}
+.dev .frame{border:0!important;border-radius:0!important;box-shadow:none!important;height:auto!important;min-height:100dvh;overflow:visible!important;padding:0!important;background:none!important}
+.dev .app{height:auto!important;min-height:100dvh;max-height:none!important;overflow:visible!important;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}

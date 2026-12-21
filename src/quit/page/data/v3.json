@@ -1,0 +1,61 @@
+{
+  "ask": "Please rank the following statements:",
+  "legend": "1 = disagree strongly, 2 = disagree, 3 = neither agree nor disagree, 4 = agree, 5 = agree strongly.",
+  "ogroups": [
+    {"id": "cost", "name": "Gives more than it costs", "ids": ["missout", "toolate"]},
+    {
+      "id": "harm",
+      "name": "Harmless, or under control",
+      "ids": ["control", "habit", "safer", "onlywhen"]
+    },
+    {
+      "id": "hard",
+      "name": "Too hard, or not cut out for it",
+      "ids": ["hard", "withdrawal", "willpower", "personality"]
+    },
+    {"id": "later", "name": "Later", "ids": ["nottime"]}
+  ],
+  "no": {
+    "relax": "You don't believe that nicotine helps you relax, and you're absolutely right.\n\nIf it did, people who use it would be calmer than people who don't. They aren't.",
+    "cope": "You don't believe that nicotine helps you cope with stress and anxiety, and you're absolutely right.\n\nIf it did, people who use it would handle pressure better than people who don't. Studies find they are more stressed, not less.",
+    "enjoy": "You don't believe that nicotine makes you feel good, and you're absolutely right.\n\nWhat feels good is the itch from the last one going away. People who don't use it never have the itch.",
+    "escape": "You don't believe that nicotine helps you escape, and you're absolutely right.\n\nWhen you come back, the problem is still there. The break did the work, not the nicotine.",
+    "coffee": "You don't believe that nicotine makes your morning coffee better, and you're absolutely right.\n\nMillions of people enjoy their morning coffee with nothing else. The coffee was always the good part.",
+    "buzz": "You don't believe that nicotine gives you a buzz, and you're absolutely right.\n\nAfter the first few, the buzz is gone. What's left is ending the itch it started.",
+    "bored": "You don't believe that nicotine beats boredom, and you're absolutely right.\n\nYou're just as bored after one as before. It only gives your hands something to do for five minutes.",
+    "reward": "You don't believe that nicotine is a reward, and you're absolutely right.\n\nA reward you need every hour isn't a treat. It's relief from wanting it.",
+    "company": "You don't believe that nicotine makes you feel less alone, and you're absolutely right.\n\nIt can't talk back or care about you. It only fills a gap it keeps open.",
+    "social": "You don't believe that nicotine helps you join in, and you're absolutely right.\n\nPlenty of people join in without it. Nobody likes you more because you use it.",
+    "normal": "You don't believe that you need nicotine to feel normal, and you're absolutely right.\n\nPeople who don't use it feel normal all day. Only someone who is hooked feels off without it.",
+    "focus": "You don't believe that nicotine helps you focus, and you're absolutely right.\n\nThe need for the next one is the distraction. People who don't use it focus without stopping for one.",
+    "thin": "You don't believe that nicotine keeps you thin, and you're absolutely right.\n\nIf it controlled weight, you would never see an overweight smoker, and there are plenty.",
+    "missout": "You don't believe that life will be boring without it, and you're absolutely right.\n\nNothing you enjoy needs it. It only felt that way because it was always there.",
+    "toolate": "You don't believe that it's too late for you, and you're absolutely right.\n\nYour body starts to recover within days of stopping, at any age.",
+    "control": "You don't believe that you can stop anytime you want, and you're absolutely right.\n\nIf you could, you would have stopped already. Seeing that is where getting free starts.",
+    "habit": "You don't believe that it's just a habit, and you're absolutely right.\n\nA habit doesn't make you restless when you skip it. A drug does.",
+    "safer": "You don't believe that your kind is the lighter kind, and you're absolutely right.\n\nEvery kind keeps you hooked on the same drug.",
+    "onlywhen": "You don't believe that \"only on weekends\" doesn't count, and you're absolutely right.\n\nIf you need it to enjoy a night out, it still runs part of your life.",
+    "hard": "You don't believe that quitting is really hard, and you're absolutely right.\n\nIt is only hard when it feels like giving something up. Once you see it gives you nothing, there is nothing to give up.",
+    "withdrawal": "You don't believe that quitting will feel awful, and you're absolutely right.\n\nThe physical side is mild: the same restless, empty feeling you already have between uses.",
+    "willpower": "You don't believe that quitting takes a lot of willpower, and you're absolutely right.\n\nWith no wish to use it, there is nothing to fight.",
+    "personality": "You don't believe that you have an addictive personality, and you're absolutely right.\n\nNicotine hooks people of every kind. It's the drug, not your character.",
+    "nottime": "You don't believe that you should wait until things calm down, and you're absolutely right.\n\nLife rarely calms down by itself. Now is as good a time as any.",
+    "justone": "You don't believe that just one won't hurt, and you're absolutely right.\n\nJust one is how it starts again."
+  },
+  "p2": {
+    "ledger": {"intro": "", "rows": [["", ""], ["", ""], ["", ""]]},
+    "orig": {"title": "", "steps": ["", "", "", "", ""], "mail": "", "mailNote": ""},
+    "diffs": {"title": "", "rows": [["", ""], ["", ""], ["", ""], ["", ""]]},
+    "rating": {
+      "intro": "",
+      "vars": [
+        {"id": "e1", "name": "", "how": ""},
+        {"id": "e2", "name": "", "how": ""},
+        {"id": "e3", "name": "", "how": ""},
+        {"id": "e4", "name": "", "how": ""}
+      ]
+    },
+    "facts": {"title": "", "list": ["", "", "", "", "", ""], "note": ""},
+    "open": ""
+  }
+}

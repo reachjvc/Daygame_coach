@@ -1,0 +1,17 @@
+[
+  {
+    "id": "first",
+    "label": "First time I tried it",
+    "y": 2012.5,
+    "kind": "start",
+    "use": 1,
+    "mood": ""
+  },
+  {"id": "weekly", "label": "Every weekend", "y": 2014.0, "kind": "event", "use": 4, "mood": ""},
+  {"id": "hooked", "label": "Knew I was hooked", "y": 2016.0, "kind": "event", "use": 7, "mood": ""},
+  {"id": "try1", "label": "First try to stop", "y": 2018.5, "kind": "try", "use": 0, "mood": ""},
+  {"id": "try2", "label": "Longest time off", "y": 2021.0, "kind": "try", "use": 0, "mood": ""},
+  {"id": "most", "label": "Using the most", "y": 2023.0, "kind": "event", "use": 9, "mood": ""},
+  {"id": "try3", "label": "Last try", "y": 2025.0, "kind": "try", "use": 0, "mood": ""},
+  {"id": "now", "label": "Today", "y": 2026.9, "kind": "now", "use": 7, "mood": ""}
+]

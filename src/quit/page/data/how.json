@@ -1,0 +1,59 @@
+{
+  "title": "Most people who were hooked get free",
+  "lead": "All of these numbers are about people who were hooked on nicotine.",
+  "cards": [
+    {
+      "big": "About 84 in 100",
+      "head": "people hooked on nicotine get free of it at some point in life, a survey model projects.",
+      "counted": "6,937 US adults who were ever hooked on nicotine"
+    },
+    {"h": "Why one try often isn't enough"},
+    {
+      "big": "3 to 5 in 100",
+      "head": "quit tries made alone, with no medicine or support, were still smoke-free 6 to 12 months later.",
+      "counted": "smokers quitting on their own, in 15 studies"
+    },
+    {
+      "big": "First 8 days",
+      "head": "When a quit try with no help fails, it usually fails in the first 8 days. That's the week to guard.",
+      "counted": "smokers quitting on their own, in 7 studies or groups"
+    },
+    {"h": "What helps"},
+    {
+      "big": "23 vs 10 in 100",
+      "head": "were still off after 6 months: on varenicline, a quit pill from a doctor, against a dummy pill.",
+      "counted": "smokers who wanted to quit, in 41 trials (17,395 people)"
+    },
+    {
+      "big": "11 vs 7 in 100",
+      "head": "were still off after 6 months: one-to-one counselling, against brief advice.",
+      "counted": "smokers in 27 counselling trials (11,100 people)"
+    },
+    {
+      "big": "10 vs 7 in 100",
+      "head": "were still off after 6 months or more: paid in cash or vouchers for staying off, against no reward.",
+      "counted": "smokers in 39 quit trials (18,303 people)"
+    },
+    {
+      "big": "12 vs 12 in 100",
+      "head": "were still off after 6 months: cutting down first, against stopping on the day. Both work equally well.",
+      "counted": "smokers who wanted to quit, about 23 a day, in 22 trials"
+    },
+    {"h": "What you get back"},
+    {
+      "big": "From week 1",
+      "head": "anxiety fell, from the first week off. It did not rise.",
+      "counted": "70 people hooked on nicotine who stayed fully off for 4 weeks"
+    },
+    {
+      "big": "At least 25 in 100",
+      "head": "men with erection problems who quit smoking had better erections a year later. Of the men who kept smoking, none did.",
+      "counted": "281 men with erection problems who asked for nicotine replacement"
+    },
+    {
+      "big": "About 90 in 100",
+      "head": "people who stayed off a full year were still off a year later.",
+      "counted": "smokers off a year in 8 nicotine patch, gum or spray trials"
+    }
+  ]
+}

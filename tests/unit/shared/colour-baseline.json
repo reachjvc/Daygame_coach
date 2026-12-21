@@ -196,7 +196,6 @@
   "src/programs/components/live/LiveWorkoutScreen.tsx": 3,
   "src/programs/components/live/SetRow.tsx": 2,
   "src/qa/components/QAPage.tsx": 24,
-  "src/quit/components/NumberCard.tsx": 4,
   "src/role-models/components/AreaPeople.tsx": 4,
   "src/role-models/components/CouncilButton.tsx": 1,
   "src/role-models/components/CouncilQuestions.tsx": 5,

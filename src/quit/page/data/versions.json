@@ -1,0 +1,52 @@
+{
+  "relax": [
+    {"who": "", "t": "", "pick": true},
+    {"who": "", "t": "", "pick": true},
+    {"who": "", "t": "", "pick": false},
+    {"who": "", "t": "", "pick": false}
+  ],
+  "cope": [
+    {"who": "", "t": "", "pick": true},
+    {"who": "", "t": "", "pick": true},
+    {"who": "", "t": "", "pick": false},
+    {"who": "", "t": "", "pick": false},
+    {"who": "", "t": "", "pick": false}
+  ],
+  "focus": [
+    {"who": "", "t": "", "pick": true},
+    {"who": "", "t": "", "pick": true},
+    {"who": "", "t": "", "pick": false},
+    {"who": "", "t": "", "pick": false}
+  ],
+  "bored": [
+    {"who": "", "t": "", "pick": true},
+    {"who": "", "t": "", "pick": true},
+    {"who": "", "t": "", "pick": true},
+    {"who": "", "t": "", "pick": false}
+  ],
+  "sleep": [{"who": "", "t": "", "pick": true}, {"who": "", "t": "", "pick": true}],
+  "reward": [
+    {"who": "", "t": "", "pick": true},
+    {"who": "", "t": "", "pick": false},
+    {"who": "", "t": "", "pick": false},
+    {"who": "", "t": "", "pick": false}
+  ],
+  "moment": [{"who": "", "t": "", "pick": true}, {"who": "", "t": "", "pick": false}],
+  "social": [
+    {"who": "", "t": "", "pick": true},
+    {"who": "", "t": "", "pick": false},
+    {"who": "", "t": "", "pick": false}
+  ],
+  "enjoy": [
+    {"who": "", "t": "", "pick": true},
+    {"who": "", "t": "", "pick": true},
+    {"who": "", "t": "", "pick": false},
+    {"who": "", "t": "", "pick": false},
+    {"who": "", "t": "", "pick": false}
+  ],
+  "thin": [
+    {"who": "", "t": "", "pick": true},
+    {"who": "", "t": "", "pick": true},
+    {"who": "", "t": "", "pick": false}
+  ]
+}
