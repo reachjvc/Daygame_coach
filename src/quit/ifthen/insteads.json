@@ -1,0 +1,529 @@
+{
+ "nicotine":[
+  {"id":"move","name":"Move","items":[
+    {"t": "Take a walk", "n": 58, "m": ["craving", "stress", "routine"]},
+    {"t": "Go for a run", "n": 20, "m": ["craving", "stress", "angry"]},
+    {"t": "Listen to a podcast on a walk", "n": 11, "m": ["craving", "bored", "after-work"]},
+    {"t": "Do 10 push-ups", "n": 9, "m": ["craving", "stress"]},
+    {"t": "Go on a bike ride", "n": 9, "m": ["bored", "stress", "routine"]},
+    {"t": "Lift weights", "n": 8, "m": ["stress", "craving", "angry"]},
+    {"t": "Walk in nature", "n": 7, "m": ["craving", "alone-home", "stress"]},
+    {"t": "Do yoga", "n": 6, "m": ["stress", "anxious", "craving"]},
+    {"t": "Go boxing", "n": 5, "m": ["stress", "angry"]},
+    {"t": "Dance to a song", "n": 4, "m": ["low", "craving", "stress"]}
+  ]},
+  {"id":"mouth","name":"Eat or drink","items":[
+    {"t": "Chew sugar-free gum", "n": 26, "m": ["craving", "hands", "routine"]},
+    {"t": "Make a cup of tea", "n": 19, "m": ["routine", "craving", "after-work"]},
+    {"t": "Drink a glass of water", "n": 16, "m": ["craving", "hands", "bored"]},
+    {"t": "Chew a toothpick", "n": 14, "m": ["hands", "craving"]},
+    {"t": "Snack on carrot or cucumber sticks", "n": 14, "m": ["hands", "craving"]},
+    {"t": "Suck a hard candy", "n": 12, "m": ["craving", "hands", "routine"]},
+    {"t": "Eat sunflower or pumpkin seeds", "n": 11, "m": ["hands", "craving"]},
+    {"t": "Chew or suck on a straw", "n": 11, "m": ["hands", "craving", "routine"]},
+    {"t": "Make a cup of coffee", "n": 9, "m": ["routine", "craving", "waking"]},
+    {"t": "Brush your teeth", "n": 9, "m": ["craving", "after-food"]}
+  ]},
+  {"id":"hands","name":"Keep your hands busy","items":[
+    {"t": "Sketch or paint", "n": 10, "m": ["bored", "craving", "low"]},
+    {"t": "Use a fidget spinner", "n": 8, "m": ["hands", "craving", "bored"]},
+    {"t": "Breathe through a hollow pen tube", "n": 8, "m": ["hands", "craving"]},
+    {"t": "Keep busy with extra tasks at work", "n": 7, "m": ["routine", "bored", "after-work"]},
+    {"t": "Play a musical instrument", "n": 7, "m": ["bored", "low", "stress"]},
+    {"t": "Do the dishes or laundry", "n": 5, "m": ["craving", "bored"]},
+    {"t": "Hold a pen like a cigarette", "n": 5, "m": ["hands", "routine"]},
+    {"t": "Squeeze a stress ball", "n": 5, "m": ["stress", "hands", "angry"]},
+    {"t": "Peel an orange slowly", "n": 5, "m": ["craving", "hands"]},
+    {"t": "Knit", "n": 4, "m": ["bored", "alone-home", "hands"]}
+  ]},
+  {"id":"mind","name":"Calm your mind","items":[
+    {"t": "Write in a journal", "n": 12, "m": ["low", "craving", "anxious"]},
+    {"t": "Take a few deep breaths", "n": 11, "m": ["craving", "routine", "stress"]},
+    {"t": "Wear a breathing necklace", "n": 11, "m": ["craving", "hands", "anxious"]},
+    {"t": "Sit with the urge and do nothing", "n": 9, "m": ["craving", "bored"]},
+    {"t": "Do 4-7-8 breathing", "n": 9, "m": ["craving", "anxious", "stress"]},
+    {"t": "Ride out just the next 5 minutes", "n": 7, "m": ["craving", "routine"]},
+    {"t": "Do a guided meditation", "n": 6, "m": ["anxious", "craving", "stress"]},
+    {"t": "Tell yourself 'I'm a non-smoker now'", "n": 6, "m": ["craving"]},
+    {"t": "Watch the craving without fighting it", "n": 6, "m": ["craving"]},
+    {"t": "Do deep breathing with an app", "n": 5, "m": ["craving", "anxious"]}
+  ]},
+  {"id":"people","name":"Reach out","items":[
+    {"t": "Cuddle or play with your pet", "n": 7, "m": ["lonely", "craving", "bored"]},
+    {"t": "Call a friend or your parents", "n": 6, "m": ["lonely", "craving", "stress"]},
+    {"t": "Text friends and family who support you", "n": 4, "m": ["craving", "lonely"]},
+    {"t": "Go out for coffee", "n": 2, "m": ["bored", "social", "routine"]}
+  ]},
+  {"id":"scene","name":"Something else","items":[
+    {"t": "Take your smoke break without the cigarette", "n": 19, "m": ["routine", "stress", "after-food"]},
+    {"t": "Check a quit-tracking app", "n": 11, "m": ["craving"]},
+    {"t": "Save the cigarette money for a trip", "n": 8, "m": ["celebrating", "craving", "bored"]},
+    {"t": "Skip bars and drinking", "n": 8, "m": ["social", "routine", "celebrating"]},
+    {"t": "Play a video game", "n": 8, "m": ["bored", "craving", "alone-home"]},
+    {"t": "Go to the gym", "n": 8, "m": ["routine", "craving", "stress"]},
+    {"t": "Play a quick phone game", "n": 7, "m": ["bored", "craving", "routine"]},
+    {"t": "Read a quit support forum", "n": 7, "m": ["craving", "lonely", "bored"]},
+    {"t": "Stay out of your old smoking spot", "n": 5, "m": ["routine", "craving", "waking"]},
+    {"t": "Drink your coffee outside, smoke-free", "n": 5, "m": ["routine", "waking", "after-work"]}
+  ]}
+ ],
+ "weed":[
+  {"id":"move","name":"Move","items":[
+    {"t": "Do a workout", "n": 51, "m": ["craving", "stress", "angry"]},
+    {"t": "Go for a walk", "n": 40, "m": ["craving", "stress", "after-work"]},
+    {"t": "Go to the gym", "n": 30, "m": ["stress", "after-work", "craving"]},
+    {"t": "Do yoga", "n": 24, "m": ["sleep", "anxious", "tired"]},
+    {"t": "Take a hot shower", "n": 24, "m": ["craving", "sleep", "anxious"]},
+    {"t": "Go for a run", "n": 17, "m": ["stress", "craving", "routine"]},
+    {"t": "Sit in a sauna", "n": 9, "m": ["stress", "craving"]},
+    {"t": "Go hiking", "n": 7, "m": ["bored", "alone-home"]},
+    {"t": "Stretch before bed", "n": 6, "m": ["sleep", "late-night"]},
+    {"t": "Ride a bike", "n": 6, "m": ["bored", "craving"]}
+  ]},
+  {"id":"mouth","name":"Eat or drink","items":[
+    {"t": "Drink water when a craving hits", "n": 42, "m": ["craving", "hands"]},
+    {"t": "Eat healthier", "n": 26, "m": ["craving"]},
+    {"t": "Take melatonin", "n": 14, "m": ["sleep"]},
+    {"t": "Drink chamomile tea", "n": 10, "m": ["sleep", "anxious", "late-night"]},
+    {"t": "Eat small meals every couple of hours", "n": 9, "m": ["craving"]},
+    {"t": "Drink sleepy-time tea at night", "n": 8, "m": ["sleep", "late-night"]},
+    {"t": "Eat more fruit", "n": 6, "m": ["craving", "after-food"]},
+    {"t": "Drink coffee", "n": 5, "m": ["tired", "waking"]},
+    {"t": "Cook meals from scratch", "n": 5, "m": ["after-work", "bored"]},
+    {"t": "Drink a smoothie or shake", "n": 4, "m": ["craving"]}
+  ]},
+  {"id":"hands","name":"Keep your hands busy","items":[
+    {"t": "Clean my room", "n": 14, "m": ["bored", "craving"]},
+    {"t": "Make music", "n": 10, "m": ["bored", "alone-home"]},
+    {"t": "Chew gum", "n": 9, "m": ["craving", "hands"]},
+    {"t": "Play guitar", "n": 6, "m": ["bored", "alone-home"]},
+    {"t": "Knock out jobs I'd been putting off", "n": 5, "m": ["bored"]},
+    {"t": "Work on my own projects", "n": 5, "m": ["bored"]},
+    {"t": "Write", "n": 5, "m": ["bored", "low"]},
+    {"t": "Draw", "n": 4, "m": ["low", "anxious"]},
+    {"t": "Do laundry and dishes", "n": 4, "m": ["bored"]},
+    {"t": "Make a basic daily routine", "n": 4, "m": ["routine", "bored"]}
+  ]},
+  {"id":"mind","name":"Calm your mind","items":[
+    {"t": "Meditate", "n": 51, "m": ["craving", "anxious", "waking"]},
+    {"t": "Take deep breaths", "n": 30, "m": ["anxious", "craving"]},
+    {"t": "Journal", "n": 24, "m": ["low", "anxious", "late-night"]},
+    {"t": "Pray", "n": 16, "m": ["craving", "anxious"]},
+    {"t": "Remind myself why I quit", "n": 10, "m": ["craving"]},
+    {"t": "Watch the craving without acting", "n": 4, "m": ["craving"]},
+    {"t": "Put on calming music", "n": 4, "m": ["anxious", "sleep"]},
+    {"t": "Read my Bible", "n": 3, "m": ["low", "craving"]},
+    {"t": "Play the tape forward", "n": 3, "m": ["craving"]},
+    {"t": "Write down why I want to quit", "n": 3, "m": ["craving", "routine"]}
+  ]},
+  {"id":"people","name":"Reach out","items":[
+    {"t": "Go to therapy", "n": 17, "m": ["low", "anxious"]},
+    {"t": "Call a friend", "n": 16, "m": ["craving", "lonely", "stress"]},
+    {"t": "Hang out with sober friends", "n": 14, "m": ["social", "lonely"]},
+    {"t": "Go to a recovery meeting", "n": 14, "m": ["craving", "lonely"]},
+    {"t": "Spend time with family", "n": 12, "m": ["lonely", "low"]},
+    {"t": "Tell friends I'm quitting", "n": 10, "m": ["social", "craving"]},
+    {"t": "Talk it through with my partner", "n": 8, "m": ["low", "anxious"]},
+    {"t": "Quit together with my partner", "n": 7, "m": ["craving"]},
+    {"t": "Meet my sponsor every week", "n": 6, "m": ["craving"]},
+    {"t": "Call people from my recovery program", "n": 5, "m": ["craving"]}
+  ]},
+  {"id":"scene","name":"Something else","items":[
+    {"t": "Read a book", "n": 44, "m": ["bored", "late-night", "sleep"]},
+    {"t": "Play video games", "n": 30, "m": ["bored", "alone-home", "craving"]},
+    {"t": "Binge a TV series", "n": 24, "m": ["bored", "alone-home", "late-night"]},
+    {"t": "Listen to music", "n": 22, "m": ["low", "bored", "craving"]},
+    {"t": "Take a nap", "n": 22, "m": ["tired", "sleep"]},
+    {"t": "Take a hot bath", "n": 18, "m": ["stress", "sleep", "late-night"]},
+    {"t": "Throw my pipe and bong away", "n": 14, "m": ["craving", "routine"]},
+    {"t": "Watch movies sober", "n": 12, "m": ["bored", "alone-home"]},
+    {"t": "Get fresh air outside", "n": 9, "m": ["craving", "alone-home"]},
+    {"t": "Post on a quit forum", "n": 9, "m": ["craving", "lonely"]}
+  ]}
+ ],
+ "alcohol":[
+  {"id":"move","name":"Move","items":[
+    {"t": "Go for a walk", "n": 153, "m": ["craving", "bored", "routine"]},
+    {"t": "Work out", "n": 114, "m": ["craving", "routine", "bored"]},
+    {"t": "Go to the gym", "n": 111, "m": ["after-work", "routine", "stress"]},
+    {"t": "Do a yoga session", "n": 28, "m": ["stress", "anxious", "late-night"]},
+    {"t": "Go for a hike", "n": 19, "m": ["bored", "stress", "routine"]},
+    {"t": "Walk the dog", "n": 10, "m": ["bored", "craving", "after-work"]},
+    {"t": "Walk with a podcast or audiobook", "n": 9, "m": ["craving", "routine", "bored"]},
+    {"t": "Go for a swim", "n": 8, "m": ["stress", "bored", "craving"]},
+    {"t": "Lift weights", "n": 8, "m": ["after-work", "routine", "craving"]},
+    {"t": "Go kayaking or paddleboarding", "n": 4, "m": ["bored", "after-work"]}
+  ]},
+  {"id":"mouth","name":"Eat or drink","items":[
+    {"t": "Drink sparkling water", "n": 58, "m": ["craving", "hands", "routine"]},
+    {"t": "Drink herbal tea", "n": 51, "m": ["craving", "late-night", "routine"]},
+    {"t": "Drink an alcohol-free beer", "n": 28, "m": ["routine", "craving", "hands"]},
+    {"t": "Make a pot of tea as a ritual", "n": 6, "m": ["routine", "craving", "hands"]},
+    {"t": "Drink kombucha", "n": 5, "m": ["hands", "craving"]},
+    {"t": "Make a fancy mocktail", "n": 4, "m": ["routine", "social", "craving"]},
+    {"t": "Pour a fizzy drink into a wine glass", "n": 3, "m": ["routine", "craving", "hands"]},
+    {"t": "Eat a proper meal", "n": 2, "m": ["after-food", "craving", "routine"]},
+    {"t": "Eat or drink something sugary", "n": 2, "m": ["craving"]},
+    {"t": "Try a new flavor of sparkling water", "n": 2, "m": ["craving", "hands", "routine"]}
+  ]},
+  {"id":"hands","name":"Keep your hands busy","items":[
+    {"t": "Cook a proper meal", "n": 92, "m": ["after-work", "routine", "bored"]},
+    {"t": "Play guitar", "n": 30, "m": ["bored", "alone-home", "low"]},
+    {"t": "Do a jigsaw puzzle", "n": 25, "m": ["alone-home", "bored", "late-night"]},
+    {"t": "Work in the garden", "n": 25, "m": ["bored", "stress", "craving"]},
+    {"t": "Deep clean the house", "n": 24, "m": ["bored", "craving", "anxious"]},
+    {"t": "Knit or crochet", "n": 24, "m": ["hands", "bored", "alone-home"]},
+    {"t": "Embroider something", "n": 11, "m": ["hands", "bored", "stress"]},
+    {"t": "Do a DIY job around the house", "n": 7, "m": ["bored", "alone-home", "craving"]},
+    {"t": "Color in a coloring book", "n": 6, "m": ["hands", "bored", "craving"]},
+    {"t": "Doodle around on the piano", "n": 6, "m": ["stress", "low", "bored"]}
+  ]},
+  {"id":"mind","name":"Calm your mind","items":[
+    {"t": "Write in a journal", "n": 23, "m": ["low", "stress", "anxious"]},
+    {"t": "Meditate for 10 minutes", "n": 22, "m": ["anxious", "craving", "stress"]},
+    {"t": "Plan the whole evening ahead", "n": 5, "m": ["routine", "after-work", "bored"]},
+    {"t": "Ride the craving out like a wave", "n": 4, "m": ["craving"]},
+    {"t": "Do breathing exercises", "n": 3, "m": ["craving", "anxious"]},
+    {"t": "Make plans for tomorrow morning", "n": 3, "m": ["late-night", "routine", "celebrating"]},
+    {"t": "Remember how bad tomorrow would feel", "n": 3, "m": ["craving", "stress"]},
+    {"t": "Accept the bad day without drinking", "n": 2, "m": ["low", "stress", "angry"]},
+    {"t": "Check: hungry, angry, lonely or tired?", "n": 2, "m": ["craving", "angry", "tired"]},
+    {"t": "Do a crossword", "n": 2, "m": ["bored", "alone-home", "waking"]}
+  ]},
+  {"id":"people","name":"Reach out","items":[
+    {"t": "Go to a recovery meeting", "n": 41, "m": ["craving", "lonely", "after-work"]},
+    {"t": "Volunteer", "n": 12, "m": ["bored", "lonely"]},
+    {"t": "Play board games", "n": 10, "m": ["bored", "social", "alone-home"]},
+    {"t": "Call a friend or family member", "n": 8, "m": ["lonely", "low", "craving"]},
+    {"t": "Go to the cinema", "n": 8, "m": ["bored", "alone-home", "lonely"]},
+    {"t": "Spend the evening with my kids", "n": 6, "m": ["after-work", "routine", "lonely"]},
+    {"t": "Call my sponsor or a sober friend", "n": 5, "m": ["craving", "lonely", "low"]},
+    {"t": "Join an online recovery meeting", "n": 4, "m": ["craving", "late-night", "lonely"]},
+    {"t": "Go to a live music show", "n": 3, "m": ["social", "bored", "lonely"]},
+    {"t": "Help someone else", "n": 3, "m": ["low", "lonely", "craving"]}
+  ]},
+  {"id":"scene","name":"Something else","items":[
+    {"t": "Read a book", "n": 190, "m": ["bored", "alone-home", "late-night"]},
+    {"t": "Play a video game", "n": 117, "m": ["bored", "alone-home", "late-night"]},
+    {"t": "Watch a favorite show", "n": 70, "m": ["alone-home", "late-night", "bored"]},
+    {"t": "Listen to a podcast", "n": 50, "m": ["bored", "alone-home"]},
+    {"t": "Go to bed early", "n": 34, "m": ["late-night", "tired", "craving"]},
+    {"t": "Eat ice cream", "n": 22, "m": ["craving", "late-night", "stress"]},
+    {"t": "Take a long bath", "n": 14, "m": ["stress", "tired", "after-work"]},
+    {"t": "Read and post on a recovery forum", "n": 6, "m": ["craving", "lonely", "late-night"]},
+    {"t": "Plan a treat to look forward to", "n": 4, "m": ["craving", "routine", "after-work"]},
+    {"t": "Take a long hot shower", "n": 4, "m": ["craving", "stress", "after-work"]}
+  ]}
+ ],
+ "porn":[
+  {"id":"move","name":"Move","items":[
+    {"t": "Take a cold shower", "n": 33, "m": ["craving", "late-night", "waking"]},
+    {"t": "Go for a walk", "n": 19, "m": ["craving", "bored", "stress"]},
+    {"t": "Go to the gym", "n": 9, "m": ["craving", "after-work"]},
+    {"t": "Do push-ups until the urge fades", "n": 8, "m": ["craving", "anxious", "alone-home"]},
+    {"t": "Go for a run", "n": 6, "m": ["craving", "stress"]},
+    {"t": "Sprint, then jog around the block", "n": 2, "m": ["craving"]},
+    {"t": "Lift weights the moment the urge hits", "n": 2, "m": ["craving", "angry"]},
+    {"t": "Work out first thing in the morning", "n": 2, "m": ["waking", "routine"]},
+    {"t": "Do yoga", "n": 2, "m": ["stress"]},
+    {"t": "Play football", "n": 2, "m": ["social", "bored"]}
+  ]},
+  {"id":"mouth","name":"Eat or drink","items":[
+    {"t": "Cook a good meal", "n": 4, "m": ["bored", "after-work"]},
+    {"t": "Eat a small treat instead", "n": 2, "m": ["craving"]}
+  ]},
+  {"id":"hands","name":"Keep your hands busy","items":[
+    {"t": "Clean and organize your room, car or house", "n": 8, "m": ["craving", "bored"]},
+    {"t": "Play guitar", "n": 7, "m": ["craving", "bored"]},
+    {"t": "Listen to music", "n": 4, "m": ["stress", "craving"]},
+    {"t": "Draw or sketch", "n": 3, "m": ["bored"]},
+    {"t": "Play piano", "n": 2, "m": ["bored"]},
+    {"t": "Wash the dishes", "n": 2, "m": ["craving"]}
+  ]},
+  {"id":"mind","name":"Calm your mind","items":[
+    {"t": "Meditate for 5 to 10 minutes", "n": 26, "m": ["craving", "anxious"]},
+    {"t": "Journal", "n": 15, "m": ["craving"]},
+    {"t": "Sit with the urge and watch it pass", "n": 7, "m": ["craving"]},
+    {"t": "Take slow deep breaths", "n": 5, "m": ["anxious", "craving"]},
+    {"t": "Pray", "n": 5, "m": ["craving", "low"]},
+    {"t": "Remember how bad you felt after the last relapse", "n": 3, "m": ["craving"]},
+    {"t": "Read the Bible", "n": 3, "m": ["routine"]},
+    {"t": "Read your list of reasons for quitting", "n": 2, "m": ["craving"]}
+  ]},
+  {"id":"people","name":"Reach out","items":[
+    {"t": "Hang out with friends", "n": 5, "m": ["lonely", "social"]},
+    {"t": "See a therapist", "n": 5, "m": ["routine"]},
+    {"t": "Call a friend", "n": 4, "m": ["lonely", "craving"]},
+    {"t": "Go to a 12-step meeting", "n": 4, "m": ["craving", "lonely"]},
+    {"t": "Volunteer", "n": 4, "m": ["bored", "lonely"]},
+    {"t": "Check in on the recovery forum", "n": 3, "m": ["craving", "lonely"]},
+    {"t": "Spend time with family", "n": 3, "m": ["lonely"]},
+    {"t": "Talk to your accountability partner", "n": 2, "m": ["craving"]},
+    {"t": "Tell your partner and ask for help", "n": 2, "m": ["routine"]}
+  ]},
+  {"id":"scene","name":"Something else","items":[
+    {"t": "Read a book", "n": 19, "m": ["bored", "late-night"]},
+    {"t": "Leave the room", "n": 5, "m": ["craving"]},
+    {"t": "Go to bed earlier", "n": 4, "m": ["late-night", "sleep"]},
+    {"t": "Get out of bed straight away", "n": 4, "m": ["waking"]},
+    {"t": "Spend time in nature", "n": 3, "m": ["stress", "bored"]},
+    {"t": "Study something", "n": 3, "m": ["bored"]},
+    {"t": "Go somewhere public", "n": 3, "m": ["alone-home", "late-night"]},
+    {"t": "Read motivational books", "n": 2, "m": ["low"]},
+    {"t": "Listen to an audiobook", "n": 2, "m": ["bored", "routine"]},
+    {"t": "Read in bed instead of using the phone", "n": 2, "m": ["late-night", "sleep"]}
+  ]}
+ ],
+ "phone":[
+  {"id":"move","name":"Move","items":[
+    {"t": "Go for a walk", "n": 9, "m": ["bored", "stress", "craving"]},
+    {"t": "Go for a run", "n": 6, "m": ["stress", "bored", "angry"]},
+    {"t": "Take a walk without your phone", "n": 6, "m": ["craving", "bored", "stress"]},
+    {"t": "Go on a hike", "n": 5, "m": ["bored", "low", "stress"]},
+    {"t": "Do a few minutes of stretching", "n": 4, "m": ["tired", "craving"]},
+    {"t": "Take the dog out", "n": 4, "m": ["waking", "routine"]},
+    {"t": "Walk somewhere and photograph what looks beautiful", "n": 4, "m": ["bored", "craving"]},
+    {"t": "Go swimming or to the gym", "n": 3, "m": ["stress", "after-work"]},
+    {"t": "Put your feet on the floor the moment the alarm goes off", "n": 3, "m": ["waking"]},
+    {"t": "Do a yoga video", "n": 3, "m": ["waking", "stress"]}
+  ]},
+  {"id":"mouth","name":"Eat or drink","items":[
+    {"t": "Drink a glass of water first thing", "n": 6, "m": ["waking"]},
+    {"t": "Make a nice coffee or tea as a ritual", "n": 3, "m": ["waking"]},
+    {"t": "Hum or sing to yourself", "n": 2, "m": ["bored"]},
+    {"t": "Make a coffee slowly with nothing else going on", "n": 2, "m": ["bored"]},
+    {"t": "Make a cup of tea", "n": 2, "m": ["bored", "stress", "anxious"]},
+    {"t": "Go refill your water bottle", "n": 2, "m": ["bored", "stress", "after-work"]}
+  ]},
+  {"id":"hands","name":"Keep your hands busy","items":[
+    {"t": "Write in a paper journal", "n": 11, "m": ["bored", "low", "anxious"]},
+    {"t": "Clean or tidy one small thing", "n": 11, "m": ["bored", "stress", "after-work"]},
+    {"t": "Knit something", "n": 8, "m": ["hands", "bored", "alone-home"]},
+    {"t": "Cook something new", "n": 8, "m": ["bored", "after-work"]},
+    {"t": "Do a jigsaw puzzle", "n": 7, "m": ["bored", "alone-home", "anxious"]},
+    {"t": "Play a musical instrument", "n": 7, "m": ["bored", "low"]},
+    {"t": "Look after your plants", "n": 6, "m": ["bored", "alone-home"]},
+    {"t": "Learn the piano", "n": 6, "m": ["bored"]},
+    {"t": "Crochet something", "n": 5, "m": ["hands", "bored", "alone-home"]},
+    {"t": "Paint or draw something", "n": 5, "m": ["bored", "low", "alone-home"]}
+  ]},
+  {"id":"mind","name":"Calm your mind","items":[
+    {"t": "Pick up a book and read a chapter", "n": 18, "m": ["bored", "alone-home", "craving"]},
+    {"t": "Sit and meditate", "n": 10, "m": ["stress", "anxious", "craving"]},
+    {"t": "Put on an audiobook", "n": 5, "m": ["bored", "alone-home"]},
+    {"t": "Do a sudoku or crossword", "n": 5, "m": ["bored"]},
+    {"t": "Sit with the boredom until it passes", "n": 5, "m": ["craving", "bored"]},
+    {"t": "Pray or confess to God", "n": 3, "m": ["low", "craving", "anxious"]},
+    {"t": "Read a physical newspaper", "n": 3, "m": ["bored"]},
+    {"t": "Play a game of chess", "n": 2, "m": ["bored"]},
+    {"t": "Stare at the wall and let your thoughts finish", "n": 2, "m": ["bored", "anxious", "stress"]},
+    {"t": "Listen to a whole album, headphones on", "n": 2, "m": ["bored", "alone-home"]}
+  ]},
+  {"id":"people","name":"Reach out","items":[
+    {"t": "Call a friend or sibling", "n": 6, "m": ["lonely", "bored", "low"]},
+    {"t": "Play a board or card game", "n": 3, "m": ["bored", "social"]},
+    {"t": "Volunteer somewhere", "n": 2, "m": ["lonely", "low"]},
+    {"t": "Join a local amateur sports team", "n": 2, "m": ["lonely", "social"]},
+    {"t": "Call your mom or a family member", "n": 2, "m": ["lonely", "low", "bored"]}
+  ]},
+  {"id":"scene","name":"Something else","items":[
+    {"t": "Keep the phone charging in another room", "n": 8, "m": ["waking", "late-night", "sleep"]},
+    {"t": "Practice a new language", "n": 4, "m": ["bored", "routine"]},
+    {"t": "Keep magazines or books in the bathroom", "n": 4, "m": ["routine"]},
+    {"t": "Hop in the shower right away", "n": 3, "m": ["waking"]},
+    {"t": "Watch or photograph birds", "n": 3, "m": ["bored", "alone-home"]},
+    {"t": "Sit outside for fresh air", "n": 2, "m": ["bored", "stress", "craving"]},
+    {"t": "Get some extra sleep", "n": 2, "m": ["tired", "stress"]},
+    {"t": "Open the curtains and get some sunlight", "n": 2, "m": ["waking"]},
+    {"t": "Read a book summary", "n": 2, "m": ["waking"]},
+    {"t": "Lie on the floor and listen to music", "n": 2, "m": ["stress", "anxious", "low"]}
+  ]}
+ ],
+ "gambling":[
+  {"id":"move","name":"Move","items":[
+    {"t": "Go to the gym", "n": 13, "m": ["bored", "stress", "lonely"]},
+    {"t": "Go for a run", "n": 9, "m": ["craving", "stress"]},
+    {"t": "Go hiking on the weekend", "n": 5, "m": ["routine", "bored"]},
+    {"t": "Go for a walk", "n": 5, "m": ["craving", "stress"]},
+    {"t": "Do a workout", "n": 4, "m": ["craving", "stress"]},
+    {"t": "Play golf", "n": 4, "m": ["bored", "social"]},
+    {"t": "Take the dog for a walk", "n": 4, "m": ["bored", "craving"]},
+    {"t": "Go for a bike ride", "n": 4, "m": ["bored", "craving"]},
+    {"t": "Go rock climbing", "n": 3, "m": ["stress", "bored"]},
+    {"t": "Lift weights", "n": 3, "m": ["stress", "angry", "craving"]}
+  ]},
+  {"id":"mouth","name":"Eat or drink","items":[
+    {"t": "Chew a toothpick", "n": 1, "m": ["craving", "hands"]},
+    {"t": "Eat a proper breakfast, no chips and soda at the screen", "n": 1, "m": ["waking", "after-food"]},
+    {"t": "Eat well and cook proper food", "n": 1, "m": ["after-food", "low"]},
+    {"t": "Have lunch on a patio", "n": 1, "m": ["bored", "social"]},
+    {"t": "Order a meal I like", "n": 1, "m": ["craving", "after-work"]}
+  ]},
+  {"id":"hands","name":"Keep your hands busy","items":[
+    {"t": "Play chess", "n": 6, "m": ["bored", "alone-home"]},
+    {"t": "Cook a meal", "n": 4, "m": ["after-work", "bored"]},
+    {"t": "Bake something", "n": 3, "m": ["bored", "hands"]},
+    {"t": "Do a delivery side gig", "n": 3, "m": ["bored", "craving"]},
+    {"t": "Go for a motorbike ride", "n": 3, "m": ["bored", "craving"]},
+    {"t": "Paint", "n": 3, "m": ["bored", "low"]},
+    {"t": "Play guitar", "n": 3, "m": ["bored", "low", "craving"]},
+    {"t": "Work on a car", "n": 3, "m": ["bored", "craving"]},
+    {"t": "Do a jigsaw puzzle", "n": 2, "m": ["bored", "alone-home"]},
+    {"t": "Play piano", "n": 2, "m": ["bored", "low", "craving"]}
+  ]},
+  {"id":"mind","name":"Calm your mind","items":[
+    {"t": "Write in a journal", "n": 5, "m": ["craving", "low", "anxious"]},
+    {"t": "Meditate", "n": 4, "m": ["stress", "anxious"]},
+    {"t": "Listen to a gambling hypnosis audio", "n": 2, "m": ["sleep", "craving", "anxious"]},
+    {"t": "Meditate and sit in the discomfort", "n": 2, "m": ["craving", "anxious", "bored"]},
+    {"t": "Remember the pain of my losses", "n": 2, "m": ["craving"]},
+    {"t": "Watch the game just as a fan", "n": 2, "m": ["routine", "social"]}
+  ]},
+  {"id":"people","name":"Reach out","items":[
+    {"t": "Go to a Gamblers Anonymous meeting", "n": 6, "m": ["craving", "lonely", "routine"]},
+    {"t": "Hand control of my money to someone I trust", "n": 4, "m": ["craving", "routine"]},
+    {"t": "Tell my family", "n": 3, "m": ["craving", "low"]},
+    {"t": "Check in with someone who holds me accountable", "n": 2, "m": ["craving"]},
+    {"t": "Go to a live music show", "n": 2, "m": ["celebrating", "social", "bored"]},
+    {"t": "Help another gambler who is struggling", "n": 2, "m": ["lonely", "low"]},
+    {"t": "Let my partner get an alert if I try to gamble", "n": 2, "m": ["craving", "routine"]},
+    {"t": "Send my paycheck to someone I trust to hold", "n": 2, "m": ["after-work", "routine"]},
+    {"t": "Tell someone about the urge", "n": 2, "m": ["craving", "anxious"]}
+  ]},
+  {"id":"scene","name":"Something else","items":[
+    {"t": "Play video games", "n": 10, "m": ["craving", "bored"]},
+    {"t": "Read a book", "n": 5, "m": ["bored", "craving", "sleep"]},
+    {"t": "Install a gambling blocker like Gamban", "n": 4, "m": ["craving"]},
+    {"t": "Read through posts on a recovery forum", "n": 4, "m": ["craving", "alone-home"]},
+    {"t": "Listen to a gambling recovery podcast", "n": 3, "m": ["craving", "low"]},
+    {"t": "Buy a nugget ice machine", "n": 2, "m": ["bored", "celebrating"]},
+    {"t": "Buy good headphones", "n": 2, "m": ["celebrating"]},
+    {"t": "Buy something you actually need with the cash", "n": 2, "m": ["craving", "after-work"]},
+    {"t": "Check a day counter", "n": 2, "m": ["craving"]},
+    {"t": "Lock my savings away where I can't reach them", "n": 2, "m": ["craving", "after-work"]}
+  ]}
+ ],
+ "gaming":[
+  {"id":"move","name":"Move","items":[
+    {"t": "Work out", "n": 61, "m": ["stress", "bored", "angry"]},
+    {"t": "Go for a run", "n": 27, "m": ["stress", "angry", "craving"]},
+    {"t": "Go biking", "n": 24, "m": ["bored", "stress", "after-work"]},
+    {"t": "Join a martial arts dojo", "n": 16, "m": ["angry", "stress", "social"]},
+    {"t": "Go hiking", "n": 15, "m": ["bored", "low", "stress"]},
+    {"t": "Walk in nature", "n": 15, "m": ["stress", "low", "bored"]},
+    {"t": "Go rock climbing", "n": 13, "m": ["bored", "stress", "craving"]},
+    {"t": "Do martial arts and weapons training", "n": 11, "m": ["angry", "stress", "craving"]},
+    {"t": "Do yoga", "n": 10, "m": ["stress", "anxious", "tired"]},
+    {"t": "Go swimming", "n": 9, "m": ["bored", "stress"]}
+  ]},
+  {"id":"mouth","name":"Eat or drink","items":[
+    {"t": "Cook something", "n": 20, "m": ["bored", "after-work", "hands"]},
+    {"t": "Use cheats to kill the thrill", "n": 10, "m": ["craving"]},
+    {"t": "Eat regular, healthy meals", "n": 8, "m": ["routine", "tired"]},
+    {"t": "Make a fruit smoothie", "n": 3, "m": ["hands", "craving", "after-work"]},
+    {"t": "Try new diets and recipes", "n": 2, "m": ["bored"]},
+    {"t": "Cook dinner for my wife", "n": 2, "m": ["after-work", "routine"]},
+    {"t": "Sell the PC and switch to Mac", "n": 2, "m": ["craving", "routine"]}
+  ]},
+  {"id":"hands","name":"Keep your hands busy","items":[
+    {"t": "Learn to draw", "n": 31, "m": ["bored", "hands"]},
+    {"t": "Learn an instrument", "n": 30, "m": ["bored", "hands"]},
+    {"t": "Play music: guitar, banjo, piano or drums", "n": 23, "m": ["bored", "hands", "alone-home"]},
+    {"t": "Do the household chores", "n": 18, "m": ["bored", "alone-home", "after-work"]},
+    {"t": "Paint", "n": 18, "m": ["bored", "hands"]},
+    {"t": "Practice guitar daily and track progress", "n": 16, "m": ["bored", "hands", "routine"]},
+    {"t": "Garden", "n": 11, "m": ["bored", "stress"]},
+    {"t": "Knit or crochet", "n": 10, "m": ["hands", "bored", "craving"]},
+    {"t": "Do puzzles", "n": 10, "m": ["bored", "hands", "craving"]},
+    {"t": "Start a podcast", "n": 8, "m": ["bored"]}
+  ]},
+  {"id":"mind","name":"Calm your mind","items":[
+    {"t": "Play chess", "n": 26, "m": ["bored", "craving", "social"]},
+    {"t": "Meditate", "n": 13, "m": ["stress", "anxious", "craving"]},
+    {"t": "Journal my thoughts and goals", "n": 11, "m": ["low", "anxious", "bored"]},
+    {"t": "Go to temple to clear my mind", "n": 8, "m": ["stress", "anxious", "craving"]},
+    {"t": "Go to a place of worship", "n": 7, "m": ["lonely", "low"]},
+    {"t": "Do something competitive with a rush, like chess tournaments", "n": 7, "m": ["craving", "bored", "social"]},
+    {"t": "Let myself be bored", "n": 4, "m": ["bored", "craving"]},
+    {"t": "Study the Bible", "n": 3, "m": ["low", "anxious", "bored"]},
+    {"t": "Keep a list of backup activities for rainy days", "n": 3, "m": ["bored", "craving"]},
+    {"t": "List all the things I am proud of", "n": 3, "m": ["low", "craving", "lonely"]}
+  ]},
+  {"id":"people","name":"Reach out","items":[
+    {"t": "See a therapist", "n": 17, "m": ["low", "anxious", "craving"]},
+    {"t": "Play Dungeons and Dragons", "n": 16, "m": ["bored", "social", "late-night"]},
+    {"t": "Help others", "n": 12, "m": ["low", "lonely"]},
+    {"t": "Volunteer somewhere", "n": 10, "m": ["lonely", "low", "bored"]},
+    {"t": "Post on the quit forum and tell people", "n": 9, "m": ["craving", "lonely", "low"]},
+    {"t": "Take a dance class", "n": 8, "m": ["bored", "lonely", "late-night"]},
+    {"t": "Go on a date", "n": 8, "m": ["lonely", "low"]},
+    {"t": "Make plans to meet people", "n": 7, "m": ["lonely", "bored"]},
+    {"t": "Find a sport with a friend and meet up through Meetup", "n": 7, "m": ["lonely", "social"]},
+    {"t": "Use Meetup to find people with the same hobby", "n": 7, "m": ["lonely", "bored"]}
+  ]},
+  {"id":"scene","name":"Something else","items":[
+    {"t": "Read a book", "n": 53, "m": ["bored", "alone-home", "late-night"]},
+    {"t": "Watch a TV show or movie", "n": 38, "m": ["tired", "bored", "after-work"]},
+    {"t": "Learn a language", "n": 16, "m": ["bored", "after-work"]},
+    {"t": "Learn to code", "n": 12, "m": ["bored", "alone-home"]},
+    {"t": "Travel", "n": 11, "m": ["bored", "low"]},
+    {"t": "Spend time in nature", "n": 9, "m": ["stress", "low", "bored"]},
+    {"t": "Listen to an audiobook", "n": 8, "m": ["bored", "after-work", "routine"]},
+    {"t": "Find a job and go back to uni", "n": 8, "m": ["bored", "low"]},
+    {"t": "Watch a TV series that is good for me", "n": 6, "m": ["bored", "tired"]},
+    {"t": "Take a Coursera or Udemy course", "n": 6, "m": ["bored", "alone-home", "routine"]}
+  ]}
+ ],
+ "other":[
+  {"id":"move","name":"Move","items":[
+    {"t": "Take a walk", "n": 20, "m": ["stress", "bored", "craving"]},
+    {"t": "Go for a run", "n": 19, "m": ["stress", "angry"]},
+    {"t": "Do 10 push-ups", "n": 18, "m": ["craving", "stress"]},
+    {"t": "Go to the gym", "n": 17, "m": ["routine", "after-work"]},
+    {"t": "Do yoga or stretch", "n": 16, "m": ["anxious", "stress"]},
+    {"t": "Go on a bike ride", "n": 15, "m": ["bored", "routine"]},
+    {"t": "Dance to a song", "n": 14, "m": ["low", "craving"]}
+  ]},
+  {"id":"mouth","name":"Eat or drink","items":[
+    {"t": "Drink a glass of water", "n": 20, "m": ["craving", "bored"]},
+    {"t": "Make a cup of tea", "n": 19, "m": ["routine", "after-work", "low"]},
+    {"t": "Chew sugar-free gum", "n": 18, "m": ["craving", "hands"]},
+    {"t": "Eat a healthy snack", "n": 17, "m": ["hands", "tired"]},
+    {"t": "Cook a good meal", "n": 16, "m": ["bored", "after-work"]},
+    {"t": "Brush your teeth", "n": 15, "m": ["craving", "after-food"]}
+  ]},
+  {"id":"hands","name":"Keep your hands busy","items":[
+    {"t": "Do a puzzle", "n": 20, "m": ["bored"]},
+    {"t": "Play a musical instrument", "n": 19, "m": ["bored", "low"]},
+    {"t": "Sketch or paint", "n": 18, "m": ["bored", "low"]},
+    {"t": "Tidy up a room", "n": 17, "m": ["craving", "bored"]},
+    {"t": "Do the dishes or laundry", "n": 16, "m": ["craving", "bored"]},
+    {"t": "Squeeze a stress ball", "n": 15, "m": ["stress", "angry", "hands"]},
+    {"t": "Build or knit something", "n": 14, "m": ["hands", "alone-home"]}
+  ]},
+  {"id":"mind","name":"Calm your mind","items":[
+    {"t": "Take a few deep breaths", "n": 20, "m": ["stress", "anxious", "craving"]},
+    {"t": "Write in a journal", "n": 19, "m": ["low", "anxious"]},
+    {"t": "Meditate for 5 minutes", "n": 18, "m": ["anxious", "stress"]},
+    {"t": "Sit with the urge and let it pass", "n": 17, "m": ["craving"]},
+    {"t": "Ride out just the next 5 minutes", "n": 16, "m": ["craving", "routine"]},
+    {"t": "Read your reasons for quitting", "n": 15, "m": ["craving", "low"]}
+  ]},
+  {"id":"people","name":"Reach out","items":[
+    {"t": "Call a friend", "n": 20, "m": ["lonely", "stress"]},
+    {"t": "Text someone who supports you", "n": 19, "m": ["lonely", "craving"]},
+    {"t": "Spend time with family", "n": 18, "m": ["lonely"]},
+    {"t": "Go out for a coffee with someone", "n": 17, "m": ["bored", "social"]},
+    {"t": "Play with a pet", "n": 16, "m": ["lonely", "low"]}
+  ]},
+  {"id":"scene","name":"Something else","items":[
+    {"t": "Read a book", "n": 20, "m": ["bored", "late-night"]},
+    {"t": "Go somewhere public", "n": 19, "m": ["alone-home", "late-night"]},
+    {"t": "Take a cold shower", "n": 18, "m": ["craving", "late-night", "waking"]},
+    {"t": "Go to bed earlier", "n": 17, "m": ["late-night", "sleep", "tired"]},
+    {"t": "Spend time in nature", "n": 16, "m": ["stress", "bored"]},
+    {"t": "Listen to a podcast or audiobook", "n": 15, "m": ["bored", "routine"]},
+    {"t": "Leave the room", "n": 14, "m": ["craving"]}
+  ]}
+ ]
+}

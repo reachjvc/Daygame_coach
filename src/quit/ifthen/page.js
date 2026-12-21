@@ -1,0 +1,343 @@
+/* eslint-disable no-undef, no-global-assign */
+/**
+ * THE IF-THEN PLAN, the screen ("things to do instead", the "Plan it" part of "Tools for quitting").
+ *
+ * This code runs inside the quit page (`public/quit-tool.html`), at the end of its main script, so it can use the page's
+ * own pieces: S (the answers), SCR (the screens), D (its data), $, IC, s4, chips, save, commit, draw, jump and the rest.
+ * `scripts/quit/inject-ifthen.mjs` bundles this file, core.ts and insteads.json into the page;
+ * `tests/unit/quit/ifthenPage.test.ts` fails when the page has fallen behind these files.
+ *
+ * It replaces the screen `SCR.ifthen` of the page. What it shows, where the moments come from and what it keeps: core.ts.
+ * His story comes from Your story (`window.QuitStory`, src/quit/story/page.js); without one the screen works the same.
+ */
+import * as Q from "./core"
+
+/* ---------- what he has and what he picked ---------- */
+
+const BARE = { tries: 0, longestDays: null, helped: [], where: [], feel: [], think: [] }
+/** His story for this addiction, ready for the plan; nothing when he told none (or Your story is not in the page). */
+function storyNow() {
+  try {
+    const all = window.QuitStory && window.QuitStory.stories()
+    const s = all && all[S.add]
+    return s ? window.QuitStory.forPlan(s) : BARE
+  } catch {
+    return BARE
+  }
+}
+const smokes = () => (S.prods || []).some((p) => p === "cigarettes" || p === "roll" || p === "cigar")
+/** a vaper, a pouch user: lines about smoke do not fit */
+const noSmoke = () => S.add === "nicotine" && (S.prods || []).length > 0 && !smokes()
+
+/** What is kept for this addiction (S.it2, see core.ts), checked every time it is read. */
+function box() {
+  if (!S.it2 || typeof S.it2 !== "object" || Array.isArray(S.it2)) S.it2 = {}
+  const k = S.add || "other"
+  S.it2[k] = Q.cleanPlan(S.it2[k])
+  return S.it2[k]
+}
+const keep = () => {
+  /* the page's own commit keeps the whole answer set, so a pick survives a reload at once */
+  try {
+    commit2()
+  } catch {
+    save2()
+  }
+}
+
+/** The moments for this addiction, with the smoker's own lines for each one. */
+function moments(fp) {
+  const chosen =
+    S.add === "nicotine"
+      ? (S.moments || [])
+          .map((id) => {
+            const m = D.live.risky.find((x) => x.id === id)
+            const say = D.plan2.moments[id]
+            return m && say ? Q.chosenMoment(id, SHORT[id] || m.label, say) : null
+          })
+          .filter(Boolean)
+      : []
+  return Q.momentsFor(S.add || "other", chosen, fp)
+}
+/* the short names the smoker's moments have on a tab */
+const SHORT = {
+  "after-food": "After a meal",
+  coffee: "With coffee",
+  drinks: "Drinking",
+  "work-break": "Work break",
+  stress: "Stressed",
+  bored: "Bored",
+  "others-smoking": "Around smokers",
+  "late-night": "Late at night",
+  waking: "Waking up",
+  driving: "In the car",
+}
+const fitFor = (m) => (S.add === "nicotine" ? (D.live.momentSwaps.find((x) => x.momentId === m.id) || { cards: [] }).cards : [])
+
+/* ---------- small builders ---------- */
+
+/* the tool's own line icons; Move has none yet, so a small runner in the same style */
+const RUN = s4('<circle cx="24" cy="7" r="3.5"/><path d="M14 18l7-5 6 4 5 5"/><path d="M21 13l-3 11 7 5-2 9"/><path d="M18 24l-6 8H5"/>')
+const HEART = s4('<path d="M20 33C8 25 5 17 8.5 12c3-4.5 9-4 11.5.5 2.5-4.5 8.5-5 11.5-.5C35 17 32 25 20 33z"/>')
+const ICON = { helped: HEART, fit: IC.moment, move: RUN, mouth: IC.coffee, hands: IC.hands, mind: IC.relax, people: IC.social, scene: IC.info, own: IC.own }
+const icon = (id) => {
+  const w = $("span", "iv-ic")
+  w.innerHTML = ICON[id] || IC.gen
+  return w
+}
+
+function meterEl(n) {
+  const w = $("div", "iv-mt")
+  const dots = $("span", "iv-dots")
+  dots.setAttribute("role", "img")
+  dots.setAttribute("aria-label", n + " picked")
+  for (let i = 1; i <= 5; i++) dots.append($("i", i <= n ? "on" : ""))
+  const m = Q.meter(n)
+  w.append(dots, $("span", m.good ? "ok" : "", m.text))
+  return w
+}
+
+function chip(text, on, fn) {
+  const c = $("button", "chip iv-c", text)
+  c.type = "button"
+  c.setAttribute("aria-pressed", String(on))
+  c.onclick = fn
+  return c
+}
+
+/* ---------- the sheet that opens over the screen ---------- */
+
+let sheet = null
+let opener = null
+const closeSheet = () => {
+  if (!sheet) return
+  sheet.remove()
+  sheet = null
+  document.removeEventListener("keydown", onKey)
+}
+const onKey = (ev) => {
+  if (ev.key === "Escape") done()
+}
+function done() {
+  closeSheet()
+  repaint()
+  if (opener && document.body.contains(opener)) opener.focus()
+}
+function openSheet(title, fill, from) {
+  closeSheet()
+  opener = from || null
+  sheet = $("div", "iv-sh")
+  const bg = $("div", "iv-bg")
+  bg.onclick = done
+  const p = $("div", "iv-pn")
+  p.setAttribute("role", "dialog")
+  p.setAttribute("aria-modal", "true")
+  p.setAttribute("aria-label", title)
+  const hd = $("div", "iv-hd")
+  hd.append($("b", "", title))
+  const dn = $("button", "iv-done", "Done")
+  dn.type = "button"
+  dn.onclick = done
+  hd.append(dn)
+  const body = $("div", "iv-sb")
+  p.append(hd, body)
+  sheet.append(bg, p)
+  document.body.append(sheet)
+  document.addEventListener("keydown", onKey)
+  fill(body)
+  dn.focus()
+}
+
+/* ---------- the screen ---------- */
+
+let host = null
+let at = 0
+const repaint = () => {
+  if (host && document.body.contains(host)) paint(host)
+}
+
+function strip(fp) {
+  const g = Q.storyGlance(fp)
+  if (!g) return null
+  const btn = $("button", "iv-story")
+  btn.type = "button"
+  const line = (label, words) => {
+    const p = $("span", "iv-sl")
+    p.append($("b", "", label), document.createTextNode(" " + words.join(", ")))
+    return p
+  }
+  if (g.helped.length) btn.append(line("Helped you before:", g.helped))
+  else if (g.back.length) btn.append(line("Pulled you back:", g.back))
+  else btn.append(line("Your story:", [g.tries + (g.tries === 1 ? " try" : " tries") + (g.longest ? ", longest " + g.longest : "")]))
+  btn.append($("i", "iv-more", "\u203a"))
+  btn.setAttribute("aria-label", "Your story: what helped you and what pulled you back")
+  btn.onclick = () => openSheet("Your story", (body) => storySheet(body, g, fp), btn)
+  return btn
+}
+
+function storySheet(body, g, fp) {
+  body.append($("p", "small", g.tries + (g.tries === 1 ? " try" : " tries") + (g.longest ? ", the longest lasted " + g.longest : "") + ". Your plan starts from this."))
+  const list = (title, rows) => {
+    body.append($("p", "iv-bh", title))
+    const ul = $("ul", "iv-sl2")
+    rows.forEach((t) => ul.append($("li", "", t)))
+    body.append(ul)
+  }
+  if (g.helped.length) list("What helped you before", g.helped)
+  const back = []
+  ;["where", "feel", "think"].forEach((k) => fp[k].forEach((x) => back.push(x)))
+  back.sort((a, b) => b.tries.length - a.tries.length)
+  if (back.length) list("What pulled you back", back.map((x) => x.text.charAt(0).toUpperCase() + x.text.slice(1) + (fp.tries > 1 && x.tries.length > 1 ? " (" + x.tries.length + " tries)" : "")))
+}
+
+function paint(b) {
+  b.replaceChildren()
+  const fp = storyNow()
+  const ms = moments(fp)
+  b.append($("h2", "", "Your if-then plan"))
+  if (!ms.length) {
+    b.append($("p", "lead", "Pick what you're quitting first, and your moments show up here."))
+    return
+  }
+  const plan = box()
+  ms.forEach((m) => Q.seedFromOld(plan, S.add, m.id, S.it))
+  if (at >= ms.length) at = 0
+  const m = ms[at]
+  const glance = strip(fp)
+  if (glance) b.append(glance)
+  else b.append($("p", "lead", "Pick what you'll do instead, moment by moment."))
+
+  const tabs = $("div", "iv-tabs")
+  tabs.setAttribute("role", "group")
+  tabs.setAttribute("aria-label", "Risky moments")
+  ms.forEach((x, i) => {
+    const n = Q.picksOf(plan, x.id).length
+    const t = $("button", "iv-tab")
+    t.type = "button"
+    t.setAttribute("aria-pressed", String(i === at))
+    t.append($("span", "", x.tab))
+    if (n) t.append($("small", n >= Q.GOOD_MIN && n <= Q.GOOD_MAX ? "ok" : "", String(n)))
+    t.onclick = () => {
+      at = i
+      repaint()
+    }
+    tabs.append(t)
+  })
+  if (S.add === "nicotine") {
+    const edit = $("button", "iv-tab iv-edit", "Change moments")
+    edit.type = "button"
+    edit.onclick = () => jump2("ifmoments")
+    tabs.append(edit)
+  }
+  b.append(tabs)
+
+  const h = $("div", "iv-if")
+  h.append(document.createTextNode("If "), $("span", "", m.iff), document.createTextNode(", then I\u2026"))
+  b.append(h)
+  const why = Q.pulledLine(m, fp.tries)
+  if (why) b.append($("p", "iv-why", why))
+
+  const picked = Q.picksOf(plan, m.id)
+  const helped = Q.helpedItems(fp)
+  const tray = $("div", "iv-tray")
+  if (!picked.length) tray.append($("span", "iv-none", helped.length ? "Nothing yet. Start with what helped you before." : "Nothing yet. Tap below."))
+  picked.forEach((t) => {
+    const c = $("button", "iv-pk")
+    c.type = "button"
+    c.append($("span", "", t), $("b", "", "\u00d7"))
+    c.setAttribute("aria-label", "Remove " + t)
+    c.onclick = () => {
+      Q.togglePick(plan, m.id, t)
+      keep()
+      repaint()
+    }
+    tray.append(c)
+  })
+  b.append(tray, meterEl(picked.length))
+
+  const grid = $("div", "iv-grid")
+  Q.tilesFor({ add: S.add || "other", moment: m, helped, fit: fitFor(m), own: plan.own, noSmoke: noSmoke() }).forEach((x) => {
+    const n = x.items.filter((t) => picked.some((p) => p.toLowerCase() === t.toLowerCase())).length
+    const tl = $("button", "iv-tile" + (x.id === "fit" || x.id === "helped" ? " fit" : ""))
+    tl.type = "button"
+    tl.append(icon(x.id), $("b", "", x.name))
+    if (n) tl.append($("em", "", String(n)))
+    tl.onclick = () => openSheet(x.name, (body) => tileSheet(body, x, m, plan), tl)
+    grid.append(tl)
+  })
+  b.append(grid)
+}
+
+/** What is inside a tile: its lines to tap, and (for "Your own") the box to type in. */
+function tileSheet(body, tile, m, plan) {
+  const meterHost = $("div", "iv-mh")
+  const refresh = () => meterHost.replaceChildren(meterEl(Q.picksOf(plan, m.id).length))
+  const isOn = (t) => Q.picksOf(plan, m.id).some((p) => p.toLowerCase() === t.toLowerCase())
+  const fill = (focusText) => {
+    body.replaceChildren()
+    if (tile.id === "helped") body.append($("p", "small", "From your story, most repeated first. Tap to use one here."))
+    if (tile.id === "own" && !plan.own.length) body.append($("p", "small", "Type anything that works for you. It is picked now, and stays here for your other moments."))
+    const w = $("div", "iv-chips")
+    tile.items = tile.id === "own" ? plan.own : tile.items
+    tile.items.forEach((t) => {
+      const c = chip(t, isOn(t), () => {
+        Q.togglePick(plan, m.id, t)
+        keep()
+        c.setAttribute("aria-pressed", String(isOn(t)))
+        refresh()
+      })
+      if (tile.id === "own") {
+        const row = $("span", "iv-own-row")
+        const del = $("button", "iv-del", "\u00d7")
+        del.type = "button"
+        del.setAttribute("aria-label", "Delete " + t)
+        del.onclick = () => {
+          Q.removeOwn(plan, t)
+          keep()
+          fill()
+        }
+        row.append(c, del)
+        w.append(row)
+      } else w.append(c)
+    })
+    if (tile.items.length) body.append(w)
+    if (tile.id === "own") {
+      const f = $("form", "iv-own")
+      const i = $("input")
+      i.placeholder = "Add your own"
+      i.setAttribute("aria-label", "Add your own")
+      i.maxLength = Q.MAX_TEXT
+      i.autocomplete = "off"
+      const go = $("button", "", "Add")
+      go.type = "submit"
+      f.onsubmit = (ev) => {
+        ev.preventDefault()
+        if (Q.addOwn(plan, m.id, i.value)) {
+          keep()
+          fill()
+          body.querySelector(".iv-own input").focus()
+        }
+      }
+      f.append(i, go)
+      body.append(f)
+    }
+    body.append(meterHost)
+    refresh()
+    if (focusText) {
+      const f = [...body.querySelectorAll(".iv-c")].find((x) => x.textContent === focusText)
+      if (f) f.focus()
+    }
+  }
+  fill()
+}
+
+SCR.ifthen = {
+  title: () => "Your if-then plan",
+  render(b) {
+    closeSheet()
+    b.classList.add("iv-scr")
+    host = $("div", "iv")
+    b.append(host)
+    paint(host)
+  },
+}

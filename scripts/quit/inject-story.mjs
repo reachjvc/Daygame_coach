@@ -41,7 +41,6 @@ const WORDS = [
     "Next on the road: your story, so the plan knows what pulled you back and what worked.",
   ],
   ['["Your past attempts","\u{1F512} not done yet"]', '["Your story","\u{1F512} not done yet"]'], // the same note's list
-  ["finish Beliefs or Your past attempts, and the moments show up here.", "finish Beliefs, and the moments show up here."], // the plan's empty state (the plan does not read the story yet)
 ]
 
 function assertOnce(html, needle) {

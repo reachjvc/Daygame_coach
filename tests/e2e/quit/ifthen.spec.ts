@@ -1,0 +1,285 @@
+/**
+ * THE IF-THEN PLAN ("things to do instead"), walked as a visitor on a phone.
+ *
+ * His asks (19-20 Dec): one risky moment per tab; things to do instead bunched into six kinds and opened in a sheet; a
+ * line that 2-5 alternatives is great; his own lines; every addiction gets moments, not only smokers; and "on this step,
+ * we should have the users information of what has previously helped them": what helped him before is ready to tap, and
+ * what pulled him back makes the moments. Every screen fits a 360 x 640 phone with no scrolling.
+ * What the screen keeps, and where its moments come from: src/quit/ifthen/core.ts. It is built into `public/quit-tool.html`.
+ */
+import type { Locator, Page } from "@playwright/test"
+import type { Stories } from "@/src/quit/story/core"
+import { test, expect, SIGNED_OUT } from "../fixtures/test"
+
+test.use({ storageState: SIGNED_OUT, viewport: { width: 360, height: 640 } })
+
+/** A story as Your story keeps it: two tries that ended at home alone, stressed or bored, thinking "just one". */
+const STORY: Stories = {
+  weed: {
+    v: 1,
+    tried: "2-5",
+    first: 16,
+    habit: 18,
+    now: 29,
+    tries: [
+      {
+        age: 24,
+        days: 30,
+        made: "Counting my days every morning",
+        madeIds: ["exercise", "told"],
+        where: { ids: ["alone"], own: "" },
+        feel: { ids: ["bored"], own: "" },
+        think: { ids: ["one"], own: "" },
+      },
+      {
+        age: 27,
+        days: 60,
+        made: "",
+        madeIds: ["exercise"],
+        where: { ids: ["alone"], own: "" },
+        feel: { ids: ["stressed"], own: "" },
+        think: { ids: [], own: "" },
+      },
+    ],
+  },
+}
+
+interface Setup {
+  story?: Stories
+  /** a saved answer set of the page to start from (the page fills in the rest) */
+  answers?: Record<string, unknown>
+}
+
+/** The plan screen, as a visitor who picked `add`. */
+async function openPlan(page: Page, add: string, product?: string, setup: Setup = {}) {
+  await page.addInitScript(
+    ([story, answers]) => {
+      // the page ignores a tap in the first moment a screen shows; the offer to save shows once per tab
+      ;(window as unknown as { __tapGuard: number }).__tapGuard = 0
+      sessionStorage.setItem("quit-offer", "1")
+      if (story && !localStorage.getItem("qfstory")) localStorage.setItem("qfstory", story)
+      if (answers && !localStorage.getItem("qf4")) localStorage.setItem("qf4", answers)
+    },
+    [setup.story ? JSON.stringify({ v: 1, stories: setup.story }) : null, setup.answers ? JSON.stringify(setup.answers) : null],
+  )
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await page.goto("/quit")
+  const app = page.locator("#app")
+  if (!setup.answers) {
+    await app.locator(".tile", { hasText: add }).first().click()
+    if (product) await app.locator(".tile", { hasText: product }).first().click()
+  }
+  await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="ifthen"]')?.click())
+  await expect(app.getByRole("group", { name: "Risky moments" })).toBeVisible()
+  return app
+}
+
+const tab = (app: Locator, name: string | RegExp) => app.getByRole("group", { name: "Risky moments" }).getByRole("button", { name })
+const tile = (app: Locator, name: string) => app.locator(".iv-tile", { hasText: name })
+const sheet = (page: Page) => page.getByRole("dialog")
+const picks = (app: Locator) => app.locator(".iv-pk")
+
+/** The page does not scroll: its whole height is the window's. */
+const fitsOneScreen = (page: Page) => page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)
+
+/** What the page has kept of the plan, as the page keeps it. */
+const kept = (page: Page) =>
+  page.evaluate(() => {
+    const raw = localStorage.getItem("qf4")
+    return raw ? (JSON.parse(raw).it2 as Record<string, { picks: Record<string, string[]>; own: string[] }> | undefined) : undefined
+  })
+
+for (const add of ["Alcohol", "Weed", "Porn", "Gambling", "Gaming", "Phone & social media", "Something else"]) {
+  test(`@phone ${add} gets moments to start with, and none of them speaks of smoke`, async ({ page }) => {
+    const app = await openPlan(page, add)
+    await expect(app.locator(".iv-tab")).toHaveCount(3)
+    expect(await app.innerText()).not.toMatch(/cigarette|smok|nicotine|vape/i)
+  })
+}
+
+test("@phone a smoker's moments are the ones he ticked on the step before, with our lines for each", async ({ page }) => {
+  const app = await openPlan(page, "Nicotine", "Cigarettes", { answers: { add: "nicotine", prods: ["cigarettes"], moments: ["after-food", "coffee"], tool: "ifthen", at: "ifthen", rv: 2 } })
+  await expect(tab(app, "After a meal")).toBeVisible()
+  await expect(tab(app, "With coffee")).toBeVisible()
+  await expect(app.getByText("If I've just eaten, then I…")).toBeVisible()
+  await tile(app, "For this moment").click()
+  await expect(sheet(page).locator(".iv-c").first()).toBeVisible()
+})
+
+test("@phone someone who vapes is offered nothing about smoke, in any tile", async ({ page }) => {
+  const moments = ["after-food", "coffee", "work-break"]
+  const app = await openPlan(page, "Nicotine", undefined, { answers: { add: "nicotine", prods: ["vape"], moments, tool: "ifthen", at: "ifthen", rv: 2 } })
+  for (let i = 0; i < moments.length; i++) {
+    await app.locator(".iv-tab").nth(i).click()
+    for (const name of ["For this moment", "Move", "Eat or drink", "Keep your hands busy", "Calm your mind", "Something else"]) {
+      const t = tile(app, name)
+      if (!(await t.count())) continue
+      await t.click()
+      expect(await sheet(page).innerText(), name).not.toMatch(/smok|cigar/i)
+      await sheet(page).getByRole("button", { name: "Done" }).click()
+    }
+  }
+})
+
+test("@phone a plan with no story fits the screen, and has no 'helped you before'", async ({ page }) => {
+  const app = await openPlan(page, "Weed")
+  expect(await fitsOneScreen(page)).toBeLessThanOrEqual(0)
+  await expect(tile(app, "Helped you before")).toHaveCount(0)
+  await expect(app.locator(".iv-story")).toHaveCount(0)
+})
+
+test("@phone picking two things ticks the line that 2-5 alternatives is great", async ({ page }) => {
+  const app = await openPlan(page, "Weed")
+  await expect(app.getByText("Having 2-5 alternatives is great.")).toBeVisible()
+  await tile(app, "Move").click()
+  const lines = sheet(page).locator(".iv-c")
+  await lines.nth(0).click()
+  await lines.nth(1).click()
+  await expect(sheet(page).getByText("Having 2-5 alternatives is great. ✓")).toBeVisible()
+  await sheet(page).getByRole("button", { name: "Done" }).click()
+  await expect(picks(app)).toHaveCount(2)
+  await expect(tab(app, /^Bored/)).toContainText("2")
+})
+
+test("@phone more than five picks says 2-5 is easier to remember", async ({ page }) => {
+  const app = await openPlan(page, "Weed")
+  await tile(app, "Move").click()
+  const lines = sheet(page).locator(".iv-c")
+  for (let i = 0; i < 6; i++) await lines.nth(i).click()
+  await expect(sheet(page).getByText("2-5 is easier to remember when it counts.")).toBeVisible()
+})
+
+test("@phone a pick comes off with its cross, and the count goes down", async ({ page }) => {
+  const app = await openPlan(page, "Weed")
+  await tile(app, "Move").click()
+  await sheet(page).locator(".iv-c").first().click()
+  await sheet(page).getByRole("button", { name: "Done" }).click()
+  await expect(picks(app)).toHaveCount(1)
+  await picks(app).first().click()
+  await expect(picks(app)).toHaveCount(0)
+})
+
+test("@phone each moment keeps its own picks", async ({ page }) => {
+  const app = await openPlan(page, "Weed")
+  await tile(app, "Move").click()
+  await sheet(page).locator(".iv-c").first().click()
+  await sheet(page).getByRole("button", { name: "Done" }).click()
+  await tab(app, /^Feeling down/).click()
+  await expect(picks(app)).toHaveCount(0)
+  await tab(app, /^Bored/).click()
+  await expect(picks(app)).toHaveCount(1)
+})
+
+test("@phone a line he types is picked at once and stays on offer for his other moments", async ({ page }) => {
+  const app = await openPlan(page, "Weed")
+  await tile(app, "Your own").click()
+  await sheet(page).getByLabel("Add your own").fill("Call my brother")
+  await sheet(page).getByRole("button", { name: "Add" }).click()
+  await sheet(page).getByRole("button", { name: "Done" }).click()
+  await expect(picks(app).filter({ hasText: "Call my brother" })).toHaveCount(1)
+  await tab(app, /^Feeling down/).click()
+  await expect(picks(app)).toHaveCount(0)
+  await tile(app, "Your own").click()
+  await expect(sheet(page).getByRole("button", { name: "Call my brother", exact: true })).toHaveAttribute("aria-pressed", "false")
+})
+
+test("@phone a line he typed can be deleted for good", async ({ page }) => {
+  const app = await openPlan(page, "Weed")
+  await tile(app, "Your own").click()
+  await sheet(page).getByLabel("Add your own").fill("Call my brother")
+  await sheet(page).getByRole("button", { name: "Add" }).click()
+  await sheet(page).getByRole("button", { name: "Delete Call my brother" }).click()
+  await expect(sheet(page).getByRole("button", { name: "Call my brother", exact: true })).toHaveCount(0)
+  await sheet(page).getByRole("button", { name: "Done" }).click()
+  await expect(picks(app)).toHaveCount(0)
+})
+
+test("@phone the picks are still there after the page is opened again", async ({ page }) => {
+  const app = await openPlan(page, "Weed")
+  await tile(app, "Move").click()
+  await sheet(page).locator(".iv-c").first().click()
+  await sheet(page).getByRole("button", { name: "Done" }).click()
+  const before = await kept(page)
+  expect(before?.weed.picks.bored).toHaveLength(1)
+  await page.reload()
+  await expect(picks(page.locator("#app"))).toHaveCount(1)
+})
+
+test("@phone the one pick per moment the old screen kept shows as a pick", async ({ page }) => {
+  const app = await openPlan(page, "Nicotine", undefined, {
+    answers: { add: "nicotine", prods: ["cigarettes"], moments: ["stress"], it: { "m-stress": "Ten slow breaths before you decide anything." }, tool: "ifthen", at: "ifthen", rv: 2 },
+  })
+  await expect(picks(app)).toHaveCount(1)
+  await expect(picks(app).first()).toContainText("Ten slow breaths")
+})
+
+test("@phone a plan of a user who told no story, but quit before, still has no story", async ({ page }) => {
+  const app = await openPlan(page, "Weed", undefined, { story: { weed: { v: 1, tried: "once", first: null, habit: null, now: null, tries: [] } } })
+  await expect(app.locator(".iv-story")).toHaveCount(0)
+  await expect(tab(app, /^Bored/)).toBeVisible()
+})
+
+test.describe("with a story", () => {
+  test("@phone his story shows on top: what helped him before", async ({ page }) => {
+    const app = await openPlan(page, "Weed", undefined, { story: STORY })
+    await expect(app.locator(".iv-story")).toContainText("Helped you before")
+    await expect(app.locator(".iv-story")).toContainText("Exercise")
+  })
+
+  test("@phone what pulled him back is on the tabs, most often first, with how often it did", async ({ page }) => {
+    const app = await openPlan(page, "Weed", undefined, { story: STORY })
+    const tabs = app.locator(".iv-tab")
+    await expect(tabs.first()).toContainText("Home alone")
+    await expect(app.getByText("This pulled you back in all 2 of your tries.")).toBeVisible()
+    await tab(app, "Bored").click()
+    await expect(app.getByText("This pulled you back in 1 of your 2 tries.")).toBeVisible()
+  })
+
+  test("@phone what helped him is the first tile, in plan words, and a tap picks it", async ({ page }) => {
+    const app = await openPlan(page, "Weed", undefined, { story: STORY })
+    await expect(app.locator(".iv-tile").first()).toContainText("Helped you before")
+    await app.locator(".iv-tile").first().click()
+    await expect(sheet(page).getByRole("button", { name: "Go for a walk or a run" })).toBeVisible()
+    await expect(sheet(page).getByRole("button", { name: "Text someone who knows" })).toBeVisible()
+    await expect(sheet(page).getByRole("button", { name: "Counting my days every morning" })).toBeVisible()
+    await sheet(page).getByRole("button", { name: "Go for a walk or a run" }).click()
+    await sheet(page).getByRole("button", { name: "Done" }).click()
+    await expect(picks(app).first()).toContainText("Go for a walk or a run")
+  })
+
+  test("@phone the empty box points to what helped him before", async ({ page }) => {
+    const app = await openPlan(page, "Weed", undefined, { story: STORY })
+    await expect(app.getByText("Nothing yet. Start with what helped you before.")).toBeVisible()
+  })
+
+  test("@phone the story opens in a sheet with both lists", async ({ page }) => {
+    const app = await openPlan(page, "Weed", undefined, { story: STORY })
+    await app.locator(".iv-story").click()
+    await expect(sheet(page).getByText("What helped you before")).toBeVisible()
+    await expect(sheet(page).getByText("What pulled you back")).toBeVisible()
+    await expect(sheet(page).getByText("Home alone (2 tries)")).toBeVisible()
+  })
+
+  test("@phone it fits the screen, even with a line under the moment", async ({ page }) => {
+    await openPlan(page, "Weed", undefined, { story: STORY })
+    expect(await fitsOneScreen(page)).toBeLessThanOrEqual(0)
+  })
+
+  test("@phone a smoker with a story still has his own moments first", async ({ page }) => {
+    const story: Stories = { nicotine: { ...STORY.weed } }
+    const app = await openPlan(page, "Nicotine", undefined, {
+      story,
+      answers: { add: "nicotine", prods: ["cigarettes"], moments: ["coffee"], tool: "ifthen", at: "ifthen", rv: 2 },
+    })
+    await expect(app.locator(".iv-tab").first()).toContainText("With coffee")
+    await expect(tab(app, "Home alone")).toBeVisible()
+    expect(await fitsOneScreen(page)).toBeLessThanOrEqual(0)
+  })
+})
+
+test("@phone nothing runs sideways on a wide screen, and the title shows", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const app = await openPlan(page, "Weed", undefined, { story: STORY })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+  await expect(app.getByRole("heading", { name: "Your if-then plan" })).toBeVisible()
+})

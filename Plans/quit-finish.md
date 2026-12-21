@@ -643,7 +643,7 @@ If-then plan in a phone, per addiction; A (Claude's pick): one risky moment per 
 hands busy, Calm your mind, Reach out, Something else) plus "For this moment" (smokers) and "Your own", a sheet per kind, picks in a
 box, the 2-5 line with 5 dots; B most-said first; C kinds as tabs; D one go-to list. Each fits a 360x640 phone. Today's screen
 in A's phone on a switch. Found: today only smokers get moments; others get none. Source (private): `quit-insteads/r2/`
-(`python3 mkdata.py`, `python3 build.py`, `node test.cjs`; `patch.js` is the new screen). Nothing live. Next: his pick.
+(`python3 mkdata.py`, `python3 build.py`, `node test.cjs`; `patch.js` is the new screen). Live on 21 Dec, see "The If-then plan is live" below.
 
 **0v. Part by part (19-20 Dec).** His note on the hub page (6aSpR7Qdm7B1SkLetT2kqV): too hard to see the differences, "a
 bunch of text boxes", the Your story revamp not visible; "I need to see the different choices, while being able to understand
@@ -673,8 +673,14 @@ Backup of the sources before: `~/research/backups/your-story-r4-2026-12-20/`.
 in the repo (`src/quit/story/`: `core.ts` data and read functions, `page.js` screens, `picture.js`, `story.css`) and `node scripts/quit/inject-story.mjs`
 puts it into the page (`--check` says if the page is out of date; never rebuild the page from the private prototype without re-running it). Saved in the
 browser value `qfstory` (synced like the other `qf*` answers), one story per kind of user; shape in `core.ts`; the If-then plan reads it with
-`storyForPlan(readStory(answers, userType))` (in the page: `QuitStory.forPlan(QuitStory.current())`). Not yet wired: the If-then step still ignores it.
+`storyForPlan(readStory(answers, userType))` (in the page: `QuitStory.forPlan(QuitStory.current())`).
 The React `src/quit/tools/past` is not mounted anywhere.
+
+**The If-then plan is live (21 Dec): his pick A, with his story in it.** Source `src/quit/ifthen/` (`core.ts` what it shows and keeps, `page.js` the screen,
+`insteads.json` the researched lines, `ifthen.css`), put into the page by `node scripts/quit/inject-ifthen.mjs` (`--check`; run it again whenever the page is rebuilt
+or `inject-story.mjs` runs). Every addiction gets moments (smokers: the ones they ticked; then what pulled them back in Your story; then defaults up to 3).
+What helped them before is the first tile (ready to tap); a strip on top shows it. Picks are kept as `it2` in `qf4`; the old one-pick answers carry over once.
+Open: belief-based rows and the old timeline rows are gone (the story replaces the timeline); 320x568 phones scroll (360x640 fits).
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
