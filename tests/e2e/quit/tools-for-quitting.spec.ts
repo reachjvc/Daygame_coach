@@ -950,6 +950,53 @@ test("@phone after both start steps the map zooms out once, to show the next ste
   await expect(map.locator(".mz5-rev")).toHaveCount(0)
 })
 
+// His note (2026-12-21): "The character does not cross the bridge immediately when i go to the new world ... Make sure
+// every step of the process makes sense, so the character moves with what is happening".
+// How far (in screen pixels) the hero's feet are from the next step's marker; he stands just beside it.
+const heroFromNext = (page: Page) =>
+  page.evaluate(() => {
+    const h = document.querySelector("#app .mz5-hero")!.getBoundingClientRect()
+    const b = document.querySelector("#app .mz5-stop.mz5-main .mz5-badge")!.getBoundingClientRect()
+    return Math.round(Math.hypot(h.x + h.width / 2 - (b.x + b.width / 2), h.bottom - b.bottom))
+  })
+
+test("@phone after the zoom-out the hero crosses the bridge to the next step", async ({ page }) => {
+  await mapAs(page, "nicotine")
+  await markDone(page, ["beliefs", "past"])
+  await expect(page.locator("#app .mz5-rev")).toHaveCount(1)
+  // he starts on the camp, far from the next step on the other island, and ends beside it
+  expect(await heroFromNext(page)).toBeGreaterThan(100)
+  await expect.poll(() => heroFromNext(page), { timeout: 15000 }).toBeLessThan(40)
+})
+
+test("@phone back on the map the hero stands at the next step, not at the bridge", async ({ page }) => {
+  await mapAs(page, "nicotine")
+  await markDone(page, ["beliefs", "past"])
+  await expect(page.locator("#app .mz5-rev")).toHaveCount(1)
+  await page.reload() // the zoom-out plays once; this is the map after it
+  await expect(page.locator("#app .mz5-s2.mz5-settled")).toBeVisible()
+  await expect(page.locator("#app .mz5-rev")).toHaveCount(0)
+  expect(await heroFromNext(page)).toBeLessThan(40)
+})
+
+// Coming back from a step can level the hero up; the level-up scene covers the map. The zoom-out waits for it to close,
+// so it is not played unseen behind it. (Back from Your story with only Beliefs done crosses a level.)
+test("@phone the zoom-out waits until the level-up scene has closed", async ({ page }) => {
+  await mapAs(page, "nicotine")
+  await markDone(page, ["beliefs"])
+  await page.locator('#app .mz5-stop[data-tool="past"] .mz5-badge').click()
+  await expect(page.locator("#app .mz5")).toHaveCount(0)
+  await page.evaluate(() => {
+    ;(window as unknown as { __qfDebug: () => { S: { seen: Record<string, boolean> } } }).__qfDebug().S.seen.past = true
+  })
+  await page.locator("#app").getByRole("button", { name: "Menu", exact: true }).click()
+  const levelUp = page.locator(".hx-ov")
+  await expect(levelUp).toBeVisible()
+  await expect(page.locator("#app .mz5-rev.mz5-hold")).toHaveCount(1)
+  await levelUp.click() // "Tap to skip"
+  await expect(page.locator("#app .mz5-hold")).toHaveCount(0)
+})
+
 // The islands show the start, the next step and the place after it; every other tool stays one tap away.
 test("@phone All places shows every place, and Craving now? opens from it", async ({ page }) => {
   await mapAs(page, "nicotine")

@@ -1478,6 +1478,8 @@ body:has(.app.fa4) .w-scene.w-mid,body:has(.app.fa4) .w-scene:not(.w-tall){heigh
 @keyframes mz5-pop{0%{opacity:0;transform:scale(.7)}100%{opacity:1;transform:none}}
 .mz-v5 .mz5-burst circle{opacity:0;transform-box:fill-box;transform-origin:50% 50%}
 .mz-v5 .mz5-rev .mz5-burst circle{animation:mz5-burst 1.3s ease-out forwards;animation-delay:calc(1.25s + var(--d))}
+/* The zoom-out waits, frozen at its first frame, while the XP counts and any level-up scene plays. */
+.mz-v5 .mz5-hold .mz5-plank,.mz-v5 .mz5-hold .mz5-rope,.mz-v5 .mz5-hold .mz5-lans,.mz-v5 .mz5-hold .mz5-lit,.mz-v5 .mz5-hold .mz5-unlit,.mz-v5 .mz5-hold .mz5-far,.mz-v5 .mz5-hold .mz5-place,.mz-v5 .mz5-hold .mz5-badge,.mz-v5 .mz5-hold .mz5-pill,.mz-v5 .mz5-hold .mz5-title,.mz-v5 .mz5-hold .mz5-burst circle{animation-play-state:paused}
 @keyframes mz5-burst{0%{opacity:0;transform:scale(.4)}25%{opacity:.95}100%{opacity:0;transform:scale(1.6)}}
 .mz-v5 .mz5-rm *,.mz-v5 .mz5-rm *::after{animation:none!important;transition:none!important}
 

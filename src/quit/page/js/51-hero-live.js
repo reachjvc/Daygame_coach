@@ -160,7 +160,11 @@ const HeroLive = (() => {
       from = Math.max(1, Math.min(from || to - 1, to - 1));
       const host = E.scene || E.map;
       const wait = host && host.querySelector && host.querySelector(".w-bignum") ? 500 : 250;
-      setTimeout(() => forge(from, to).then(() => dress(E, to)), wait);
+      // Settles when the scene has closed, so what waits for it can play after.
+      return new Promise((res) => setTimeout(() => forge(from, to).then(() => {
+        dress(E, to);
+        res();
+      }), wait));
     };
   }
   const MON = '<svg class="hx-m" viewBox="0 0 60 60" aria-hidden="true"><path d="M10 50c-6-2-8-10-3-14-4-6 0-14 7-13 1-8 10-12 17-8 6-6 17-2 17 7 7 1 10 9 6 14 4 5 1 13-6 14-3 4-10 5-14 2-5 3-12 3-16-1-3 1-6 0-8-1z" fill="#5b616b" stroke="#8d939c" stroke-width="2"/><circle cx="23" cy="31" r="4" fill="#ffc94d"/><circle cx="38" cy="31" r="4" fill="#ffc94d"/><circle cx="24" cy="32" r="1.6" fill="#121212"/><circle cx="39" cy="32" r="1.6" fill="#121212"/><path d="M22 42c4-3 12-3 16 0" stroke="#121212" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';

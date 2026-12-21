@@ -87,6 +87,14 @@ const Warrior = (() => {
     if (E.nx && HL2()) E.nx.innerHTML = HL2().nextLook(L);
   }
   let hurryFn = null;
+  // What waits for the XP to finish counting and any level-up scene to close (the map's zoom-out and the hero's walk),
+  // so it does not play unseen behind that scene.
+  let calmWait = [];
+  const calmNow = () => {
+    const w = calmWait;
+    calmWait = [];
+    w.forEach((fn) => fn());
+  };
   let lastH = 0, shown = xp(), gen = 0, busy = false, bypass = false, pend = null, first = true, lastBase = null, lastAdd = null, lastProds = [], C = null, E = {};
   const later = (fn, ms) => {
     const g = gen;
@@ -101,8 +109,10 @@ const Warrior = (() => {
       const L = lvlOf(to);
       if (up && (animate || L > TOP)) {
         E.lv.classList.add("w-bump");
-        Anim.levelUp(E, L, C.app, st.lvl || 1);
-      }
+        const p = Anim.levelUp(E, L, C.app, st.lvl || 1);
+        if (p && p.then) p.then(calmNow, calmNow);
+        else calmNow();
+      } else calmNow();
       if (st.lvl !== L) {
         st.lvl = L;
         keep();
@@ -175,7 +185,8 @@ const Warrior = (() => {
     ctx.head.append(hud);
     show(shown);
     if (HL2()) HL2().hud(hud, () => lvlOf(shown));
-    const API = { st, keep, later, lvl: () => lvlOf(shown), grant(key, n, from) {
+    calmWait = [];
+    const API = { st, keep, later, lvl: () => lvlOf(shown), calm: (fn) => calmWait.push(fn), grant(key, n, from) {
       if (st.got[key]) return;
       st.got[key] = true;
       keep();

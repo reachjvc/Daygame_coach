@@ -392,11 +392,14 @@ window.MZV.v5 = (() => {
     ov.append(hero);
     c.setHero(hero);
     const startStop = (c.stage === 1 ? stops.find((s) => s.t === mainT) : null) || stops.find((s) => s.where === "a" && s.t === c.start[c.start.length - 1]) || stops[0];
-    const fromStop = c.from ? stops.find((s) => s.t.id === c.from && s !== startStop && s.where === "a") : null;
-    const at0 = fromStop || startStop;
-    const H0 = { wx: at0 ? at0.wp[0] : A2.x, wy: at0 ? at0.wp[1] : A2.y, ox: 36, oy: 4 };
-    let heroAt = Object.assign({}, H0), face = false;
-    if (c.stage === 2 && nextOnB && !rev) heroAt = { wx: bridgeA[0], wy: bridgeA[1], ox: 0, oy: 4 };
+    // The hero's place is the next step: on the far island once it is there, else on the camp.
+    const home = bS || startStop;
+    // Where he comes back from: the step just finished. A done step on the far island has no stop of its own any more,
+    // but it stood where the next one stands now.
+    const fromA = c.from ? stops.find((s) => s.t.id === c.from && s.where === "a") : null;
+    const fromStop = fromA || (c.from && bS && !c.start.some((t) => t.id === c.from) ? bS : null);
+    const at0 = rev ? fromA || startStop : fromStop || home;
+    let heroAt = { wx: at0 ? at0.wp[0] : A2.x, wy: at0 ? at0.wp[1] : A2.y, ox: 36, oy: 4 }, face = false;
     const sz = (s) => Math.round(s * 1e3) / 1e3;
     const s1 = Math.min(W / 300, H / 300) * 1, s2 = Math.min(W / Fw, H / Fh);
     const cam1 = { s: s1, x: A2.x + 4, y: A2.y - (H * 0.6 - H / 2) / s1 };
@@ -470,7 +473,7 @@ window.MZV.v5 = (() => {
       const nearShift = c.stage === 2 ? lerp(0, H * 0.05, clamp((cam1.s - cam.s) / Math.max(1e-3, cam1.s - cam2.s), 0, 1)) : 0;
       near.style.transform = `translateY(${f(nearShift)}px)`;
     }
-    let busy = false;
+    let busy = false, queued = null;
     function walkPath(pts, endOff, done) {
       if (c.RM) {
         const e = pts[pts.length - 1];
@@ -504,7 +507,11 @@ window.MZV.v5 = (() => {
         const nx = lerp(sg.a[0], sg.b[0], u2);
         if (Math.abs(nx - heroAt.wx) > 0.05) face = nx < heroAt.wx;
         hero.classList.toggle("mz5-left", face);
-        heroAt = { wx: nx, wy: lerp(sg.a[1], sg.b[1], u2), ox: lerp(o0[0], endOff[0], t), oy: lerp(o0[1], endOff[1], t) };
+        // He stands beside a stop but walks on the path itself (over the bridge planks): he steps onto it at the start
+        // and off it beside the next stop at the end. On a short walk he just slides from one side spot to the other.
+        const STEP = 24, gone = t * total;
+        const ox = total < 2 * STEP ? lerp(o0[0], endOff[0], t) : o0[0] * (1 - clamp(gone / STEP, 0, 1)) + endOff[0] * (1 - clamp((total - gone) / STEP, 0, 1));
+        heroAt = { wx: nx, wy: lerp(sg.a[1], sg.b[1], u2), ox, oy: lerp(o0[1], endOff[1], t) };
         layout();
         if (t < 1) requestAnimationFrame(step3);
         else {
@@ -514,9 +521,8 @@ window.MZV.v5 = (() => {
       };
       requestAnimationFrame(step3);
     }
-    function go3(s, then) {
-      if (busy) return;
-      busy = true;
+    // The way to a stop, over the bridge when it is on the other island.
+    function route(s) {
       const pts = [];
       const onB = heroAt.wy < bridgeA[1] - 20;
       if (s.where === "b" && !onB) {
@@ -530,11 +536,32 @@ window.MZV.v5 = (() => {
         pts.push(bridgeA);
       }
       pts.push(s.wp);
-      walkPath(pts, [36, 4], () => {
+      return pts;
+    }
+    // A tap while he is still walking waits, then he walks on to it.
+    function free() {
+      busy = false;
+      const q = queued;
+      queued = null;
+      if (q && root.isConnected) go3(q[0], q[1]);
+    }
+    function go3(s, then) {
+      if (busy) {
+        queued = [s, then];
+        return;
+      }
+      busy = true;
+      walkPath(route(s), [36, 4], () => {
         busy = false;
         then();
       });
     }
+    root.__mzGo = (id) => {
+      const s = stops.find((x) => x.t.id === id && x.t.live);
+      if (!s) return false;
+      go3(s, () => c.open(s.t));
+      return true;
+    };
     root.classList.add(c.stage === 1 ? "mz5-s1" : "mz5-s2");
     placeLabels(c.stage === 1 ? cam1 : cam2);
     layout();
@@ -543,21 +570,37 @@ window.MZV.v5 = (() => {
       placeLabels(c.stage === 1 ? cam1 : cam2);
       layout();
     });
-    if (fromStop && !rev) {
+    // The map's own motion waits until the XP has counted up and any level-up scene has closed, so it is seen.
+    // If that word never comes, it starts anyway after a while.
+    const whenCalm = (fn) => {
+      let once = false;
+      const go = () => {
+        if (once || !root.isConnected) return;
+        once = true;
+        fn();
+      };
+      if (c.calm) {
+        c.calm(go);
+        c.later(go, 9e3);
+      } else go();
+    };
+    if (fromStop && fromStop !== home && !rev) {
       busy = true;
-      c.later(() => {
+      whenCalm(() => c.later(() => {
         if (!root.isConnected) return;
-        walkPath([startStop.wp], [36, 4], () => {
-          busy = false;
-        });
-      }, c.RM ? 0 : 450);
+        walkPath(route(home), [36, 4], free);
+      }, c.RM ? 0 : 300));
     }
     if (rev) {
-      root.classList.add("mz5-rev");
+      busy = true;
+      root.classList.add("mz5-rev", "mz5-hold");
       const RISE = Fh + 60 - B.y;
       bRise = RISE;
       layout();
-      const T = 4200, t0 = performance.now();
+      const bg0 = world.querySelector(".mz5-b");
+      if (bg0) bg0.style.opacity = "0";
+      const T = 4200;
+      let t0 = 0;
       const tick = (now) => {
         if (!root.isConnected) return;
         const t = now - t0;
@@ -573,11 +616,16 @@ window.MZV.v5 = (() => {
           bRise = 0;
           layout();
           root.classList.add("mz5-settled");
-          if (bS) walkPath([bridgeA], [0, 4], () => {
-          });
+          // The bridge is built and lit: he crosses it to the next step.
+          if (home !== at0) walkPath(route(home), [36, 4], free);
+          else free();
         }
       };
-      requestAnimationFrame(tick);
+      whenCalm(() => {
+        root.classList.remove("mz5-hold");
+        t0 = performance.now();
+        requestAnimationFrame(tick);
+      });
     } else root.classList.add("mz5-settled");
     if (window.ResizeObserver) {
       let first = true;
@@ -630,7 +678,10 @@ window.MZV.v5 = (() => {
     m.append(host);
     const RM = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
     let ours = null;
-    const c = { groups, tools: all, start, stage, reveal, from, next, nextPlace: (groups[1] || {}).name || "", hero: (mini3 && mini3.querySelector("svg") || {}).outerHTML || "", lvl: api.lvl(), RM, open: (t) => t.row.click(), later: (fn, ms) => api.later(fn, ms), setHero: (el) => {
+    const c = { groups, tools: all, start, stage, reveal, from, next, nextPlace: (groups[1] || {}).name || "", hero: (mini3 && mini3.querySelector("svg") || {}).outerHTML || "", lvl: api.lvl(), RM, calm: api.calm, open: (t) => {
+      mzFrom = t.id;
+      t.row.click();
+    }, later: (fn, ms) => api.later(fn, ms), setHero: (el) => {
       ours = el;
       E.hero = el;
       E.mini = el;
@@ -774,7 +825,11 @@ const R9_NEW = { notbadNic0: "You said it is not that bad, and you don’t do it
       tx.append($("small", "r9-nk", anyDone ? "Your next step" : "Start here"), $("b", "", name), $("span", "r9-nl", (line ? line + " · " : "") + "+40 XP"));
       bt.append(tx, $("span", "r9-go", "Go"));
       bt.setAttribute("aria-label", (anyDone ? "Your next step: " : "Start here: ") + name);
-      bt.onclick = () => t.click();
+      // The hero walks to the step on the map first, then it opens; the plain list ("All places") opens it at once.
+      bt.onclick = () => {
+        const isl = m.classList.contains("mz-all") ? null : m.querySelector(".mz5");
+        if (!(isl && isl.__mzGo && isl.__mzGo(t.dataset.tool || ""))) t.click();
+      };
       m.after(bt);
       r9Tight2();
     } catch (err) {
