@@ -80,11 +80,10 @@ const phonePrice = (p) => {
   const r = phoneRec(p);
   return r ? Math.round(r.typ / (p.div || 1) * 100) / 100 : null;
 };
+// The amount a box starts on: what a heavy user spends a day in the visitor's country (data/add.json, "day").
 const typSpend = (p) => {
-  const pr = phonePrice(p);
-  if (pr == null || !p.n) return null;
-  const v = p.n * pr;
-  return v >= 10 ? Math.round(v) : Math.round(v * 2) / 2;
+  const v = p.day ? p.day[Loc.country()] : null;
+  return v == null ? null : v;
 };
 const amtReady = (p) => {
   const m = amt2(p);

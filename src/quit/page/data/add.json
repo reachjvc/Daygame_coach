@@ -12,10 +12,19 @@
         "tile": "Cigarettes",
         "one": "cigarette",
         "many": "cigarettes",
-        "n": 12,
         "per": "day",
         "pk": "cig_pack20",
-        "div": 20
+        "div": 20,
+        "day": {
+          "US": 10,
+          "GB": 20,
+          "DE": 8,
+          "FR": 13,
+          "ES": 6.5,
+          "NL": 13.5,
+          "DK": 67,
+          "SE": 87
+        }
       },
       {
         "id": "roll",
@@ -23,8 +32,17 @@
         "tile": "Roll-ups",
         "one": "roll-up",
         "many": "roll-ups",
-        "n": 10,
-        "per": "day"
+        "per": "day",
+        "day": {
+          "US": 4,
+          "GB": 13,
+          "DE": 3,
+          "FR": 7.5,
+          "ES": 3,
+          "NL": 5,
+          "DK": 23,
+          "SE": 60
+        }
       },
       {
         "id": "vape",
@@ -32,10 +50,19 @@
         "tile": "Vape",
         "one": "disposable vape",
         "many": "disposable vapes",
-        "n": 1,
         "per": "day",
         "pk": "vape_disposable",
-        "div": 1
+        "div": 1,
+        "day": {
+          "US": 8,
+          "GB": 6,
+          "DE": 6,
+          "FR": 12,
+          "ES": 8,
+          "NL": 7,
+          "DK": 70,
+          "SE": 90
+        }
       },
       {
         "id": "pouches",
@@ -43,10 +70,19 @@
         "tile": "Nicotine pouches",
         "one": "can of pouches",
         "many": "cans of pouches",
-        "n": 4,
-        "per": "week",
+        "per": "day",
         "pk": "pouch_can",
-        "div": 1
+        "div": 1,
+        "day": {
+          "US": 9,
+          "GB": 5.5,
+          "DE": 5,
+          "FR": 10,
+          "ES": 6,
+          "NL": 9,
+          "DK": 80,
+          "SE": 58
+        }
       },
       {
         "id": "cigar",
@@ -54,10 +90,19 @@
         "tile": "Cigars or pipe",
         "one": "cigar",
         "many": "cigars",
-        "n": 2,
-        "per": "week",
+        "per": "day",
         "pk": "cigar",
-        "div": 1
+        "div": 1,
+        "day": {
+          "US": 15,
+          "GB": 15,
+          "DE": 9,
+          "FR": 12,
+          "ES": 8,
+          "NL": 12,
+          "DK": 90,
+          "SE": 110
+        }
       }
     ]
   },
@@ -73,10 +118,19 @@
         "tile": "Drinks",
         "one": "drink",
         "many": "drinks",
-        "n": 2,
         "per": "day",
         "pk": "beer_bar_050",
-        "div": 1
+        "div": 1,
+        "day": {
+          "US": 22,
+          "GB": 15,
+          "DE": 13,
+          "FR": 17,
+          "ES": 11,
+          "NL": 17,
+          "DK": 160,
+          "SE": 200
+        }
       }
     ]
   },
@@ -93,10 +147,19 @@
         "tile": "Joints",
         "one": "joint",
         "many": "joints",
-        "n": 2,
         "per": "day",
         "pk": "weed_preroll",
-        "div": 1
+        "div": 1,
+        "day": {
+          "US": 16,
+          "GB": 20,
+          "DE": 20,
+          "FR": 20,
+          "ES": 12,
+          "NL": 24,
+          "DK": 150,
+          "SE": 240
+        }
       },
       {
         "id": "pen",
@@ -104,10 +167,19 @@
         "tile": "Vape pen",
         "one": "cartridge",
         "many": "cartridges",
-        "n": 1,
-        "per": "week",
+        "per": "day",
         "pk": "weed_cart",
-        "div": 1
+        "div": 1,
+        "day": {
+          "US": 15,
+          "GB": 15,
+          "DE": 15,
+          "FR": 15,
+          "ES": 12,
+          "NL": 15,
+          "DK": 130,
+          "SE": 180
+        }
       },
       {
         "id": "edible",
@@ -115,16 +187,54 @@
         "tile": "Edibles",
         "one": "edible",
         "many": "edibles",
-        "n": 1,
         "per": "day",
         "pk": "weed_edible",
-        "div": 1
+        "div": 1,
+        "day": {
+          "US": 15,
+          "GB": 15,
+          "DE": 12,
+          "FR": 12,
+          "ES": 10,
+          "NL": 12,
+          "DK": 120,
+          "SE": 150
+        }
       }
     ]
   },
-  "porn": {"tile": "Porn", "X": "Porn", "it": "porn", "kind": "time", "hours": 1},
-  "gambling": {"tile": "Gambling", "X": "Gambling", "it": "gambling", "kind": "stake"},
-  "gaming": {"tile": "Gaming", "X": "Gaming", "it": "gaming", "kind": "time", "hours": 3},
-  "phone": {"tile": "Phone & social media", "X": "Scrolling", "it": "scrolling", "kind": "time", "hours": 4},
-  "other": {"tile": "Something else", "X": "It", "it": "it", "kind": "time", "hours": 2}
+  "porn": {
+    "tile": "Porn",
+    "X": "Porn",
+    "it": "porn",
+    "kind": "time",
+    "hours": 1
+  },
+  "gambling": {
+    "tile": "Gambling",
+    "X": "Gambling",
+    "it": "gambling",
+    "kind": "stake"
+  },
+  "gaming": {
+    "tile": "Gaming",
+    "X": "Gaming",
+    "it": "gaming",
+    "kind": "time",
+    "hours": 3
+  },
+  "phone": {
+    "tile": "Phone & social media",
+    "X": "Scrolling",
+    "it": "scrolling",
+    "kind": "time",
+    "hours": 4
+  },
+  "other": {
+    "tile": "Something else",
+    "X": "It",
+    "it": "it",
+    "kind": "time",
+    "hours": 2
+  }
 }
