@@ -4,7 +4,7 @@
 
 **10K Days Club, on 10kdaysclub.com** (his decision, 2026-11-18): "all branding
 should reflect this broader market now ... the landing page should not say AI
-daygame coaching."
+daygame coaching." Everything published says 10K Days Club.
 
 What it means, his words (2026-11-22):
 - "the philosophy about 10k club is not primarily 27 years. It is far too long."
@@ -32,6 +32,8 @@ say… I DID IT."** It comes from the audience's own words (private source:
 - "Men primarily, but no reason to entirely exclude women."
 - "For dating & Daygame, ive been very fond of the current color and design
   scheme. I think it works quite well. It may also work for the brand in general."
+- Coaching page rebrand, 2026-11-19: "probably like the one on the left slightly more,
+  but this also just needs to look more interactive and cool".
 
 ## The look
 

@@ -4,8 +4,8 @@ paths:
 ---
 # Writing plans
 
-- "A plan for a big job lives in `Plans/` only while the job runs." (his CLAUDE.md) When it is done, parked or replaced,
-  delete it and put 1-3 lines in the matching area doc. `Plans/ARCHIVE.md` names the commit to read it.
+- A plan lives in `Plans/` only while the job runs; when it is done, parked or replaced, clean up as `CLAUDE.md` says
+  ("Rules", "Clean up after yourself"). `Plans/ARCHIVE.md` names the commit to read it.
 - Small job, short plan. Plain words first (what changes, why, what he will see); file paths underneath.
 - Say whose a pick or limit is: Claude's own picks read as Claude's, never as facts.
 - Be critical of your own plan: what it costs, what can be cut, what simpler way exists.

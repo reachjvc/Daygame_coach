@@ -4,9 +4,8 @@ paths:
 ---
 # Tests
 
-His rules (CLAUDE.md): "Tests never write to the live database (it holds my real data). Reading it is fine; writes go to the
-test database." "work towards ample testing, with tests that are not brittle and check one clearly defined thing."
-The rest are Claude's engineering rules.
+His rules: `CLAUDE.md` ("Technical safety": tests never write to the live database; and the line on ample, not brittle tests
+that check one clearly defined thing). The rest are Claude's engineering rules.
 
 ## Writing a test
 - `*.test.ts`: Vitest, `tests/unit/`. `*.integration.test.ts`: Vitest, `tests/integration/`. `*.spec.ts`: Playwright, `tests/e2e/`.

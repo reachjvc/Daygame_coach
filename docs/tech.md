@@ -3,13 +3,10 @@
 For Claude sessions: read this before coding. Lines with a date in quotes are his; lines marked (Claude) are Claude's
 engineering safety rules. Detail lives in the sub-docs at the bottom.
 
-## His safety rules (CLAUDE.md)
-- "Ask me first before: spending money (also through a token, key or account that can), deleting real data, or anything that cannot be undone."
-- "There are some safety items we still need to finalize, like database backups, user token limits, RLS and more."
-  Where each stands: backups and RLS, `docs/tech/database-and-backups.md`; AI spend per user is capped by one guard (`src/api_ai/aiGuard.ts`).
-- "Tests never write to the live database (it holds my real data). Reading it is fine; writes go to the test database."
-- "Never loosen GitHub's protection on `main` or its required checks ("CI passed", "E2E passed")."
-- "Next.js here is newer than your training. Read the matching guide in `node_modules/next/dist/docs/` before writing Next.js code."
+## His safety rules
+His rules (ask before money or deleting, tests never write to the live database, never loosen `main`'s protection, read the
+Next.js guide first) live in `CLAUDE.md`, "Technical safety". Only where his open safety items stand is kept here: backups and
+RLS, `docs/tech/database-and-backups.md`; AI spend per user is capped by one guard (`src/api_ai/aiGuard.ts`).
 - Raise engineering health without being asked: test and build time, cost, backups, errors. He cannot know to ask. (Claude)
 
 ## Every session must know
