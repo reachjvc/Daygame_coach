@@ -356,6 +356,7 @@ test("@phone Clear my story empties this kind of user's story and leaves the oth
 test("@phone a try left empty is dropped when he goes back", async ({ page }) => {
   await openStory(page, "Weed")
   const app = await toFirstTry(page)
+  await app.getByLabel("How old were you?").fill("") // toFirstTry types an age; this try stays empty
   await back(page)
   await expect(app.getByRole("heading", { name: "Add a try you remember" })).toBeVisible()
   expect((await kept(page))!.stories.weed.tries).toEqual([])
