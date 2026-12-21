@@ -388,7 +388,11 @@ window.MZV.v5 = (() => {
     const bNameEl = el("div", "mz5-place", bName);
     if (showB && bName) ov.append(bNameEl);
     const hero = el("div", "mz5-hero");
-    hero.innerHTML = c.hero;
+    // The hero is a copy of the small hero kept hidden in the menu, with the same colour names (ids). His colours would
+    // then come from that hidden copy, which some browsers do not paint: a dark outline only (his note, 21 Dec: "why is
+    // the hero blacked out"). The copy gets names of its own.
+    const own = "-mz" + u;
+    hero.innerHTML = c.hero.replace(/ id="([^"]+)"/g, ` id="$1${own}"`).replace(/url\(#([^)]+)\)/g, `url(#$1${own})`);
     ov.append(hero);
     c.setHero(hero);
     const startStop = (c.stage === 1 ? stops.find((s) => s.t === mainT) : null) || stops.find((s) => s.where === "a" && s.t === c.start[c.start.length - 1]) || stops[0];

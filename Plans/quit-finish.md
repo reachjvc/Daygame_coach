@@ -706,6 +706,14 @@ waiting for?". The day is stored as before, so Until day 1, Start day 1 and Your
 the line and the picks. Claude's picks (his to change): lines 2-3 and the 5 "Then I will" picks; Stop for good / A break
 first are gone with the screen. Tests: `tests/e2e/quit/decision-weight.spec.ts`.
 
+**0x. His preview notes (21 Dec, `~/research/quit-preview/notes.jsonl`).** (1) What pulled you back: "a popout ... that then
+gets folded back in" was already live 4 minutes after his note (e05ada37). (2) What you can learn from your past tries: "I
+would rather see the positive and negative for each attempt, then the next attempt": one card per try, in his order, What
+helped then What pulled you back (`tryLessons` in `src/quit/story/core.ts`); the plan still reads the merged lines.
+(3) Map, "why is the hero blacked out": not seen in Chrome, Firefox or WebKit; found and fixed that the map's hero took his
+colours from the hidden menu copy of the hero (same ids), which a browser may not paint. Same note, open: the next island
+should show every step of its place, and the move to it should send the first island into the background.
+
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
 - 2026-11-30, his ask: "make a page where i can look at it, as if it was both on browser and phone, swapping around.

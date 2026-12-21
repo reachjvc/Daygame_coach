@@ -370,11 +370,33 @@ export function learned(s: Story): Learned {
   return out
 }
 
-/** What pulled him back, as the lines the "learn" screen shows: places, then feelings, then thoughts. */
-export function pulledBackLines(l: Learned): Line[] {
-  const feel = l.feel.map((x) => (x.own ? x : { ...x, text: `Feeling ${x.text.charAt(0).toLowerCase()}${x.text.slice(1)}` }))
-  const think = l.think.map((x) => (x.own ? x : { ...x, text: `\u201c${x.text}\u201d` }))
-  return [...l.where, ...feel, ...think].sort(byCount)
+/** One try as the "learn" screen shows it: what helped and what pulled him back, side by side (his ask, 21 Dec). */
+export interface TryLesson {
+  /** 0-based place of the try */
+  index: number
+  /** "Try 1 · At 19 · 1 week" */
+  tag: string
+  worked: string[]
+  back: string[]
+}
+
+/** Each try he told something about, in his order, with its own good and bad (no lines merged across tries). */
+export function tryLessons(s: Story): TryLesson[] {
+  return s.tries.flatMap((t, i) => {
+    if (!isFilledDetails(t)) return []
+    const worked = [t.made.trim(), ...t.madeIds.map((id) => labelOf("made", id))].filter(Boolean)
+    const feel = (x: string) => `Feeling ${x.charAt(0).toLowerCase()}${x.slice(1)}`
+    const back = [
+      t.where.own.trim(),
+      ...t.where.ids.map((id) => labelOf("where", id)),
+      t.feel.own.trim(),
+      ...t.feel.ids.map((id) => feel(labelOf("feel", id))),
+      t.think.own.trim(),
+      ...t.think.ids.filter((id) => id !== "none").map((id) => `\u201c${labelOf("think", id)}\u201d`),
+    ].filter(Boolean)
+    const tag = [`Try ${i + 1}`, t.age !== null ? `At ${t.age}` : "", fmtDays(t.days)].filter(Boolean).join(" · ")
+    return [{ index: i, tag, worked, back }]
+  })
 }
 
 /** One line the plan can use. */

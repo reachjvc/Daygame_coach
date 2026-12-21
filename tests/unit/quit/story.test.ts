@@ -25,12 +25,12 @@ import {
   parseStory,
   parseStoryText,
   parseTriedN,
-  pulledBackLines,
   readStories,
   readStory,
   storyForPlan,
   storyText,
   triedTile,
+  tryLessons,
   tryTag,
   type Story,
   type StoryTry,
@@ -260,8 +260,16 @@ describe("what his tries teach him", () => {
     expect(learned(story).think.map((x) => x.id)).toEqual(["one"])
   })
 
-  it("lists what pulled him back as places, feelings, then thoughts, the most repeated first", () => {
-    expect(pulledBackLines(learned(story)).map((x) => x.text)).toEqual(["Home alone", "After work", "A wedding", "Feeling bored", "\u201cJust one\u201d"])
+  it("shows each try on its own, in order, with what helped and what pulled him back", () => {
+    expect(tryLessons(story)).toEqual([
+      { index: 0, tag: "Try 1 · 1 week", worked: ["Told my sister", "Told someone", "Exercise"], back: ["Home alone", "Feeling bored"] },
+      { index: 1, tag: "Try 2 · 1 month", worked: ["told my sister", "Told someone"], back: ["Home alone", "After work", "\u201cJust one\u201d"] },
+      { index: 2, tag: "Try 3 · 3 days", worked: [], back: ["A wedding"] },
+    ])
+  })
+
+  it("leaves out a try with only when and how long", () => {
+    expect(tryLessons(aStory({ tries: [aTry({ days: 3 }), aTry({ where: { ids: [], own: "A wedding" } })] })).map((x) => x.index)).toEqual([1])
   })
 })
 

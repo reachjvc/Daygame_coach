@@ -576,35 +576,37 @@ SCR.st_tb = {
 }
 
 /* ---------- 7 · what his tries teach him ---------- */
-const tagChips = (idx) => {
-  const c = $("span", "st-tags")
-  idx.forEach((n) => c.append($("span", "st-tag", Q.tryTag(tries()[n], n))))
-  return c
-}
 SCR.st_you = {
   title: () => "What your tries teach you",
   render(b) {
     pictureTop(b, true)
     head(b, "What you can learn from your past tries", null)
-    const l = Q.learned(story())
-    const back = Q.pulledBackLines(l)
-    if (!l.worked.length && !back.length) {
+    /* one card per try, in his order: what helped, then what pulled him back (his ask, 21 Dec: "see the positive
+       and negative for each attempt, then the next attempt") */
+    const lessons = Q.tryLessons(story())
+    if (!lessons.length) {
       b.append($("p", "lead", "Add a try and fill it in, and what worked for you shows up here."))
     }
-    const block = (title, cls, rows) => {
-      if (!rows.length) return
-      b.append($("p", "st-sh " + cls, title))
+    const half = (title, cls, rows) => {
+      if (!rows.length) return null
+      const box = $("div", "st-half " + cls)
+      box.append($("p", "st-sh", title))
       const ul = $("ul", "st-ll")
-      rows.forEach((r) => {
-        const li = $("li", "st-learn" + (r.own ? " st-ownl" : ""))
-        li.append($("span", "", r.text), tagChips(r.tries))
-        ul.append(li)
-      })
-      b.append(ul)
+      rows.forEach((r) => ul.append($("li", "", r)))
+      box.append(ul)
+      return box
     }
-    block("What worked for you", "st-ok", l.worked)
-    block("What pulled you back", "st-wt", back)
-    if (l.worked.length || back.length) b.append($("p", "small", "Your plan starts from these."))
+    lessons.forEach((x) => {
+      const card = $("section", "st-try")
+      card.setAttribute("aria-label", x.tag)
+      card.append($("p", "st-tryhead", x.tag))
+      const ok = half("What helped", "st-ok", x.worked)
+      const wt = half("What pulled you back", "st-wt", x.back)
+      if (ok) card.append(ok)
+      if (wt) card.append(wt)
+      b.append(card)
+    })
+    if (lessons.length) b.append($("p", "small", "Your plan starts from these."))
     const change = $("button", "linkbtn", "Add or change a try")
     change.type = "button"
     change.onclick = () => {

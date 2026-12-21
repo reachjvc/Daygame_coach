@@ -320,7 +320,7 @@ test("@phone an earlier visit keeps its older answers, and its 'tried' answer co
   expect((await kept(page))!.stories.weed.tried).toBe("5-10")
 })
 
-test("@phone what his tries teach him lists what he named, tagged with the tries", async ({ page }) => {
+test("@phone what his tries teach him shows each try with what helped and what pulled him back", async ({ page }) => {
   await openStory(page, "Weed")
   const app = await toFirstTry(page)
   await app.getByLabel("How old were you?").fill("19")
@@ -333,9 +333,9 @@ test("@phone what his tries teach him lists what he named, tagged with the tries
   await next(page) // Done with this try: the overview
   await next(page) // what they teach you
   await expect(app.getByRole("heading", { name: "What you can learn from your past tries" })).toBeVisible()
-  const worked = app.locator(".st-ll .st-learn", { hasText: "Told someone" })
-  await expect(worked).toContainText("At 19 · 1 week")
-  await expect(app.locator(".st-ll .st-learn", { hasText: "Home alone" })).toBeVisible()
+  const card = app.getByRole("region", { name: "Try 1 · At 19 · 1 week" })
+  await expect(card.locator(".st-ok")).toContainText("Told someone")
+  await expect(card.locator(".st-wt")).toContainText("Home alone")
 })
 
 test("@phone Clear my story empties this kind of user's story and leaves the others", async ({ page }) => {

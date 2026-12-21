@@ -1036,6 +1036,20 @@ test("@phone back on the map the hero stands at the next step, not at the bridge
   expect(await heroFromNext(page)).toBeLessThan(40)
 })
 
+// His note (2026-12-21): "why is the hero blacked out here". The map's hero is a copy of a hidden one; every colour it
+// uses must be defined inside the map's hero itself, or a browser may paint it as a dark outline.
+test("@phone the map's hero has his own colours, not the hidden copy's", async ({ page }) => {
+  await mapAs(page, "nicotine")
+  await markDone(page, ["beliefs", "past"])
+  await page.reload()
+  const borrowed = await page.evaluate(() => {
+    const h = document.querySelector("#app .mz5-hero svg")!
+    const ids = [...h.outerHTML.matchAll(/url\(#([^)]+)\)/g)].map((m) => m[1])
+    return ids.filter((id) => !h.contains(document.getElementById(id)))
+  })
+  expect(borrowed).toEqual([])
+})
+
 // Coming back from a step can level the hero up; the level-up scene covers the map. The zoom-out waits for it to close,
 // so it is not played unseen behind it. (Back from Your story with only Beliefs done crosses a level.)
 test("@phone the zoom-out waits until the level-up scene has closed", async ({ page }) => {
