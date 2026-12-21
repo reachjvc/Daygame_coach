@@ -23,11 +23,13 @@ import {
   parseStories,
   parseStory,
   parseStoryText,
+  parseTriedN,
   pulledBackLines,
   readStories,
   readStory,
   storyForPlan,
   storyText,
+  triedTile,
   tryTag,
   type Story,
   type StoryTry,
@@ -288,5 +290,21 @@ describe("what the If-then plan reads", () => {
 
   it("is empty for an empty story", () => {
     expect(storyForPlan(emptyStory())).toEqual({ tries: 0, longestDays: null, helped: [], where: [], feel: [], think: [] })
+  })
+})
+
+describe("the typed number of tries", () => {
+  it("reads whole numbers from 0 to 999 and nothing else", () => {
+    expect(["0", " 7 ", "999", "", "1000", "3.5", "-2", "7x"].map(parseTriedN)).toEqual([0, 7, 999, null, null, null, null, null])
+  })
+
+  it("puts a number on the tile it belongs to", () => {
+    expect([0, 1, 2, 5, 6, 10, 11, 500].map(triedTile)).toEqual(["no", "once", "2-5", "2-5", "5-10", "5-10", "10+", "10+"])
+  })
+
+  it("keeps a saved number only when it fits the saved tile", () => {
+    expect(parseStory({ tried: "5-10", triedN: 7 }).triedN).toBe(7)
+    expect(parseStory({ tried: "once", triedN: 7 }).triedN).toBeNull()
+    expect(parseStory({ tried: "10+", triedN: 5000 }).triedN).toBeNull()
   })
 })

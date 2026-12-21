@@ -155,20 +155,54 @@ SCR.tried.render = function (b) {
   if (lead) lead.textContent = "No right answer. If this is your first try, you can skip the rest of this part."
   const kick = b.querySelector(".kick")
   if (kick) kick.textContent = "Your story"
-  b.classList.add("st-scr")
+  b.classList.add("st-scr", "st-tried")
   /* the tiles keep their look; their answer goes into this kind of user's story, not into one shared answer */
-  const tiles = b.querySelectorAll(".t11 > button")
-  tiles.forEach((old, n) => {
+  const s = story()
+  const tiles = [...b.querySelectorAll(".t11 > button")].map((old, n) => {
     const tile = old.cloneNode(true)
     old.replaceWith(tile)
     tile.addEventListener("click", () => {
-      story().tried = Q.TRIED[n]
+      s.tried = Q.TRIED[n]
       S.tried = Q.TRIED[n]
+      /* a typed number that does not fit the tapped tile is dropped */
+      if (s.triedN != null && Q.triedTile(s.triedN) !== s.tried) s.triedN = null
       persist()
       save()
       draw()
     })
+    return tile
   })
+  /* under the tiles: the exact number, in a box as wide as the page. Typing it lights the tile it fits. */
+  const grid = b.querySelector(".t11")
+  if (!grid) return
+  const holder = $("div", "st-triedwrap")
+  grid.after(holder)
+  const bad = $("p", "err", "Type a whole number, from 0 to " + Q.MAX_TRIED_N + ".")
+  bad.hidden = true
+  bad.setAttribute("role", "status")
+  numberBox(holder, {
+    label: "Or type how many times",
+    placeholder: "Number of times",
+    value: s.triedN,
+    cls: "st-triedn",
+    input: (i) => {
+      const t = i.value.trim()
+      const n = Q.parseTriedN(t)
+      const wrong = t !== "" && n == null
+      i.setAttribute("aria-invalid", String(wrong))
+      bad.hidden = !wrong
+      s.triedN = n
+      if (n != null) {
+        s.tried = Q.triedTile(n)
+        S.tried = s.tried
+        tiles.forEach((tile, k) => tile.setAttribute("aria-pressed", String(Q.TRIED[k] === s.tried)))
+      }
+      persist()
+      save()
+      refreshFoot()
+    },
+  })
+  holder.append(bad)
 }
 
 /* a first-timer: one short screen, then the map */

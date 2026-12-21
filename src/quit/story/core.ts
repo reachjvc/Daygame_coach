@@ -18,6 +18,7 @@
  *   Story = {
  *     v: 1,
  *     tried: "no" | "once" | "2-5" | "5-10" | "10+" | null,   // "Have you tried to stop before?"; "no" = first time
+ *     triedN: number | null,   // the exact number he typed under the tiles (0 to 999); it always fits `tried`
  *     first: number | null,    // age when he started (5 to 99)
  *     habit: number | null,    // age when it became a habit
  *     now: number | null,      // age now
@@ -56,6 +57,7 @@ export const MAX_DAYS = 18250
 
 export const TRIED = ["no", "once", "2-5", "5-10", "10+"] as const
 export type Tried = (typeof TRIED)[number]
+export const MAX_TRIED_N = 999
 
 export type ListName = "made" | "where" | "feel" | "think"
 export type BlankName = "where" | "feel" | "think"
@@ -79,6 +81,7 @@ export interface StoryTry {
 export interface Story {
   v: 1
   tried: Tried | null
+  triedN: number | null
   first: number | null
   habit: number | null
   now: number | null
@@ -109,7 +112,7 @@ export function emptyTry(): StoryTry {
 }
 
 export function emptyStory(): Story {
-  return { v: STORY_VERSION, tried: null, first: null, habit: null, now: null, tries: [] }
+  return { v: STORY_VERSION, tried: null, triedN: null, first: null, habit: null, now: null, tries: [] }
 }
 
 /* ---------- reading what is saved (nothing from storage is trusted) ---------- */
@@ -153,9 +156,12 @@ export function parseStory(x: unknown): Story {
   if (!isObj(x)) return emptyStory()
   const tried = typeof x.tried === "string" && (TRIED as readonly string[]).includes(x.tried) ? (x.tried as Tried) : null
   const tries = Array.isArray(x.tries) ? x.tries.slice(0, MAX_TRIES).map(parseTry) : []
+  const n = intIn(x.triedN, 0, MAX_TRIED_N)
   return {
     v: STORY_VERSION,
     tried,
+    /* a number that does not fit the tile he picked is dropped, so the two never disagree */
+    triedN: n != null && tried === triedTile(n) ? n : null,
     first: intIn(x.first, MIN_AGE, MAX_AGE),
     habit: intIn(x.habit, MIN_AGE, MAX_AGE),
     now: intIn(x.now, MIN_AGE, MAX_AGE),
@@ -251,6 +257,22 @@ export function parseAge(input: string): number | null {
   if (!/^\d{1,2}$/.test(t)) return null
   const n = Number(t)
   return n >= MIN_AGE && n <= MAX_AGE ? n : null
+}
+
+/** How many times he typed under the tiles: whole digits only, 0 to 999, otherwise null. */
+export function parseTriedN(input: string): number | null {
+  const t = input.trim()
+  if (!/^\d{1,3}$/.test(t)) return null
+  return Number(t)
+}
+
+/** The tile a typed number belongs to: 0 "no", 1 "once", 2-5 "2-5", 6-10 "5-10", 11 and up "10+". */
+export function triedTile(n: number): Tried {
+  if (n <= 0) return "no"
+  if (n === 1) return "once"
+  if (n <= 5) return "2-5"
+  if (n <= 10) return "5-10"
+  return "10+"
 }
 
 export function parseDays(input: string): TypedDays {

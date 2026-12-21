@@ -18,6 +18,7 @@ const STORY: Stories = {
   weed: {
     v: 1,
     tried: "2-5",
+    triedN: null,
     first: 16,
     habit: 18,
     now: 29,
@@ -214,7 +215,7 @@ test("@phone the one pick per moment the old screen kept shows as a pick", async
 })
 
 test("@phone a plan of a user who told no story, but quit before, still has no story", async ({ page }) => {
-  const app = await openPlan(page, "Weed", undefined, { story: { weed: { v: 1, tried: "once", first: null, habit: null, now: null, tries: [] } } })
+  const app = await openPlan(page, "Weed", undefined, { story: { weed: { v: 1, tried: "once", triedN: null, first: null, habit: null, now: null, tries: [] } } })
   await expect(app.locator(".iv-story")).toHaveCount(0)
   await expect(tab(app, /^Bored/)).toBeVisible()
 })

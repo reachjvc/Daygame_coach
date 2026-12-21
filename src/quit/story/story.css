@@ -28,6 +28,15 @@
 .st-preset b{font-size:20px;line-height:1.1}.st-preset small{font-size:12.5px;color:var(--muted)}
 .st-preset[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}.st-preset[aria-pressed=true] small{color:#ffd9c9}
 .st-days{margin-top:2px}
+/* "Have you tried to stop before?": the tiles, then a box as wide as the page for the exact number.
+   Tiles and picture are a little shorter here, so the box fits too, on a 320 x 568 phone as well. */
+.st-tried .t11 button{min-height:68px;padding:6px 2px;gap:2px}
+.st-tried .t11 svg{height:16px;margin-bottom:1px}
+.st-triedwrap{display:grid;gap:4px;width:100%}
+.st-triedn{width:100%;gap:4px}.st-triedn label{font-size:14px}
+.st-triedn input{width:100%;box-sizing:border-box;min-height:44px;height:44px}
+@media(max-height:700px){.st-tried .r5-scene{height:120px}}
+@media(max-height:600px){.st-tried .r5-scene{height:96px}}
 .st-said{margin:0;min-height:18px;font-size:14px;color:var(--muted)}
 
 /* the overview of tries */

@@ -261,6 +261,14 @@ test("@phone Start over wipes the run's answers but leaves his stories", async (
   await expect(app.getByRole("button", { name: "Tried 2-5 times" })).toHaveAttribute("aria-pressed", "true")
 })
 
+test("@phone the number box under the tiles lights the tile the typed number fits, and keeps the number", async ({ page }) => {
+  const app = await openStory(page, "Weed")
+  await app.getByLabel("Or type how many times").fill("7")
+  await expect(app.getByRole("button", { name: "Tried 5-10 times" })).toHaveAttribute("aria-pressed", "true")
+  const weed = (await kept(page))!.stories.weed
+  expect([weed.tried, weed.triedN]).toEqual(["5-10", 7])
+})
+
 test("@phone a first-timer gets one short screen and no ages or tries", async ({ page }) => {
   const app = await openStory(page, "Weed")
   await app.getByRole("button", { name: "Not tried" }).click()
