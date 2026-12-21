@@ -1,6 +1,6 @@
 {
   "title": "Privacy",
-  "draftLine": "Updated 2026-12-18.",
+  "draftLine": "Updated 2026-12-21.",
   "sections": [
     {
       "id": "quit",
@@ -25,6 +25,10 @@
         {
           "text": "If you make an account but never click the link in the email, the answers you saved are deleted after 7 days.",
           "factRef": "cron quit-answers-forget-unconfirmed (20261218100000_save_with_consent.sql)"
+        },
+        {
+          "text": "In Craving now?, the people you add to text (a name and a number) and the photo you pick count as answers too: they are kept in the same way. We never send those people anything; a text goes only when you press Text, from your own phone.",
+          "factRef": "src/quit/page/js/15-sos-tools.js: key qfsos (people, msg, photo, hours, aid) goes through public/quit-save.js like every qf* key; the Text button is an sms: link"
         }
       ]
     },

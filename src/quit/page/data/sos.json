@@ -1,54 +1,20 @@
 {
   "tiles": [
-    {
-      "name": "Hold to breathe",
-      "line": "A circle that grows and shrinks",
-      "what": "Hold the button while the circle grows, let go as it shrinks. Ten rounds take about a minute and a half."
-    },
-    {
-      "name": "Ride the wave",
-      "new": true,
-      "line": "A 4-minute voice talks you through it",
-      "what": "A calm voice walks you through the craving as it rises, peaks and falls, in time with the clock."
-    },
-    {
-      "name": "Text your people",
-      "new": true,
-      "line": "One tap, ready words",
-      "what": "One to three people you picked on a calm day. One tap opens a text: 'Craving hit. Can you talk for 5 minutes?' You can change the words."
-    },
-    {
-      "name": "Move",
-      "line": "Five minutes: walk, stairs, push-ups",
-      "what": "A five-minute timer you start. Moving cuts cravings soon after, in studies of smokers."
-    },
-    {
-      "name": "Block puzzle",
-      "line": "Three minutes of falling blocks",
-      "what": "A short falling-blocks game. Three minutes of it cut cravings in one study."
-    },
-    {
-      "name": "Bubble wrap",
-      "line": "Pop a sheet",
-      "what": "A sheet of bubbles to pop. Something for your hands while the wave passes."
-    },
-    {
-      "name": "What is it telling you?",
-      "line": "Pick the thought, read your answer",
-      "what": "Pick what the craving is saying ('just one', 'it helps me relax') and read your own answer to it from Beliefs."
-    },
-    {
-      "name": "Your reasons",
-      "line": "Your words, a photo, money kept",
-      "what": "Why you're doing this, in your words, plus a photo or a voice note you made on a good day, and the money you've kept."
-    }
+    {"id": "breathe", "name": "Breathe", "line": "Hold while the circle grows, let go while it shrinks"},
+    {"id": "wave", "name": "Ride the wave", "line": "Four minutes, one step at a time"},
+    {"id": "people", "name": "Text your people", "line": "One tap, ready words"},
+    {"id": "move", "name": "Move", "line": "Five minutes, a new move each minute"},
+    {"id": "puzzle", "name": "Path puzzle", "line": "Turn the tiles until the path is clear"},
+    {"id": "bubbles", "name": "Bubble wrap", "line": "Tap or drag your finger to pop"},
+    {"id": "telling", "name": "What is it telling you?", "line": "Pick the thought, read your answer"},
+    {"id": "reasons", "name": "Your reasons", "line": "Your words, a photo, what you've kept"}
   ],
+  "moveStudy": "Moving cuts cravings within minutes, in studies of smokers.",
   "setup": {
     "title": "Set up for later, on a calm day",
-    "line": "0 of 4 done",
     "items": [
       "Pick 1 to 3 people to text",
-      "A photo or voice note from a good day",
+      "A photo from a good day",
       "Your riskiest hours of the day",
       "Gum or lozenges at hand, if you use them"
     ]

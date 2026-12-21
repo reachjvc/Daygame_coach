@@ -312,15 +312,45 @@ test("@phone an alcohol user's What you'll feel opens with the doctor line", asy
   await expect(app.getByText("Heavy daily drinkers: see a doctor before you stop.")).toBeVisible()
 })
 
-// Same audit (a fresh check of the review page): before any tile is picked, Craving now showed an empty grey bar where
-// the picked tile's help appears. Nothing shows there until a tile is picked.
-test("@phone Craving now shows no empty box before a tile is picked", async ({ page }) => {
+// His note (21 Dec 2026): Craving now "needs major work ... we need to actually fill it out". Its tiles only described
+// their tools; now a tile opens the tool itself (src/quit/page/js/15-sos-tools.js).
+const openCraving = async (page: Page) => {
   await page.route("**/api/quit/answers", (r) => r.abort())
   await page.goto("/quit")
   await page.locator("#app .tile", { hasText: "Nicotine" }).click()
   await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="sos"]')?.click())
   await expect(page.getByRole("heading", { name: "Craving now?" })).toBeVisible()
-  await expect(page.locator("#app .shelf + .box")).toBeHidden()
+}
+
+test("@phone Craving now: a tile opens a working tool, and All tools goes back", async ({ page }) => {
+  await openCraving(page)
+  await page.getByRole("button", { name: /^Bubble wrap/ }).click()
+  await page.locator("#app .s2-b").first().click()
+  await expect(page.locator("#app").getByText("1 popped")).toBeVisible()
+  await page.getByRole("button", { name: "‹ All tools" }).click()
+  await expect(page.getByRole("heading", { name: "Craving now?" })).toBeVisible()
+})
+
+test("@phone Craving now: a person to text is kept with the answers", async ({ page }) => {
+  await openCraving(page)
+  await page.getByRole("button", { name: /^Text your people/ }).click()
+  await page.getByLabel("Name").fill("Sam")
+  await page.getByLabel("Phone number").fill("+45 12 34 56 78")
+  await page.getByRole("button", { name: "Save this person" }).click()
+  await expect(page.getByRole("link", { name: "Text Sam" })).toHaveAttribute("href", /^sms:\+4512345678\?&body=Craving/)
+  // "qf" keys are the ones the save script keeps (src/quit/answers.ts)
+  const kept = await page.evaluate(() => sessionStorage.getItem("qfsos") ?? localStorage.getItem("qfsos"))
+  expect(JSON.parse(kept ?? "{}").people).toEqual([{ name: "Sam", num: "+45 12 34 56 78" }])
+})
+
+// His rule (CLAUDE.md, 19 Dec): every screen fits one phone screen, small phones too.
+test("@phone Craving now fits a small phone without scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await openCraving(page)
+  const fits = () => page.evaluate(() => document.scrollingElement!.scrollHeight <= window.innerHeight + 1)
+  expect(await fits()).toBe(true)
+  await page.getByRole("button", { name: /^Path puzzle/ }).click()
+  expect(await fits()).toBe(true)
 })
 
 // His note (2026-12-18, round 5 page) on the spend box: "drop the tapping". He types the amount; no − and + buttons.

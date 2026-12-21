@@ -836,65 +836,7 @@ SCR.hub = { title: () => "Every day: your home screen", render(b) {
 } };
 let ring = null;
 SCR.sos = { title: () => "Craving now?", render(b) {
-  b.append($("h2", "", "Craving now?"), $("p", "lead", "Give it ten minutes. Pick anything below while the clock runs."));
-  const rg = $("div", "ring");
-  const inner = $("div");
-  const tb = $("b", "", "10:00");
-  inner.append(tb, $("small", "", "until it eases"));
-  rg.append(inner);
-  b.append(rg);
-  let left = 600;
-  clearInterval(ring);
-  const tick = () => {
-    tb.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
-    rg.style.setProperty("--p", left / 6 + "%");
-  };
-  ring = setInterval(() => {
-    if (!document.body.contains(tb)) {
-      clearInterval(ring);
-      return;
-    }
-    left = Math.max(0, left - 1);
-    tick();
-    if (!left) {
-      clearInterval(ring);
-      go2(1);
-    }
-  }, 1e3);
-  tick();
-  const sh = $("div", "shelf");
-  const info = $("div", "box soft");
-  info.hidden = true;
-  D.sos.tiles.forEach((t) => {
-    const bt = $("button", t.new ? "new" : "");
-    bt.type = "button";
-    const nm = $("span", "", t.name);
-    if (t.new) nm.append($("span", "tag", "New"));
-    bt.append(nm, $("small", "", t.line));
-    bt.onclick = () => {
-      info.hidden = false;
-      info.replaceChildren($("h3", "", t.name), $("p", "", t.what));
-      if (t.name === "What is it telling you?") tellingInfo2(info);
-      info.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    };
-    sh.append(bt);
-  });
-  b.append(sh, info);
-  const su = D.sos.setup;
-  const sb = $("div", "box soft");
-  const sh3 = $("h3", "", su.title);
-  sh3.append($("span", "tag", "New"));
-  sb.append(sh3, $("p", "small", su.line));
-  const ul = $("ul");
-  ul.style.margin = "0";
-  ul.style.paddingLeft = "20px";
-  su.items.filter((x) => fitLine2(x)).forEach((x) => ul.append($("li", "", x)));
-  sb.append(ul);
-  b.append(sb);
-  const sk = $("button", "ghost rv-only", "Skip to the 10-minute mark (review only)");
-  sk.type = "button";
-  sk.onclick = () => go2(1);
-  b.append(sk);
+  SosTools.render(b);
 }, next: () => "I'm through it" };
 SCR.sosmore = { title: () => "Ten minutes: how is it now?", render(b) {
   b.append($("h2", "", "Ten minutes. How is it now?"));
@@ -928,6 +870,7 @@ SCR.sosmore = { title: () => "Ten minutes: how is it now?", render(b) {
     l.append(r);
   });
   b.append(l);
+  SosTools.moreExtras(b);
 } };
 SCR.checkin = { title: () => "Daily check-in", render(b) {
   b.append($("p", "kick", "Morning check-in" + (dayNo() ? " · Day " + dayNo() : "")), $("h2", "", "Your promise for today"));
@@ -1239,7 +1182,7 @@ SCR.qamt = Object.assign({}, SCR.amount, { render: amountRender2 });
 const baseCost = SCR.cost.render;
 SCR.cost.render = costRender2;
 SCR.qcost = Object.assign({}, SCR.cost, { render: costRender2, next: () => "See your tools" });
-[["sos", "Remember why"], ["slipdone", "Why you started this"]].forEach(([k, t]) => {
+[["slipdone", "Why you started this"]].forEach(([k, t]) => {
   const r0 = SCR[k].render;
   SCR[k].render = (b, a) => {
     r0(b, a);

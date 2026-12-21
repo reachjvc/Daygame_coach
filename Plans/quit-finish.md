@@ -22,7 +22,7 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
 |---|---|---|---|
 | 0 | The frame: menu, page titles, shared record, links | – | live; no check by you (no screens of its own; Claude's call) |
 | 1 | Your quit date | date | waiting for you since 2026-11-19 (no task found on your daily page) |
-| 2 | Craving now? | sos | waiting for you since 2026-11-19 (no task found on your daily page) |
+| 2 | Craving now? | sos | 21 Dec, his note "we need to actually fill it out": the 8 tiles open working tools (breathe, ride the wave with read-aloud, text your people, move, path puzzle, bubble wrap, what is it telling you, your reasons with a photo) and "Set up for later" works; one phone screen; source `src/quit/page/js/15-sos-tools.js`. Waiting for his try |
 | 3 | Your record | record | waiting for you since 2026-11-20 |
 | 4 | Slipped? Restart today | slip | waiting for you since 2026-11-20 |
 | 5 | The 12 lies test | beliefs | waiting for you since 2026-11-22 |
