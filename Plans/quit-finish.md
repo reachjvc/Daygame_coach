@@ -730,13 +730,14 @@ in `src/quit/page/js/46-map-zoom-r9.js`; tests: "after the move to the next isla
   gum/patches/lozenges anywhere (also Craving now); "Clear it out" is now "Change your surroundings" (take it out, make it harder
   to get, change your path; per user type, sourced, `env` in `weight.json`); slip plan support per addiction (AA/SMART, MA,
   GA, quitline). Craving lines are a list (`S.wt.says`, `sayMine`); "Then I will" moved to Until day 1's gap tab (`S.wt.act`).
-  Until then facts per addiction with sources (Lindson 2019: cutting down vs stopping, no clear difference). Start day 1 with day
+  Until then facts only where a finding points one way (his note, 22 Dec): nicotine (no better to cut down first; the
+  biggest trial favoured stopping at once, Lindson-Hawley 2016) and alcohol (Dawson 2007); weed and porn have none. Start day 1 with day
   1 ahead shows the countdown and lets him go on; on the day it asks to start (`SCR.day1`, `QuitPrep.today()`).
 - Craving now: 2-minute guided breathing (5 in, 7 out, or own pace), then "How is the craving now?"; back goes to the tools,
   the menu's button says "Back to map"; own thought at the top of "What is it telling you?"; bubble wrap pops on finger-down;
   15 fixed path puzzles, all proven solvable (`tests/unit/quit/pathPuzzle.test.ts`). Spec `tests/e2e/quit/sos.spec.ts`.
-  Open, his call: the craving clock. Research and 3 options: `~/.cache/daygame-research/notes-1221/sos-craving-clock.md`
-  (Claude: no countdown, a wave with time counting up).
+  The craving clock counts up (his pick, 22 Dec), no end time, no auto-jump; lead: "Most cravings pass within 15 minutes"
+  (NHS "up to 15", the only official number; sourced for cigarettes only). Research: `notes-1221/sos-craving-clock.md`.
 - Slip: own words only, last earlier slips shown again (`S.slips`); check-in shows the morning promise before 5 pm, the evening
   result after, no "just as you guessed"; Your record's check-in button shows the day's state and fits small phones. "What helps
   besides apps" is deleted everywhere. Spec `tests/e2e/quit/days-tools.spec.ts`.
@@ -754,6 +755,8 @@ Pages: "Quit world, round 2" https://claude.ai/artifact/X4f6zG4QopzB1CbYpXK5zG (
 same link as before, change 6 = one steady, bigger picture (proposal patch in `quit-story/r5-look/`; 7 `storyPicture` tests
 need rewriting if it ships). "Lessons and quotes" https://claude.ai/artifact/4ycpMreeLwhMzGENJNFaCp: only days -3 to 14 exist
 (17 lessons, nicotine text for everyone); 3 checked quotes each (`notes-1221/lessons/quotes.json`, picks `picks/ls-d<day>-quote`).
+
+**0z. Your story, round 3 (22 Dec).** His notes on "Your story look" v2 (db `notes/ys-*`: picture "still dont like this look. Today is still hidden ... born on there, without it taking up much space"; keep the dashed red gaps; What pulled you back must give the takeaway, "we gave in at a party, because we told ourselves we could just use one"; one steady size OK; show small phones, "the buttons at the bottom should resize"). Page https://claude.ai/artifact/XhgoPR1FbmiFAFPdyDETuw (db `choice/ys3-look`, `notes/ys3-*`, `hl/`): 3 picture looks (A folded line, B hills, C life in years; `window.__spv`), gaps I was / and I told myself / Then (new list `after`; feel options folded into `where`; takeaway `tryDanger`, `repeats` in core.ts), picture kept on every screen with slimmer buttons and level bar under 790/700/600px (all 6 screens fit 390x664, 375x553, 360x640, 320x568). Draft only: branch `story-r6-draft`, worktree and builder `~/.cache/daygame-research/quit-story/r6/` (`python3 build.py`, `shoot.cjs`, `ptest.cjs`). Not live; to ship his pick, the If-then plan's reading of `where`/`feel` and the `storyPicture` tests need updating.
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.

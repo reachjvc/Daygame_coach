@@ -32,6 +32,20 @@ const openTool = async (page: Page, name: RegExp) => {
 }
 const back = (page: Page) => page.locator("#app [data-testid=back]").last()
 
+// ---- the clock ----
+// His pick (22 Dec): the clock counts up, with no end time that could read as "now you may"; the line above it says
+// most cravings pass within 15 minutes. Research: ~/.cache/daygame-research/notes-1221/sos-craving-clock.md.
+test("@phone the craving clock counts up and never sends him on by itself", async ({ page }) => {
+  await page.clock.install()
+  await openCraving(page)
+  await expect(page.getByText("Most cravings pass within 15 minutes")).toBeVisible()
+  const clock = page.getByRole("timer")
+  await expect(clock).toHaveText("0:00")
+  await page.clock.runFor(16 * 60_000)
+  await expect(clock).toHaveText("16:00")
+  await expect(page.getByRole("heading", { name: "Craving now?" })).toBeVisible()
+})
+
 // ---- going back ----
 test("@phone the Back button inside a craving tool goes to the tools, not past them", async ({ page }) => {
   await openCraving(page)

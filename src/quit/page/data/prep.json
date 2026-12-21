@@ -17,20 +17,12 @@
       ],
       "fact": {
         "nicotine": {
-          "t": "Across 22 trials, stopping on a set day did as well as cutting down first: 12 in 100 were still off at 6 months either way. In the biggest trial it did better: 22 against 16 in 100.",
-          "src": "Lindson 2019, Cochrane review; the biggest trial had 697 smokers"
+          "t": "Cutting down first was no better than stopping on a set day, across 22 trials. In the biggest single trial, stopping all at once won: 22 against 16 in 100 were still off at 6 months.",
+          "src": "Lindson 2019, Cochrane review of 9,219 smokers; Lindson-Hawley 2016, a trial of 697 smokers"
         },
         "alcohol": {
           "t": "Of people who beat alcohol dependence, problems came back for 7 in 100 who stayed off drink and 27 in 100 who drank lightly.",
           "src": "Dawson 2007: a link, not a trial"
-        },
-        "weed": {
-          "t": "Of 193 daily users trying to change on their own, 85 in 100 tried cutting down and 46 tried stopping. Almost every try lasted under a week.",
-          "src": "Hughes 2016, volunteers paid for daily calls"
-        },
-        "porn": {
-          "t": "Of 186 men who wanted help with porn, 40 in 100 had tried to quit completely 4 or more times, and 46 in 100 had tried cutting back 4 or more times.",
-          "src": "Kraus 2016, a survey of volunteers"
         }
       },
       "factH": "What studies found",

@@ -110,8 +110,9 @@ describe("what studies found, before day 1", () => {
     }
   })
 
+  // His note, 22 Dec: only findings that point one way stay; weed and porn had none, so only drinkers join smokers here.
   it("is not only about smokers", () => {
-    expect(Object.keys(data.prep.tabs.wait.fact).filter((k) => k !== "nicotine").length).toBeGreaterThanOrEqual(3)
+    expect(Object.keys(data.prep.tabs.wait.fact).filter((k) => k !== "nicotine")).toContain("alcohol")
   })
 })
 
