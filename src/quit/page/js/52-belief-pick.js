@@ -88,7 +88,7 @@
     cnt.setAttribute("data-testid", "pick7-count");
     const top = $("div", "pick7-top");
     top.append($("p", "kick", "Your beliefs"), cnt);
-    b.append(top, $("h2", "", "Which ones pull hardest?"), $("p", "lead pick7-lead", "Pick up to 5. They go first in your book."));
+    b.append(top, $("h2", "", "Order the most important beliefs"), $("p", "lead pick7-lead", "Pick up to 5 beliefs that feel the strongest to you."));
     const rows = [];
     const paint = (nudge) => {
       const P = picks();
