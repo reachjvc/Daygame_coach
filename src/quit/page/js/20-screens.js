@@ -6,7 +6,7 @@ const A = () => ADD[S.add] || ADD.nicotine;
 const xHelps = () => xWord2() === "Nicotine pouches" ? " help me " : " helps me ";
 Object.assign(IC, { escape: IC.switchoff, company: IC.lonely, achieve: IC.progress, new: IC.info, coffee: s4('<path d="M7 17h21v8a8 8 0 0 1-8 8h-5a8 8 0 0 1-8-8z"/><path d="M28 19h3a4 4 0 0 1 0 8h-4"/><path d="M13 12c-2-2 2-4 0-6M20 12c-2-2 2-4 0-6" stroke="' + O + '"/><path d="M5 37h26"/>'), buzz: s4('<path d="M23 4L9 23h10l-3 13 15-20H21z" fill="' + O + '" stroke="' + O + '"/>'), confidence: s4('<path d="M20 4l13 5v9c0 9-6 15-13 18C13 33 7 27 7 18V9z"/><path d="M14 20l4 4 8-9" stroke="' + O + '"/>'), pain: s4('<rect x="4" y="14" width="32" height="12" rx="6" transform="rotate(-35 20 20)"/><rect x="14" y="14" width="12" height="12" transform="rotate(-35 20 20)" fill="' + O + '" stroke="' + O + '"/>') });
 if (!IC.bigwin) IC.bigwin = s4('<path d="M12 6h16v8a8 8 0 0 1-16 0z" fill="' + O + '" stroke="' + O + '"/><path d="M12 9H6c0 5 3 7 6 7M28 9h6c0 5-3 7-6 7M20 22v7M13 35h14M15 29h10v6H15z"/>');
-const DEF = { own8: [], add: null, prods: [], amt: {}, hours: null, stake: null, own: "", picks: [], useOwn: false, opicks: [], rate: {}, orate: {}, story: {}, tl: null, tries: {}, goal: null, when: null, dateOwn: "", checks: {}, it: {}, swaps: [], tile: null, moments: [], tried: null, aids: [], aidsBy: null, wt: { decided: true, name: "", copied: false, money: [], book: [], clear: [], newOne: "", charity: false, slip: [], slipOwn: "", dec: "" }, start: "", crav: 0, pm: { hard: null, used: null }, slip: { when: "", where: "", voice: "" }, rv: 2, checkin: { promise: "", hard: null }, at: "pick", tool: null, seen: {}, deck: {}, wsel: {}, amtDone: false, view: "phone", loops: 28 };
+const DEF = { own8: [], add: null, prods: [], amt: {}, hours: null, stake: null, own: "", picks: [], useOwn: false, opicks: [], rate: {}, orate: {}, story: {}, tl: null, tries: {}, goal: null, when: null, dateOwn: "", checks: {}, it: {}, swaps: [], tile: null, moments: [], tried: null, aids: [], aidsBy: null, wt: { decided: true, name: "", copied: false, money: [], book: [], clear: [], newOne: "", charity: false, slip: [], slipOwn: "", dec: "", say: "", sayOwn: "", act: [], actOwn: "" }, start: "", crav: 0, pm: { hard: null, used: null }, slip: { when: "", where: "", voice: "" }, rv: 2, checkin: { promise: "", hard: null }, at: "pick", tool: null, seen: {}, deck: {}, wsel: {}, amtDone: false, view: "phone", loops: 28 };
 const KEY = "qf4";
 const clone = (o) => JSON.parse(JSON.stringify(o));
 let SAVED;
@@ -45,15 +45,20 @@ if (!S.tl) S.tl = clone(D.timeline);
 });
 {
   const W = S.wt;
-  ["money", "book", "clear", "slip"].forEach((k) => {
+  ["money", "book", "clear", "slip", "act"].forEach((k) => {
     if (!Array.isArray(W[k])) W[k] = [];
   });
-  ["name", "newOne", "slipOwn", "dec"].forEach((k) => {
+  ["name", "newOne", "slipOwn", "dec", "say", "sayOwn", "actOwn"].forEach((k) => {
     if (typeof W[k] !== "string") W[k] = "";
   });
   W.decided = W.decided !== false;
   W.copied = W.copied === true;
   W.charity = W.charity === true;
+}
+// A visit saved on the old "Your quit date" screen opens the decision, where day 1 is picked now.
+if (S.at === "date") {
+  S.at = "decide";
+  S.tool = "date";
 }
 if (S.tool === "aids" || S.at === "aids") {
   S.tool = null;
@@ -119,7 +124,7 @@ const V3 = D.v3;
 const ogFor = () => V3.ogroups.map((g) => Object.assign({}, g, { ids: g.ids.filter((id) => obFor().some((o) => o.id === id)) })).filter((g) => g.ids.length);
 const believes = (n) => n === 4 || n === 5;
 const noText = (id) => addKey() === "nicotine" && V3.no[id] || "You don't believe this, and you're right.";
-const GROUPS = [{ name: "Understand it", tools: [{ id: "beliefs", name: "Beliefs", line: "What you think it gives you, and what's really going on.", min: "4", keys: ["g", "og", "bgot"] }, { id: "past", name: "Your past attempts", line: "Your story, your timeline, what lasted and what ended it.", min: "5", keys: ["tried", "story", "lineA", "lineB", "lineC", "tries"] }, { id: "how", name: "How people quit", line: "Who gets free, what helps. Every number with its source.", min: "2", keys: ["hope"] }] }, { name: "Plan it", tools: [{ id: "ifthen", name: "If-then plan", line: "Your riskiest moments, and what you'll do there instead.", min: "2", keys: ["ifmoments", "ifthen"] }, { id: "weight", name: "Give your decision weight", line: "Make your decision harder to break: who you tell, real help, a plan for a slip.", min: "3", keys: ["wcards", "wslip"] }, { id: "symptoms", name: "What you'll feel, and when", line: "Day by day: what most people feel, how long it lasts, what helps.", min: "2", keys: ["feel"] }, { id: "date", name: "Your decision and quit date", line: "Write your decision. Pick day 1. See the hard days on your calendar.", min: "4", keys: ["decide", "date", "prep"] }] }, { name: "Get through it", tools: [{ id: "day1", name: "Start day 1", line: "Tap when you really start. Your days count from here.", min: "1", keys: ["day1"] }, { id: "sos", name: "Craving now?", line: "Help in one tap: breathe, move, play, or what to do right where you are.", min: "1–10", keys: ["sos", "sosmore"] }, { id: "lesson", name: "Today's lesson", line: "One short lesson a day, with one thing to do.", min: "3", keys: ["lesson"] }, { id: "checkin", name: "Daily check-in", line: "Morning: how hard will today be? Evening: how did it go?", keys: ["checkin", "checkinpm"] }] }, { name: "Stay free", tools: [{ id: "record", name: "Your record", line: "Every clean day counts. Close calls beaten. Never resets.", keys: ["amount", "hub"] }, { id: "slip", name: "Had a slip?", line: "Save the slip, keep your days, find what set it off.", min: "2", keys: ["slip", "slipdone"] }, { id: "identity", name: "Who you are now", line: "One sentence, one tap each morning.", min: "5 s" }] }, { name: "Get help (optional)", tools: [{ id: "besides", name: "What helps besides apps", line: "Free help quitters credit most: quitlines, a doctor, texts.", min: "2", only: ["nicotine"], keys: ["besides"] }, { id: "coach", name: "Talk to a coach", line: "30 days, one to one." }] }];
+const GROUPS = [{ name: "Understand it", tools: [{ id: "beliefs", name: "Beliefs", line: "What you think it gives you, and what's really going on.", min: "4", keys: ["g", "og", "bgot"] }, { id: "past", name: "Your past attempts", line: "Your story, your timeline, what lasted and what ended it.", min: "5", keys: ["tried", "story", "lineA", "lineB", "lineC", "tries"] }, { id: "how", name: "How people quit", line: "Who gets free, what helps. Every number with its source.", min: "2", keys: ["hope"] }] }, { name: "Plan it", tools: [{ id: "ifthen", name: "If-then plan", line: "Your riskiest moments, and what you'll do there instead.", min: "2", keys: ["ifmoments", "ifthen"] }, { id: "weight", name: "Give your decision weight", line: "Make your decision harder to break: who you tell, real help, a plan for a slip.", min: "3", keys: ["wcards", "wslip"] }, { id: "symptoms", name: "What you'll feel, and when", line: "Day by day: what most people feel, how long it lasts, what helps.", min: "2", keys: ["feel"] }, { id: "date", name: "Your decision and quit date", line: "Write your decision. Pick day 1. See the hard days on your calendar.", min: "4", keys: ["decide", "prep"] }] }, { name: "Get through it", tools: [{ id: "day1", name: "Start day 1", line: "Tap when you really start. Your days count from here.", min: "1", keys: ["day1"] }, { id: "sos", name: "Craving now?", line: "Help in one tap: breathe, move, play, or what to do right where you are.", min: "1–10", keys: ["sos", "sosmore"] }, { id: "lesson", name: "Today's lesson", line: "One short lesson a day, with one thing to do.", min: "3", keys: ["lesson"] }, { id: "checkin", name: "Daily check-in", line: "Morning: how hard will today be? Evening: how did it go?", keys: ["checkin", "checkinpm"] }] }, { name: "Stay free", tools: [{ id: "record", name: "Your record", line: "Every clean day counts. Close calls beaten. Never resets.", keys: ["amount", "hub"] }, { id: "slip", name: "Had a slip?", line: "Save the slip, keep your days, find what set it off.", min: "2", keys: ["slip", "slipdone"] }, { id: "identity", name: "Who you are now", line: "One sentence, one tap each morning.", min: "5 s" }] }, { name: "Get help (optional)", tools: [{ id: "besides", name: "What helps besides apps", line: "Free help quitters credit most: quitlines, a doctor, texts.", min: "2", only: ["nicotine"], keys: ["besides"] }, { id: "coach", name: "Talk to a coach", line: "30 days, one to one." }] }];
 const isLive = (t) => !!t.keys && (!t.only || t.only.includes(S.add));
 const TOOLS = GROUPS.flatMap((g) => g.tools.map((t) => Object.assign({ group: g.name }, t)));
 const PH = [{ id: "start", name: "Start", keys: ["pick", "how", "why", "qamt", "qcost", "menu"] }].concat(TOOLS.filter((t) => t.keys).map((t) => ({ id: t.id, name: t.name, keys: t.keys })));
@@ -668,67 +673,9 @@ SCR.hope = { title: () => "How people quit", render(b) {
   b.append(w);
 } };
 const dstr = (d) => d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
-SCR.date = { title: () => "Your quit date", render(b) {
-  b.append($("p", "kick", "Your plan"), $("h2", "", "Your quit date"));
-  const f0 = $("div", "field");
-  f0.append($("label", "", "What do you want?"), chips2([{ id: "stop", label: "Stop for good" }, { id: "break", label: "A break first, to test it" }, { id: "notyet", label: "Not ready yet" }], S.goal, (v) => {
-    S.goal = v;
-    save2();
-    draw2();
-  }));
-  b.append(f0);
-  if (!S.goal) return;
-  if (S.goal === "notyet") {
-    b.append($("p", "lead", D.date.notyet));
-    waiting2(b);
-    return;
-  }
-  const f1 = $("div", "field");
-  f1.append($("label", "", "When is day 1?"), chips2([{ id: "1", label: "Tomorrow" }, { id: "3", label: "In 3 days" }, { id: "mon", label: "Next Monday" }, { id: "14", label: "In 2 weeks" }, { id: "own", label: "Pick a date" }], S.when, (v) => {
-    S.when = v;
-    save2();
-    draw2();
-  }));
-  if (S.when === "own") {
-    const i = $("input");
-    i.type = "date";
-    i.id = "qdate";
-    i.min = isoDay(TODAY);
-    i.value = S.dateOwn || "";
-    i.addEventListener("change", () => {
-      S.dateOwn = i.value;
-      save2();
-      draw2();
-    });
-    f1.append(i);
-  }
-  b.append(f1);
-  if (S.when === "own" && S.dateOwn && !ownOk()) {
-    const e = $("p", "err", "That day has passed. Pick today or a later day.");
-    e.setAttribute("role", "alert");
-    b.append(e);
-    return;
-  }
-  if (!S.when || S.when === "own" && !S.dateOwn) return;
-  const q = quitDate2();
-  const days = Math.round((q - TODAY) / 864e5);
-  const box = $("div", "box");
-  box.append($("p", "big", dstr(q)), $("p", "lead", (days === 1 ? "1 day" : days + " days") + " to get ready. " + D.date.soonLine));
-  b.append(box);
-  const fx = $("div", "xf");
-  fx.append($("small", "", "A fact"), $("span", "", D.date.fact.text));
-  b.append(fx);
-  if (D.date.more && D.date.more.length) {
-    const m = $("div", "box soft");
-    m.append($("h3", "", "Around your date"));
-    const ul = $("ul");
-    ul.style.margin = "0";
-    ul.style.paddingLeft = "20px";
-    D.date.more.forEach((x) => ul.append($("li", "", x)));
-    m.append(ul);
-    b.append(m);
-  }
-}, next: () => S.goal === "notyet" ? "Next" : "Next: get ready", ok: () => S.goal === "notyet" || !!S.goal && !!S.when && (S.when !== "own" || ownOk()) };
+// "Your quit date" as its own screen (what do you want, when is day 1) is gone (his ask, 21 Dec: "this page should be
+// removed"). Day 1 is picked on the decision screen (47-weight.js, dayRow); quitDate2() reads it as before, so Until day 1,
+// Start day 1 and Your record count from it.
 SCR.prep = { title: () => "Until day 1", render(b) {
   const q = quitDate2();
   b.append($("p", "kick", "Your plan"), $("h2", "", "Until day 1"));
@@ -736,7 +683,7 @@ SCR.prep = { title: () => "Until day 1", render(b) {
     b.append($("p", "lead", "Pick your day 1 first."));
     const g = $("button", "ghost", "Pick a quit date");
     g.type = "button";
-    g.onclick = () => jump2("date");
+    g.onclick = () => jump2("decide");
     b.append(g);
     return;
   }

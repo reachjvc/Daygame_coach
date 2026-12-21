@@ -686,6 +686,17 @@ What helped them before is the first tile (ready to tap); a strip on top shows i
 21 Dec, his note on "When do you usually use nicotine?": "i use it all of the time"; ask instead which hard moments he expects in the first days or weeks, and use his past tries (e.g. back after a party, after seeing a friend take snus). Now the screen before the plan is "Which moments will be hardest in your first weeks?" for every addiction: what pulled him back in Your story on top, ticked; 6 expected moments per addiction; his own (up to 4). Each ticked one is a tab of the plan. Kept as `hard` in `qf4`; smokers' old ticks carry over (`planMoments`, `src/quit/ifthen/core.ts`).
 Open: belief-based rows and the old timeline rows are gone (the story replaces the timeline). 320x568 phones fit since 21 Dec (the screen tightens in steps `ifit1` to `ifit6`, like the rating screens).
 
+**0w. Decision and day 1 on one screen (21 Dec).** His notes on Make your decision: "it should have a date show up, and
+the information for a craving should be a popup ... after we input our date and click next ... with our default
+line/lines, and then an option to input themselves what they will say. ... they may want to remind themselves of what to
+do. The date is important, because it should feed into the tracker system"; on Your quit date: "this page should be
+removed". Built: the decision screen has a Day 1 date box (a date written in the words, "30th of january", fills it while
+none is picked by hand); Next needs words and a day, then opens "When a craving comes" (3 lines, his first, or own words;
+"Then I will…" picks or own); its button goes to Until day 1. "I'm not ready to decide" opens a popup with "What are you
+waiting for?". The day is stored as before, so Until day 1, Start day 1 and Your record count from it; Craving now? shows
+the line and the picks. Claude's picks (his to change): lines 2-3 and the 5 "Then I will" picks; Stop for good / A break
+first are gone with the screen. Tests: `tests/e2e/quit/decision-weight.spec.ts`.
+
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.
 - 2026-11-30, his ask: "make a page where i can look at it, as if it was both on browser and phone, swapping around.

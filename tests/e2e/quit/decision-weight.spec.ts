@@ -1,5 +1,6 @@
 /**
  * "GIVE YOUR DECISION WEIGHT" AND "YOUR DECISION AND QUIT DATE" ON /quit.
+ * (21 Dec: day 1 is picked on the decision screen; the craving line is a popup after Next.)
  *
  * His asks (19-20 Dec): build the weight step in place of "What will help you", for every addiction; the decision
  * "should come quite late", together with the quit date, after "What you'll feel"; and (his note, 20 Dec) "it seems the
@@ -215,19 +216,121 @@ test("@phone tapping a starting line puts it in the box to be edited, and the li
   await openScreen(page, "decide")
   await app.getByRole("button", { name: /^I’ve decided/ }).click()
   await expect(app.locator("#wx-dec")).toHaveValue("I’ve decided. I’m done with drinking.")
-  await expect(app.getByTestId("next")).toBeEnabled()
   await app.locator("#wx-dec").pressSequentially(" For my kids.")
   await expect(app.locator("#wx-dec")).toHaveValue("I’ve decided. I’m done with drinking. For my kids.")
   await expect(app.getByRole("button", { name: /^I’ve decided/ })).toBeHidden()
 })
 
-test("@phone the decision goes on to the quit date and is shown there in the user's words", async ({ page }) => {
+// His ask, 21 Dec: the old "Your quit date" screen ("What do you want?") "should be removed"; the decision screen "should
+// have a date show up", the craving line comes in a popup after Next, "with our default line/lines, and then an option to
+// input themselves what they will say", and "the date is important, because it should feed into the tracker system".
+test("@phone the decision screen asks for day 1, and Next waits for both the words and the day", async ({ page }) => {
   const app = await openAs(page, { add: "gaming", prods: [] })
   await openScreen(page, "decide")
   await app.locator("#wx-dec").fill("I get my evenings back.")
+  await expect(app.getByTestId("next")).toBeDisabled()
+  await app.locator("#qdate").fill(await page.evaluate(() => new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10)))
+  await expect(app.getByTestId("next")).toBeEnabled()
+  await expect(app.locator(".wx-day-tx")).toContainText("in 5 days")
+})
+
+test("@phone a date written in the decision fills day 1", async ({ page }) => {
+  const app = await openAs(page, { add: "nicotine", prods: ["vape"] })
+  await openScreen(page, "decide")
+  await app.locator("#wx-dec").fill("from the 30th of january, i will quit")
+  await expect(app.locator("#qdate")).toHaveValue(/^\d{4}-01-30$/)
+  await expect(app.locator(".wx-day-tx")).toContainText("30 January")
+})
+
+test("@phone a day picked by hand is not changed by a date in the words", async ({ page }) => {
+  const app = await openAs(page, { add: "nicotine", prods: ["vape"] })
+  await openScreen(page, "decide")
+  const day = await page.evaluate(() => new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10))
+  await app.locator("#qdate").fill(day)
+  await app.locator("#wx-dec").fill("from the 30th of january, i will quit")
+  await expect(app.locator("#qdate")).toHaveValue(day)
+})
+
+test("@phone Next opens the craving popup with ready lines and room for the user's own", async ({ page }) => {
+  const app = await openAs(page, { add: "nicotine", prods: ["vape"] })
+  await openScreen(page, "decide")
+  await app.locator("#wx-dec").fill("I stop tomorrow.")
   await app.getByTestId("next").click()
-  await expect(app.getByRole("heading", { name: "Your quit date" })).toBeVisible()
-  await expect(app.locator(".wx-yours")).toContainText("I get my evenings back.")
+  const sheet = app.getByRole("dialog", { name: "When a craving comes" })
+  await expect(sheet).toBeVisible()
+  await expect(sheet.locator(".wx-line")).toHaveCount(3)
+  await expect(sheet.getByTestId("say-next")).toBeDisabled()
+  await sheet.getByPlaceholder("Or in your own words").fill("Ten minutes, then it's gone.")
+  await expect(sheet.getByTestId("say-next")).toBeEnabled()
+  await sheet.getByTestId("say-next").click()
+  await expect(app.getByRole("heading", { name: "Until day 1" })).toBeVisible()
+})
+
+test("@phone the craving line and what to do then are shown on Craving now?", async ({ page }) => {
+  const app = await openAs(page, { add: "alcohol", prods: ["drink"] })
+  await openScreen(page, "decide")
+  await app.locator("#wx-dec").fill("I stop tomorrow.")
+  await app.getByTestId("next").click()
+  await app.locator(".wx-line").first().click()
+  await app.getByRole("button", { name: "Go for a short walk" }).click()
+  await app.getByTestId("say-next").click()
+  await openScreen(page, "sos")
+  await expect(app.locator(".wx-mine")).toContainText("I have already quit")
+  await expect(app.locator(".wx-mine")).toContainText("Then: Go for a short walk")
+})
+
+test("@phone the day picked on the decision is the day Start day 1 counts toward", async ({ page }) => {
+  const app = await openAs(page, { add: "nicotine", prods: ["cigarettes"] })
+  await openScreen(page, "decide")
+  await app.locator("#wx-dec").fill("I stop tomorrow.")
+  const tomorrow = await page.evaluate(() => new Date(Date.now() + 864e5).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }))
+  await expect(app.locator(".wx-day-tx")).toContainText(tomorrow)
+  await app.getByTestId("next").click()
+  await app.locator(".wx-line").first().click()
+  await app.getByTestId("say-next").click()
+  await openScreen(page, "day1")
+  await expect(app.locator(".big").first()).toHaveText(tomorrow)
+})
+
+test("@phone the old What do you want? screen is gone, and a visit saved on it opens the decision", async ({ page }) => {
+  await openAs(page, { add: "nicotine", prods: ["vape"] })
+  await page.evaluate(() => localStorage.setItem("qf4", JSON.stringify({ ...JSON.parse(localStorage.getItem("qf4")!), at: "date", tool: "date" })))
+  await page.reload()
+  const app = page.locator("#app")
+  await expect(app.getByRole("heading", { name: "Make your decision" })).toBeVisible()
+  await expect(app.getByText("What do you want?")).toHaveCount(0)
+})
+
+test("@phone the craving popup and the not-ready popup fit one phone screen", async ({ page }) => {
+  test.setTimeout(120_000)
+  const tooTall: string[] = []
+  for (const t of [{ add: "nicotine", prods: ["cigarettes"] }, { add: "alcohol", prods: ["drink"] }, { add: "porn", prods: [] }]) {
+    for (const ph of [{ w: 320, h: 568 }, { w: 360, h: 640 }, { w: 375, h: 548 }]) {
+      await page.setViewportSize({ width: ph.w, height: ph.h })
+      const app = await openAs(page, t)
+      await openScreen(page, "decide")
+      await app.locator("#wx-dec").fill("I stop tomorrow.")
+      await app.getByTestId("next").click()
+      for (const k of ["say", "notyet"]) {
+        if (k === "notyet") {
+          await app.locator(".wx-x").click()
+          await app.getByRole("button", { name: "I’m not ready to decide" }).click()
+        }
+        await expect(app.locator(".wx-sheet")).toBeVisible()
+        // Content the popup hides below its fold, and how far it runs past the bottom of the screen. The popup shrinks
+        // itself right after it opens, so this waits up to a second for that before it counts.
+        const measure = () =>
+          page.evaluate(() => {
+            const s = document.querySelector(".wx-sheet")!
+            return [s.scrollHeight - s.clientHeight, Math.ceil(s.getBoundingClientRect().bottom - window.innerHeight)]
+          })
+        await expect.poll(async () => (await measure())[0], { timeout: 1000 }).toBeLessThanOrEqual(1).catch(() => {})
+        const [hidden, past] = await measure()
+        if (hidden > 1 || past > 0) tooTall.push(`${t.add} ${ph.w}x${ph.h} ${k}: ${hidden}px hidden, ${past}px past`)
+      }
+    }
+  }
+  expect(tooTall, "popups that need scrolling on a phone").toEqual([])
 })
 
 test("@phone opening Your decision and quit date starts at the decision", async ({ page }) => {
@@ -237,11 +340,14 @@ test("@phone opening Your decision and quit date starts at the decision", async 
   await expect(app.getByRole("heading", { name: "Make your decision" })).toBeVisible()
 })
 
-test("@phone someone not ready to decide can go straight to the quit date", async ({ page }) => {
+test("@phone someone not ready to decide is asked what they are waiting for, and can go back to the map", async ({ page }) => {
   const app = await openAs(page, { add: "nicotine", prods: ["pouches"] })
   await openScreen(page, "decide")
   await app.getByRole("button", { name: "I’m not ready to decide" }).click()
-  await expect(app.getByRole("heading", { name: "Your quit date" })).toBeVisible()
+  await expect(app.getByRole("heading", { name: "What are you waiting for?" })).toBeVisible()
+  await app.getByRole("button", { name: "Back to the map" }).click()
+  await expect(page.locator("#app .mrow").first()).toBeAttached()
+  await expect(app.getByRole("dialog")).toHaveCount(0)
 })
 
 test("@phone the decision is kept: typed words survive a reload", async ({ page }) => {

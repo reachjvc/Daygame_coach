@@ -804,11 +804,12 @@ test("@phone a smoker's answers keep the first-one line", async ({ page }) => {
   await expect(book.getByText("Think back to your very first one", { exact: false }).first()).toBeAttached()
 })
 
-// "What are you waiting for?": "lets not have this, but defer it to a later step in the flow". It sits under "Not ready yet".
-test("@phone Not ready yet on Your quit date asks what you are waiting for", async ({ page }) => {
+// "What are you waiting for?": "lets not have this, but defer it to a later step in the flow". It sits under
+// "I'm not ready to decide" on the decision screen (the old "Not ready yet" chip left with Your quit date, 21 Dec).
+test("@phone not ready to decide asks what you are waiting for", async ({ page }) => {
   const app = await startAs(page, "Nicotine", "Cigarettes")
-  await openScreen(page, "date")
-  await app.getByRole("button", { name: "Not ready yet" }).click()
+  await openScreen(page, "decide")
+  await app.getByRole("button", { name: "I’m not ready to decide" }).click()
   await expect(app.getByRole("heading", { name: "What are you waiting for?" })).toBeVisible()
 })
 

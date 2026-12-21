@@ -16,7 +16,7 @@ let xWord2 = function() {
     if (S[k] !== void 0) SAVED[k] = clone(S[k]);
   });
   SAVED.story = clone(S.story);
-  SAVED.wt = Object.assign({}, SAVED.wt || DEF.wt, { name: S.wt.name, newOne: S.wt.newOne, slipOwn: S.wt.slipOwn, dec: S.wt.dec });
+  SAVED.wt = Object.assign({}, SAVED.wt || DEF.wt, { name: S.wt.name, newOne: S.wt.newOne, slipOwn: S.wt.slipOwn, dec: S.wt.dec, sayOwn: S.wt.sayOwn, actOwn: S.wt.actOwn });
   SAVED.checkin = Object.assign({}, SAVED.checkin || DEF.checkin, { promise: S.checkin.promise });
   SAVED.tries = SAVED.tries || {};
   Object.keys(S.tries).forEach((id) => {

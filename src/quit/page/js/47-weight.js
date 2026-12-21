@@ -222,7 +222,7 @@
     }
   }, ok: () => count() > 0, next: () => T.next1 };
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && WS.sheet && S.at === "wcards") closeSheet2();
+    if (e.key === "Escape" && WS.sheet && (S.at === "wcards" || S.at === "decide")) closeSheet2();
   });
   const slipList = () => {
     const n = S.wt.name.trim();
@@ -278,10 +278,188 @@
     if (slipPicks().length) out.push("A plan for a slip");
     return out;
   };
+  // Day 1, picked on the decision screen (his ask, 21 Dec: "it should have a date show up ... The date is important,
+  // because it should feed into the tracker system"). Stored as before (S.when "own" + S.dateOwn), so quitDate2()
+  // feeds Until day 1, Start day 1 and Your record unchanged. A date written in the decision ("from the 30th of
+  // january") fills the box while the user has not picked one by hand.
+  const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  const dateInWords = (t) => {
+    const s2 = t.toLowerCase();
+    const at = (n) => {
+      const d = new Date(TODAY);
+      d.setDate(d.getDate() + n);
+      return isoDay(d);
+    };
+    if (/\btoday\b|\bright now\b/.test(s2)) return isoDay(TODAY);
+    if (/\btomorrow\b/.test(s2)) return at(1);
+    const mn = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?";
+    const m1 = s2.match(new RegExp("\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?" + mn));
+    const m2 = s2.match(new RegExp("\\b" + mn + "\\s+(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)?\\b"));
+    const day = m1 ? +m1[1] : m2 ? +m2[2] : 0;
+    const mon = m1 ? MONTHS.indexOf(m1[2]) : m2 ? MONTHS.indexOf(m2[1]) : -1;
+    if (!day || day > 31 || mon < 0) return "";
+    for (let y = TODAY.getFullYear(); y <= TODAY.getFullYear() + 1; y++) {
+      const d = new Date(y, mon, day);
+      if (d.getMonth() !== mon) return "";
+      if (d >= TODAY) return isoDay(d);
+    }
+    return "";
+  };
+  // Only an empty day 1, or one these words filled a moment ago, is filled from the words: a day picked by hand stays.
+  let dayFromText = "";
+  const dayFromWords = () => {
+    const mine = S.when === "own" && S.dateOwn && S.dateOwn === dayFromText;
+    if (S.when && !mine) return false;
+    const iso = dateInWords(S.wt.dec);
+    if (!iso || iso === S.dateOwn && S.when === "own") return false;
+    S.when = "own";
+    S.dateOwn = dayFromText = iso;
+    return true;
+  };
+  const dayRow = () => {
+    const w = $("div", "wx-day");
+    const row = $("label", "wx-day-row");
+    row.append($("b", "", T.day_h));
+    const i = $("input");
+    i.type = "date";
+    i.id = "qdate";
+    i.min = isoDay(TODAY);
+    const q = quitDate2();
+    i.value = q ? isoDay(q) : "";
+    i.addEventListener("change", () => {
+      S.when = i.value ? "own" : null;
+      S.dateOwn = i.value;
+      dayFromText = "";
+      save2();
+      paintDay();
+      refreshFoot2();
+    });
+    row.append(i);
+    const tx = $("p", "wx-day-tx");
+    tx.setAttribute("aria-live", "polite");
+    w.append(row, tx);
+    return w;
+  };
+  function paintDay() {
+    const w = document.querySelector("#app .wx-day");
+    if (!w) return;
+    const i = w.querySelector("input"), tx = w.querySelector(".wx-day-tx");
+    const q = quitDate2();
+    if (q && i.value !== isoDay(q)) i.value = isoDay(q);
+    tx.classList.remove("err");
+    if (S.when === "own" && S.dateOwn && !ownOk()) {
+      tx.textContent = T.day_past;
+      tx.classList.add("err");
+    } else if (q) {
+      const n = Math.round((q - TODAY) / 864e5);
+      tx.textContent = dstr(q) + " · " + (n === 0 ? T.day_today : n === 1 ? T.day_one : T.day_n.replace("{n}", n));
+    } else tx.textContent = T.day_none;
+  }
+  // What the user says when a craving comes, and what they do then (his ask, 21 Dec: the craving line "should be a popup
+  // or something that comes after we input our date and click next ... with our default line/lines, and then an option to
+  // input themselves what they will say", and "they may want to remind themselves of what to do"). Craving now? shows both.
+  const sayLines = () => T.say_lines.map(fillLine);
+  const myLine = () => S.wt.sayOwn.trim() || (/^\d$/.test(S.wt.say) && sayLines()[+S.wt.say]) || "";
+  const myActs = () => T.act_opts.filter((x) => S.wt.act.includes(x)).concat(S.wt.actOwn.trim() ? [S.wt.actOwn.trim()] : []);
+  const sheetHead = (sh, h, p) => {
+    const x = $("button", "wx-x", "×");
+    x.type = "button";
+    x.setAttribute("aria-label", T.close);
+    x.addEventListener("click", closeSheet2);
+    sh.append(x, $("h3", "", h));
+    if (p) sh.append($("p", "wx-sp", p));
+  };
+  const saySheet = (sh) => {
+    sh.classList.add("wx-say-sheet");
+    sheetHead(sh, T.say_h, T.say_p);
+    const L = $("div", "wx-lines");
+    sayLines().forEach((l, n) => {
+      const x = $("button", "wx-line", "“" + l + "”");
+      x.type = "button";
+      x.setAttribute("aria-pressed", String(!S.wt.sayOwn.trim() && S.wt.say === String(n)));
+      x.addEventListener("click", () => {
+        S.wt.say = String(n);
+        S.wt.sayOwn = "";
+        save2();
+        draw2();
+      });
+      L.append(x);
+    });
+    const own = $("input");
+    own.type = "text";
+    own.maxLength = 200;
+    own.placeholder = T.say_own_ph;
+    own.setAttribute("aria-label", T.say_own_ph);
+    own.value = S.wt.sayOwn;
+    own.addEventListener("input", () => {
+      S.wt.sayOwn = own.value;
+      L.querySelectorAll(".wx-line").forEach((x, n) => x.setAttribute("aria-pressed", String(!own.value.trim() && S.wt.say === String(n))));
+      go.disabled = !myLine();
+      save2();
+    });
+    sh.append(L, own, $("h3", "wx-act-h", T.act_h));
+    const c = $("div", "chips");
+    T.act_opts.forEach((o) => {
+      const x = $("button", "chip", o);
+      x.type = "button";
+      x.setAttribute("aria-pressed", String(S.wt.act.includes(o)));
+      x.addEventListener("click", () => {
+        S.wt.act = S.wt.act.includes(o) ? S.wt.act.filter((y) => y !== o) : S.wt.act.concat(o);
+        save2();
+        draw2();
+      });
+      c.append(x);
+    });
+    const ao = $("input");
+    ao.type = "text";
+    ao.maxLength = 120;
+    ao.placeholder = T.act_own_ph;
+    ao.setAttribute("aria-label", T.act_own_ph);
+    ao.value = S.wt.actOwn;
+    ao.addEventListener("input", () => {
+      S.wt.actOwn = ao.value;
+      save2();
+    });
+    const go = $("button", "btn", T.say_next);
+    go.type = "button";
+    go.setAttribute("data-testid", "say-next");
+    go.disabled = !myLine();
+    go.addEventListener("click", () => {
+      WS.sheet = null;
+      go2(1);
+    });
+    sh.append(c, ao, go);
+  };
+  const notReadySheet = (sh) => {
+    sheetHead(sh, T.notyet_h, D.date.notyet);
+    waiting2(sh);
+    const m = $("button", "btn", T.notyet_map);
+    m.type = "button";
+    m.addEventListener("click", () => {
+      WS.sheet = null;
+      jump2("menu");
+    });
+    sh.append(m);
+  };
+  // A popup that runs past a small phone gets smaller in up to 4 steps (wx-sf1..4, base.css), like the screens' wfit steps.
+  const SF = ["wx-sf1", "wx-sf2", "wx-sf3", "wx-sf4"];
+  const fitSheet = (sh) => {
+    if (!sh.isConnected) return;
+    sh.classList.remove(...SF);
+    for (const c of SF) {
+      if (sh.scrollHeight <= sh.clientHeight + 1) break;
+      sh.classList.add(c);
+    }
+  };
+  addEventListener("resize", () => {
+    const sh = document.querySelector("#app .wx-sheet.wx-full");
+    if (sh) fitSheet(sh);
+  });
   SCR.decide = { title: () => T.dec_h, render(b) {
     clearInterval(WS.timer);
-    WS.sheet = null;
+    if (WS.sheet && (WS.at !== shownAt || !["say", "notyet"].includes(WS.sheet))) WS.sheet = null;
     dropStaleDec();
+    if (dayFromWords()) save2();
     b.classList.add("wx-scr");
     b.append($("p", "kick", T.dec_kick), $("h2", "", T.dec_h), $("p", "lead", T.dec_lead));
     const ta = $("textarea", "wx-dec");
@@ -325,6 +503,8 @@
       sl.hidden = own();
       st.firstChild.hidden = own();
       again.hidden = !S.wt.dec.trim();
+      dayFromWords();
+      paintDay();
       refreshFoot2();
       if (window.__wxFit) window.__wxFit();
     }
@@ -333,7 +513,7 @@
       sync();
       save2();
     });
-    b.append(ta, st);
+    b.append(ta, st, dayRow());
     const bk = backedBy();
     if (bk.length) {
       const bx = $("div", "wx-backed");
@@ -342,25 +522,59 @@
       bx.append(tx);
       b.append(bx);
     }
-    const cr = $("p", "wx-say");
-    cr.append($("b", "", T.dec_craving_h + " "), document.createTextNode("“" + T.dec_craving + "”"));
-    b.append(cr);
     const sk = $("button", "wx-skip", T.dec_skip);
     sk.type = "button";
-    sk.addEventListener("click", () => jump2("date"));
+    sk.addEventListener("click", () => {
+      WS.sheet = "notyet";
+      WS.at = shownAt;
+      WS.focus = true;
+      draw2();
+    });
     b.append(sk);
+    if (WS.sheet) {
+      const sc = $("div", "wx-scrim");
+      sc.addEventListener("click", closeSheet2);
+      const sh = $("div", "wx-sheet wx-full");
+      sh.setAttribute("role", "dialog");
+      sh.setAttribute("aria-modal", "true");
+      sh.setAttribute("aria-label", WS.sheet === "say" ? T.say_h : T.notyet_h);
+      if (WS.sheet === "say") saySheet(sh);
+      else notReadySheet(sh);
+      b.append(sc, sh);
+      setTimeout(() => fitSheet(sh), 0);
+      if (WS.focus) {
+        WS.focus = false;
+        setTimeout(() => {
+          const h2 = sh.querySelector("h3");
+          if (h2) {
+            h2.tabIndex = -1;
+            h2.focus({ preventScroll: true });
+          }
+        }, 0);
+      }
+    }
     sync();
-  }, ok: () => S.wt.dec.trim().length >= 3, next: () => T.dec_next };
-  const baseDate = SCR.date.render;
-  SCR.date.render = function(b) {
-    baseDate.call(this, b);
-    dropStaleDec();
-    const d = S.wt.dec.trim();
-    if (!d) return;
-    const q = $("p", "wx-yours");
-    q.append($("b", "", T.dec_yours + ": "), document.createTextNode("“" + d + "”"));
-    const h = b.querySelector("h2");
-    if (h) h.after(q);
+  },
+  // Next opens the craving popup first; its own button goes on to Until day 1.
+  inner(arg, dir) {
+    if (dir < 0 || WS.sheet) return false;
+    WS.sheet = "say";
+    WS.at = shownAt;
+    WS.focus = true;
+    return true;
+  }, ok: () => S.wt.dec.trim().length >= 3 && !!quitDate2(), next: () => T.dec_next };
+  window.__quitCraving = () => ({ line: myLine(), acts: myActs() });
+  const baseSos = SCR.sos.render;
+  SCR.sos.render = function(b) {
+    baseSos.call(this, b);
+    const l = myLine(), a = myActs();
+    if (!l && !a.length) return;
+    const p = $("div", "wx-mine");
+    if (l) p.append($("p", "wx-mine-l", "“" + l + "”"));
+    if (a.length) p.append($("p", "small", T.act_then + " " + a.join(" · ")));
+    const lead = b.querySelector(".lead");
+    if (lead) lead.after(p);
+    else b.append(p);
   };
   const baseSlipdone = SCR.slipdone.render;
   SCR.slipdone.render = function(b) {
