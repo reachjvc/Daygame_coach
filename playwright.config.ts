@@ -140,7 +140,8 @@ export default defineConfig({
   // Three under CI for the Chromium lanes (desktop, android); the iPhone and
   // engine lanes set their own below. Each CI runner also hosts the test
   // backend and the app.
-  workers: process.env.CI ? 3 : undefined,
+  // Locally a quarter of the cores, so the owner's PC does not lag (his ask, 21 Dec).
+  workers: process.env.CI ? 3 : '25%',
   // A broken lane stops after 15 failures instead of retrying every test for
   // 19 minutes (Plans/tests-green-and-fast.md, D3). Per shard, not per run.
   maxFailures: process.env.CI ? 15 : undefined,

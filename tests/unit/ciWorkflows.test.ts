@@ -413,7 +413,7 @@ describe("which phone and how many workers (Plans/tests-green-and-fast.md, Phase
   })
 
   test("the Chromium lanes run three workers in CI, and a broken lane stops after 15 failures", () => {
-    expect(playwrightConfig.workers).toBe(process.env.CI ? 3 : undefined)
+    expect(playwrightConfig.workers).toBe(process.env.CI ? 3 : "25%")
     expect(project("desktop")?.workers, "desktop takes the config's three").toBeUndefined()
     expect(project("android")?.workers, "android takes the config's three").toBeUndefined()
     // D3: stop a red lane early instead of retrying each test for 19 minutes.

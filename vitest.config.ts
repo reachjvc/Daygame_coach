@@ -95,6 +95,10 @@ export default defineConfig({
    */
   root: path.resolve(__dirname),
   test: {
+    // On the owner's PC, tests use at most a third of the cores so the PC never
+    // lags while other agents work (his ask, 21 Dec: "only 60% of pc"). CI keeps
+    // Vitest's default (all cores).
+    maxWorkers: process.env.CI ? undefined : '33%',
     /**
      * A PINNED ZONE, BECAUSE SOME OF THESE TESTS ARE ABOUT CLOCKS.
      *
