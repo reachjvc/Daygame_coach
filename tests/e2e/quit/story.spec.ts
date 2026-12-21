@@ -181,6 +181,7 @@ test("@phone a story keeps what he entered: the shape saved is the typed one", a
       weed: {
         v: 1,
         tried: "2-5",
+        triedN: null,
         first: 15,
         habit: 18,
         now: 29,
