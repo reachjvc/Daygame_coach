@@ -25,6 +25,8 @@ const LINE = "#2c323c"
 const HALO = "#0d1017"
 /* the part of the drawing every label must fit in, as [left, top, right, bottom]; a short phone shows y 10 to 138 */
 export const SAFE = [4, 14, W - 4, H - 13]
+/* a try's length is never written over the mountain */
+const SUMMIT = 278
 
 function el(tag, attrs, parent) {
   const e = document.createElementNS(NS, tag)
@@ -138,10 +140,10 @@ function scene(svg, m) {
   }
   /* a try's length: above its flag, then higher, then beside it; left out when no place is free (the list under the picture has it) */
   const sayFree = (x, y, str, o) => {
-    for (const [dx, dy, anchor] of [[2, -24, "middle"], [2, -37, "middle"], [14, -2, "start"]]) {
+    for (const [dx, dy, anchor] of [[16, -9, "start"], [-4, -9, "end"], [2, -26, "middle"], [16, 8, "start"], [-4, 8, "end"], [2, 22, "middle"]]) {
       const opts = Object.assign({}, o, { anchor })
       const box = boxOf(x + dx, y + dy, str, opts)
-      if (box[0] < SAFE[0] || box[1] < SAFE[1] || box[2] > SAFE[2] || box[3] > SAFE[3] || taken.some((t) => hits(t, box))) continue
+      if (box[0] < SAFE[0] || box[1] < SAFE[1] || box[2] > SUMMIT || box[3] > SAFE[3] || taken.some((t) => hits(t, box))) continue
       taken.push(box)
       return label(svg, x + dx, y + dy, str, opts)
     }
@@ -160,16 +162,16 @@ function scene(svg, m) {
   el("path", { d: "M312 " + top + "l40 " + (H - top) + "h-30z", fill: "#181d27" }, svg)
   el("path", { d: "M303 " + (top + 34) + "l9-34 9 34-5-4-4 6-4-6z", fill: "#cfd6e2", opacity: 0.55 }, svg)
   /* the way still ahead: a dashed trail from today up to the top */
-  const trail = el("path", { d: "M270 110C290 104 300 84 310 " + (top + 6), fill: "none", stroke: GOLD, "stroke-width": 1.6, "stroke-dasharray": "2 5", "stroke-linecap": "round", opacity: 0.55 }, svg)
+  const trail = el("path", { d: "M270 112C290 106 300 84 310 " + (top + 6), fill: "none", stroke: GOLD, "stroke-width": 1.6, "stroke-dasharray": "2 5", "stroke-linecap": "round", opacity: 0.55 }, svg)
   trail.dataset.at = 3800
   flag(svg, 312, top + 2, GOLD, 4300)
   say(306, top - 7, "Free", { color: GOLD, anchor: "end", at: 4300 })
   const x0 = 14
   const x1 = 268
   const X = (t) => x0 + t * (x1 - x0)
-  const yTop = 40
-  const yHab = 78
-  const yNow = 110
+  const yTop = 50
+  const yHab = 84
+  const yNow = 112
   /* nothing entered that gives a slope: flat ground, and the warrior standing at its foot */
   if (!m.hasAges && !m.tries.length) {
     el("path", { d: "M0 " + yNow + "H" + x1 + "L268 " + H + "H0z", fill: "#161b25" }, svg)
@@ -181,16 +183,37 @@ function scene(svg, m) {
   /* tries but no ages: flat ground with a flag per try (nobody said how it grew) */
   const flat = !m.hasAges
   const yFlat = 100
-  const depth = flat ? () => yFlat : (t) => (t <= m.tHabit ? yTop + (yHab - yTop) * Math.pow(t / Math.max(m.tHabit, 0.01), 0.9) : yHab + ((yNow - yHab) * (t - m.tHabit)) / (1 - m.tHabit))
+  const even = m.tHabit < 0.1 /* hooked from the start: the valley goes down evenly, no cliff at the first age */
+  const depth = flat ? () => yFlat : even ? (t) => yTop + (yNow - yTop) * Math.pow(t, 0.85) : (t) => (t <= m.tHabit ? yTop + (yHab - yTop) * Math.pow(t / Math.max(m.tHabit, 0.01), 0.9) : yHab + ((yNow - yHab) * (t - m.tHabit)) / (1 - m.tHabit))
+  const at = (x) => depth(Math.max(0, Math.min(1, (x - x0) / (x1 - x0))))
   const pts = flat ? [[0, yFlat], [X(0), yFlat]] : [[0, yTop - 8], [X(0), yTop]]
-  m.tries.forEach((tr) => {
-    const x = X(tr.t)
-    const y = depth(tr.t)
-    const h = peakShare(tr.days) * 56
-    const w = 10 + peakShare(tr.days) * 26
-    pts.push([x - 3, y], [x + w * 0.55, y - h], [x + w, depth(tr.t + 0.02) + 2])
-    tr.peak = [x + w * 0.55, y - h]
+  /* every try is a climb out of the valley: a hill at its age, as high as it lasted. Each hill has its own slot, so two
+     tries close in age sit side by side (never on top of each other), and the last one still ends before today. */
+  const lo = X(0) + 8
+  const hi = X(1) - 12
+  const gap = 4
+  const hws = m.tries.map((tr) => 9 + peakShare(tr.days) * 15)
+  const need = hws.reduce((a, b) => a + 2 * b, 0) + gap * Math.max(0, hws.length - 1)
+  const room = hi - lo
+  if (need > room) {
+    const k = (room - gap * (hws.length - 1)) / (need - gap * (hws.length - 1))
+    for (let i = 0; i < hws.length; i++) hws[i] *= k
+  }
+  const cx = m.tries.map((tr, i) => Math.max(lo + hws[i], Math.min(hi - hws[i], X(tr.t))))
+  for (let i = 1; i < cx.length; i++) cx[i] = Math.max(cx[i], cx[i - 1] + hws[i - 1] + gap + hws[i])
+  for (let i = cx.length - 1; i >= 0; i--) cx[i] = Math.min(cx[i], i === cx.length - 1 ? hi - hws[i] : cx[i + 1] - hws[i + 1] - gap - hws[i])
+  m.tries.forEach((tr, i) => {
+    const x = cx[i]
+    const w = hws[i]
+    const top = Math.max(38, at(x) - (12 + peakShare(tr.days) * 50) * Math.min(1, w / 9))
+    pts.push([x - w, at(x - w)], [x, top], [x + w, at(x + w)])
+    tr.peak = [x, top]
+    tr.small = w < 7 /* many tries: a hill too thin for its own flag shows without one (the list under the picture has it) */
   })
+  /* the valley floor between the hills, so the line follows the habit growing (and passes through the habit dot) */
+  for (let x = X(0) + 12; x < X(1) - 4; x += 12) if (!cx.some((c, i) => Math.abs(x - c) < hws[i] + 10)) pts.push([x, at(x)])
+  if (!flat && m.habit != null && !cx.some((c, i) => Math.abs(X(m.tHabit) - c) < hws[i] + 2)) pts.push([X(m.tHabit), depth(m.tHabit)])
+  pts.sort((a, b) => a[0] - b[0])
   pts.push([X(1), flat ? yFlat : yNow])
   const d = smooth(pts)
   el("path", { d: d + "L" + X(1) + " " + H + "L0 " + H + "z", fill: "#161b25" }, svg)
@@ -198,7 +221,8 @@ function scene(svg, m) {
   path.dataset.draw = "0-3600"
   const word = (which) => {
     const age = which === "first" ? m.first : which === "habit" ? m.habit : m.now
-    return (which === "first" ? "First time" : which === "habit" ? "Habit" : "Today") + (age != null && m.hasAges ? " \u00b7 " + age : "")
+    const name = which === "first" ? "First time" : which === "habit" ? "Habit" : "Today"
+    return name + (age != null && m.hasAges ? " \u00b7 " + age : "")
   }
   /* a dot on the line where each age is */
   const dot = (x, y, at) => {
@@ -208,6 +232,7 @@ function scene(svg, m) {
   if (!flat) {
     dot(X(0), yTop, 200)
     if (m.habit != null && m.habit !== m.first) dot(X(m.tHabit), depth(m.tHabit), 1300)
+    /* a hill can sit where the habit dot would be; the dot then marks the valley floor under it, which is still true */
   }
   /* the age labels first, so they keep their places */
   if (!flat) {
@@ -215,10 +240,14 @@ function scene(svg, m) {
     if (m.habit != null) say(X(m.tHabit), depth(m.tHabit) + 20, word("habit"), { at: 1300 })
   }
   say(X(1) - 4, (flat ? yFlat : yNow) + 20, word("now"), { anchor: "end", at: 3600 })
-  m.tries.forEach((tr) => {
-    const at = 700 + (2900 * (tr.peak[0] - x0)) / (x1 - x0)
-    flag(svg, tr.peak[0], tr.peak[1], tr.best ? GOLD : GREEN, at, tr.best)
-    if (tr.label) sayFree(tr.peak[0], tr.peak[1], tr.label, { color: tr.best ? GOLD : GREEN, size: 11, at: at + 150 })
+  /* the flags take their places first, so no try's length is written over another try's flag */
+  const shown = m.tries.filter((tr) => !tr.small || tr.best)
+  shown.forEach((tr) => taken.push([tr.peak[0] - 2, tr.peak[1] - (tr.best ? 23 : 18), tr.peak[0] + (tr.best ? 14 : 11), tr.peak[1]]))
+  const when = (tr) => 700 + (2900 * (tr.peak[0] - x0)) / (x1 - x0)
+  shown.forEach((tr) => flag(svg, tr.peak[0], tr.peak[1], tr.best ? GOLD : GREEN, when(tr), tr.best))
+  /* the longest try is labelled first, so it always gets a place */
+  ;[...shown].sort((a, b) => b.best - a.best).forEach((tr) => {
+    if (tr.label) sayFree(tr.peak[0], tr.peak[1], tr.label, { color: tr.best ? GOLD : GREEN, size: 11, at: when(tr) + 150 })
   })
   return { path, heroSize: 30 }
 }

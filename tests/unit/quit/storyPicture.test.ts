@@ -36,6 +36,8 @@ const tryLists = [
     { age: 31, days: 60, label: "2 months" },
   ],
   [{ age: null, days: 14, label: "2 weeks" }, { age: null, days: 90, label: "3 months" }],
+  [{ age: 30, days: 100, label: "100 days" }, { age: 31, days: 68, label: "68 days" }], // his 21 Dec screenshot: both squeezed into today
+  Array.from({ length: 30 }, (_, i) => ({ age: 24 + (i % 8), days: 1 + i * 20, label: "" })), // the most tries he can add
 ]
 
 describe("the picture's words", () => {
@@ -56,4 +58,39 @@ describe("the picture's words", () => {
             expect(p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3]).toBe(false)
           }
       })
+})
+
+/** Where each try's flag stands, left to right as drawn. */
+const flags = (box: HTMLElement) =>
+  [...box.querySelectorAll("g[transform]")]
+    .map((g) => (g.getAttribute("transform") || "").match(/translate\(([-\d.]+),([-\d.]+)\)/))
+    .filter((x): x is RegExpMatchArray => !!x)
+    .map((x) => [Number(x[1]), Number(x[2])])
+    .filter(([x]) => x !== 312) // the summit's flag
+
+describe("the picture's tries", () => {
+  for (const a of ages)
+    for (const tries of tryLists.filter((t) => t.length))
+      it(`each stand on their own flag, in order, before today and below the top edge (ages ${a.first}/${a.now}, ${tries.length} tries)`, () => {
+        const f = flags(drawPicture({ ...a, tries }, { animate: false }))
+        // a hill too thin for a flag (many tries) shows without one; the longest try always keeps its gold flag
+        expect(f.length).toBeGreaterThan(0)
+        expect(f.length).toBeLessThanOrEqual(tries.length)
+        if (tries.length <= 5) expect(f).toHaveLength(tries.length)
+        for (let i = 1; i < f.length; i++) expect(f[i][0]).toBeGreaterThan(f[i - 1][0] + 2)
+        for (const [x, y] of f) {
+          expect(x).toBeLessThan(268)
+          expect(y - 23).toBeGreaterThanOrEqual(SAFE[1] - 0.01) // the tallest flag stays inside the picture
+        }
+      })
+})
+
+describe("the longest try", () => {
+  it("always has its length written next to it, even when tries crowd together", () => {
+    const box = drawPicture(
+      { first: 24, habit: 24, now: 31, tries: [{ age: 30, days: 100, label: "100 days" }, { age: 31, days: 68, label: "68 days" }] },
+      { animate: false },
+    )
+    expect([...box.querySelectorAll("text")].map((t) => t.textContent)).toContain("100 days")
+  })
 })
