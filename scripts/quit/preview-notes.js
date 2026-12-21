@@ -8,6 +8,9 @@
  * "tool"), the screen's title, the last thing tapped, words selected, the phone size, and a copy of the screen
  * (shots/<id>.html next to notes.jsonl). While the box is open, a tap on the page points at that spot instead of
  * pressing it. Words with a note are marked on the page. The page reloads after each rebuild, never while the box is open.
+ * Marks only show for notes written since this page was opened (his note, 2026-12-21: an old note's words were "still
+ * highlighted yellow from a previous note. Make sure that doesnt happen, as it is confusing"). A rebuild or a reload
+ * clears them; the notes themselves stay listed in the box.
  */
 (() => {
   const css = `
@@ -117,8 +120,9 @@
     return [s.tool || (s.at === "menu" ? "map" : ""), screen()].filter(Boolean).join(" › ")
   }
 
+  let before = null // ids of the notes that were already there when this page opened: never marked
   function mark() {
-    const here = notes.filter((n) => n.screen === screen() && n.words)
+    const here = notes.filter((n) => n.screen === screen() && n.words && before && !before.has(n.id))
     if (!here.length) return
     const app = document.querySelector(".app") || document.body
     const walker = document.createTreeWalker(app, NodeFilter.SHOW_TEXT)
@@ -155,6 +159,7 @@
   async function load() {
     try {
       notes = await (await fetch("/__preview/notes", { cache: "no-store" })).json()
+      if (!before) before = new Set(notes.map((n) => n.id))
     } catch {
       // server away: keep the notes shown before
     }
