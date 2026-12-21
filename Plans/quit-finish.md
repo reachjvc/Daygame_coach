@@ -712,7 +712,13 @@ would rather see the positive and negative for each attempt, then the next attem
 helped then What pulled you back (`tryLessons` in `src/quit/story/core.ts`); the plan still reads the merged lines.
 (3) Map, "why is the hero blacked out": not seen in Chrome, Firefox or WebKit; found and fixed that the map's hero took his
 colours from the hidden menu copy of the hero (same ids), which a browser may not paint. Same note, open: the next island
-should show every step of its place, and the move to it should send the first island into the background.
+should show every step of its place, and the move to it should send the first island into the background: built the same
+day. One island per place (the start camp, then each place's other steps), a stone and its own sign for every step; the
+island he is on stands big in front, the one before small and hazy behind, the next place far off ("Further on"). When an
+island is done the bridge builds, he crosses, the old island sinks back and the new one comes forward (about 6.5 s, once
+per island: `mzIsle` in the hero's saved state). Short maps (small phones) show the next step's name only. Code: `render`
+in `src/quit/page/js/46-map-zoom-r9.js`; tests: "after the move to the next island" and "the Plan it island" in
+`tests/e2e/quit/tools-for-quitting.spec.ts`.
 
 **1. Your try of the 13 live tools,** best once the fix round ships. Tasks for 11 of them are on your daily page
 under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no notes yet.

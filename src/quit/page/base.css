@@ -1510,36 +1510,36 @@ body:has(.app.fa4) .w-scene.w-mid,body:has(.app.fa4) .w-scene:not(.w-tall){heigh
 .mz-v5 .mz5-left.mz5-go svg{animation-name:mz5-stepl}
 @keyframes mz5-step{from{transform:translateY(0)}to{transform:translateY(-3px) rotate(2deg)}}
 @keyframes mz5-stepl{from{transform:scaleX(-1) translateY(0)}to{transform:scaleX(-1) translateY(-3px) rotate(2deg)}}
-
-
-.mz-v5 .mz5-rev .mz5-plank{opacity:0;animation:mz5-plank .32s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(2.2s + var(--i) * 45ms)}
 @keyframes mz5-plank{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
-.mz-v5 .mz5-rev .mz5-rope{stroke-dasharray:1;stroke-dashoffset:1;animation:mz5-rope 1.1s ease-out 2.15s forwards}
 @keyframes mz5-rope{to{stroke-dashoffset:0}}
-.mz-v5 .mz5-rev .mz5-lans{opacity:0;animation:mz5-show .3s ease-out 2.7s forwards}
-.mz-v5 .mz5-rev .mz5-lit,.mz-v5 .mz5-rev .mz5-lb{opacity:0;animation:mz5-on .7s cubic-bezier(.2,1.4,.4,1) forwards}
-.mz-v5 .mz5-rev .mz5-t0{animation-delay:2.3s}
-.mz-v5 .mz5-rev .mz5-t1{animation-delay:2.75s}
-.mz-v5 .mz5-rev .mz5-t2{animation-delay:3.05s}
-.mz-v5 .mz5-rev .mz5-t3{animation-delay:3.35s}
-.mz-v5 .mz5-rev .mz5-t4{animation-delay:3.6s}
-.mz-v5 .mz5-rev .mz5-lb:not(.mz5-t4){animation-delay:3.85s}
-.mz-v5 .mz5-rev .mz5-unlit{animation:mz5-off 1s ease-out 3.85s forwards}
 @keyframes mz5-on{0%{opacity:0}40%{opacity:1}100%{opacity:1}}
 @keyframes mz5-off{to{opacity:0}}
-.mz-v5 .mz5-rev .mz5-far{opacity:0;animation:mz5-fade 1.2s ease-out 2.5s forwards}
 @keyframes mz5-fade{to{opacity:1}}
-.mz-v5 .mz5-rev .mz5-place{opacity:0;animation:mz5-show .6s ease-out 2.8s forwards}
-.mz-v5 .mz5-rev .mz5-stop:not(.mz5-small) .mz5-badge,.mz-v5 .mz5-rev .mz5-stop:not(.mz5-small) .mz5-pill{opacity:0;animation:mz5-pop .5s cubic-bezier(.3,1.6,.5,1) 4s forwards}
-.mz-v5 .mz5-rev .mz5-title{opacity:1;animation:mz5-hide .5s ease-in .3s forwards}
 @keyframes mz5-show{to{opacity:1}}
 @keyframes mz5-hide{to{opacity:0}}
 @keyframes mz5-pop{0%{opacity:0;transform:scale(.7)}100%{opacity:1;transform:none}}
 .mz-v5 .mz5-burst circle{opacity:0;transform-box:fill-box;transform-origin:50% 50%}
-.mz-v5 .mz5-rev .mz5-burst circle{animation:mz5-burst 1.3s ease-out forwards;animation-delay:calc(1.25s + var(--d))}
-/* The zoom-out waits, frozen at its first frame, while the XP counts and any level-up scene plays. */
-.mz-v5 .mz5-hold .mz5-plank,.mz-v5 .mz5-hold .mz5-rope,.mz-v5 .mz5-hold .mz5-lans,.mz-v5 .mz5-hold .mz5-lit,.mz-v5 .mz5-hold .mz5-unlit,.mz-v5 .mz5-hold .mz5-far,.mz-v5 .mz5-hold .mz5-place,.mz-v5 .mz5-hold .mz5-badge,.mz-v5 .mz5-hold .mz5-pill,.mz-v5 .mz5-hold .mz5-title,.mz-v5 .mz5-hold .mz5-burst circle{animation-play-state:paused}
 @keyframes mz5-burst{0%{opacity:0;transform:scale(.4)}25%{opacity:.95}100%{opacity:0;transform:scale(1.6)}}
+/* The islands (his note, 21 Dec): the move to a new island is driven from the code; these only show its parts. */
+.mz-v5 .mz5-title{transition:opacity .5s}
+.mz-v5 .mz5-br .mz5-plank{opacity:0}
+.mz-v5 .mz5-br .mz5-rope{stroke-dasharray:1;stroke-dashoffset:1}
+.mz-v5 .mz5-br .mz5-lans,.mz-v5 .mz5-br .mz5-lit{opacity:0;transition:opacity .5s}
+.mz-v5 .mz5-br.mz5-on .mz5-plank{animation:mz5-plank .32s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(var(--i) * 32ms)}
+.mz-v5 .mz5-br.mz5-on .mz5-rope{animation:mz5-rope .9s ease-out forwards}
+.mz-v5 .mz5-br.mz5-built .mz5-plank{opacity:1;animation:none}
+.mz-v5 .mz5-br.mz5-built .mz5-rope{stroke-dashoffset:0;animation:none}
+.mz-v5 .mz5-br.mz5-built .mz5-lans,.mz-v5 .mz5-br.mz5-built .mz5-lit{opacity:1}
+.mz-v5 .mz5-place,.mz-v5 .mz5-pill{transition:opacity .4s}
+.mz-v5 .mz5-moving .mz5-place,.mz-v5 .mz5-moving .mz5-pill{opacity:0}
+.mz-v5 .mz5-back .mz5-pill{display:none}
+.mz-v5 .mz5-wait{visibility:hidden}
+.mz-v5 .mz5-small .mz5-pill{flex-direction:column;align-items:flex-start;gap:0;max-width:128px;white-space:normal}
+.mz-v5 .mz5-small .mz5-badge{transform:scale(.86)}
+.mz-v5 .mz5-tight .mz5-bname,.mz-v5 .mz5-s2.mz5-tight .mz5-small .mz5-pill,.mz-v5 .mz5-tight .mz5-main .mz5-pill small{display:none}
+.mz-v5 .mz5-tight .mz5-pill{padding:3px 8px 4px}
+.mz-v5 .mz5-back .mz5-badge{transform:scale(.68);opacity:.85}
+.mz-v5 .mz5-bname{font-size:11px;letter-spacing:.1em;color:rgba(255,214,170,.6)}
 .mz-v5 .mz5-rm *,.mz-v5 .mz5-rm *::after{animation:none!important;transition:none!important}
 
 .w-map.mz{height:clamp(330px,calc(100dvh - 318px),560px);background:#05070f}

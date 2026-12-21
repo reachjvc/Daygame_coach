@@ -1050,6 +1050,30 @@ test("@phone the map's hero has his own colours, not the hidden copy's", async (
   expect(borrowed).toEqual([])
 })
 
+// His note (2026-12-21): "we could make a cool animation where now the first island goes in the background, and he moves
+// onto the next one, with the same 'plan it further on' being a visible tease. On each island, i also need to see each spot".
+const isleWidth = (page: Page, i: number) =>
+  page.evaluate((i) => document.querySelector(`#app .mz5-isle[data-isle="${i}"]`)!.getBoundingClientRect().width, i)
+
+test("@phone after the move to the next island, the camp is behind it and smaller", async ({ page }) => {
+  await mapAs(page, "nicotine")
+  await markDone(page, ["beliefs", "past"])
+  await expect(page.locator("#app .mz5-settled")).toBeVisible({ timeout: 30000 })
+  expect(await isleWidth(page, 0)).toBeLessThan((await isleWidth(page, 1)) * 0.7)
+  await expect(page.locator('#app .mz5-stop[data-tool="beliefs"]')).toHaveClass(/mz5-back/)
+  await expect(page.locator("#app .mz5-farname")).toContainText("Plan it")
+})
+
+test("@phone the Plan it island shows a stone for each of its steps", async ({ page }) => {
+  await mapAs(page, "nicotine")
+  await markDone(page, ["beliefs", "past", "how"])
+  await expect(page.locator("#app .mz5-settled")).toBeVisible({ timeout: 30000 })
+  const front = page.locator('#app .mz5-stop[data-isle="2"]')
+  await expect(front).toHaveCount(4)
+  for (let i = 0; i < 4; i++) await expect(front.nth(i).locator(".mz5-badge")).toBeVisible()
+  await expect(page.locator('#app .mz5-stop.mz5-main')).toHaveAttribute("data-isle", "2")
+})
+
 // Coming back from a step can level the hero up; the level-up scene covers the map. The zoom-out waits for it to close,
 // so it is not played unseen behind it. (Back from Your story with only Beliefs done crosses a level.)
 test("@phone the zoom-out waits until the level-up scene has closed", async ({ page }) => {
