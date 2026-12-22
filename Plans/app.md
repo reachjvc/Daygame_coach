@@ -267,6 +267,9 @@ steps 6-8 a few sessions; Play Store about 3 weeks mostly waiting (H5); iPhone a
 
 ## What he does, in order
 
+The live list with his ticks is the business open-loops page (`~/research/private-docs/business/README.md`, top);
+the steps below are its history.
+
 - H1. ~~Answer Q1-Q5~~ Done 2026-12-11.
 - H1a. **Free: register the business (CVR) on virk.dk with MitID** (2026-12-22: no CVR on record; he is a sole trader).
   Apple (checked 2026-12-22, developer.apple.com/support/D-U-N-S): a sole trader enrolls as an individual, his own name
