@@ -5,6 +5,7 @@ import type React from "react"
 import { createBrowserSupabaseClient } from "@/src/db"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { PasswordInput } from "@/components/PasswordInput"
 import { Label } from "@/components/ui/label"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -18,8 +19,6 @@ import { ConsentTick } from "@/components/ConsentTick"
 export default function SignUpPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
-  const [fullName, setFullName] = useState("")
-  const [repeatPassword, setRepeatPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [existingAccount, setExistingAccount] = useState(false)
   // Starts empty: the person ticks it themselves (Plans/save-with-consent.md).
@@ -33,12 +32,6 @@ export default function SignUpPage() {
     const supabase = createBrowserSupabaseClient()
     setIsLoading(true)
     setError(null)
-
-    if (password !== repeatPassword) {
-      setError("Passwords do not match")
-      setIsLoading(false)
-      return
-    }
 
     // Same rules the server enforces, checked here so the user is not told
     // after a round-trip. src/shared/passwordRules.ts owns the wording.
@@ -58,7 +51,6 @@ export default function SignUpPage() {
           // to be exchanged for a session before any protected page will load.
           emailRedirectTo: `${window.location.origin}/auth/confirm?next=/redirect`,
           data: {
-            full_name: fullName,
             /**
              * THE ZONE THE BROWSER ALREADY KNOWS, sent once at signup.
              *
@@ -118,22 +110,14 @@ export default function SignUpPage() {
   }
 
   return (
-    <AuthShell title="Sign up" description="Create a new account to get started" tagline>
+    <AuthShell
+      title="Create your account"
+      description="Just your email and a password."
+      tagline
+      switcher={{ current: "sign-up" }}
+    >
       <form onSubmit={handleSignUp} data-testid="signup-form">
-        <div className="flex flex-col gap-6">
-          <div className="grid gap-2">
-            <Label htmlFor="fullName">Full Name</Label>
-            <Input
-              id="fullName"
-              type="text"
-              placeholder="John Doe"
-              required
-              autoComplete="name"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              data-testid="signup-fullname-input"
-            />
-          </div>
+        <div className="flex flex-col gap-5 [@media(max-height:820px)]:gap-4">
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>
             <Input
@@ -152,14 +136,13 @@ export default function SignUpPage() {
           </div>
           <div className="grid gap-2">
             <Label htmlFor="password">Password</Label>
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
               required
               autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              data-testid="signup-password-input"
+              testId="signup-password-input"
             />
             {password.length > 0 && checkPassword(password) && (
               <p
@@ -169,18 +152,6 @@ export default function SignUpPage() {
                 {checkPassword(password)}
               </p>
             )}
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="repeat-password">Repeat Password</Label>
-            <Input
-              id="repeat-password"
-              type="password"
-              required
-              autoComplete="new-password"
-              value={repeatPassword}
-              onChange={(e) => setRepeatPassword(e.target.value)}
-              data-testid="signup-repeat-password-input"
-            />
           </div>
           {existingAccount && (
             <div
@@ -219,12 +190,6 @@ export default function SignUpPage() {
               What we keep about you
             </Link>
           </p>
-        </div>
-        <div className="mt-4 text-center text-sm">
-          Already have an account?{" "}
-          <Link href="/auth/login" className="underline underline-offset-4">
-            Login
-          </Link>
         </div>
       </form>
     

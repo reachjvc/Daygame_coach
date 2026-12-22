@@ -192,10 +192,11 @@ describe("App Privacy answers", () => {
     const types = collected.map((r) => r.type)
     for (const t of ["Name", "Email Address", "User ID", "Health", "Other User Content", "Crash Data"]) expect(types).toContain(t)
   })
-  it("name and email are asked at sign-up, as declared", () => {
+  it("email is asked at sign-up and a name only by the coach form, as declared", () => {
     const signUp = read("app/auth/sign-up/page.tsx")
-    expect(signUp).toContain("fullName")
     expect(signUp).toContain("email")
+    expect(signUp).not.toContain("full_name")
+    expect(read("src/quit/coachApply.ts")).toContain("name: string")
   })
   it("product-interaction counts stay 'not collected' only while the count stores nothing", () => {
     const row = privacy.dataTypes.find((r) => r.type === "Product Interaction")

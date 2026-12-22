@@ -103,8 +103,8 @@
       "heading": "What we keep when you make an account",
       "items": [
         {
-          "text": "Your email, your password (handled by our login provider), your name and the time zone of your browser.",
-          "factRef": "1. Accounts and login: sign-up collects email, password, full name, timezone (app/auth/sign-up/page.tsx)"
+          "text": "Your email, your password (handled by our login provider) and the time zone of your browser. Accounts made before 22 December 2026 may also hold the name typed in then.",
+          "factRef": "1. Accounts and login: sign-up collects email, password, timezone (app/auth/sign-up/page.tsx); profiles.full_name stays for accounts made before 2026-12-22"
         },
         {
           "text": "What you type into the parts of the site you use while signed in, such as the Black Box, the plan and journal, the time and energy audit, the time tracker, workouts and health logs, and the training tracking.",

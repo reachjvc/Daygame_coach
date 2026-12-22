@@ -108,10 +108,8 @@ export const SELECTORS = {
 
   signup: {
     form: 'signup-form',
-    fullNameInput: 'signup-fullname-input',
     emailInput: 'signup-email-input',
     passwordInput: 'signup-password-input',
-    repeatPasswordInput: 'signup-repeat-password-input',
     submitButton: 'signup-submit-button',
     consentTick: 'consent-tick-input',
     errorMessage: 'signup-error-message',

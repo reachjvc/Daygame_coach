@@ -19,14 +19,12 @@ const AUTH_TIMEOUT = 15000
  */
 
 /** Fills the signup form and submits it. The password goes through `fillSecret`. */
-async function signUp(page: Page, fields: { name: string; email: string; password: string }): Promise<void> {
+async function signUp(page: Page, fields: { email: string; password: string }): Promise<void> {
   await page.goto('/auth/sign-up', { timeout: AUTH_TIMEOUT })
   await waitForHydration(page)
   await expect(page.getByTestId(SELECTORS.signup.form)).toBeVisible({ timeout: AUTH_TIMEOUT })
-  await page.getByTestId(SELECTORS.signup.fullNameInput).fill(fields.name, { timeout: ACTION_TIMEOUT })
   await page.getByTestId(SELECTORS.signup.emailInput).fill(fields.email, { timeout: ACTION_TIMEOUT })
   await fillSecret(page.getByTestId(SELECTORS.signup.passwordInput), fields.password, { timeout: ACTION_TIMEOUT })
-  await fillSecret(page.getByTestId(SELECTORS.signup.repeatPasswordInput), fields.password, { timeout: ACTION_TIMEOUT })
   await page.getByTestId(SELECTORS.signup.consentTick).check({ timeout: ACTION_TIMEOUT })
   // On the dev server a late re-render can empty the name box after it was
   // filled (seen 22 Dec); the browser then refuses to send the form. Put it back.
@@ -40,25 +38,6 @@ test.describe('Signup Flow', { tag: '@phone' }, () => {
   // A stranger signing up: no session of the worker's.
   test.use({ storageState: SIGNED_OUT })
 
-  test('should show error for password mismatch', async ({ page }) => {
-    // Arrange: Navigate to signup page
-    await page.goto('/auth/sign-up', { timeout: AUTH_TIMEOUT })
-    await waitForHydration(page)
-    await expect(page.getByTestId(SELECTORS.signup.form)).toBeVisible({ timeout: AUTH_TIMEOUT })
-
-    // Act: Fill in form with mismatched passwords
-    await page.getByTestId(SELECTORS.signup.fullNameInput).fill('Test User', { timeout: ACTION_TIMEOUT })
-    await page.getByTestId(SELECTORS.signup.emailInput).fill('test@example.com', { timeout: ACTION_TIMEOUT })
-    await page.getByTestId(SELECTORS.signup.passwordInput).fill('password123', { timeout: ACTION_TIMEOUT })
-    await page.getByTestId(SELECTORS.signup.repeatPasswordInput).fill('password456', { timeout: ACTION_TIMEOUT })
-    await page.getByTestId(SELECTORS.signup.consentTick).check({ timeout: ACTION_TIMEOUT })
-    await page.getByTestId(SELECTORS.signup.submitButton).click({ timeout: ACTION_TIMEOUT })
-
-    // Assert: Error message should appear
-    await expect(page.getByTestId(SELECTORS.signup.errorMessage)).toBeVisible({ timeout: AUTH_TIMEOUT })
-    await expect(page.getByTestId(SELECTORS.signup.errorMessage)).toContainText('Passwords do not match', { timeout: AUTH_TIMEOUT })
-  })
-
   test('the sign-up button stays off until the box is ticked', async ({ page }) => {
     // Plans/save-with-consent.md: the site keeps health, habit and dating
     // answers only with an explicit yes, and a box ticked for you is none.
@@ -71,20 +50,14 @@ test.describe('Signup Flow', { tag: '@phone' }, () => {
     await expect(page.getByTestId(SELECTORS.signup.submitButton)).toBeEnabled()
   })
 
-  test('should have link to login page', async ({ page }) => {
-    // Arrange: Navigate to signup page
+  test('log in is one tap away at the top of the form', async ({ page }) => {
+    // The phone app opens sign-up for anyone signed out, returning members too
+    // (src/native/appGate.ts), so the way to log in must be plain to see.
     await page.goto('/auth/sign-up', { timeout: AUTH_TIMEOUT })
     await waitForHydration(page)
-
-    // Assert: Login link should be visible and work
-    const loginLink = page.getByRole('link', { name: /login/i })
-    await expect(loginLink).toBeVisible({ timeout: AUTH_TIMEOUT })
-
-    // Act: Click login link
-    await loginLink.click({ timeout: ACTION_TIMEOUT })
-
-    // Assert: Should navigate to login page
+    await page.getByTestId('auth-switch-log-in').click({ timeout: ACTION_TIMEOUT })
     await page.waitForURL(/\/auth\/login/, { timeout: AUTH_TIMEOUT })
+    await expect(page.getByTestId('auth-switch-log-in')).toHaveAttribute('aria-current', 'page')
   })
 
   test('the emailed confirmation link goes through /auth/confirm and signs the new account in', async ({ page }) => {
@@ -94,7 +67,7 @@ test.describe('Signup Flow', { tag: '@phone' }, () => {
     // user was bounced back to the login page. So: sign up, open the link the
     // email holds, and be signed in as the account just made.
     const email = freshAddress('signup')
-    await signUp(page, { name: 'New Signup', email, password: strongPassword() })
+    await signUp(page, { email, password: strongPassword() })
     await page.waitForURL(/\/auth\/sign-up-success/, { timeout: AUTH_TIMEOUT })
 
     const link = await emailedAuthLink(email, 'signup')
@@ -121,7 +94,7 @@ test.describe('Signup Flow', { tag: '@phone' }, () => {
     // only while email OR phone confirmation is off; with both on, signUp
     // returns a made-up user instead and this page would say nothing. This is
     // the test that notices if the backend's settings ever make that so.
-    await signUp(page, { name: 'Returning User', email: throwawayAccount.email, password: strongPassword() })
+    await signUp(page, { email: throwawayAccount.email, password: strongPassword() })
 
     await expect(page.getByTestId('signup-existing-account')).toBeVisible({ timeout: AUTH_TIMEOUT })
     // The raw error must NOT be what the user is left with.

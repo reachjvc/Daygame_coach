@@ -18,7 +18,7 @@
  *
  * `username` on the login email field is not a typo — it is the value password
  * managers look for to pair an address with a stored password. Both password
- * fields on signup and reset are `new-password`: marking either
+ * fields on reset, and the one on signup, are `new-password`: marking either
  * `current-password` makes managers offer the saved password on a form that is
  * creating a new one.
  */
@@ -61,13 +61,11 @@ function autocompleteById(container: HTMLElement): Record<string, string | null>
 }
 
 describe("auth forms declare autocomplete for password managers", () => {
-  it("sign-up: name, email, and two new-password fields", () => {
+  it("sign-up: only an email and one new password (no name, no repeat box)", () => {
     const { container } = render(<SignUpPage />)
     expect(autocompleteById(container)).toEqual({
-      fullName: "name",
       email: "email",
       password: "new-password",
-      "repeat-password": "new-password",
     })
   })
 

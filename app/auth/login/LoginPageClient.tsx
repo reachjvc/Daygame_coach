@@ -7,6 +7,7 @@ import { isAuthRetryableFetchError } from "@supabase/supabase-js"
 import { forgetStoredPages } from "@/src/shared/offlineCopies"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { PasswordInput } from "@/components/PasswordInput"
 import { Label } from "@/components/ui/label"
 import { CONFIRM_NOTICES, isConfirmFailure } from "@/src/shared/confirmLink"
 import { safeNextPath } from "@/src/shared/safeRedirect"
@@ -85,7 +86,7 @@ export default function LoginPageClient() {
 
       // isLoading deliberately stays true. router.replace() returns immediately,
       // long before the browser has gone anywhere, so clearing it here flipped
-      // the button back to "Login" while the user was still sitting on this
+      // the button back to "Log in" while the user was still sitting on this
       // page -- it looked like the click had done nothing.
       //
       // replace, not push: Home takes the login page's place in the history. With
@@ -114,7 +115,12 @@ export default function LoginPageClient() {
   }
 
   return (
-    <AuthShell title="Login" description="Enter your email below to login to your account" tagline>
+    <AuthShell
+      title="Welcome back"
+      description="Log in with your email and password."
+      tagline
+      switcher={{ current: "log-in", next: searchParams.get("next") }}
+    >
       {justReset && (
         <p
           className="mb-4 rounded-md bg-primary/10 p-3 text-sm text-primary"
@@ -132,7 +138,7 @@ export default function LoginPageClient() {
         </p>
       )}
       <form onSubmit={handleLogin}>
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-5 [@media(max-height:820px)]:gap-4">
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>
             <Input
@@ -157,14 +163,13 @@ export default function LoginPageClient() {
                 Forgot your password?
               </Link>
             </div>
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
               required
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              data-testid="login-password-input"
+              testId="login-password-input"
             />
           </div>
           {unconfirmed && (
@@ -196,14 +201,8 @@ export default function LoginPageClient() {
             disabled={isLoading}
             data-testid="login-submit-button"
           >
-            {isLoading ? "Logging in..." : "Login"}
+            {isLoading ? "Logging in..." : "Log in"}
           </Button>
-        </div>
-        <div className="mt-4 text-center text-sm">
-          Don&apos;t have an account?{" "}
-          <Link href="/auth/sign-up" className="underline underline-offset-4">
-            Sign up
-          </Link>
         </div>
       </form>
     

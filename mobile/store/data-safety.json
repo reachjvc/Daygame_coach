@@ -41,9 +41,9 @@
           "type": "Name",
           "collected": "Yes",
           "shared": "No",
-          "required": "Required (sign-up asks for it)",
+          "required": "Optional (only the 'Talk to a coach' form asks for it)",
           "purposes": "App functionality, Account management",
-          "why": "The sign-up form has a Full Name field.",
+          "why": "The 'Talk to a coach' form in the quit tools asks for a name (src/quit/coachApply.ts). Sign-up asks for none since 2026-12-22; accounts made before then may still hold one.",
           "sure": true
         },
         {
