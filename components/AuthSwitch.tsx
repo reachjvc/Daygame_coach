@@ -27,7 +27,6 @@ export function AuthSwitch({ current, next }: { current: "sign-up" | "log-in"; n
           <Link
             key={half.key}
             href={half.href}
-            replace
             aria-current={here ? "page" : undefined}
             className={cn(
               // 44px tall: the site's tap rule.

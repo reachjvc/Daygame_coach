@@ -20,9 +20,9 @@ export function PasswordInput({ testId, className, ...props }: Omit<React.Compon
       <button
         type="button"
         onClick={() => setShown((s) => !s)}
-        aria-pressed={shown}
-        // No aria-label: the visible word is its name, and "password" in a
-        // label would make the box itself harder to find by its label.
+        // No aria-label and no aria-pressed: the visible word ("Show"/"Hide") is
+        // its name and its state, and "password" in a label would make the box
+        // itself harder to find by its label.
         aria-controls={props.id}
         className="absolute inset-y-0 right-0 flex min-w-11 items-center justify-center px-3 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
         data-testid={`${testId}-toggle`}
