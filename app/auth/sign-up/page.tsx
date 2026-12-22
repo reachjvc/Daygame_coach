@@ -50,7 +50,7 @@ export default function SignUpPage() {
     }
 
     try {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -82,6 +82,17 @@ export default function SignUpPage() {
         },
       })
       if (error) throw error
+      /**
+       * AN EMAIL THAT ALREADY HAS AN ACCOUNT. With email confirmation on, Supabase
+       * sends no error and no email for it: it answers with a stand-in user that has
+       * no identities. Without this check the person was sent to "check your email"
+       * for a mail that never comes (his find, 22 Dec). Show the same "you already
+       * have an account" box the error path below shows.
+       */
+      if (data.user && (data.user.identities ?? []).length === 0) {
+        setExistingAccount(true)
+        return
+      }
       router.push(`/auth/sign-up-success?email=${encodeURIComponent(email)}`)
     } catch (error: unknown) {
       // Supabase says "User already registered", which reads like a failure

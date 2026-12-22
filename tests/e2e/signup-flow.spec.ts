@@ -28,6 +28,11 @@ async function signUp(page: Page, fields: { name: string; email: string; passwor
   await fillSecret(page.getByTestId(SELECTORS.signup.passwordInput), fields.password, { timeout: ACTION_TIMEOUT })
   await fillSecret(page.getByTestId(SELECTORS.signup.repeatPasswordInput), fields.password, { timeout: ACTION_TIMEOUT })
   await page.getByTestId(SELECTORS.signup.consentTick).check({ timeout: ACTION_TIMEOUT })
+  // On the dev server a late re-render can empty the name box after it was
+  // filled (seen 22 Dec); the browser then refuses to send the form. Put it back.
+  const name = page.getByTestId(SELECTORS.signup.fullNameInput)
+  if ((await name.inputValue()) !== fields.name) await name.fill(fields.name, { timeout: ACTION_TIMEOUT })
+  await expect(name).toHaveValue(fields.name, { timeout: ACTION_TIMEOUT })
   await page.getByTestId(SELECTORS.signup.submitButton).click({ timeout: ACTION_TIMEOUT })
 }
 
@@ -126,5 +131,33 @@ test.describe('Signup Flow', { tag: '@phone' }, () => {
     await page.getByTestId('signup-existing-login-link').click({ timeout: ACTION_TIMEOUT })
     await page.waitForURL(/\/auth\/login/, { timeout: AUTH_TIMEOUT })
     await expect(page.getByTestId(SELECTORS.auth.emailInput)).toHaveValue(throwawayAccount.email, { timeout: AUTH_TIMEOUT })
+  })
+
+  test('with email confirmation on, an email that has an account still gets the way forward', async ({ page }) => {
+    // The live site has email confirmation on. There the auth service sends no
+    // error and no email for a known address: it answers with a stand-in user
+    // that has no identities. The test stack has confirmation off, so that
+    // answer is played here. The owner met the silent version on 2026-12-22.
+    const email = freshAddress('known')
+    await page.route('**/auth/v1/signup**', (r) =>
+      r.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          id: '00000000-0000-4000-8000-000000000000',
+          aud: 'authenticated',
+          role: '',
+          email,
+          identities: [],
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+          user_metadata: {},
+          app_metadata: { provider: 'email', providers: ['email'] },
+        }),
+      }),
+    )
+    await signUp(page, { name: 'Returning User', email, password: strongPassword() })
+    await expect(page.getByTestId('signup-existing-account')).toBeVisible({ timeout: AUTH_TIMEOUT })
+    await expect(page).toHaveURL(/\/auth\/sign-up(?!-success)/)
   })
 })

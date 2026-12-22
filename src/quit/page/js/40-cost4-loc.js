@@ -653,22 +653,30 @@ window.Loc = (() => {
   const C = D.v6.countries;
   const KEY2 = "qfloc";
   const subs = [];
+  /**
+   * THE COUNTRY, FROM THE CLOCK FIRST. The time zone says where the phone is; the language only says how its owner
+   * likes to read. A Dane with an English (UK) phone has "en-GB" first and was shown pounds. So: a known zone wins,
+   * then any other zone in Europe gets euros and any in the Americas dollars, and only with no zone at all does the
+   * language decide.
+   */
   const guess = () => {
-    const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
-    for (const l of langs) {
-      const r = (l.split("-")[1] || "").toUpperCase();
-      if (C[r === "UK" ? "GB" : r]) return r === "UK" ? "GB" : r;
-    }
     let tz = "";
     try {
       tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
     } catch (e) {
       tz = "";
     }
-    const TZ = { "Europe/Copenhagen": "DK", "Europe/Stockholm": "SE", "Europe/Berlin": "DE", "Europe/Paris": "FR", "Europe/Madrid": "ES", "Europe/Amsterdam": "NL", "Europe/London": "GB" };
+    const TZ = { "Europe/Copenhagen": "DK", "Europe/Stockholm": "SE", "Europe/Berlin": "DE", "Europe/Paris": "FR", "Europe/Madrid": "ES", "Atlantic/Canary": "ES", "Europe/Amsterdam": "NL", "Europe/London": "GB", "Europe/Belfast": "GB" };
     if (TZ[tz]) return TZ[tz];
     if (/^America\//.test(tz)) return "US";
     if (/^Europe\//.test(tz)) return "DE";
+    const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+    if (!tz) {
+      for (const l of langs) {
+        const r = (l.split("-")[1] || "").toUpperCase();
+        if (C[r === "UK" ? "GB" : r]) return r === "UK" ? "GB" : r;
+      }
+    }
     for (const l of langs) {
       const b = l.split("-")[0];
       const BL = { da: "DK", sv: "SE", de: "DE", fr: "FR", es: "ES", nl: "NL" };
@@ -682,7 +690,8 @@ window.Loc = (() => {
   } catch (e) {
     st = null;
   }
-  if (!st || !C[st.country]) st = { country: guess(), units: "metric", guessed: true };
+  // A guess is made again on every visit (an older guess may have come from the language); only a pick sticks.
+  if (!st || !C[st.country] || st.guessed) st = { country: guess(), units: st && st.units === "imperial" ? "imperial" : "metric", guessed: true };
   const save3 = () => {
     try {
       localStorage.setItem(KEY2, JSON.stringify(st));
