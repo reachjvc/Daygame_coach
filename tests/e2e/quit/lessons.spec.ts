@@ -35,7 +35,7 @@ async function openLesson(page: Page, add: string, day: number, extra: Record<st
 
 test("@phone a lesson has no 'Do this' box", async ({ page }) => {
   const app = await openLesson(page, "nicotine", 3)
-  await expect(app.locator("h2")).toHaveText("Let it settle")
+  await expect(app.locator("h2")).toHaveText("Day 3: the fog")
   await expect(app).not.toContainText("Do this")
 })
 

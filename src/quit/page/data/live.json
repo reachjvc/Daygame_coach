@@ -193,9 +193,8 @@
     },
     {
       "day": 1,
-      "title": "Day 1",
-      "mine": "dec",
-      "body": "You don't have to win ninety days, only this one. A craving rises and passes, like a wave. You can notice it, “there is a craving”, without obeying it. Each one you let pass is a vote against the old story.",
+      "title": "Day 1: the first day",
+      "body": "Today the cravings may be on their way up. A craving is a wave, not an order. Name it: “there is a craving.” Move for five minutes, drink water, watch the clock, and let it pass. Do not plan the next ninety days. Plan the next hour. Mark the day when it ends.",
       "by": {
         "nicotine": {
           "t": "Withdrawal symptoms usually peak in the first week, then fade.",
@@ -219,8 +218,8 @@
     },
     {
       "day": 2,
-      "title": "Your body is on your side",
-      "body": "A craving lives in your body as much as your head, and moving shifts it. A walk, the stairs, a few push-ups: not a rule, a gift to yourself. Each urge you walk through makes the road ahead wider.",
+      "title": "Day 2: move five minutes",
+      "body": "A short bout of movement can take the edge off a craving. A brisk walk, a flight of stairs, or pressing your palms together hard for five minutes all count. Use it before the urge peaks, not after you give in.",
       "by": {
         "nicotine": {
           "t": "In all 12 lab studies that compared it with sitting still, a short bout of exercise cut cravings.",
@@ -240,8 +239,8 @@
     },
     {
       "day": 3,
-      "title": "Let it settle",
-      "body": "The first days can feel foggy, restless, low or on edge. That's the old balance leaving, not who you are. Muddy water clears when you stop stirring it. Don't judge your focus, mood or life today. It settles.",
+      "title": "Day 3: the fog",
+      "body": "Many people find it harder to focus in the first days off. It fades. You are not losing a superpower. Work in short blocks, write the task down before you start, and walk for five minutes between blocks. Judge your focus in a month, not today.",
       "by": {
         "nicotine": {
           "t": "Trouble concentrating is a known withdrawal sign. It peaks in the first week and fades within weeks.",
@@ -250,14 +249,6 @@
         "weed": {
           "t": "After 3 days off weed, young frequent users scored about the same on thinking tests as people who barely used.",
           "counted": "928 people in 15 of 69 studies. Mostly young users."
-        },
-        "alcohol": {
-          "t": "Of 191 men in hospital for drinking, 42 in 100 were clearly depressed on arrival. After four weeks off, 6 in 100 were.",
-          "counted": "191 men in hospital treatment for alcoholism, with no earlier major psychiatric disorder."
-        },
-        "gaming": {
-          "t": "In 9 gamers who stopped, the urge dipped on day 2, crept back on days 3 and 4, but stayed lower than at the start.",
-          "counted": "9 gamers with a gaming problem, 4 days off, no comparison group."
         }
       },
       "quote": {
@@ -402,8 +393,8 @@
     },
     {
       "day": 10,
-      "title": "One thing at a time",
-      "body": "Your body and habits are rebalancing, and some changes may surprise you: hunger, a sweet tooth, odd sleep. You don't have to fix everything this month. This month has one job, and you're doing it. The rest settles as you go.",
+      "title": "Day 10: one thing at a time",
+      "body": "Your appetite can change in these weeks, often toward something sweet. Regular meals, a snack you like and a daily walk make it easier. Do not diet this month. One thing at a time.",
       "by": {
         "nicotine": {
           "t": "After a year, about 53 in 100 people who quit on their own had lost weight or gained under 5 kg.",
@@ -452,8 +443,8 @@
     },
     {
       "day": 12,
-      "title": "Never too late",
-      "body": "If a voice says it's too late, too much damage, too many years: it isn't. People get free at every age. The years behind you are where you learned. The years ahead are where you use it.",
+      "title": "Day 12: too late",
+      "body": "Maybe a thought says it is too late for you. Put the days you have kept so far next to that thought.",
       "by": {
         "nicotine": {
           "t": "Male British doctors who stopped smoking as late as 60 still gained about 3 years of life, on average.",
