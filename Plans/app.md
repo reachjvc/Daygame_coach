@@ -268,6 +268,9 @@ steps 6-8 a few sessions; Play Store about 3 weeks mostly waiting (H5); iPhone a
 ## What he does, in order
 
 - H1. ~~Answer Q1-Q5~~ Done 2026-12-11.
+- H1a. **Free: register the business (CVR) on virk.dk with MitID** (2026-12-22: no CVR on record; he is a sole trader).
+  Apple (checked 2026-12-22, developer.apple.com/support/D-U-N-S): a sole trader enrolls as an individual, his own name
+  as seller; a company name there needs an ApS. Google's company account needs only a D-U-N-S number.
 - H1b. **Free: D-U-N-S number for the company** (Q1). Both stores need it for a company account. Check first
   whether the company already has one at dnb.com; else apply there, free (up to 30 days). Never pay a third party
   for it. The company's legal name and address must match the Google payments profile exactly.
