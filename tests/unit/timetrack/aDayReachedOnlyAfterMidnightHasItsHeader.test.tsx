@@ -58,11 +58,17 @@ describe("the day groups", () => {
     expect(groups.find((g) => g.date === "2026-11-01")?.rows[0].continuedDays).toBeUndefined()
   })
 
-  test("a day with entries of its own does not list the night again", () => {
+  test("a day with entries of its own also lists the night's second half, last, whole as on its first day", () => {
     const monday = entry("mon", "2026-11-02", "09:00", "10:00", { description: "monday" })
-    const groups = buildDayGroups([sundayNight(), monday], { groupSimilar: true, nowSec: epochSeconds(at(4, 12)) })
+    for (const groupSimilar of [true, false]) {
+      const groups = buildDayGroups([sundayNight(), monday], { groupSimilar, nowSec: epochSeconds(at(4, 12)) })
+      const day = groups.find((g) => g.date === "2026-11-02")!
 
-    expect(groups.find((g) => g.date === "2026-11-02")?.rows.map((r) => r.entries[0].id)).toEqual(["mon"])
+      expect(day.rows.map((r) => r.entries[0].id)).toEqual(["mon", "night"])
+      expect(day.rows.map((r) => r.totalSeconds), "the night's row is its whole length, as on Sunday").toEqual([3600, 4 * 3600])
+      expect(day.totalSeconds).toBe(3 * 3600)
+      expect(day.rows.map((r) => r.continuedDays)).toEqual([undefined, 1])
+    }
   })
 
   test("an entry that ends exactly at midnight makes no empty header for the next day", () => {
@@ -107,5 +113,19 @@ describe("on screen", () => {
     expect(marks.every((text) => text === "from the day before")).toBe(true)
     // yesterday's row is the entry where it began, with no such mark
     expect(sections[1].querySelectorAll("[data-continued]")).toHaveLength(0)
+  })
+
+  test("at 11:00 the finished night still shows under Today, next to this morning's own entry", () => {
+    const night = { ...entry("night", "2026-11-03", "22:55", "23:00", { description: "Night work" }), stop: at(4, 0, 4), duration: 69 * 60 }
+    const morning = entry("morning", "2026-11-04", "10:20", "10:50", { description: "Morning work" })
+    const state = baseState({ entries: [night, morning] })
+    const view = render(
+      <EntryList state={state} setState={vi.fn()} nowSec={epochSeconds(at(4, 11, 0))} pushToast={vi.fn()} onEditEntry={vi.fn()} />,
+    )
+
+    const today = view.container.querySelectorAll("section")[0]
+    expect(today.querySelector("h3")?.textContent).toBe("Today")
+    expect(within(today as HTMLElement).getAllByDisplayValue("Night work").length, "the night is gone from Today").toBeGreaterThan(0)
+    expect(today.querySelectorAll("[data-continued]").length).toBeGreaterThan(0)
   })
 })

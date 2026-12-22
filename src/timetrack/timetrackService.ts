@@ -1364,6 +1364,27 @@ export function buildDayGroups(
       }))
     }
 
+    /**
+     * A NIGHT'S SECOND HALF IS LISTED ON ITS DAY EVEN WHEN THE DAY HAS ENTRIES OF ITS OWN.
+     *
+     * It was listed only on a day with nothing else, so a 22:55 → 00:04 entry sat under
+     * "Today" overnight, then vanished from the list once the morning's first entry began —
+     * while the header still counted its four minutes (1:20 over a row of 1:16). Now it is
+     * a row of its own, last (it began earliest), the whole entry as on the day it began.
+     */
+    const reaching = carried
+      .filter((entry) => entryDaySeconds(entry, day, options.nowSec) > 0)
+      .sort((a, b) => epochSeconds(b.start) - epochSeconds(a.start))
+    rows.push(
+      ...reaching.map((entry): EntryRow => ({
+        key: `${day}:${entry.id}`,
+        entries: [entry],
+        totalSeconds: entrySeconds(entry, options.nowSec),
+        grouped: false,
+        continuedDays: daysBetween(dateKey(entry.start), day),
+      })),
+    )
+
     const planned = dayEntries.filter((entry) => isPlanned(entry, options.nowSec))
     return {
       date: day,

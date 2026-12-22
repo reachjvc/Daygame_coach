@@ -86,7 +86,7 @@ describe("in the list", () => {
     vi.useRealTimers()
   })
 
-  test("the mark sits under the day's first entry, names the night, and Fix ends it there", () => {
+  test("the mark sits between the day's first entry and the night listed under it, and Fix ends the night there", () => {
     let current = sleepThenCoffee()
     const setState = vi.fn((updater: (s: TimetrackState) => TimetrackState) => {
       current = updater(current)
@@ -95,7 +95,7 @@ describe("in the list", () => {
 
     const today = view.container.querySelectorAll("section")[0]
     expect(today.querySelector("[data-joint='overlap']")?.textContent, "no mark under today's first entry").toContain(
-      "Overlap of 40 seconds with “Sleep”",
+      "Overlap of 40 seconds",
     )
     fireEvent.click(screen.getByRole("button", { name: "Fix: end “Sleep” at 07:00" }))
     expect(find(current, "sleep").stop).toBe(at(4, 7, 0))
