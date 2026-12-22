@@ -1060,48 +1060,87 @@ test("@phone the map's hero has his own colours, not the hidden copy's", async (
 const isleWidth = (page: Page, i: number) =>
   page.evaluate((i) => document.querySelector(`#app .mz5-isle[data-isle="${i}"]`)!.getBoundingClientRect().width, i)
 
-test("@phone after the move to the next island, the camp is behind it and smaller", async ({ page }) => {
+// His pick (21 Dec, "Glide"): "the planet youre currently on should be even more visible ... more in focus, and the past
+// and future are like more distant islands". After the camp, How people quit is a stop on the bridge to Plan it.
+test("@phone after the move on from the camp, the camp sits further off in the mist", async ({ page }) => {
   await mapAs(page, "nicotine")
   await markDone(page, ["beliefs", "past"])
   await expect(page.locator("#app .mz5-settled")).toBeVisible({ timeout: 30000 })
-  expect(await isleWidth(page, 0)).toBeLessThan((await isleWidth(page, 1)) * 0.7)
+  await expect(page.locator('#app .mz5-isle[data-isle="0"]')).toHaveClass(/mz6-dist/)
+  await expect(page.locator('#app .mz5-stop.mz5-main')).toHaveAttribute("data-tool", "how")
   await expect(page.locator('#app .mz5-stop[data-tool="beliefs"]')).toHaveClass(/mz5-back/)
   await expect(page.locator("#app .mz5-farname")).toContainText("Plan it")
 })
 
-test("@phone the Plan it island shows a stone for each of its steps", async ({ page }) => {
+test("@phone the Plan it island shows a stone for each of its steps, and the camera holds it", async ({ page }) => {
   await mapAs(page, "nicotine")
   await markDone(page, ["beliefs", "past", "how"])
   await expect(page.locator("#app .mz5-settled")).toBeVisible({ timeout: 30000 })
-  const front = page.locator('#app .mz5-stop[data-isle="2"]')
-  await expect(front).toHaveCount(4)
-  for (let i = 0; i < 4; i++) await expect(front.nth(i).locator(".mz5-badge")).toBeVisible()
-  await expect(page.locator('#app .mz5-stop.mz5-main')).toHaveAttribute("data-isle", "2")
+  for (const id of ["ifthen", "swaps", "weight", "symptoms", "date"]) {
+    const stone = page.locator(`#app .mz5-stop[data-tool="${id}"]`)
+    await expect(stone, id).toHaveAttribute("data-isle", "1")
+    await expect(stone.locator(".mz5-badge"), id).toBeVisible()
+  }
+  await expect(page.locator('#app .mz5-stop.mz5-main')).toHaveAttribute("data-tool", "ifthen")
+  await expect(page.locator('#app .mz5-isle[data-isle="1"]')).not.toHaveClass(/mz6-dist/)
+  const mapWidth = await page.evaluate(() => document.querySelector("#app .mz5")!.getBoundingClientRect().width)
+  expect(await isleWidth(page, 1), "his island fills most of the map's width").toBeGreaterThan(mapWidth * 0.6)
+})
+
+// His pick (21 Dec, proposal 1): Start day 1 is a gate on the bridge with his date on it, shut until day 1; the options
+// (Craving now, Today's lesson, Check-in, Had a slip?) stand around Your record on one hub island, "Your day", and are
+// never "the next step".
+test("@phone with day 1 ahead the gate is the next step, shows his date, and the hub waits behind it", async ({ page }) => {
+  await mapAs(page, "nicotine")
+  await page.evaluate(() => {
+    const f = JSON.parse(localStorage.getItem("qf4") || "{}")
+    const d = new Date()
+    d.setDate(d.getDate() + 9)
+    f.when = "own"
+    f.dateOwn = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+    localStorage.setItem("qf4", JSON.stringify(f))
+  })
+  await markDone(page, ["beliefs", "past", "how", "ifthen", "swaps", "weight", "symptoms", "date"])
+  await expect(page.locator("#app .mz5-settled")).toBeVisible({ timeout: 30000 })
+  const gate = page.locator('#app .mz5-stop.mz5-main[data-tool="day1"]')
+  await expect(gate).toContainText(/Opens \d+ \w+/)
+  await expect(page.locator("#app .mz6-gate:not(.mz6-open)")).toHaveCount(1)
+  await expect(page.locator('#app .mz5-stop[data-tool="sos"]')).toBeDisabled()
+  await expect(page.getByTestId("next-step")).toContainText("Start day 1")
+})
+
+test("@phone once day 1 has started, the next step is Your day's middle, even after Craving now was used", async ({ page }) => {
+  await mapAs(page, "nicotine")
+  await page.evaluate(() => {
+    const f = JSON.parse(localStorage.getItem("qf4") || "{}")
+    const d = new Date()
+    f.start = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+    localStorage.setItem("qf4", JSON.stringify(f))
+  })
+  await markDone(page, ["beliefs", "past", "how", "ifthen", "swaps", "weight", "symptoms", "date", "sos", "lesson"])
+  await expect(page.locator("#app .mz5-settled")).toBeVisible({ timeout: 30000 })
+  await expect(page.locator("#app .mz5-stop.mz5-main")).toHaveAttribute("data-tool", "record")
+  await expect(page.getByTestId("next-step")).toContainText("Your record")
+  await expect(page.locator("#app .mz6-gate.mz6-open")).toHaveCount(1)
+  for (const id of ["sos", "lesson", "checkin", "slip"]) await expect(page.locator(`#app .mz5-stop[data-tool="${id}"]`), id).toBeEnabled()
 })
 
 // His note (2026-12-21): "it skipped a step, since i had already used the craving now tool, that should not happen".
-// A step used early (Craving now before Start day 1) is not a step walked: the map still takes him to it, in its place.
+// A step of the path used early (What you'll feel before the If-then plan) is not a step walked: the map still takes him
+// to the If-then plan, and later to What you'll feel in its place.
 test("@phone a step used early is not skipped: the map still takes him to it", async ({ page }) => {
   await page.addInitScript(() => {
     ;(window as unknown as { __tapGuard: number }).__tapGuard = 0 // the page ignores a tap in a screen's first moment
   })
   await mapAs(page, "nicotine")
-  await markDone(page, ["beliefs", "past", "how", "ifthen", "weight", "symptoms", "date"])
+  await markDone(page, ["beliefs", "past", "how"])
   await expect(page.locator("#app .mz5-settled")).toBeVisible({ timeout: 30000 })
-  // Craving now, used while Start day 1 is still the next step
-  await page.locator('#app .mz5-stop[data-tool="sos"] .mz5-badge').click()
-  await page.getByRole("button", { name: "I'm through it" }).click()
-  await page.getByRole("button", { name: /Gone, or almost/ }).click()
+  await page.locator('#app .mz5-stop[data-tool="symptoms"] .mz5-badge').click()
+  await expect(page.getByRole("heading", { name: /What you.ll feel/ }).first()).toBeVisible()
   await page.locator("button.mw").click()
   await expect(page.locator("#app .w-map")).toBeVisible()
-  // then Start day 1 is done
-  await page.evaluate(() => {
-    const f = JSON.parse(localStorage.getItem("qf4") || "{}")
-    f.seen = { ...f.seen, day1: true }
-    localStorage.setItem("qf4", JSON.stringify(f))
-  })
-  await page.reload()
-  await expect(page.locator("#app .mz5-stop.mz5-main")).toHaveAttribute("data-tool", "sos")
+  await expect(page.locator("#app .mz5-stop.mz5-main")).toHaveAttribute("data-tool", "ifthen")
+  await expect(page.locator('#app .mz5-stop[data-tool="symptoms"]')).not.toHaveClass(/mz5-done/)
 })
 
 // Coming back from a step can level the hero up; the level-up scene covers the map. The zoom-out waits for it to close,
@@ -1127,7 +1166,7 @@ test("@phone All places shows every place, and Craving now? opens from it", asyn
   await mapAs(page, "nicotine")
   await page.getByTestId("map-all").click()
   const map = page.locator("#app .w-map")
-  await map.locator(".w-lm", { hasText: "Get through it" }).click()
+  await map.locator(".w-lm", { hasText: "Your day" }).click()
   await expect(map.locator(".w-region").getByRole("button", { name: /Craving now\?/ })).toBeVisible()
 })
 

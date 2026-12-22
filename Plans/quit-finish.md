@@ -751,7 +751,16 @@ in `src/quit/page/js/46-map-zoom-r9.js`; tests: "after the move to the next isla
   limit on `/api/quit/coach` (the in-memory limit is per server copy; 30 rows an hour then locks real people out), an email
   confirm step (anyone can apply with someone else's email), a retention rule for accepted rows, and an 18+ tick.
 Pages: "Quit world, round 2" https://claude.ai/artifact/X4f6zG4QopzB1CbYpXK5zG (order of the journey: 3 proposals, db
-`picks/qw2-order`; looks `picks/qw2-look`; source `~/.cache/daygame-research/quit-world-proto/r7/`). "Your story look" v2,
+`picks/qw2-order`; looks `picks/qw2-look`; source `~/.cache/daygame-research/quit-world-proto/r7/`). His marks (21 Dec): 👍
+order 1, "this is a clean overview that i can understand"; look "Glide": "lets do this one, but ... the planet youre currently
+on should be even more visible ... the past and future are like more distant islands ... it is hard to see the character
+when he goes on to worl nr 2". Live (22 Dec): order 1 (`GROUPS` in `20-screens.js`): Your swaps is a step after the If-then
+plan (the 80% exercise and "then I will", `js/23-swaps-gate.js`; the gap tab of Until day 1 only reminds); Start day 1 is a
+gate on the bridge, walked only once `S.start` is set, opens by itself on his date, "Start today instead" opens it early,
+"Wrong day? Clear it" keeps it shut for that date (`S.d1Clear`); "Your day" is one hub island (Your record in the middle,
+the options `OPTS` around it, never "the next step"). The world is Glide (`46-map-zoom-r9.js`, "The world, round 2"): the
+camera holds only his island or bridge stop, close; the others are fainter in the mist (`mz6-dist`), a dark rim follows him,
+"See the whole world" pulls back. Not built: "Who you are now" stays a "soon" stone in the hub. "Your story look" v2,
 same link as before, change 6 = one steady, bigger picture (proposal patch in `quit-story/r5-look/`; 7 `storyPicture` tests
 need rewriting if it ships). "Lessons and quotes" https://claude.ai/artifact/4ycpMreeLwhMzGENJNFaCp: only days -3 to 14 exist. Round 2 (22 Dec, his
 notes of 21 Dec: "more inspirational, over prescriptive"; "the study shown fits to the particular addiction"; celebrate day 7)

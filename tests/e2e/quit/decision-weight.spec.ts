@@ -51,12 +51,14 @@ async function userTypes(page: Page): Promise<UserType[]> {
 
 const rowNames = (page: Page) => page.locator("#app .mrow b").allTextContents()
 
-test("@phone the map lists the weight step, What you'll feel, then the decision and quit date, in that order", async ({ page }) => {
+// His pick (21 Dec, proposal 1): Your swaps (the 80% exercise) comes between the If-then plan and the weight step.
+test("@phone the map lists Your swaps, the weight step, What you'll feel, then the decision and quit date, in that order", async ({ page }) => {
   await openAs(page, { add: "nicotine", prods: ["vape"] })
   const names = await rowNames(page)
   const at = (n: string) => names.indexOf(n)
   expect(at("If-then plan")).toBeGreaterThanOrEqual(0)
-  expect(at("Give your decision weight")).toBe(at("If-then plan") + 1)
+  expect(at("Your swaps")).toBe(at("If-then plan") + 1)
+  expect(at("Give your decision weight")).toBe(at("Your swaps") + 1)
   expect(at("What you'll feel, and when")).toBe(at("Give your decision weight") + 1)
   expect(at("Your decision and quit date")).toBe(at("What you'll feel, and when") + 1)
 })
@@ -353,7 +355,7 @@ test("@phone the decision screen asks for day 1, and Next waits for both the wor
   await openScreen(page, "decide")
   await app.locator("#wx-dec").fill("I get my evenings back.")
   await expect(app.getByTestId("next")).toBeDisabled()
-  await app.locator("#qdate").fill(await page.evaluate(() => new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10)))
+  await app.locator("#qdate").fill(await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` }))
   await expect(app.getByTestId("next")).toBeEnabled()
   await expect(app.locator(".wx-day-tx")).toContainText("in 5 days")
 })
@@ -369,7 +371,7 @@ test("@phone a date written in the decision fills day 1", async ({ page }) => {
 test("@phone a day picked by hand is not changed by a date in the words", async ({ page }) => {
   const app = await openAs(page, { add: "nicotine", prods: ["vape"] })
   await openScreen(page, "decide")
-  const day = await page.evaluate(() => new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10))
+  const day = await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 3); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` })
   await app.locator("#qdate").fill(day)
   await app.locator("#wx-dec").fill("from the 30th of january, i will quit")
   await expect(app.locator("#qdate")).toHaveValue(day)

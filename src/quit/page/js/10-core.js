@@ -708,8 +708,11 @@ let xWord2 = function() {
   // A tool he finishes is "seen" (XP, the list's tick). It only counts as a step walked on the map when it was the next one
   // or came before it. One used early (Craving now before Start day 1, say) stays a step he still walks to, so the map never
   // skips it (his note, 21 Dec: "it skipped a step, since i had already used the craving now tool").
-  const first = TOOLS.find((t) => isLive(t) && (!S.seen[t.id] || S.early && S.early[t.id]));
-  const early = !!first && first.id !== id && TOOLS.indexOf(toolById(id)) > TOOLS.indexOf(first);
+  // Start day 1 is a gate: it only counts once day 1 has started (js/23-swaps-gate.js). The hub's options (OPTS) are no
+  // steps on the path, so they are never "early" and never hold the path up.
+  if (id === "day1" && !S.start) return;
+  const first = TOOLS.find((t) => isLive(t) && !isOpt(t.id) && (!S.seen[t.id] || S.early && S.early[t.id]));
+  const early = !isOpt(id) && !!first && first.id !== id && TOOLS.indexOf(toolById(id)) > TOOLS.indexOf(first);
   S.seen[id] = true;
   S.early = S.early || {};
   if (early) S.early[id] = true;
@@ -791,7 +794,7 @@ let xWord2 = function() {
   b.append(v, cap);
   b.setAttribute("aria-label", cap.textContent);
   b.onclick = () => step2(1);
-  const groups = GROUPS.map((g) => ({ name: g.name.replace(" (optional)", ""), tools: g.tools.map((t) => ({ row: null, id: t.id, name: t.name, line: t.line || "", live: isLive(t), done: !!S.seen[t.id] && !(S.early && S.early[t.id]) || t.id === S.tool })) }));
+  const groups = GROUPS.map((g) => ({ name: g.name.replace(" (optional)", ""), tools: g.tools.map((t) => ({ row: null, id: t.id, name: t.name, line: t.line || "", live: isLive(t), done: !!S.seen[t.id] && !(S.early && S.early[t.id]) || t.id === S.tool && (t.id !== "day1" || !!S.start) })) }));
   const all = groups.reduce((a, g) => a.concat(g.tools), []);
   const start = groups[0].tools.filter((t) => t.live).slice(0, 2);
   const paint = () => {
@@ -813,7 +816,7 @@ let xWord2 = function() {
     Object.assign(host.style, { right: "auto", bottom: "auto", top: -Math.round(h * 0.48) + "px", width: Math.round(w / k) + "px", height: Math.round(h * 1.5 / k) + "px", transform: "scale(" + k + ")", transformOrigin: "0 0" });
     const lvl = Warrior.level ? Warrior.level() : 1;
     const RM = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-    V.render(host, { groups, tools: all, start, stage: start.every((t) => t.done) ? 2 : 1, reveal: false, from: S.tool, next: all.find((t) => t.live && !t.done) || null, nextPlace: (groups[1] || {}).name || "", hero: heroSvg2(lvl, "w-"), lvl, RM, open: () => {}, later: (fn, ms) => setTimeout(fn, ms), setHero: () => {} });
+    V.render(host, { groups, tools: all, start, stage: start.every((t) => t.done) ? 2 : 1, reveal: false, still: true, from: S.tool, next: all.find((t) => t.live && !t.done) || null, nextPlace: (groups[1] || {}).name || "", hero: heroSvg2(lvl, "w-"), lvl, RM, open: () => {}, later: (fn, ms) => setTimeout(fn, ms), setHero: () => {} });
     host.querySelectorAll("button").forEach((x) => { x.tabIndex = -1; });
   };
   requestAnimationFrame(paint);

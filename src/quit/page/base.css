@@ -2099,3 +2099,27 @@ h2.mhead .mz-allbtn{margin-left:auto;margin-right:-6px}
 @media (max-height:600px){.s2-line{display:none}.s2-panel{padding:10px 12px}.s2-panel h3{font-size:16.5px}.s2-top h2{font-size:22px}}
 @container (min-width:720px){.s2-shelf{gap:10px}.s2-tile{min-height:96px;font-size:14px}.ring.s2-clock{width:110px}.ring.s2-clock b{font-size:26px}}
 .lq{margin:0}.lq p{margin:0;font-size:15px;line-height:1.45}.lf{margin:0}
+/* The world, round 2 (21 Dec, his pick "Glide"): the place he is on in focus, the islands before and after it further off */
+.mz-v5 .mz6-future .mz5-badge{opacity:.55;filter:saturate(.35) brightness(.8)}
+.mz-v5 .mz6-future{pointer-events:none}
+.mz-v5 .mz5-badge{transition:transform .2s,opacity .8s}
+.mz-v5 .mz6 .mz5-small .mz5-pill,.mz-v5 .mz6 .mz6-opt:not(.mz5-main) .mz5-pill{background:none;border:0;box-shadow:none;padding:0;max-width:104px;text-align:center;align-items:center}
+.mz-v5 .mz6 .mz5-small .mz5-pill b,.mz-v5 .mz6 .mz6-opt:not(.mz5-main) .mz5-pill b{font:700 12.5px/1.15 var(--f);color:#f1e6da;text-shadow:0 1px 3px #000,0 0 8px #000}
+.mz-v5 .mz6 .mz5-small .mz5-pill small{display:none}
+.mz-v5 .mz6 .mz6-opt .mz5-badge{border-color:#caa86a}
+.mz-v5 .mz6 .mz5-isle{transition:opacity .9s ease}
+.mz-v5 .mz6 .mz5-isle.mz6-dist{opacity:.5}
+.mz-v5 .mz6 .mz5-isle .mz5-fog{transition:opacity .9s ease}
+.mz-v5 .mz6 .mz5-isle.mz6-dist .mz5-fog{opacity:.6}
+.mz-v5 .mz6 .mz6-dim .mz5-badge{opacity:.5}
+.mz-v5 .mz6 .mz6-dim.mz5-main .mz5-badge{opacity:1}
+.mz-v5 .mz6-vig{position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse 62% 48% at var(--vx,50%) var(--vy,50%),transparent 45%,rgba(3,4,10,.62) 100%);transition:opacity .7s}
+.mz-v5 .mz6.mz6-whole .mz5-isle.mz6-dist{opacity:.85}
+.mz-v5 .mz6.mz6-whole .mz6-vig{opacity:0}
+.mz-v5 .mz6-whole-btn{position:absolute;right:8px;bottom:8px;z-index:6;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,170,100,.45);background:rgba(10,12,20,.78);color:#f1e6da;font:600 13px var(--f);cursor:pointer}
+.mz-v5 .mz6-whole-btn[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.mw .mz6-vig{display:none}
+/* Your swaps, screen 2: the five "then I will" choices in two columns, so the screen fits a small phone */
+.sw-then .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.sw-then .chip{font-size:13.5px;line-height:1.25;padding:7px 10px;min-height:44px;text-align:left}
+.sw-then .pp-then{display:grid;gap:8px}

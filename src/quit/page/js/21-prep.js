@@ -9,8 +9,9 @@
  *   Why        (3 days before)  his reasons and his written decision
  *   Your head  (2 days before)  the beliefs he rated highest, each with its short answer
  *   Get set    (2 days before)  tell someone, practise the no, the help that fits his addiction
- *   The gap    (the day before) the 80% rule: for what it gives him, pick what gives him most of it instead (S.swaps),
- *              and "then I will": what he does when a craving comes (S.wt.act; Craving now? shows it, js/47-weight.js)
+ *   The gap    (the day before) his swaps again: what gives him most of what it gave (S.swaps) and "then I will" (S.wt.act).
+ *              He picks them in the step "Your swaps" (js/23-swaps-gate.js; his pick, 21 Dec: the 80% exercise is a step
+ *              of its own after the If-then plan). This tab only reminds him, with a way back to change them.
  *   Clear out  (the evening before) the last one on purpose, the bin, per addiction
  *   Day 1      his decision, his first if-then line, Craving now?
  * One tab at a time, so the screen fits one phone screen. A tab dated before today shows "Today": a close day 1 squeezes
@@ -114,11 +115,11 @@
     rated.sort((a, b) => b[1] - a[1]).forEach((x) => add(x[0]));
     return out;
   }
-  /* what it gives him (believed cards that have a pool of other ways), with the first 3 ways that fit him */
-  function gives() {
+  /* what it gives him (believed cards that have a pool of other ways), with the first 3 ways that fit him; the n he believes most */
+  function gives(n) {
     return beliefs()
       .filter((x) => x.card && (D.pool[x.id] || []).length)
-      .slice(0, 1)
+      .slice(0, n || 1)
       .map((x) => ({
         id: x.id,
         y: x.card.y,
@@ -130,8 +131,49 @@
       .filter((g) => g.ways.length);
   }
 
+  /* the first part of the 80% exercise: for what it gives him, the ways he picks (S.swaps). With more than one thing it
+     gives him, one at a time behind a small switch, so the screen fits a small phone. */
+  let swapAt = 0;
+  function swapPart(box, n) {
+    const G = gives(n);
+    if (!G.length) gap(box, fill(T.gap.noGives), T.gap.noGivesBtn, () => switchTool2("beliefs"));
+    if (swapAt >= G.length) swapAt = 0;
+    if (G.length > 1) {
+      const sub = $("div", "pp-sub sw-sub");
+      sub.setAttribute("role", "group");
+      sub.setAttribute("aria-label", fill(T.gap.forWhen, { y: "…" }).replace(/:$/, ""));
+      G.forEach((g, i) => {
+        const x = $("button", "pp-subb", g.y);
+        x.type = "button";
+        x.setAttribute("aria-pressed", String(i === swapAt));
+        x.onclick = () => {
+          swapAt = i;
+          draw2();
+        };
+        sub.append(x);
+      });
+      box.append(sub);
+    }
+    G.filter((g, i) => G.length === 1 || i === swapAt).forEach((g) => {
+      const w = $("div", "pp-gap");
+      w.append($("p", "pp-for", fill(T.gap.forWhen, { y: g.y })));
+      const c = $("div", "chips");
+      g.ways.forEach((x) => {
+        const b = $("button", "chip", x.it.t);
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(S.swaps.includes(x.key)));
+        b.onclick = () => {
+          S.swaps = S.swaps.includes(x.key) ? S.swaps.filter((k) => k !== x.key) : S.swaps.concat(x.key);
+          commit2();
+          draw2();
+        };
+        c.append(b);
+      });
+      w.append(c);
+      box.append(w);
+    });
+  }
   /* the second part of the 80% exercise: what he does when a craving comes (his ask, 21 Dec: "the 'then i will' should be part of the 80% exercise") */
-  let gapPart = "swap";
   function thenPart(box) {
     const th = $("div", "pp-then");
     th.append($("p", "pp-for", T.gap.then.h));
@@ -233,42 +275,22 @@
       }
     },
     gap(box) {
-      const sub = $("div", "pp-sub");
-      sub.setAttribute("role", "group");
-      [["swap", T.gap.part1], ["then", T.gap.part2]].forEach(([id, label]) => {
-        const x = $("button", "pp-subb", label);
-        x.type = "button";
-        x.dataset.part = id;
-        x.setAttribute("aria-pressed", String(gapPart === id));
-        x.onclick = () => {
-          gapPart = id;
-          draw2();
-        };
-        sub.append(x);
-      });
-      box.append(sub);
-      if (gapPart === "then") return thenPart(box);
-      box.append($("p", "pp-lead", fill(T.gap.lead)));
-      const G = gives();
-      if (!G.length) gap(box, fill(T.gap.noGives), T.gap.noGivesBtn, () => switchTool2("beliefs"));
-      G.forEach((g) => {
-        const w = $("div", "pp-gap");
-        w.append($("p", "pp-for", fill(T.gap.forWhen, { y: g.y })));
-        const c = $("div", "chips");
-        g.ways.forEach((x) => {
-          const b = $("button", "chip", x.it.t);
-          b.type = "button";
-          b.setAttribute("aria-pressed", String(S.swaps.includes(x.key)));
-          b.onclick = () => {
-            S.swaps = S.swaps.includes(x.key) ? S.swaps.filter((k) => k !== x.key) : S.swaps.concat(x.key);
-            commit2();
-            draw2();
-          };
-          c.append(b);
-        });
-        w.append(c);
-        box.append(w);
-      });
+      const R = T.gap.remind;
+      const picked = [];
+      gives(2).forEach((g) => g.ways.forEach((x) => S.swaps.includes(x.key) && picked.push(x.it.t)));
+      const acts = T.gap.then.opts.filter((o) => S.wt.act.includes(o)).concat(S.wt.actOwn.trim() ? [S.wt.actOwn.trim()] : []);
+      if (!picked.length && !acts.length) return gap(box, R.none, R.noneBtn, () => switchTool2("swaps"));
+      box.append($("p", "pp-lead", R.lead));
+      if (picked.length) {
+        const c = $("div", "pp-chips");
+        picked.forEach((t) => c.append($("span", "pp-chip", t)));
+        box.append(c);
+      }
+      if (acts.length) box.append($("p", "pp-if", T.gap.then.h + " " + acts.map(lc).join(" · ")));
+      const e = $("button", "ghost", R.change);
+      e.type = "button";
+      e.onclick = () => switchTool2("swaps");
+      box.append(e);
     },
     clear(box) {
       box.append($("p", "pp-lead", T.clear.lead));
@@ -307,6 +329,8 @@
     return (open || now[now.length - 1] || L[0]).id;
   }
   /* what to do today, for Start day 1 while day 1 is still ahead (js/20-screens.js) */
+  /* the step "Your swaps" draws its two screens with these (js/23-swaps-gate.js) */
+  window.QuitSwaps = { swapPart, thenPart, T: T.gap };
   window.QuitPrep = {
     today() {
       const q = quitDate2();

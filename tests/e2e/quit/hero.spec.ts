@@ -81,7 +81,7 @@ async function progress(page: Page, tools: number | "all", days: number) {
     const a = JSON.parse(localStorage.getItem("qf4") || "{}")
     a.seen = {}
     ids.slice(0, tools === "all" ? ids.length : tools).forEach((id) => { a.seen[id] = true })
-    const d = new Date(); d.setDate(d.getDate() - days); a.start = days ? d.toISOString().slice(0, 10) : ""
+    const d = new Date(); d.setDate(d.getDate() - days); a.start = days ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` : "" // his day, not UTC's (red between 00:00 and 01:00 CET)
     localStorage.setItem("qf4", JSON.stringify(a))
     // the XP of the start steps this test jumped past (why, how much, the price)
     const w = JSON.parse(localStorage.getItem("qfw3") || "{}")

@@ -57,15 +57,22 @@ test("@phone the Your head tab shows the belief he rated highest, with its answe
   await expect(list).not.toContainText("focus")
 })
 
-test("@phone a way picked on The gap is kept after a reload", async ({ page }) => {
+// His pick, 21 Dec (proposal 1): the 80% exercise is a step of its own ("Your swaps", tests/e2e/quit/swaps.spec.ts); the gap
+// tab of Until day 1 only reminds him of what he picked there.
+test("@phone The gap tab shows the swaps he picked, and leads back to Your swaps", async ({ page }) => {
+  const app = await openPrep(page, { rate: { relax: 5 }, swaps: ["relax:0"], wt: { act: ["Go for a short walk"], actOwn: "" } })
+  await tab(page, "gap").click()
+  await expect(app.locator(".pp-box .pp-chip")).toHaveCount(1)
+  await expect(app.locator(".pp-box .pp-if")).toContainText("go for a short walk")
+  await app.getByRole("button", { name: "Change your swaps" }).click()
+  await expect(app.getByRole("heading", { name: "What gives you most of it?" })).toBeVisible()
+})
+
+test("@phone with no swaps picked, The gap tab sends him to Your swaps", async ({ page }) => {
   const app = await openPrep(page, { rate: { relax: 5 } })
   await tab(page, "gap").click()
-  const way = app.locator(".pp-gap .chip").first()
-  const words = await way.textContent()
-  await way.click()
-  await page.reload()
-  await tab(page, "gap").click()
-  await expect(app.locator(".pp-gap .chip", { hasText: words! })).toHaveAttribute("aria-pressed", "true")
+  await app.getByRole("button", { name: "Open Your swaps" }).click()
+  await expect(app.getByRole("heading", { name: "What gives you most of it?" })).toBeVisible()
 })
 
 test("@phone a ticked job is kept after a reload", async ({ page }) => {
@@ -107,23 +114,6 @@ test("@phone every tab fits one phone screen, for every addiction", async ({ pag
     }
   }
   expect(tooTall, "tabs that need scrolling on a phone").toEqual([])
-})
-
-// His note, 21 Dec (Until day 1): "the 'then i will' should be part of the 80% exercise instead".
-test("@phone The gap tab asks what the user will do when a craving comes, and Craving now? shows it", async ({ page }) => {
-  const app = await openPrep(page, { rate: { relax: 5 } })
-  await tab(page, "gap").click()
-  await app.locator('.pp-subb[data-part="then"]').click()
-  await expect(app.locator(".pp-then")).toContainText("then I will")
-  await app.getByRole("button", { name: "Go for a short walk" }).click()
-  await app.locator(".pp-then input").fill("Call my brother")
-  await page.reload()
-  await tab(page, "gap").click()
-  await app.locator('.pp-subb[data-part="then"]').click()
-  await expect(app.getByRole("button", { name: "Go for a short walk" })).toHaveAttribute("aria-pressed", "true")
-  await expect(app.locator(".pp-then input")).toHaveValue("Call my brother")
-  await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="sos"]')!.click())
-  await expect(app.locator(".wx-mine")).toContainText("Then: Go for a short walk · Call my brother")
 })
 
 // His note, 21 Dec: the line "stopping completely beats cutting down ... Most smokers" is smoker-only; "generalize it".
@@ -183,12 +173,13 @@ async function openStart(page: Page, days: number, extra: Record<string, unknown
 test("@phone with day 1 ahead, Start day 1 shows the countdown and lets the user go on without starting early", async ({ page }) => {
   const app = await openStart(page, 9)
   await expect(app.getByRole("heading", { name: "Start day 1" })).toBeVisible()
-  await expect(app.locator(".d1-count")).toHaveText("Day 1 is in 9 days.")
+  await expect(app.locator(".d1-count")).toHaveText("Day 1 is in 9 days. It starts by itself that morning.")
   await expect(app.getByTestId("next")).toBeEnabled()
   await app.getByTestId("next").click()
   await expect(page.locator("#app .mrow").first()).toBeAttached()
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("qf4")!))
   expect(saved.start, "nothing started early").toBe("")
+  expect(saved.seen.day1, "the gate is not walked through before day 1").toBeUndefined()
 })
 
 test("@phone with day 1 ahead, Start day 1 shows what to do today and opens the list for each day", async ({ page }) => {
@@ -201,16 +192,26 @@ test("@phone with day 1 ahead, Start day 1 shows what to do today and opens the 
 test("@phone starting earlier is still possible, but only as a quiet extra", async ({ page }) => {
   const app = await openStart(page, 9)
   await expect(app.locator(".hot")).toHaveCount(0)
-  await app.getByRole("button", { name: "Start earlier, today" }).click()
+  await app.getByRole("button", { name: "Start today instead" }).click()
   await expect(app.getByRole("heading", { name: "You're on day 1" })).toBeVisible()
 })
 
-test("@phone on the day itself Start day 1 asks the user to start, and waits for the tap", async ({ page }) => {
+// His pick, 21 Dec (proposal 1): Start day 1 is a gate on his date that "opens by itself that day".
+test("@phone on the day itself day 1 has started by itself", async ({ page }) => {
   const app = await openStart(page, 0)
+  await expect(app.getByRole("heading", { name: "You're on day 1" })).toBeVisible()
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("qf4")!))
+  expect(saved.start).toBe(inDays(0))
+})
+
+test("@phone a day 1 cleared on its own date stays cleared, and waits for the tap", async ({ page }) => {
+  const app = await openStart(page, 0)
+  await app.getByRole("button", { name: "Wrong day? Clear it" }).click()
+  await page.reload()
+  await expect(app.getByRole("heading", { name: "Start day 1" })).toBeVisible()
   await expect(app.getByTestId("next")).toBeDisabled()
   await app.getByRole("button", { name: "I'm starting today" }).click()
   await expect(app.getByRole("heading", { name: "You're on day 1" })).toBeVisible()
-  await expect(app.getByTestId("next")).toBeEnabled()
 })
 
 test("@phone Start day 1 fits one phone screen with day 1 ahead, on small phones", async ({ page }) => {

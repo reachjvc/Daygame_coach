@@ -134,7 +134,12 @@ const V3 = D.v3;
 const ogFor = () => V3.ogroups.map((g) => Object.assign({}, g, { ids: g.ids.filter((id) => obFor().some((o) => o.id === id)) })).filter((g) => g.ids.length);
 const believes = (n) => n === 4 || n === 5;
 const noText = (id) => addKey() === "nicotine" && V3.no[id] || "You don't believe this, and you're right.";
-const GROUPS = [{ name: "Understand it", tools: [{ id: "beliefs", name: "Beliefs", line: "What you think it gives you, and what's really going on.", min: "4", keys: ["g", "og", "bgot"] }, { id: "past", name: "Your past attempts", line: "Your story, your timeline, what lasted and what ended it.", min: "5", keys: ["tried", "story", "lineA", "lineB", "lineC", "tries"] }, { id: "how", name: "How people quit", line: "Who gets free, what helps. Every number with its source.", min: "2", keys: ["hope"] }] }, { name: "Plan it", tools: [{ id: "ifthen", name: "If-then plan", line: "Your riskiest moments, and what you'll do there instead.", min: "2", keys: ["ifmoments", "ifthen"] }, { id: "weight", name: "Give your decision weight", line: "Make your decision harder to break: who you tell, real help, a plan for a slip.", min: "3", keys: ["wcards", "wslip"] }, { id: "symptoms", name: "What you'll feel, and when", line: "Day by day: what most people feel, how long it lasts, what helps.", min: "2", keys: ["feel"] }, { id: "date", name: "Your decision and quit date", line: "Write your decision. Pick day 1. See the hard days on your calendar.", min: "4", keys: ["decide", "prep"] }] }, { name: "Get through it", tools: [{ id: "day1", name: "Start day 1", line: "Tap when you really start. Your days count from here.", min: "1", keys: ["day1"] }, { id: "sos", name: "Craving now?", line: "Help in one tap: breathe, move, play, or what to do right where you are.", min: "1–10", keys: ["sos", "sosmore"] }, { id: "lesson", name: "Today's lesson", line: "One short lesson a day, to keep you going.", min: "3", keys: ["lesson"] }, { id: "checkin", name: "Daily check-in", line: "Morning: how hard will today be? Evening: how did it go?", keys: ["checkin", "checkinpm"] }] }, { name: "Stay free", tools: [{ id: "record", name: "Your record", line: "Every clean day counts. Close calls beaten. Never resets.", keys: ["amount", "hub"] }, { id: "slip", name: "Had a slip?", line: "Save the slip, keep your days, find what set it off.", min: "2", keys: ["slip", "slipdone"] }, { id: "identity", name: "Who you are now", line: "One sentence, one tap each morning.", min: "5 s" }] }, { name: "Get help (optional)", tools: [{ id: "coach", name: "Talk to a coach", line: "30 days, one to one." }] }];
+const GROUPS = [{ name: "Understand it", tools: [{ id: "beliefs", name: "Beliefs", line: "What you think it gives you, and what's really going on.", min: "4", keys: ["g", "og", "bgot"] }, { id: "past", name: "Your past attempts", line: "Your story, your timeline, what lasted and what ended it.", min: "5", keys: ["tried", "story", "lineA", "lineB", "lineC", "tries"] }, { id: "how", name: "How people quit", line: "Who gets free, what helps. Every number with its source.", min: "2", keys: ["hope"] }] }, { name: "Plan it", tools: [{ id: "ifthen", name: "If-then plan", line: "Your riskiest moments, and what you'll do there instead.", min: "2", keys: ["ifmoments", "ifthen"] }, { id: "swaps", name: "Your swaps", line: "For what it gives you, pick what gives you most of it. And what you do when a craving comes.", min: "2", keys: ["swaps", "swthen"] }, { id: "weight", name: "Give your decision weight", line: "Make your decision harder to break: who you tell, real help, a plan for a slip.", min: "3", keys: ["wcards", "wslip"] }, { id: "symptoms", name: "What you'll feel, and when", line: "Day by day: what most people feel, how long it lasts, what helps.", min: "2", keys: ["feel"] }, { id: "date", name: "Your decision and quit date", line: "Write your decision. Pick day 1. See the hard days on your calendar.", min: "4", keys: ["decide", "prep"] }] }, { name: "Day 1", tools: [{ id: "day1", name: "Start day 1", line: "Your date. It opens by itself that day, or start today instead.", min: "1", keys: ["day1"] }] }, { name: "Your day", tools: [{ id: "record", name: "Your record", line: "Every clean day counts. Close calls beaten. Never resets.", keys: ["amount", "hub"] }, { id: "sos", name: "Craving now?", line: "Help in one tap: breathe, move, play, or what to do right where you are.", min: "1–10", keys: ["sos", "sosmore"] }, { id: "lesson", name: "Today's lesson", line: "One short lesson a day, to keep you going.", min: "3", keys: ["lesson"] }, { id: "checkin", name: "Daily check-in", line: "Morning: how hard will today be? Evening: how did it go?", keys: ["checkin", "checkinpm"] }, { id: "slip", name: "Had a slip?", line: "Save the slip, keep your days, find what set it off.", min: "2", keys: ["slip", "slipdone"] }, { id: "identity", name: "Who you are now", line: "One sentence, one tap each morning.", min: "5 s" }] }, { name: "Get help (optional)", tools: [{ id: "coach", name: "Talk to a coach", line: "30 days, one to one." }] }];
+// The order (his pick, 21 Dec, "Quit world, round 2", proposal 1): Your swaps is a step of its own after the If-then plan;
+// Start day 1 is a gate on his date, not a step he taps through (js/23-swaps-gate.js); "Your day" is one hub of options.
+// The options are open any time and never "the next step": the path goes from the gate to Your record, the hub's middle.
+const OPTS = ["sos", "lesson", "checkin", "slip", "identity"];
+const isOpt = (id) => OPTS.includes(id);
 const isLive = (t) => !!t.keys && (!t.only || t.only.includes(S.add));
 const TOOLS = GROUPS.flatMap((g) => g.tools.map((t) => Object.assign({ group: g.name }, t)));
 const PH = [{ id: "start", name: "Start", keys: ["pick", "how", "why", "qamt", "qcost", "menu"] }].concat(TOOLS.filter((t) => t.keys).map((t) => ({ id: t.id, name: t.name, keys: t.keys })));
@@ -1130,6 +1135,8 @@ SCR.day1 = { title: () => "Start day 1", render(b) {
     const c = $("button", "ghost", "Wrong day? Clear it");
     c.type = "button";
     c.onclick = () => {
+      // the gate does not open again by itself for this date (js/23-swaps-gate.js)
+      S.d1Clear = S.dateOwn || "";
       S.start = "";
       commit2();
       draw2();
@@ -1144,7 +1151,7 @@ SCR.day1 = { title: () => "Start day 1", render(b) {
   if (q && days > 0) {
     // Day 1 is still ahead (his note, 21 Dec: he set 30 December and "was told to start today in order to move on"): this
     // step shows the countdown and what to do until then, and he can go on without starting early. On the day it asks.
-    dbox.append($("p", "d1-count", "Day 1 is in " + days + (days === 1 ? " day" : " days") + "."));
+    dbox.append($("p", "d1-count", "Day 1 is in " + days + (days === 1 ? " day" : " days") + ". It starts by itself that morning."));
     b.append(dbox);
     const t = window.QuitPrep && QuitPrep.today();
     if (t) {
@@ -1159,7 +1166,7 @@ SCR.day1 = { title: () => "Start day 1", render(b) {
       w.append(o);
       b.append(w);
     }
-    const early = $("button", "wx-again d1-early", "Start earlier, today");
+    const early = $("button", "wx-again d1-early", "Start today instead");
     early.type = "button";
     early.onclick = () => {
       S.start = isoDay(TODAY);

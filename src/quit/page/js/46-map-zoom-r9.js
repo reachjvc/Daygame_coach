@@ -216,6 +216,8 @@ window.MZV.v5 = (() => {
     checkin: '<circle cx="20" cy="20" r="14"/><path d="M13 20l5 5 9-10" stroke="' + AC + '"/>',
     record: '<path d="M6 33h28"/><path d="M10 33V24M17 33V18M24 33V13M31 33V7" stroke="' + AC + '"/>',
     slip: '<path d="M30 13a11 11 0 1 0 3 9"/><path d="M31 5v8h-8" stroke="' + AC + '"/>',
+    swaps: '<path d="M7 14h24l-6-6"/><path d="M33 26H9l6 6" stroke="' + AC + '"/>',
+    identity: '<circle cx="20" cy="13" r="6"/><path d="M8 34c1-7 6-11 12-11s11 4 12 11" stroke="' + AC + '"/>',
   });
   const FLAG = '<path d="M12 35V5"/><path d="M12 7h17l-4 5 4 5H12" stroke="' + AC + '"/>';
   const icon = (id) => '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON[id] || FLAG) + "</svg>";
@@ -223,12 +225,11 @@ window.MZV.v5 = (() => {
   // background, and he moves onto the next one, with the same 'plan it further on' being a visible tease. On each island,
   // i also need to see each spot").
   // Island 0 is the start camp (the first two steps). Every place's other steps then get an island of their own, with a
-  // stone for each step. The island he is on stands big in front, the one before it small and misty behind, the one
-  // after it far off ("Further on"). When the last step of his island is done, a bridge builds to the next one, he
-  // crosses it, the old island sinks into the background and the new one comes forward.
+  // stone for each step. When the last step of his island is done, a bridge builds to the next one and he crosses it
+  // (how the world is laid out and how the camera follows him: see "The world, round 2" below).
   // The names on the islands are short (his note, 21 Dec: the world was too small for the full names); the tool keeps its full
   // name inside. Steps that are not built yet have no id, so they go by their name.
-  const SHORT = { beliefs: "Beliefs", past: "Your story", how: "How people quit", ifthen: "If-then plan", weight: "Decision weight", symptoms: "What you'll feel", date: "Decide & date", day1: "Start day 1", sos: "Craving now", lesson: "Lesson", checkin: "Check-in", record: "Your record", slip: "Had a slip?", besides: "Other help", "Talk to a coach": "Coach" };
+  const SHORT = { beliefs: "Beliefs", past: "Your story", how: "How people quit", ifthen: "If-then plan", weight: "Decision weight", swaps: "Your swaps", symptoms: "What you'll feel", date: "Decide & date", day1: "Day 1", sos: "Craving now", lesson: "Lesson", checkin: "Check-in", record: "Your record", slip: "Had a slip?", besides: "Other help", "Talk to a coach": "Coach" };
   const isleName = (t) => SHORT[t.id] || SHORT[t.name] || t.name;
   const IW = 250; // every island is drawn this wide around (0,0), then moved and scaled into its place
   const OUT = [104, -10], IN = [-104, -4]; // where a bridge leaves an island (right rim) and where one arrives (left rim)
@@ -337,58 +338,120 @@ window.MZV.v5 = (() => {
     const svg = `<path d="${shadowPath}" stroke="#000" stroke-width="${f(12 * sm)}" fill="none" opacity=".35" stroke-linecap="round"/><path class="mz5-rope" d="${rail(-1)}" stroke="#5c4632" stroke-width="1.7" fill="none" pathLength="1"/>${planks}<path class="mz5-rope" d="${rail(1)}" stroke="#8a6a4a" stroke-width="1.9" fill="none" pathLength="1"/><g class="mz5-lans">${lanArt}</g>${lanLit}${torch(a[0], a[1], sa, -1)}${torch(b[0], b[1], sb, 1)}`;
     return { svg, pts };
   }
+  // ---- The world, round 2 (his pick, 21 Dec: "Glide", proposal 1's order). Every island keeps its place and its size: the
+  // islands rise to the right and the camera glides with him over each bridge. A place with one step only (How people
+  // quit, the Day 1 gate) is a stop on the bridge, not an island. The options (OPTS: Craving now, Lesson, Check-in, Had a
+  // slip?) stand around Your record on one hub island, "Your day": no order, never "the next step".
+  // His note on Glide (21 Dec): "the planet youre currently on should be even more visible ... more in focus, and the past
+  // and future are like more distant islands ... it is hard to see the character when he goes on to worl nr 2". So the
+  // camera holds only the island he is on (or the bridge stop), close; the islands before and after it sit in the mist,
+  // fainter and darker, at the edges; a soft dark rim keeps the eye on his island. "See the whole world" pulls back.
+  const HUB_SPOTS = [[0, 30], [-100, 8], [-54, -26], [54, -26], [100, 8], [0, -40]];
+  const optOf = (t) => typeof isOpt === "function" && isOpt(t.id);
+  const nameOf = isleName;
+  function islesOf2(c) {
+    const list = [{ name: c.groups[0].name, tools: c.start, camp: true }];
+    c.groups.forEach((g) => {
+      const rest = g.tools.filter((t) => !c.start.includes(t));
+      if (!rest.length) return;
+      const hub = rest.some((t) => t.id === "record");
+      // the hub: Your record in the middle, the options around it
+      if (hub) list.push({ name: g.name, hub: true, tools: rest.filter((t) => t.id === "record").concat(rest.filter((t) => t.id !== "record")).slice(0, HUB_SPOTS.length) });
+      else list.push({ name: g.name, tools: rest.slice(0, 5) });
+    });
+    return list;
+  }
+  // the hub: a fire in the middle, the options around it. No lanterns and no order: every one is open once he is there.
+  function hubArt(u, I, idx, out) {
+    const R = rng(40 + idx * 13), props = [], FIRE = [0, -2];
+    [[-108, -22], [-62, -42], [62, -42], [108, -22]].filter((q) => HUB_SPOTS.every((s) => Math.hypot(s[0] - q[0], (s[1] - q[1]) * 2) > 52)).forEach((q, i) => {
+      const k = 0.72 + R() * 0.34, side = q[0] < 0 ? 1 : -1;
+      props.push([q[1], q[1], (i + idx) % 3 === 1 ? roundTree(q[0], q[1], k, 0, side) : pine(q[0], q[1], k, 0, side)]);
+    });
+    props.push([FIRE[1], FIRE[1], fireBase(FIRE[0], FIRE[1], 0.8)]);
+    I.tools.forEach((t, i) => props.push([HUB_SPOTS[i][1], HUB_SPOTS[i][1], plinth(HUB_SPOTS[i][0], HUB_SPOTS[i][1], 1.1, false)]));
+    props.push([IN[1], IN[1] + 0.1, posts(IN[0], IN[1], 1)], [OUT[1], OUT[1] + 0.1, posts(OUT[0], OUT[1], 1)]);
+    if (!out) props.push([OUT[1], OUT[1] + 0.2, looseRope(OUT[0], OUT[1])]);
+    const lights = [[FIRE[0], FIRE[1] - 8, 150, ""]].concat(I.tools.map((t, i) => [HUB_SPOTS[i][0], HUB_SPOTS[i][1] - 14, 40, ""]));
+    const emit = fireTop(FIRE[0], FIRE[1], 0.8, rng(3)) + `<g class="mz5-flies">` + Array.from({ length: 8 }, (_, i) => {
+      const r2 = rng(80 + i);
+      return `<circle class="mz5-ff" cx="${f(-100 + r2() * 200)}" cy="${f(-50 + r2() * 70)}" r="1.3" fill="#d9ff9e" style="animation-delay:${f(-r2() * 6)}s;animation-duration:${f(4 + r2() * 4)}s"/>`;
+    }).join("") + `</g>`;
+    return island("i" + idx, 0, 0, IW, 23 + idx * 7, props, { u, lights, emit, fog: true });
+  }
+  // a plank landing on a rope bridge, where a stop sits
+  function landing(p) {
+    let s = `<g class="mz5-plank" style="--i:11"><ellipse cx="${f(p[0] + 3)}" cy="${f(p[1] + 6)}" rx="38" ry="12" fill="#000" opacity=".35"/><ellipse cx="${f(p[0])}" cy="${f(p[1])}" rx="36" ry="13" fill="#4a3220" stroke="#1a110b" stroke-width=".8"/>`;
+    for (let i = -3; i <= 3; i++) s += `<path d="M${f(p[0] + i * 9)} ${f(p[1] - 12 + Math.abs(i) * 1.2)}v${f(24 - Math.abs(i) * 2.4)}" stroke="#1a110b" stroke-width=".7" opacity=".7"/>`;
+    return s + posts(p[0] - 30, p[1] + 2, 0.9) + posts(p[0] + 30, p[1] - 2, 0.9) + `</g>`;
+  }
+  // the Day 1 gate, a little further along the bridge than its stop: two posts and a beam with a lantern; until day 1 has
+  // started two wooden doors shut the way on
+  function gateArt(q, open) {
+    const L = q[0] - 19, Rx = q[0] + 19, b = q[1] + 4, top = q[1] - 50;
+    let s = `<g class="mz5-plank mz6-gate${open ? " mz6-open" : ""}" style="--i:12">`;
+    s += `<path d="M${f(L)} ${f(b)}V${f(top)}M${f(Rx)} ${f(b)}V${f(top)}" stroke="#2a1d14" stroke-width="5" stroke-linecap="round"/>`;
+    s += `<path d="M${f(L - 7)} ${f(top + 1)}H${f(Rx + 7)}" stroke="#5c3a22" stroke-width="5" stroke-linecap="round"/><path d="M${f(L - 7)} ${f(top - 1)}H${f(Rx + 7)}" stroke="#ffb070" stroke-width="1" opacity=".5"/>`;
+    if (open) s += `<path d="M${f(L + 2)} ${f(b - 2)}l-9 3V${f(top + 9)}l9 -3z" fill="#3d2a1b" stroke="#1a110b" stroke-width=".8"/><path d="M${f(Rx - 2)} ${f(b - 2)}l9 3V${f(top + 9)}l-9 -3z" fill="#4a3220" stroke="#1a110b" stroke-width=".8"/>`;
+    else s += `<path d="M${f(L + 2)} ${f(b - 2)}V${f(top + 6)}H${f(q[0])}V${f(b - 2)}Z" fill="#3d2a1b" stroke="#1a110b" stroke-width=".8"/><path d="M${f(q[0])} ${f(b - 2)}V${f(top + 6)}H${f(Rx - 2)}V${f(b - 2)}Z" fill="#4a3220" stroke="#1a110b" stroke-width=".8"/><path d="M${f(L + 2)} ${f(top + 18)}H${f(Rx - 2)}M${f(L + 2)} ${f(b - 14)}H${f(Rx - 2)}" stroke="#1a110b" stroke-width="1.4"/><circle cx="${f(q[0] + 4)}" cy="${f((top + b) / 2)}" r="1.6" fill="#c9965e"/>`;
+    s += `<path d="M${f(q[0])} ${f(top + 1)}v6" stroke="#1d1510" stroke-width=".8"/>` + lanternLit(q[0], top + 10, 0.8);
+    return s + `</g>`;
+  }
+  // what the gate says: his date, or that it is open
+  const gateLine = () => {
+    if (S.start) return "Open";
+    const q = quitDate2();
+    return q ? "Opens " + q.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "Pick your date";
+  };
   function render(host, c) {
     host.innerHTML = "";
     const u = ++uid;
     const W = host.clientWidth || 358, H = host.clientHeight || 520;
     // a short map (a small phone) gets shorter names, so the steps' names do not cover each other
-    const root = el("div", "mz5" + (c.RM ? " mz5-rm" : "") + (H < 420 ? " mz5-tight" : ""));
+    const root = el("div", "mz5 mz6" + (c.RM ? " mz5-rm" : "") + (H < 420 ? " mz5-tight" : ""));
     host.append(root);
-    const Fw = 480, Fh = clamp(Fw * (H / W), 470, 860);
-    const isles = islesOf(c);
-    const ni = c.next ? isles.findIndex((I) => I.tools.includes(c.next)) : -1;
-    // the island he is on: the camp until its two steps are done, then the one with the next step
-    const K = c.stage === 1 ? 0 : ni > 0 ? ni : isles.length - 1;
-    const seen = c.seenIsle == null ? K : c.seenIsle;
-    // The move to a new island plays once: the first time the map shows that island.
-    const rev = !!c.reveal && !c.RM && K >= 1 && K > seen;
-    if (c.markIsle && K > seen) c.markIsle(K);
-    const fromCamp = rev && K === 1;
-    // Where the islands stand: in front, behind, far off; "gone" and "come" are where they fade out to and in from.
-    // The one in front is bigger on a tall map, so up to five steps have room.
-    const FS = clamp(Fh / 560, 0.95, 1.45);
-    const SLOT = {
-      front: { x: Fw * 0.47, y: Fh - 175 * FS, s: FS, fog: 0, op: 1 },
-      back: { x: Fw * 0.21, y: Math.max(130, Fh * 0.27), s: 0.5, fog: 0.45, op: 1 },
-      far: { x: Fw * 0.79, y: Math.max(100, Fh * 0.19), s: 0.42, fog: 0.62, op: 1 },
-      gone: { x: Fw * 0.04, y: Fh * 0.08, s: 0.28, fog: 0.85, op: 0 },
-      come: { x: Fw * 0.98, y: Fh * 0.02, s: 0.28, fog: 0.85, op: 0 },
-    };
-    const slotsAt = (k) => {
-      const m = {};
-      if (k === 0 && c.stage === 1) m[0] = SLOT.front;
-      else {
-        if (k - 1 >= 0) m[k - 1] = SLOT.back;
-        m[k] = SLOT.front;
-        if (k + 1 < isles.length) m[k + 1] = SLOT.far;
-      }
-      return m;
-    };
-    // the islands drawn: before the move, during it and after it
-    const startSlots = rev ? Object.assign({}, fromCamp ? { 0: SLOT.front, 1: Object.assign({}, SLOT.far, { op: 0 }) } : slotsAt(K - 1)) : slotsAt(K);
-    const endSlots = slotsAt(K);
-    if (rev) {
-      if (K - 2 >= 0) endSlots[K - 2] = SLOT.gone;
-      if (K + 1 < isles.length) startSlots[K + 1] = SLOT.come;
-    }
-    const shown = [...new Set(Object.keys(startSlots).concat(Object.keys(endSlots)).map(Number))].sort((a, b) => a - b);
-    const pos = {};
-    shown.forEach((i) => {
-      pos[i] = Object.assign({}, startSlots[i] || endSlots[i]);
+    // ---- islands, and the stops that sit on a bridge
+    const raw = islesOf2(c);
+    // the next step is never one of the options: those are open any time
+    const nextT = c.stage === 1 ? null : c.tools.find((t) => t.live && !t.done && !optOf(t)) || null;
+    const isles = [], onBridge = {};
+    raw.forEach((I, i) => {
+      if (i > 0 && i < raw.length - 1 && I.tools.length === 1 && !I.hub) (onBridge[isles.length - 1] = onBridge[isles.length - 1] || []).push(I.tools[0]);
+      else isles.push(I);
     });
-    const T = (i, p) => [pos[i].x + p[0] * pos[i].s, pos[i].y + p[1] * pos[i].s];
-    // Bridges stand between islands next to each other; the one to the new island is built during the move.
-    const bridges = shown.filter((i) => shown.includes(i + 1) && i + 1 <= K).map((i) => ({ a: i, built: !(rev && i === K - 1) }));
+    // the places in the order he walks them: an island, then the stops on its bridge, then the next island
+    const spots = [];
+    isles.forEach((I, k) => {
+      spots.push({ kind: "isle", k });
+      (onBridge[k] || []).forEach((t) => spots.push({ kind: "stop", k, t }));
+    });
+    const spotOfTool = (t) => spots.findIndex((s) => (s.kind === "stop" ? s.t === t : isles[s.k].tools.includes(t)));
+    let cur = c.stage === 1 ? 0 : nextT ? spotOfTool(nextT) : spots.length - 1;
+    if (cur < 0) cur = spots.length - 1;
+    const seen = c.seenIsle == null ? cur : c.seenIsle;
+    const rev = !!c.reveal && !c.RM && cur >= 1 && cur > seen;
+    if (c.markIsle && cur > seen) c.markIsle(cur);
+    const curIsle = spots[cur].k; // the island he is on, or the one whose bridge he is on
+    // ---- where each island stands (the world never moves; only the camera does)
+    const P = [];
+    isles.forEach((I, k) => {
+      if (!k) return P.push([0, 0]);
+      const q = P[k - 1], stop = (onBridge[k - 1] || []).length;
+      P.push(H / W > 0.85 ? [q[0] + 128 + stop * 80, q[1] - 190 - stop * 60] : [q[0] + 272 + stop * 120, q[1] - 110 - stop * 36]);
+    });
+    const T = (k, p) => [P[k][0] + p[0], P[k][1] + p[1]];
+    // the bridges: from island k to k+1, with their stops
+    const bridges = isles.slice(0, -1).map((_, k) => {
+      const a = T(k, OUT), b = T(k + 1, IN);
+      const stops = onBridge[k] || [];
+      const at = stops.map((_, j) => Math.round(20 * (j + 1) / (stops.length + 1)));
+      const r = bridgeArt(a, b, 1, 1);
+      const land = at.map((i, j) => landing(r.pts[i]) + (stops[j].id === "day1" ? gateArt(r.pts[Math.min(r.pts.length - 2, i + 4)], stops[j].done) : "")).join("");
+      return { k, a, b, pts: r.pts, svg: r.svg + land, stops, at };
+    });
+    // ---- the world's bounds (everything is drawn once, in world units)
+    const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]);
+    const bx = Math.min(...xs) - 200, by = Math.min(...ys) - 200, bw = Math.max(...xs) + 200 - bx, bh = Math.max(...ys) + 260 - by;
     const R = rng(7);
     let sky = `<svg class="mz5-sky" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs>
       <linearGradient id="mz5-skyg${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05070f"/><stop offset=".55" stop-color="#0f1330"/><stop offset=".82" stop-color="#22193a"/><stop offset="1" stop-color="#4a2232"/></linearGradient>
@@ -399,51 +462,39 @@ window.MZV.v5 = (() => {
       const y = R() * H * 0.62, r = 0.4 + R() * 1.1;
       sky += `<circle class="mz5-tw" cx="${f(R() * W)}" cy="${f(y)}" r="${f(r)}" fill="#cfd8ff" opacity="${f(0.25 + R() * 0.6)}" style="animation-delay:${f(R() * 4)}s;animation-duration:${f(2.5 + R() * 3)}s"/>`;
     }
-    sky += "</svg>";
-    root.insertAdjacentHTML("beforeend", sky);
-    const far = el("div", "mz5-clouds mz5-cfar");
-    far.innerHTML = `<svg viewBox="0 0 ${W * 2} ${H}" style="width:${W * 2}px;height:${H}px" aria-hidden="true">${DEFS}${cloudBand(W, H * 0.66, H * 0.16, 11, "c", 9)}${cloudBand(W, H * 0.78, H * 0.2, 12, "b", 8)}</svg>`;
-    root.append(far);
+    root.insertAdjacentHTML("beforeend", sky + "</svg>");
+    const farC = el("div", "mz5-clouds mz5-cfar");
+    farC.innerHTML = `<svg viewBox="0 0 ${W * 2} ${H}" style="width:${W * 2}px;height:${H}px" aria-hidden="true">${DEFS}${cloudBand(W, H * 0.66, H * 0.16, 11, "c", 9)}${cloudBand(W, H * 0.78, H * 0.2, 12, "b", 8)}</svg>`;
+    root.append(farC);
     const bob = el("div", "mz5-bob");
     root.append(bob);
     const world = el("div", "mz5-world");
-    world.style.width = Fw + "px";
-    world.style.height = Fh + "px";
+    world.style.width = bw + "px";
+    world.style.height = bh + "px";
     bob.append(world);
-    let ws = `<svg viewBox="0 0 ${Fw} ${Fh}" width="${Fw}" height="${Fh}" aria-hidden="true">${DEFS}`;
-    // in stage 1 a hint of mist and drifting rocks where the next island will be
-    if (c.stage === 1) {
-      const bx = SLOT.front.x + OUT[0], by = SLOT.front.y + OUT[1];
-      const st = [[bx + 34, by - 52, 7, 0.9], [bx + 58, by - 98, 5.5, 0.6], [bx + 70, by - 140, 4.2, 0.35]];
-      ws += `<ellipse class="mz5-hintmist" cx="${f(bx + 74)}" cy="${f(by - 176)}" rx="70" ry="34" fill="url(#mz5-mist)"/>`;
-      st.forEach((b, i) => {
-        ws += `<g class="mz5-bit" style="animation-delay:${i * 0.9}s;opacity:${b[3]}"><path d="M${f(b[0] - b[2] * 1.4)} ${f(b[1])}q${f(b[2] * 1.4)} ${f(-b[2] * 0.6)} ${f(b[2] * 2.8)} 0l${f(-b[2] * 0.6)} ${f(b[2] * 1.3)}h${f(-b[2] * 1.6)}z" fill="#1a1520"/><ellipse cx="${f(b[0])}" cy="${f(b[1] - 1)}" rx="${f(b[2] * 1.3)}" ry="${f(b[2] * 0.45)}" fill="#232a1c"/></g>`;
-      });
-    }
-    shown.forEach((i) => {
-      const I = isles[i], out = i < K || (rev && i === K - 1);
-      ws += `<g class="mz5-isle" data-isle="${i}">` + (I.camp ? campArt(u, c, out) : isleArt(u, I, i, c.next, out)) + `</g>`;
+    // which bridges stand: every one he has left behind; the one he leaves now is built during the move
+    const fromSpot = rev ? cur - 1 : cur;
+    const chainOf = (s) => (spots[s].kind === "isle" ? 2 * spots[s].k : 2 * spots[s].k + 1);
+    const ccNow = chainOf(cur), ccFrom = chainOf(fromSpot);
+    let ws = `<svg viewBox="${bx} ${by} ${bw} ${bh}" width="${bw}" height="${bh}" aria-hidden="true">${DEFS}`;
+    // the islands from the back (highest) to the front, so a lower island is drawn over the bridge behind it
+    const order = isles.map((_, k) => k).sort((a, b) => P[a][1] - P[b][1]);
+    order.forEach((k) => {
+      const I = isles[k], out = ccNow > 2 * k;
+      ws += `<g class="mz5-isle${k > curIsle ? " mz6-ahead" : ""}" data-isle="${k}" transform="translate(${P[k][0]} ${P[k][1]})">` + (I.camp ? campArt(u, c, out) : I.hub ? hubArt(u, I, k, out) : isleArt(u, I, k, nextT, out)) + `</g>`;
+      const B = bridges[k];
+      if (B && ccNow > 2 * k) ws += `<g class="mz5-br${rev && ccFrom <= 2 * k ? "" : " mz5-built"}" data-a="${k}">${B.svg}</g>`;
     });
-    ws += bridges.map((b) => `<g class="mz5-br${b.built ? " mz5-built" : ""}" data-a="${b.a}"></g>`).join("");
     ws += "</svg>";
     world.innerHTML = ws;
-    const isleG = {};
-    world.querySelectorAll(".mz5-isle").forEach((g) => {
-      isleG[g.dataset.isle] = { g, fog: g.querySelector(".mz5-fog") };
-    });
-    bridges.forEach((b) => {
-      b.g = world.querySelector(`.mz5-br[data-a="${b.a}"]`);
-    });
-    const bridgeNow = (b) => bridgeArt(T(b.a, OUT), T(b.a + 1, IN), pos[b.a].s, pos[b.a + 1].s);
-    const drawBridges = () => bridges.forEach((b) => {
-      const r = bridgeNow(b);
-      b.pts = r.pts;
-      b.g.innerHTML = r.svg;
-      b.g.style.opacity = f(Math.min(pos[b.a].op, pos[b.a + 1].op));
-    });
+    // the islands he has reached are less dark than the night around them
+    world.querySelectorAll(".mz5-isle:not(.mz6-ahead) .mz5-dark").forEach((g) => g.setAttribute("opacity", "0.5"));
     const near = el("div", "mz5-clouds mz5-cnear");
     near.innerHTML = `<svg viewBox="0 0 ${W * 2} ${H}" style="width:${W * 2}px;height:${H}px" aria-hidden="true">${DEFS}${cloudBand(W, H * 0.92, H * 0.15, 19, "a", 10)}</svg>`;
     root.append(near);
+    // the soft dark rim around the place he is on (it follows the camera, see layout)
+    const vig = el("div", "mz6-vig");
+    root.append(vig);
     const ov = el("div", "mz5-ov");
     root.append(ov);
     const title = el("div", "mz5-title");
@@ -451,131 +502,139 @@ window.MZV.v5 = (() => {
     fl.setAttribute("aria-hidden", "true");
     title.append(fl, el("b", "", c.groups[0].name));
     root.append(title);
-    // ---- the steps: a button on each step of the island he is on and of the one behind it
+    // ---- the steps: a stone on every island (those ahead dim, not yet open), a landing on the bridge for a bridge stop
     const stops = [];
-    const mainT = c.stage === 1 ? c.start.find((t) => t.live && !t.done) : c.next;
+    const mainT = c.stage === 1 ? c.start.find((t) => t.live && !t.done) : nextT;
     const anyDone = c.tools.some((t) => t.done);
-    const addStop = (t, isle, wp) => {
-      const main = t === mainT, b = el("button", "mz5-stop" + (main ? " mz5-main" : "") + (t.done ? " mz5-done" : "") + (t.live ? "" : " mz5-soon"));
+    const addStop = (t, loc) => {
+      const ahead = loc.chain > ccNow;
+      const main = t === mainT, b = el("button", "mz5-stop" + (main ? " mz5-main" : "") + (t.done ? " mz5-done" : "") + (t.live ? "" : " mz5-soon") + (ahead ? " mz6-future" : ""));
       b.type = "button";
       b.dataset.tool = t.id;
-      b.dataset.isle = String(isle);
+      b.dataset.isle = String(loc.k);
       b.dataset.testid = "mz-stop";
       const badge = el("span", "mz5-badge");
       badge.innerHTML = icon(t.id);
       if (t.done) badge.append(el("i", "mz5-tick", "✓"));
       const pill = el("span", "mz5-pill");
-      const tag = main ? c.stage === 2 || anyDone ? "Next" : "Start here" : "";
+      const tag = main ? (c.stage === 2 || anyDone ? "Next" : "Start here") : "";
       if (tag) pill.append(el("em", "", tag));
-      pill.append(el("b", "", isleName(t)));
-      // no XP on the islands (his note, 21 Dec); a finished step shows its tick, only "Soon" still needs a word
+      pill.append(el("b", "", nameOf(t)));
       if (!t.live) pill.append(el("small", "", "Soon"));
+      else if (t.id === "day1") pill.append(el("small", "", gateLine()));
       b.append(badge, pill);
-      b.setAttribute("aria-label", (tag ? tag + ": " : "") + t.name + (t.done ? ", done" : !t.live ? ", soon" : ""));
-      if (t.live) b.onclick = () => go3(s, () => c.open(t));
+      b.setAttribute("aria-label", (tag ? tag + ": " : "") + t.name + (t.done ? ", done" : !t.live ? ", soon" : ahead ? ", later" : ""));
+      if (t.live && !ahead) b.onclick = () => go3(s, () => c.open(t));
       else b.disabled = true;
-      const s = { t, isle, wp, b, badge, pill, side: "below" };
+      const s = Object.assign({ t, b, badge, pill, side: "below" }, loc);
+      // names: the next step in full, the other steps where he is in short, the rest only their stones
+      const here = loc.chain === ccNow || (spots[cur].kind === "isle" && loc.k === curIsle && !loc.br);
+      if (!main) b.classList.add(here && c.stage === 2 ? "mz5-small" : "mz5-back");
+      if (optOf(t) || (t.id === "record" && isles[loc.k].hub)) b.classList.add("mz6-opt");
+      if (c.stage === 1 && loc.k !== 0) b.classList.add("mz5-back");
       ov.append(b);
       stops.push(s);
       return s;
     };
-    const withStops = c.stage === 1 ? [0] : shown.filter((i) => i === K || i === K - 1);
-    withStops.forEach((i) => {
-      const sp = spotsOf(isles[i]);
-      isles[i].tools.forEach((t, n) => addStop(t, i, sp[n] || sp[0]));
+    // in the start camp only its two steps are there
+    isles.forEach((I, k) => {
+      if (c.stage === 1 && k) return;
+      const sp = I.hub ? HUB_SPOTS : spotsOf(I);
+      I.tools.forEach((t, n) => addStop(t, { k, br: false, chain: 2 * k, p: T(k, sp[n] || sp[0]) }));
+      const B = bridges[k];
+      if (B && c.stage === 2) B.stops.forEach((t, j) => addStop(t, { k, br: true, i: B.at[j], chain: 2 * k + 1, p: B.pts[B.at[j]] }));
     });
-    // the steps of the island in front show their names; the island behind shows only its stones
-    const paintStops = (k) => stops.forEach((s) => {
-      const back = c.stage === 2 && s.isle !== k;
-      s.b.classList.toggle("mz5-back", back);
-      s.b.classList.toggle("mz5-small", c.stage === 2 && !back && s.t !== mainT);
-    });
-    paintStops(rev ? K - 1 : K);
-    // ---- the places' names
+    // ---- the places' names, under each island that starts a new place
     const nameEls = [];
-    const addName = (i, cls, small) => {
-      const n = el("div", "mz5-place" + (cls ? " " + cls : ""));
-      if (small) n.append(el("b", "", isles[i].name), el("small", "", small));
-      else n.textContent = isles[i].name;
+    if (c.stage === 2) isles.forEach((I, k) => {
+      if (!k || I.name === isles[k - 1].name || k > curIsle + 1) return;
+      const n = el("div", "mz5-place" + (k > curIsle ? " mz5-farname" : k < curIsle ? " mz5-bname" : ""));
+      if (k > curIsle) n.append(el("b", "", I.name), el("small", "", k === curIsle + 1 ? "Next place" : "Later"));
+      else n.textContent = I.name;
       ov.append(n);
-      nameEls.push({ n, i, cls });
-      return n;
+      nameEls.push({ n, k });
+    });
+    // ---- the focus: the place he is on stands clear; the islands before and after it sit further off in the mist
+    let focusAt = -1;
+    const focus = (s) => {
+      focusAt = s;
+      const fk = spots[s].kind === "isle" ? spots[s].k : -1, ch = chainOf(s);
+      world.querySelectorAll(".mz5-isle").forEach((g) => g.classList.toggle("mz6-dist", +g.dataset.isle !== fk));
+      stops.forEach((x) => x.b.classList.toggle("mz6-dim", fk >= 0 ? x.k !== fk || x.br : x.chain !== ch));
     };
-    const paintNames = (k) => {
-      nameEls.forEach((q) => q.n.remove());
-      nameEls.length = 0;
-      if (c.stage === 1) return;
-      // the island behind keeps its name only when it is another place (the camp and the rest of its place share one)
-      if (k - 1 >= 0 && isles[k - 1].name !== isles[k].name) addName(k - 1, "mz5-bname");
-      addName(k, "");
-      // the tease names the next place only (the rest of the start place is not another place)
-      const nx = isles.findIndex((I, i) => i > k && I.name !== isles[k].name);
-      if (nx === k + 1) addName(k + 1, "mz5-farname", "Further on");
-    };
-    paintNames(rev ? K - 1 : K);
-    const nameAt = (q) => q.cls === "mz5-farname" ? [T(q.i, [0, -IW * 0.34]), false] : [T(q.i, [-12, IW * (q.cls ? 0.5 : 0.45)]), true];
     // ---- the hero
     const hero = el("div", "mz5-hero");
-    // The hero is a copy of the small hero kept hidden in the menu, with the same colour names (ids). His colours would
-    // then come from that hidden copy, which some browsers do not paint: a dark outline only (his note, 21 Dec: "why is
-    // the hero blacked out"). The copy gets names of its own.
     const own = "-mz" + u;
     hero.innerHTML = c.hero.replace(/ id="([^"]+)"/g, ` id="$1${own}"`).replace(/url\(#([^)]+)\)/g, `url(#$1${own})`);
     ov.append(hero);
     c.setHero(hero);
-    const home = stops.find((s) => s.t === mainT) || stops.filter((s) => s.isle === K).slice(-1)[0] || stops[0];
-    // Where he comes back from: the step just finished.
+    const home = stops.find((s) => s.t === mainT) || stops.filter((s) => s.chain === ccNow).slice(-1)[0] || stops[0];
     const fromStop = c.from ? stops.find((s) => s.t.id === c.from) || null : null;
-    // Before the move he stands on the old island: at the step just finished, or its last step.
-    const at0 = rev ? fromStop && fromStop.isle === K - 1 ? fromStop : stops.filter((s) => s.isle === K - 1).slice(-1)[0] || home : fromStop || home;
-    let heroIsle = at0 ? at0.isle : K;
-    let heroAt = { wx: 0, wy: 0, ox: 36, oy: 4, sc: 1 }, face = false;
-    const standAt = (s) => {
-      const p = T(s.isle, s.wp);
-      heroIsle = s.isle;
-      heroAt = { wx: p[0], wy: p[1], ox: 36, oy: 4, sc: pos[s.isle].s };
-    };
-    if (at0) standAt(at0);
-    // ---- the camera: close on the camp in stage 1, the whole world after it
+    const startAt = rev ? (fromStop && fromStop.chain === ccFrom ? fromStop : stops.filter((s) => s.chain === ccFrom).slice(-1)[0] || home) : fromStop || home;
+    let heroLoc = startAt;
+    const OFF = (s) => (s.br ? [30, 2] : [36, 4]);
+    let heroAt = { wx: startAt.p[0], wy: startAt.p[1], ox: OFF(startAt)[0], oy: OFF(startAt)[1], sc: 1 }, face = false;
+    // ---- the camera
     const sz = (s) => Math.round(s * 1e3) / 1e3;
-    const s1 = Math.min(W / 300, H / 300), s2 = Math.min(W / Fw, H / Fh);
-    const cam1 = { s: s1 / FS, x: SLOT.front.x + 4 * FS, y: SLOT.front.y - (H * 0.6 - H / 2) / (s1 / FS) };
-    const cam2 = { s: s2, x: Fw / 2, y: Fh / 2 };
-    let cam = c.stage === 1 || fromCamp ? cam1 : cam2;
-    const P = (wx, wy, k) => [W / 2 + (wx - k.x) * k.s, H / 2 + (wy - k.y) * k.s];
-    const rectsOverlap = (a, b) => a.x + 3 < b.x + b.w && b.x + 3 < a.x + a.w && a.y + 3 < b.y + b.h && b.y + 3 < a.y + a.h;
-    const CAND = (p, pw, ph) => ({ below: [p[0] - pw / 2, p[1] + 6], above: [p[0] - pw / 2, p[1] - 48 - ph], right: [p[0] + 26, p[1] - 20 - ph / 2], left: [p[0] - 26 - pw, p[1] - 20 - ph / 2] });
-    const stopXY = (s, k) => {
-      const p = T(s.isle, s.wp);
-      return P(p[0], p[1], k);
+    const sNear = Math.min(W / 300, H / 300);
+    // close on one place: the island (with room for the names under and over its stones) or the bridge stop
+    const SFOCUS = Math.min(W / 330, H / 400, 1.35);
+    const camOf = (s) => {
+      const sp = spots[s];
+      if (c.stage === 1) return { s: sNear, x: 4, y: -(H * 0.6 - H / 2) / sNear };
+      if (sp.kind === "stop") {
+        const B = bridges[sp.k], p = B.pts[B.at[B.stops.indexOf(sp.t)]];
+        return { s: SFOCUS, x: p[0] + 10, y: p[1] - 10 };
+      }
+      return { s: SFOCUS, x: P[sp.k][0] + 4, y: P[sp.k][1] + 24 };
     };
-    // Each name goes on the side of its step where it covers the least.
+    // the very first view (the start camp, before both its steps are done) is close; after that the island view
+    const camStart = () => {
+      if (rev && fromSpot === 0 && spots[0].kind === "isle") {
+        const s = Math.min(W / 300, H / 300);
+        return { s, x: 4, y: -(H * 0.6 - H / 2) / s };
+      }
+      return camOf(fromSpot);
+    };
+    const camAll = () => {
+      const ax = Math.min(...xs) - 140, ay = Math.min(...ys) - 120, aw = Math.max(...xs) + 140 - ax, ah = Math.max(...ys) + 190 - ay;
+      const s = Math.min(W / aw, H / ah);
+      return { s, x: ax + aw / 2, y: ay + ah / 2 };
+    };
+    let cam = camStart();
+    let whole = false;
+    const PX = (wx, wy, k) => [W / 2 + (wx - k.x) * k.s, H / 2 + (wy - k.y) * k.s];
+    const rectsOverlap = (a, b) => a.x + 3 < b.x + b.w && b.x + 3 < a.x + a.w && a.y + 3 < b.y + b.h && b.y + 3 < a.y + a.h;
+    const CAND = (p, pw, ph) => ({ aboveL: [p[0] - pw + 14, p[1] - 48 - ph], aboveR: [p[0] - 14, p[1] - 48 - ph], below: [p[0] - pw / 2, p[1] + 6], above: [p[0] - pw / 2, p[1] - 48 - ph], right: [p[0] + 26, p[1] - 20 - ph / 2], left: [p[0] - 26 - pw, p[1] - 20 - ph / 2] });
+    const stopXY = (s, k) => PX(s.p[0], s.p[1], k);
+    const nameAt = (q) => (q.k > curIsle ? [P[q.k][0], P[q.k][1] - 120] : [P[q.k][0] - 12, P[q.k][1] + 140]);
     function placeLabels(k) {
       const taken = [];
       const rb = root.getBoundingClientRect();
-      const fixed = [c.stage === 1 ? title : null, host.parentNode && host.parentNode.querySelector(".mz-allbtn")].filter(Boolean).map((e) => e.getBoundingClientRect()).filter((q) => q.width);
+      const fixed = [c.stage === 1 ? title : null, root.querySelector(".mz6-whole-btn"), host.parentNode && host.parentNode.querySelector(".mz-allbtn")].filter(Boolean).map((e) => e.getBoundingClientRect()).filter((q) => q.width);
       fixed.forEach((q) => taken.push({ x: q.left - rb.left, y: q.top - rb.top, w: q.width, h: q.height }));
-      const hp = P(heroAt.wx, heroAt.wy, k);
+      const hp = PX(heroAt.wx, heroAt.wy, k);
       taken.push({ x: hp[0] + heroAt.ox - 18, y: hp[1] + heroAt.oy - 44, w: 36, h: 44 });
       stops.forEach((s) => {
         const p = stopXY(s, k);
         taken.push({ x: p[0] - 22, y: p[1] - 42, w: 44, h: 44 });
       });
       nameEls.forEach((q) => {
-        const w = q.n.offsetWidth, h = q.n.offsetHeight, [wp, up] = nameAt(q), p = P(wp[0], wp[1], k);
-        taken.push({ x: clamp(p[0] - w / 2, 4, W - w - 4), y: clamp(up ? p[1] : p[1] - h, 4, H - h - 4), w, h });
+        const w = q.n.offsetWidth, h = q.n.offsetHeight, wp = nameAt(q), p = PX(wp[0], wp[1], k);
+        taken.push({ x: clamp(p[0] - w / 2, 4, W - w - 4), y: clamp(p[1], 4, H - h - 4), w, h });
       });
-      // the next step first, so it gets the best side
       stops.slice().sort((a, b) => (b.t === mainT) - (a.t === mainT)).forEach((s) => {
         if (s.b.classList.contains("mz5-back") || !s.pill.offsetWidth) return;
         const p = stopXY(s, k), pw = s.pill.offsetWidth || 120, ph = s.pill.offsetHeight || 40, cand = CAND(p, pw, ph);
-        const order = s.isle === 0 || s.wp[1] >= 0 ? ["below", "above", "left", "right"] : ["above", "below", "left", "right"];
-        let pick = order[0], best = 1e9;
-        for (const side of order) {
+        const back = !s.br && s.p[1] - P[s.k][1] < 0;
+        const opt = s.b.classList.contains("mz6-opt") && !s.br, rel = opt ? s.p[0] - P[s.k][0] : 0;
+        const order2 = rel < -70 ? ["left", "above", "below", "right"] : rel > 70 ? ["right", "above", "below", "left"] : opt && s.t.id !== "record" ? [rel < 0 ? "aboveL" : "aboveR", "above", "right", "left", "below"] : back ? ["above", "below", "left", "right"] : ["below", "above", "left", "right"];
+        let pick = order2[0], best = 1e9;
+        for (const side of order2) {
           const r2 = { x: clamp(cand[side][0], 4, W - pw - 4), y: cand[side][1], w: pw, h: ph };
           const out = Math.max(0, 4 - r2.y) + Math.max(0, r2.y + r2.h - H + 4);
           const hits = taken.reduce((n, t) => n + (rectsOverlap(r2, t) ? 1 : 0), 0);
-          const score = hits * 1e3 + out * 10 + order.indexOf(side);
+          const score = hits * 1e3 + out * 10 + order2.indexOf(side);
           if (score < best) {
             best = score;
             pick = side;
@@ -585,63 +644,87 @@ window.MZV.v5 = (() => {
         taken.push({ x: clamp(cand[pick][0], 4, W - pw - 4), y: cand[pick][1], w: pw, h: ph });
       });
     }
-    let bridgesDirty = true;
     function layout() {
       const k = cam;
-      world.style.transform = `translate(${f(W / 2 - k.x * k.s)}px,${f(H / 2 - k.y * k.s)}px) scale(${sz(k.s)})`;
-      shown.forEach((i) => {
-        const q = pos[i], G = isleG[i];
-        G.g.setAttribute("transform", `translate(${f(q.x)} ${f(q.y)}) scale(${sz(q.s)})`);
-        G.g.style.opacity = f(q.op);
-        if (G.fog) G.fog.setAttribute("opacity", f(q.fog));
-      });
-      if (bridgesDirty) {
-        drawBridges();
-        bridgesDirty = false;
-      }
+      world.style.transform = `translate(${f(W / 2 + (bx - k.x) * k.s)}px,${f(H / 2 + (by - k.y) * k.s)}px) scale(${sz(k.s)})`;
       stops.forEach((s) => {
-        const p = stopXY(s, k), q = pos[s.isle];
+        const p = stopXY(s, k), small = k.s < 0.55;
         s.badge.style.left = f(p[0] - 22) + "px";
         s.badge.style.top = f(p[1] - 44) + "px";
-        s.b.style.opacity = f(q.op);
+        s.badge.style.transform = small ? `scale(${sz(Math.max(0.4, k.s / 0.8))})` : "";
         const pw = s.pill.offsetWidth || 120, ph = s.pill.offsetHeight || 40, cand = CAND(p, pw, ph)[s.side];
         s.pill.style.left = f(clamp(cand[0], 4, W - pw - 4)) + "px";
         s.pill.style.top = f(clamp(cand[1], 4, H - ph - 4)) + "px";
       });
-      const hp = P(heroAt.wx, heroAt.wy, k), hs = clamp(k.s, 0.78, 1.15) * clamp(heroAt.sc, 0.45, 1);
-      const os = Math.min(1, heroAt.sc);
+      const hp = PX(heroAt.wx, heroAt.wy, k), hs = clamp(k.s, 0.45, 1.25);
+      const os = Math.min(1, k.s / 0.8);
       hero.style.left = f(hp[0] + heroAt.ox * os) + "px";
       hero.style.top = f(hp[1] + heroAt.oy * os) + "px";
       hero.style.setProperty("--hs", sz(hs));
+      // the rim stays round the hero's place
+      vig.style.setProperty("--vx", f(clamp(hp[0], W * 0.2, W * 0.8)) + "px");
+      vig.style.setProperty("--vy", f(clamp(hp[1] - 30, H * 0.25, H * 0.75)) + "px");
       nameEls.forEach((q) => {
-        if (!q.n.isConnected) return;
-        const [wp, up] = nameAt(q), p = P(wp[0], wp[1], k), w = q.n.offsetWidth, h = q.n.offsetHeight;
+        const wp = nameAt(q), p = PX(wp[0], wp[1], k), w = q.n.offsetWidth, h = q.n.offsetHeight;
         q.n.style.left = f(clamp(p[0] - w / 2, 4, W - w - 4)) + "px";
-        q.n.style.top = f(clamp(up ? p[1] : p[1] - h, 4, H - h - 4)) + "px";
+        q.n.style.top = f(clamp(p[1], 4, H - h - 4)) + "px";
+        q.n.style.opacity = p[1] > H + 10 || p[1] < -30 || p[0] < -60 || p[0] > W + 60 ? "0" : "";
       });
-      const nearShift = c.stage === 2 ? lerp(0, H * 0.05, clamp((cam1.s - cam.s) / Math.max(1e-3, cam1.s - cam2.s), 0, 1)) : 0;
-      near.style.transform = `translateY(${f(nearShift)}px)`;
     }
-    // ---- walking: along points [x, y, size], beside a step at the end
+    // ---- walking along the chain: islands, bridges, stops
+    // The way from one place to the next: forward over the bridges between; backward is the same way reversed.
+    function fwd(A, B) {
+      const pts = [];
+      let k = A.k, i = A.br ? A.i : 0;
+      for (let guard = 0; guard < 40; guard++) {
+        const br = bridges[k];
+        if (!br) break;
+        const end = B.br && B.k === k ? B.i : br.pts.length - 1;
+        for (let j = i; j <= end; j++) pts.push(br.pts[j]);
+        if (B.br && B.k === k) return pts;
+        k++;
+        i = 0;
+        if (!B.br && B.k === k) break;
+      }
+      pts.push([B.p[0], B.p[1], 1]);
+      return pts;
+    }
+    function route(A, B) {
+      if (A.chain === B.chain && !A.br) return [[B.p[0], B.p[1], 1]];
+      if (A.chain === B.chain) {
+        const br = bridges[A.k], d = B.i >= A.i ? 1 : -1, pts = [];
+        for (let j = A.i; j !== B.i + d; j += d) pts.push(br.pts[j]);
+        return pts;
+      }
+      if (B.chain > A.chain) return fwd(A, B);
+      const back = fwd(B, A).reverse();
+      back.shift();
+      back.push([B.p[0], B.p[1], 1]);
+      return back;
+    }
+    const spotOfStop = (s) => spots.findIndex((x) => (s.br ? x.kind === "stop" && x.t === s.t : x.kind === "isle" && x.k === s.k));
     let busy = false, queued = null;
-    function walkPath(pts, endOff, done, speed) {
+    // walks the points; the camera goes from camA to camB as he walks (when given)
+    function walkPath(pts, endOff, done, speed, camA, camB) {
       const e = pts[pts.length - 1];
       if (c.RM) {
-        heroAt = { wx: e[0], wy: e[1], ox: endOff[0], oy: endOff[1], sc: e[2] };
+        heroAt = { wx: e[0], wy: e[1], ox: endOff[0], oy: endOff[1], sc: 1 };
+        if (camB) cam = camB;
         layout();
         done();
         return;
       }
       hero.classList.add("mz5-go");
       const segs = [];
-      let prev = [heroAt.wx, heroAt.wy, heroAt.sc], total = 0;
+      let prev = [heroAt.wx, heroAt.wy], total = 0;
       for (const p of pts) {
         const d = Math.hypot(p[0] - prev[0], p[1] - prev[1]);
         segs.push({ a: prev, b: p, d });
         total += d;
         prev = p;
       }
-      const ms = Math.max(380, total * cam.s / (speed || 120) * 1e3), o0 = [heroAt.ox, heroAt.oy], t0 = performance.now();
+      const sAvg = camA && camB ? (camA.s + camB.s) / 2 : cam.s;
+      const ms = Math.max(380, (total * sAvg) / (speed || 120) * 1e3), o0 = [heroAt.ox, heroAt.oy], t0 = performance.now();
       const step3 = (now) => {
         if (!hero.isConnected) return;
         const t = clamp((now - t0) / ms, 0, 1);
@@ -657,11 +740,13 @@ window.MZV.v5 = (() => {
         const nx = lerp(sg.a[0], sg.b[0], u2);
         if (Math.abs(nx - heroAt.wx) > 0.05) face = nx < heroAt.wx;
         hero.classList.toggle("mz5-left", face);
-        // He stands beside a step but walks on the path itself (over the bridge planks): he steps onto it at the start
-        // and off it beside the next step at the end. On a short walk he just slides from one side spot to the other.
         const STEP = 24, gone = t * total;
         const ox = total < 2 * STEP ? lerp(o0[0], endOff[0], t) : o0[0] * (1 - clamp(gone / STEP, 0, 1)) + endOff[0] * (1 - clamp((total - gone) / STEP, 0, 1));
-        heroAt = { wx: nx, wy: lerp(sg.a[1], sg.b[1], u2), ox, oy: lerp(o0[1], endOff[1], t), sc: lerp(sg.a[2], sg.b[2], u2) };
+        heroAt = { wx: nx, wy: lerp(sg.a[1], sg.b[1], u2), ox, oy: lerp(o0[1], endOff[1], t), sc: 1 };
+        if (camA && camB) {
+          const e2 = ease(t);
+          cam = { s: Math.exp(lerp(Math.log(camA.s), Math.log(camB.s), e2)), x: lerp(camA.x, camB.x, e2), y: lerp(camA.y, camB.y, e2) };
+        }
         layout();
         if (t < 1) requestAnimationFrame(step3);
         else {
@@ -671,59 +756,62 @@ window.MZV.v5 = (() => {
       };
       requestAnimationFrame(step3);
     }
-    // The way to a step: over the bridges between his island and the step's.
-    function route(s) {
-      const pts = [];
-      const dir = s.isle > heroIsle ? 1 : -1;
-      for (let i = heroIsle; i !== s.isle; i += dir) {
-        const b = bridges.find((x) => x.a === (dir > 0 ? i : i - 1));
-        if (!b || !b.pts) break;
-        (dir > 0 ? b.pts : b.pts.slice().reverse()).forEach((p) => pts.push(p));
-      }
-      const e = T(s.isle, s.wp);
-      pts.push([e[0], e[1], pos[s.isle].s]);
-      return pts;
-    }
-    // A tap while he is still walking waits, then he walks on to it.
     function free() {
       busy = false;
       const q = queued;
       queued = null;
       if (q && root.isConnected) go3(q[0], q[1]);
     }
+    // a tap on a stone: he walks there (the camera follows him to another place), then the step opens
     function go3(s, then) {
       if (busy) {
         queued = [s, then];
         return;
       }
       busy = true;
-      walkPath(route(s), [36, 4], () => {
+      const to = spotOfStop(s), moves = !whole && to >= 0 && to !== focusAt;
+      if (to >= 0 && to !== focusAt) focus(to);
+      walkPath(route(heroLoc, s), OFF(s), () => {
         busy = false;
-        heroIsle = s.isle;
+        heroLoc = s;
         then();
-      });
+      }, 120, moves ? cam : null, moves ? camOf(to) : null);
     }
+    // the button under the map: the hero walks to that step first, then it opens
     root.__mzGo = (id) => {
-      const s = stops.find((x) => x.t.id === id && x.t.live);
+      const s = stops.find((x) => x.t.id === id && x.t.live && !x.b.disabled);
       if (!s) return false;
       go3(s, () => c.open(s.t));
       return true;
     };
-    root.classList.add(c.stage === 1 || fromCamp ? "mz5-s1" : "mz5-s2");
-    // during the move the names are hidden, and the new island's steps wait until he is there
-    if (rev) {
-      root.classList.add("mz5-rev", "mz5-hold", "mz5-moving");
-      stops.forEach((s) => s.b.classList.toggle("mz5-wait", s.isle === K));
+    root.classList.add(c.stage === 1 ? "mz5-s1" : "mz5-s2");
+    if (c.stage === 2 && isles.length > 2 && !c.still) {
+      const zb = el("button", "mz6-whole-btn", "See the whole world");
+      zb.type = "button";
+      zb.dataset.testid = "map-whole";
+      zb.setAttribute("aria-pressed", "false");
+      zb.onclick = () => {
+        if (busy) return;
+        whole = !whole;
+        zb.setAttribute("aria-pressed", String(whole));
+        zb.textContent = whole ? "Back to my island" : "See the whole world";
+        root.classList.toggle("mz6-whole", whole);
+        camTo(700, whole ? camAll() : camOf(focusAt), () => {
+          if (!whole) placeLabels(cam);
+          layout();
+        });
+      };
+      root.append(zb);
     }
-    placeLabels(cam);
+    if (rev) root.classList.add("mz5-rev", "mz5-hold", "mz5-moving");
+    focus(rev ? fromSpot : cur);
+    placeLabels(camOf(cur));
     layout();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {
       if (!root.isConnected || busy) return;
       placeLabels(cam);
       layout();
     });
-    // The map's own motion waits until the XP has counted up and any level-up scene has closed, so it is seen.
-    // If that word never comes, it starts anyway after a while.
     const whenCalm = (fn) => {
       let once = false;
       const go = () => {
@@ -736,7 +824,6 @@ window.MZV.v5 = (() => {
         c.later(go, 9e3);
       } else go();
     };
-    // runs fn(t in 0..1) over ms, then then()
     const tween = (ms, fn, then) => {
       const t0 = performance.now();
       const tick = (now) => {
@@ -749,7 +836,13 @@ window.MZV.v5 = (() => {
       };
       requestAnimationFrame(tick);
     };
-    const mix = (a, b, t) => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), s: Math.exp(lerp(Math.log(a.s), Math.log(b.s), t)), fog: lerp(a.fog, b.fog, t), op: lerp(a.op, b.op, t) });
+    const camTo = (ms, to, then) => {
+      const a = cam;
+      tween(ms, (t) => {
+        const e = ease(t);
+        cam = { s: Math.exp(lerp(Math.log(a.s), Math.log(to.s), e)), x: lerp(a.x, to.x, e), y: lerp(a.y, to.y, e) };
+      }, then);
+    };
     const settle = () => {
       root.classList.remove("mz5-moving");
       root.classList.add("mz5-settled");
@@ -757,85 +850,49 @@ window.MZV.v5 = (() => {
       layout();
     };
     if (fromStop && fromStop !== home && !rev) {
+      // back from a step: he walks on to the next one, and the camera goes with him
       busy = true;
+      const camA = cam, camB = camOf(cur);
       whenCalm(() => c.later(() => {
         if (!root.isConnected) return;
-        walkPath(route(home), [36, 4], () => {
-          heroIsle = home.isle;
+        focus(cur);
+        walkPath(route(heroLoc, home), OFF(home), () => {
+          heroLoc = home;
           free();
-        });
+        }, 120, camA, camB);
       }, c.RM ? 0 : 300));
     }
     if (rev) {
       busy = true;
-      const nb = bridges.find((b) => b.a === K - 1);
-      // 1 (from the camp only): the camera pulls back and the next island rises out of the clouds
-      const pullBack = (then) => {
-        if (!fromCamp) return then();
-        root.classList.remove("mz5-s1");
-        root.classList.add("mz5-s2");
-        const RISE = Fh + 60 - SLOT.far.y;
-        tween(1900, (t) => {
-          const pc = ease(span(t * 1900, 200, 1300));
-          cam = { s: Math.exp(lerp(Math.log(cam1.s), Math.log(cam2.s), pc)), x: lerp(cam1.x, cam2.x, pc), y: lerp(cam1.y, cam2.y, pc) };
-          const r = span(t * 1900, 700, 1900);
-          pos[1] = Object.assign({}, SLOT.far, { y: SLOT.far.y + RISE * (1 - easeBack(r)), op: span(t * 1900, 700, 1200) });
-          bridgesDirty = true;
-        }, then);
-      };
-      // 2: the bridge to the new island builds, plank by plank, and its lanterns light
+      const nb = spots[fromSpot].kind === "isle" ? world.querySelector(`.mz5-br[data-a="${spots[fromSpot].k}"]`) : null;
+      const camEnd = camOf(cur);
+      // 1: the bridge to the next place builds, and its lanterns light
       const build = (then) => {
         if (!nb) return then();
-        bridgesDirty = true;
-        layout();
-        nb.g.classList.add("mz5-on");
+        nb.classList.add("mz5-on");
         c.later(() => {
-          nb.g.classList.add("mz5-built");
+          nb.classList.add("mz5-built");
           then();
         }, 1100);
       };
-      // 3: he walks to the bridge and over it
-      const cross = (then) => {
-        if (!nb || !nb.pts) return then();
-        walkPath(nb.pts.slice(), [0, 0], () => {
-          heroIsle = K;
-          then();
-        }, 170);
-      };
-      // 4: the old island sinks into the background and the new one comes forward; he rides with it
-      const swap = (then) => {
-        const a = {};
-        shown.forEach((i) => {
-          a[i] = Object.assign({}, pos[i]);
-        });
-        const lx = (heroAt.wx - pos[K].x) / pos[K].s, ly = (heroAt.wy - pos[K].y) / pos[K].s;
-        tween(1400, (t) => {
-          const e = ease(t);
-          shown.forEach((i) => {
-            pos[i] = mix(a[i], endSlots[i] || a[i], e);
-          });
-          const p = T(K, [lx, ly]);
-          heroAt = { wx: p[0], wy: p[1], ox: 0, oy: 0, sc: pos[K].s };
-          bridgesDirty = true;
-          if (t >= 0.5) paintStops(K);
-        }, then);
-      };
+      // 2: he walks there; the camera goes with him, and the new place comes into focus
       whenCalm(() => {
         root.classList.remove("mz5-hold");
-        pullBack(() => build(() => cross(() => swap(() => {
-          paintNames(K);
-          stops.forEach((s) => s.b.classList.remove("mz5-wait"));
-          root.classList.remove("mz5-moving");
-          placeLabels(cam);
-          layout();
-          // 5: he steps off the bridge to the next step
-          walkPath(route(home), [36, 4], () => {
-            heroIsle = home.isle;
-            root.classList.add("mz5-settled");
+        root.classList.remove("mz5-s1");
+        root.classList.add("mz5-s2");
+        build(() => {
+          focus(cur);
+          walkPath(route(heroLoc, home), OFF(home), () => {
+            heroLoc = home;
+            cam = camEnd;
+            settle();
             free();
-          });
-        }))));
+          }, 85, cam, camEnd);
+        });
       });
+    } else if (!(fromStop && fromStop !== home)) {
+      cam = camOf(cur);
+      settle();
     } else settle();
     if (window.ResizeObserver) {
       let first = true;
@@ -1027,7 +1084,8 @@ const R9_NEW = { notbadNic0: "You said it is not that bad, and you don’t do it
       const host = m.parentNode;
       host.querySelectorAll(".r9-next").forEach((e) => e.remove());
       const rows = [...host.querySelectorAll(".w-list .mrow")];
-      const t = rows.find((x) => !x.classList.contains("soon") && (!x.classList.contains("tdone") || x.classList.contains("tearly")));
+      // the next step of the path: never one of the hub's options, which are open any time (js/20-screens.js, OPTS)
+      const t = rows.find((x) => !x.classList.contains("soon") && !isOpt(x.dataset.tool || "") && (!x.classList.contains("tdone") || x.classList.contains("tearly")));
       if (!t) return r;
       const anyDone = rows.some((x) => x.classList.contains("tdone"));
       const name = (t.querySelector("b") || {}).textContent || "", line = ((t.querySelector(".mline") || {}).textContent || "").trim();
@@ -1035,7 +1093,7 @@ const R9_NEW = { notbadNic0: "You said it is not that bad, and you don’t do it
       bt.type = "button";
       bt.setAttribute("data-testid", "next-step");
       const tx = $("span", "r9-ntx");
-      tx.append($("small", "r9-nk", anyDone ? "Your next step" : "Start here"), $("b", "", name), $("span", "r9-nl", (line ? line + " · " : "") + "+40 XP"));
+      tx.append($("small", "r9-nk", anyDone ? "Your next step" : "Start here"), $("b", "", name), $("span", "r9-nl", line));
       bt.append(tx, $("span", "r9-go", "Go"));
       bt.setAttribute("aria-label", (anyDone ? "Your next step: " : "Start here: ") + name);
       // The hero walks to the step on the map first, then it opens; the plain list ("All places") opens it at once.

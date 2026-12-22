@@ -85,8 +85,8 @@
       "copied": "Copied. Paste it to them."
     },
     "gap": {
-      "short": "The gap",
-      "title": "Fill the gap",
+      "short": "Swaps",
+      "title": "Your swaps",
       "lead": "{X} gives you something real. Which of these could give you most of it?",
       "forWhen": "For when you want to {y}:",
       "jobs": [],
@@ -103,8 +103,18 @@
         ],
         "own": "Or what you will do"
       },
-      "part1": "What replaces it",
-      "part2": "Then I will…"
+      "remind": {
+        "lead": "Tomorrow, these take its place.",
+        "none": "No swaps picked yet. Pick what gives you most of what it gives you.",
+        "noneBtn": "Open Your swaps",
+        "change": "Change your swaps"
+      },
+      "step": {
+        "kick": "Your swaps",
+        "h1": "What gives you most of it?",
+        "h2": "When a craving comes",
+        "lead2": "Craving now? will remind you."
+      }
     },
     "clear": {
       "short": "Out of reach",
