@@ -770,6 +770,10 @@ ifthen). Words `src/quit/page/data/live.json` "lessons" (the old `lessons` in `s
 spec `tests/e2e/quit/lessons.spec.ts`. Celebration research: no study tests it directly; praise as "who you are now", not
 "you earned a break" (Fishbach & Dhar 2005: progress framing can license a lapse). Page source `notes-1221/lessons/build2.py`
 (db `notes/ls2-*`). Open: days 15-90 not written.
+22 Dec, his round 2 notes on day -3 ("let today's story be a light one ... is just AI speak") and day -1 ("remember the reasons, not
+the rules" and "and smile" too AI): both rewritten in plain words from his book v13 (willpower for a few days, "don't make it
+bigger than it needs to be", the decision already made, "I'm glad I'm done with {it}"). Every lesson, days -3 to 14, now fits a
+320x568 phone too: steps `lfit1`-`lfit6` (`99-fit.js`, base.css), test in `lessons.spec.ts`.
 
 **0z. Your story, round 3 (22 Dec), shipped.** He picked the hills (of 3 looks, page https://claude.ai/artifact/XhgoPR1FbmiFAFPdyDETuw); the other two looks are gone. What pulled you back is "I was / and I told myself / Then" (list `after`; feelings folded into `where`, old `feel` still read). His note on "What they teach you": "Dunno if everything they could write would always make sense": `fitOwn` in `src/quit/story/core.ts` cleans typed words (tests: story.test.ts, "his own words in the sentence"). The plan names places by their `moment` words (options.json). Old draft folder `~/.cache/daygame-research/quit-story/r6/` can go once this is live.
 

@@ -28,3 +28,33 @@
   if (document.fonts) document.fonts.ready.then(fit);
   fit();
 })();
+/* Today's lesson on a small phone: tighten in up to 6 steps (lfit1-lfit6, base.css) until the screen and its world fit. */
+(() => {
+  const app = document.getElementById("app");
+  if (!app) return;
+  const STEPS = ["lfit1", "lfit2", "lfit3", "lfit4", "lfit5", "lfit6"];
+  let busy = false;
+  const fit = () => {
+    if (busy) return;
+    busy = true;
+    try {
+      app.classList.remove(...STEPS);
+      const scr = app.querySelector(".scr.lsn");
+      if (!scr || innerWidth >= 720 || Math.abs(app.getBoundingClientRect().width - document.documentElement.clientWidth) > 2) return;
+      const over = () => {
+        const end = scr.querySelector(":scope > .foot") || scr;
+        return end.getBoundingClientRect().bottom + scrollY + parseFloat(getComputedStyle(scr).paddingBottom) - innerHeight;
+      };
+      for (const s of STEPS) {
+        if (over() <= 0) break;
+        app.classList.add(s);
+      }
+    } finally {
+      busy = false;
+    }
+  };
+  new MutationObserver(fit).observe(app, { childList: true, subtree: true });
+  addEventListener("resize", fit);
+  if (document.fonts) document.fonts.ready.then(fit);
+  fit();
+})();

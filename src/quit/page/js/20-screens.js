@@ -1075,7 +1075,8 @@ SCR.lesson = { title: () => "Today's lesson", render(b) {
   const l = D.live.lessons.find((x) => x.day === day) || D.live.lesson;
   const fill = (t) => t.replace(/\{(it|X)\}/g, (m, k) => k === "it" ? A().it : xWord2());
   const fact = (l.by || {})[addKey()];
-  b.append($("p", "kick", kick), $("h2", "", l.title), $("p", "", fill(l.body)));
+  b.classList.add("lsn");
+  b.append($("p", "kick", kick), $("h2", "", l.title), $("p", "lsb", fill(l.body)));
   if (fact) b.append($("p", "small lf", fact.t));
   const mine = lessonMine(l.mine);
   if (mine) {

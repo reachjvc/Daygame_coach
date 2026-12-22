@@ -2123,3 +2123,22 @@ h2.mhead .mz-allbtn{margin-left:auto;margin-right:-6px}
 .sw-then .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .sw-then .chip{font-size:13.5px;line-height:1.25;padding:7px 10px;min-height:44px;text-align:left}
 .sw-then .pp-then{display:grid;gap:8px}
+
+.app.lfit1 .scr.lsn{gap:10px;padding-top:12px}
+.app.lfit1 .scr.lsn .xl,.app.lfit1 .scr.lsn .xt{padding:8px 12px}
+.app.lfit2 .scr.lsn h2{font-size:21px}
+.app.lfit2 .scr.lsn .lsb{font-size:15px;line-height:1.42}
+.app.lfit2 .scr.lsn .lq p{font-size:14px;line-height:1.35}
+.app.lfit2 .ahead{gap:4px;padding-top:6px;padding-bottom:5px}
+.app.lfit3 .scr.lsn{gap:8px;padding-top:8px}
+.app.lfit3 .scr.lsn .lsb{font-size:14.5px;line-height:1.38}
+.app.lfit3 .scr.lsn .xt span,.app.lfit3 .scr.lsn .lf{font-size:13.5px;line-height:1.3}
+.app.lfit4 .scr.lsn .kick{display:none}
+.app.lfit4 .scr.lsn h2{font-size:19px}
+.app.lfit4 .scr.lsn .lq p{font-size:13px;line-height:1.3}
+.app.lfit5 .scr.lsn .lsb{font-size:14px;line-height:1.34}
+.app.lfit5 .scr.lsn{gap:6px}
+.app.lfit5 .ahead .back,.app.lfit5 .ahead .crumb{min-height:32px;height:32px}
+.app.lfit6 .scr.lsn .lsb{font-size:13.5px;line-height:1.3}
+.app.lfit6 .scr.lsn .lq p,.app.lfit6 .scr.lsn .xt span{font-size:12.5px}
+.app.lfit6 .scr.lsn .lq small,.app.lfit6 .scr.lsn .xt small{font-size:11.5px}

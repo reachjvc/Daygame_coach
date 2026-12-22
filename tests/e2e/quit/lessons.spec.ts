@@ -70,3 +70,17 @@ test("@phone the longest lesson fits one small phone screen", async ({ page }) =
   const over = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
   expect(over).toBeLessThanOrEqual(2)
 })
+
+test("@phone every lesson, from 3 days before day 1 to day 14, fits the smallest phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  const extra = { whyOwn: "I want my mornings back and my lungs clear again", wt: { dec: "I am done letting this run my evenings." } }
+  for (let day = -3; day <= 14; day++) {
+    if (day === 0) continue
+    // Before day 1 the lesson follows the chosen date; from day 1 on, the start day.
+    const when = day < 0 ? { when: "own", dateOwn: daysAgo(day), start: undefined } : {}
+    await openLesson(page, "alcohol", day, { ...extra, ...when })
+    await expect(page.locator("#app .scr.lsn")).toBeVisible()
+    const over = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
+    expect(over, `day ${day}`).toBeLessThanOrEqual(2)
+  }
+})
