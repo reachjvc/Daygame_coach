@@ -26,11 +26,12 @@ async function signUp(page: Page, fields: { email: string; password: string }): 
   await page.getByTestId(SELECTORS.signup.emailInput).fill(fields.email, { timeout: ACTION_TIMEOUT })
   await fillSecret(page.getByTestId(SELECTORS.signup.passwordInput), fields.password, { timeout: ACTION_TIMEOUT })
   await page.getByTestId(SELECTORS.signup.consentTick).check({ timeout: ACTION_TIMEOUT })
-  // On the dev server a late re-render can empty the name box after it was
-  // filled (seen 22 Dec); the browser then refuses to send the form. Put it back.
-  const name = page.getByTestId(SELECTORS.signup.fullNameInput)
-  if ((await name.inputValue()) !== fields.name) await name.fill(fields.name, { timeout: ACTION_TIMEOUT })
-  await expect(name).toHaveValue(fields.name, { timeout: ACTION_TIMEOUT })
+  // On the dev server a late re-render can empty a box after it was filled
+  // (seen 22 Dec, on the name box sign-up had then); the browser then refuses
+  // to send the form. Put the email back if so.
+  const email = page.getByTestId(SELECTORS.signup.emailInput)
+  if ((await email.inputValue()) !== fields.email) await email.fill(fields.email, { timeout: ACTION_TIMEOUT })
+  await expect(email).toHaveValue(fields.email, { timeout: ACTION_TIMEOUT })
   await page.getByTestId(SELECTORS.signup.submitButton).click({ timeout: ACTION_TIMEOUT })
 }
 
@@ -129,7 +130,7 @@ test.describe('Signup Flow', { tag: '@phone' }, () => {
         }),
       }),
     )
-    await signUp(page, { name: 'Returning User', email, password: strongPassword() })
+    await signUp(page, { email, password: strongPassword() })
     await expect(page.getByTestId('signup-existing-account')).toBeVisible({ timeout: AUTH_TIMEOUT })
     await expect(page).toHaveURL(/\/auth\/sign-up(?!-success)/)
   })
