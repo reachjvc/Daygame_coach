@@ -43,7 +43,7 @@
 .st-list{display:grid;gap:8px}
 .st-tryrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}
 .st-tryopen{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
-.st-tryopen b{font-size:15.5px;color:#4ade80}.st-tryopen small{color:var(--muted);font-size:13.5px;line-height:1.3}
+.st-tryopen b{font-size:15.5px;color:var(--ink);flex:1}.st-tryopen small{color:var(--muted);font-size:13.5px;line-height:1.3}
 .st-trydel{background:none;border:1px solid var(--line);border-radius:12px;color:var(--muted);font:600 13px var(--f);padding:0 10px;min-width:64px;min-height:44px;cursor:pointer}
 .st-add{width:100%;min-height:48px}
 
@@ -97,8 +97,8 @@ input.st-gap::placeholder{color:#ffb38f;opacity:.85}
 
 /* what it teaches (a reading screen: it may scroll) */
 .st-try{background:var(--card);border-radius:12px;padding:8px 10px;display:grid;gap:6px}
-.st-tryhead{margin:0;font:800 14px var(--f);color:var(--ink)}
-.st-half{border-left:4px solid #4ade80;padding-left:8px;display:grid;gap:2px}.st-half.st-wt{border-left-color:var(--accent)}
+.st-tryhead{margin:0;font:800 14px var(--f);color:var(--ink);display:flex;align-items:center;gap:8px}
+.st-half{display:grid;gap:2px}
 .st-sh{margin:0;font:800 12px var(--f);text-transform:uppercase;letter-spacing:.04em}.st-ok .st-sh{color:#4ade80}.st-wt .st-sh{color:var(--accent)}
 .st-ll{list-style:none;margin:0;padding:0;display:grid;gap:1px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
 .linkbtn{background:none;border:0;color:var(--accent);font:600 14.5px var(--f);text-decoration:underline;text-underline-offset:3px;padding:8px 0;min-height:44px;cursor:pointer;text-align:left}
@@ -121,3 +121,54 @@ input.st-gap::placeholder{color:#ffb38f;opacity:.85}
 .st-opened .st-srow:not(.open) .st-gap{min-height:34px}
 .scr.st-scr.st-opened h2{font-size:18px}
 }
+
+/* proposal (21 Dec): the try's number in a small flag, the same as on the picture */
+.st-flagno{flex:none;display:inline-grid;place-items:center;width:22px;height:20px;border-radius:3px 0 0 3px;clip-path:polygon(0 0,100% 0,82% 50%,100% 100%,0 100%);background:#4ade80;color:#111;font:800 12px var(--f);padding-right:3px}
+.st-tryopen{justify-content:flex-start}
+/* The picture's slot: ONE size on every screen of the part, set only by the window, never by the screen (his notes,
+   21 Dec: "it shouldnt be bigger here, then smaller on the next page", "on PC, this needs to be bigger", "animation can
+   also fill more space here"). The height is what is left under the tightest screen of the part (the tall "What made you
+   able to stop" screen needs about 680px of the window for everything else), so Back and Next stay inside the window on
+   every screen. The drawing takes the slot's shape (picture.js), so a taller slot gives bigger flags and a bigger warrior. */
+.sp-slot{width:100%;height:150px;height:clamp(104px,calc(100dvh - 684px),300px)}
+.sp-slot .sp-box{max-width:none;height:100%}
+.sp-slot svg{width:100%;height:100%}
+/* on a computer: the column is wide and the window is short, so the picture is as wide as the column and as tall as the window leaves */
+@media(min-width:700px){.sp-slot{height:300px;height:clamp(150px,calc(100dvh - 590px),420px)}}
+/* shorter windows (a window under 790px tall, which is most small and older phones): one small size on the screens that show it; a try's own screens have no room for it there, even squeezed (below 790px the tall "What made you able to stop" screen has to shrink its typing box to make room for 104px) */
+/* shorter windows (22 Dec, his note: "the buttons at the bottom should resize so that it fits"): the picture stays on every
+   screen, one size for the whole part; Back and Next and the boxes get slimmer instead */
+@media(max-height:789px){.sp-slot{height:96px}
+.scr.st-scr>.foot .btn,.scr.st-scr>.foot button{min-height:44px;padding-top:6px;padding-bottom:6px}
+.scr.st-scr{gap:7px}.scr.st-scr h2{font-size:19px}.scr.st-scr .lead{font-size:14px}
+.st-gap{min-height:40px;padding:6px 12px;font-size:15.5px}.st-sent{gap:6px}.st-lead{font-size:14.5px}
+.st-take{padding:6px 10px}.st-take b{font-size:15px}
+.app .scr.st-scr .st-big textarea{min-height:64px;height:64px}}
+@media(max-height:600px){.sp-slot{height:72px}.st-list{gap:4px}.st-add{min-height:44px}}
+/* the narrowest phones (320 wide): a try's row stays on one line (flag, "At 24 · 3 weeks"; the word "Change" is left out), so three tries fit */
+@media(max-width:340px){.st-tryopen{gap:6px;padding:6px 8px}.st-tryopen b{font-size:14px;white-space:nowrap}.st-tryopen small:not(.st-need){display:none}.st-need{max-width:5.5em;text-align:right;line-height:1.15;font-size:12.5px}.st-trydel{min-width:54px;padding:0 6px}}
+/* while a gap's list is open, the picture folds away so the list has room */
+.scr.st-scr.st-opened .sp-slot{display:none}
+.st-flagno.st-gold{background:#ffc94d}
+
+/* 22 Dec: the takeaway of a try (under its sentence, and on top of its card), and what came back more than once */
+.st-take{display:grid;gap:2px;margin-top:2px;padding:8px 12px;border-radius:12px;background:rgba(255,107,53,.12);border:1px solid rgba(255,107,53,.45)}
+.st-takek{font:700 12.5px var(--f);text-transform:uppercase;letter-spacing:.04em;color:#ffb38f}
+.st-take b{font-size:17px;line-height:1.3;color:var(--ink)}
+.st-danger{margin:0;font-size:15.5px;line-height:1.35}.st-danger span{color:#ffb38f;font-weight:600}.st-danger b{color:var(--ink)}
+.st-rep{display:grid;gap:6px;padding:8px 10px;border-radius:12px;border:1px dashed rgba(255,107,53,.6)}
+.st-rep .st-sh{color:var(--accent)}
+.st-repr{display:flex;flex-wrap:wrap;gap:6px}
+.st-repc{font:600 14px var(--f);padding:4px 10px;border-radius:999px;background:rgba(255,107,53,.14);color:var(--ink)}
+.st-wt .st-ll{color:#d5d9e0}
+/* 22 Dec, short windows: the level bar steps aside in this part, so the picture and the buttons both fit */
+@media(max-height:700px){.app:has(.scr.st-scr) .ahead .w-hud{display:none}
+.app:has(.scr.st-scr) .ahead{gap:4px;padding-top:6px;padding-bottom:5px}
+.st-presets .st-preset{min-height:44px}.st-days input{min-height:40px}
+.scr.st-scr .st-few .chip{min-height:34px;padding:4px 10px}}
+@media(max-height:600px){.app .scr.st-scr{gap:5px;padding-top:6px}.scr.st-scr>.kick{display:none}.scr.st-scr h2{font-size:17px}}
+.sp-slot svg{display:block}
+@media(max-height:600px){.scr.st-scr:has(.st-sent)>.lead{display:none}.st-take{padding:4px 10px}.st-takek{font-size:11px}.st-take b{font-size:14px}
+.st-gap{min-height:36px;padding:4px 10px;font-size:14.5px}.st-lead{font-size:13.5px}.st-srow{gap:2px}
+.app .scr.st-scr .st-big textarea{min-height:52px;height:52px}.scr.st-scr .st-few .chip{min-height:30px;padding:2px 9px;font-size:13px}
+.scr.st-scr>.foot .btn,.scr.st-scr>.foot button{min-height:42px}}

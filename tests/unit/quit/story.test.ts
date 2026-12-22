@@ -222,8 +222,8 @@ describe("the words of a story", () => {
     expect(tryTag(aTry({ days: 1 }), 1)).toBe("Try 2 · 1 day")
   })
 
-  it("writes a gap: his own words as typed, then what he tapped in lowercase", () => {
-    expect(blankWords("where", { own: "My sister's wedding", ids: ["night", "alone"] })).toBe("My sister's wedding, a party or night out, home alone")
+  it("writes a gap: his own words, then what he tapped, all in lowercase", () => {
+    expect(blankWords("where", { own: "At my sister's wedding", ids: ["night", "alone"] })).toBe("at my sister's wedding, at a party or night out, home alone")
     expect(blankWords("think", { own: "", ids: ["blown"] })).toBe("I've blown it anyway")
     expect(blankWords("feel", emptyBlank())).toBe("")
   })
@@ -247,7 +247,7 @@ describe("what his tries teach him", () => {
 
   it("puts what was named in more tries first, with the tries that named it", () => {
     const l = learned(story)
-    expect(l.where.map((x) => [x.text, x.tries])).toEqual([["Home alone", [0, 1]], ["After work", [1]], ["A wedding", [2]]])
+    expect(l.where.map((x) => [x.text, x.tries])).toEqual([["home alone", [0, 1]], ["winding down after work", [1]], ["A wedding", [2]]])
   })
 
   it("counts the same words typed twice (any capital letters) as one line", () => {
@@ -260,16 +260,50 @@ describe("what his tries teach him", () => {
     expect(learned(story).think.map((x) => x.id)).toEqual(["one"])
   })
 
-  it("shows each try on its own, in order, with what helped and what pulled him back", () => {
+  it("shows each try on its own, in order: what helped, how it ended as one sentence, and its takeaway", () => {
     expect(tryLessons(story)).toEqual([
-      { index: 0, tag: "Try 1 · 1 week", worked: ["Told my sister", "Told someone", "Exercise"], back: ["Home alone", "Feeling bored"] },
-      { index: 1, tag: "Try 2 · 1 month", worked: ["told my sister", "Told someone"], back: ["Home alone", "After work", "\u201cJust one\u201d"] },
-      { index: 2, tag: "Try 3 · 3 days", worked: [], back: ["A wedding"] },
+      expect.objectContaining({ index: 0, tag: "Try 1 · 1 week", worked: ["Told my sister", "Told someone", "Exercise"], sentence: "I was home alone, bored.", danger: ["Home alone"] }),
+      expect.objectContaining({
+        index: 1,
+        tag: "Try 2 · 1 month",
+        worked: ["told my sister", "Told someone"],
+        sentence: "I was home alone, winding down after work. I told myself \u201cjust one\u201d.",
+        danger: ["Home alone", "\u201cJust one\u201d"],
+      }),
+      expect.objectContaining({ index: 2, tag: "Try 3 · 3 days", worked: [], sentence: "I was at a wedding.", danger: ["At a wedding"] }),
     ])
   })
 
   it("leaves out a try with only when and how long", () => {
     expect(tryLessons(aStory({ tries: [aTry({ days: 3 }), aTry({ where: { ids: [], own: "A wedding" } })] })).map((x) => x.index)).toEqual([1])
+  })
+})
+
+describe("his own words in the sentence (his doubt, 22 Dec: \"Dunno if everything they could write would always make sense\")", () => {
+  const said = (o: Partial<StoryTry>) => tryLessons(aStory({ tries: [aTry(o)] }))[0].sentence
+
+  it("does not say the gap's lead words twice", () => {
+    expect(said({ where: { ids: [], own: "I was at my mate's place" } })).toBe("I was at my mate's place.")
+    expect(said({ think: { ids: [], own: "I told myself that I'd earned it" } })).toBe("I told myself \u201cI'd earned it\u201d.")
+    expect(said({ after: { ids: [], own: "Then it was every day again" } })).toBe("Then it was every day again.")
+  })
+
+  it("takes off his quotes, his full stop and a capital at the start, and makes a lone i a capital I", () => {
+    expect(said({ think: { ids: [], own: '"Just one, i deserve it."' } })).toBe("I told myself \u201cjust one, I deserve it\u201d.")
+    expect(said({ where: { ids: [], own: "At a festival." } })).toBe("I was at a festival.")
+  })
+
+  it("gives a bare place its 'at'", () => {
+    expect(said({ where: { ids: [], own: "The pub" } })).toBe("I was at the pub.")
+  })
+
+  it("keeps a short form in capitals", () => {
+    expect(said({ where: { ids: [], own: "ADHD-tired after work" } })).toBe("I was ADHD-tired after work.")
+  })
+
+  it("never puts 'didn't think, just did it' in quotes as something he told himself", () => {
+    expect(said({ think: { ids: ["none"], own: "" } })).toBe("I didn't think, I just did it.")
+    expect(said({ think: { ids: ["one", "none"], own: "" } })).toBe("I told myself \u201cjust one\u201d.")
   })
 })
 

@@ -1,49 +1,28 @@
 /* eslint-disable no-undef */
 /**
- * YOUR STORY: the picture. One straight line of his life, from "Born" on the left to "Today" on the right, drawn only
- * from what he entered (his ask, 21 Dec: "a simpler time line ... start from 'you were born' ... each thing that
- * happened be dots on that line, with some callout").
+ * YOUR STORY: the picture, "the hills" (his pick of three looks, 22 Dec). His note on round 5 (21 Dec): "Today is
+ * still hidden. Somehow we need to have born on there, without it taking up much space ... a visual representation of
+ * the addiction journey".
  *
- *  - Under the line: a few ages (0, 10, 20, 30 ...) so the distance reads at a glance; "Born", "Started", "Habit" and
- *    "Today" with their ages, each pointing to its dot.
- *  - The line turns orange from the age he started.
- *  - Over the line: a green dot for every try at the age he was then, a green stretch as long as it lasted, and a
- *    callout ("At 30 · 67 days") on a short stick. The longest try is gold. A try with no age is not drawn (no guessing).
- *  - After today: a dashed way on to a gold "Free" flag, and the warrior standing at its start.
- *  - It walks only when asked to (the overview screens, when something changed). Reduced motion: no walk.
+ * His journey as ground to walk: Born up on the left, down into the valley when he started. Each try is a hill he
+ * climbed (taller the longer it lasted) and fell back from; the fall is named by what pulled him back. Today the warrior
+ * stands in the valley; ahead is the big mountain with the gold Free flag on top. Tries are spaced evenly (not by age),
+ * so they never crowd; the age sits under each.
  *
- * Runs inside the quit page (it uses the page's own `heroSvg`); built into the page by scripts/quit/inject-story.mjs.
- * Every label is at least 11px on a 360px phone: the drawing is 340 wide and shown full width, never shrunk.
- * Every label stays whole inside SAFE and never runs into another label: callouts in a row are pushed sideways to make
- * room, a second row is used when one is full, and a callout with no room left is not written (its dot still is; the
- * list under the picture has it). The longest try's callout always gets a place.
+ * `opts.h` is the drawing's height in its own units (it is 340 wide), set by the slot (page.js); everything is laid out
+ * to that height. `opts.focus` is a try shown in orange (a try's own screens). Runs inside the quit page (`heroSvg`).
  */
 const NS = "http://www.w3.org/2000/svg"
 const REDUCED = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
 const W = 340
-const H = 126
+const H0 = 126
 const OR = "#ff6b35"
 const GREEN = "#4ade80"
 const GOLD = "#ffc94d"
 const INK = "#e8e8e8"
 const MUTED = "#8b93a1"
-const LINE = "#3a414c"
 const HALO = "#0d1017"
-/* the part of the drawing every label must fit in, as [left, top, right, bottom] */
-export const SAFE = [4, 8, W - 4, H - 6]
-
-/* where things sit */
-const X0 = 20 /* born */
-const XNOW = 262 /* today */
-const XHERO = 288 /* the warrior, just after today */
-const XFREE = 322 /* the Free flag */
-const YL = 74 /* the line */
-const ROW_A = 46 /* tries: the row of callouts next to the line */
-const ROW_B = 26 /* tries: the second row, higher up */
-const Y_TICK = 89 /* the small ages under the line */
-const ROW_D = 112 /* Born, Started, Habit, Today */
-const TRY_RIGHT = 274 /* callouts of tries stay left of the warrior */
-const SIZE = 11.5
+export const SAFE = [4, 6, W - 4, H0 - 4]
 
 function el(tag, attrs, parent) {
   const e = document.createElementNS(NS, tag)
@@ -51,180 +30,140 @@ function el(tag, attrs, parent) {
   if (parent) parent.append(e)
   return e
 }
-
-/** How wide a label is (a close guess from the letters). */
-const widthOf = (str, size) => str.length * (size || SIZE) * 0.6
-
+const widthOf = (str, size) => str.length * (size || 11.5) * 0.6
 function label(parent, x, y, str, o) {
   o = o || {}
-  const e = el("text", { x, y, "text-anchor": o.anchor || "middle", fill: o.color || "#c9ced6", "font-size": o.size || SIZE, "font-weight": o.weight || 600, "font-family": "Inter,system-ui,sans-serif", stroke: HALO, "stroke-width": 3, "stroke-linejoin": "round", "paint-order": "stroke" }, parent)
+  const e = el("text", { x, y, "text-anchor": o.anchor || "middle", fill: o.color || "#c9ced6", "font-size": o.size || 11.5, "font-weight": o.weight || 600, "font-family": "Inter,system-ui,sans-serif", stroke: HALO, "stroke-width": 3, "stroke-linejoin": "round", "paint-order": "stroke" }, parent)
   e.textContent = str
   if (o.at != null) e.dataset.at = o.at
   return e
 }
 
-/**
- * Puts labels on one row without overlap. `items`: [{ x (where it wants its middle), w, keep }], in order left to
- * right. Each is pushed sideways as little as needed, inside [lo, hi]. When they do not all fit, the one with the
- * lowest `keep` is left out and the rest tried again. Returns the middles, or null for a label left out.
- */
-export function spread(items, lo, hi, gap) {
-  gap = gap == null ? 6 : gap
-  const on = items.map(() => true)
-  for (;;) {
-    const idx = items.map((_, i) => i).filter((i) => on[i])
-    const need = idx.reduce((a, i) => a + items[i].w, 0) + gap * Math.max(0, idx.length - 1)
-    if (need <= hi - lo || !idx.length) {
-      const left = idx.map((i) => items[i].x - items[i].w / 2)
-      for (let k = 0; k < idx.length; k++) left[k] = Math.max(left[k], k ? left[k - 1] + items[idx[k - 1]].w + gap : lo)
-      for (let k = idx.length - 1; k >= 0; k--) left[k] = Math.min(left[k], k < idx.length - 1 ? left[k + 1] - gap - items[idx[k]].w : hi - items[idx[k]].w)
-      const out = items.map(() => null)
-      idx.forEach((i, k) => (out[i] = left[k] + items[i].w / 2))
-      return out
-    }
-    let drop = idx[0]
-    for (const i of idx) if (items[i].keep < items[drop].keep) drop = i
-    on[drop] = false
-  }
-}
-
-/**
- * The numbers behind the picture. `inp`: { first, habit, now, tries: [{ age, days, label }] } (ages and days may be null).
- * The line runs from 0 to `end`: his age now, or (when he left it out) the highest age he gave. `ages` is false when
- * he gave no age at all. Only tries with an age are in `tries`.
- */
+/** The numbers behind the picture: his ages, and the tries that have an age, in age order, the longest marked. */
 export function timelineModel(inp) {
   const known = [inp.first, inp.habit, inp.now, ...(inp.tries || []).map((t) => t && t.age)].filter((a) => a != null)
   const end = inp.now != null ? inp.now : known.length ? Math.max(...known) : null
-  const X = (age) => X0 + ((XNOW - X0) * Math.max(0, Math.min(end, age))) / end
   const tries = (inp.tries || [])
-    .map((t, i) => ({ i, age: t && t.age, days: t && t.days, label: (t && t.label) || "" }))
+    .map((t, i) => ({ i, age: t && t.age, days: t && t.days, label: (t && t.label) || "", end: (t && t.end) || "" }))
     .filter((t) => end != null && t.age != null && t.age <= end)
-    .map((t) => ({ ...t, x: X(t.age), x2: X(t.age + (t.days || 0) / 365) }))
     .sort((a, b) => a.age - b.age || a.i - b.i)
   const longest = Math.max(-1, ...tries.map((t) => t.days || 0))
   tries.forEach((t) => (t.best = tries.length > 1 && (t.days || 0) === longest && longest > 0))
-  return { ages: end != null, end, now: inp.now, first: inp.first, habit: inp.habit, X, tries }
+  return { ages: end != null, end, now: inp.now, first: inp.first, habit: inp.habit, tries }
 }
 
-/** The small ages under the line: every 5 years for a short life so far, every 10 after. */
-const tickStep = (end) => (end <= 24 ? 5 : 10)
+const tryColor = (m, t) => (m.focus === t.i ? OR : t.best ? GOLD : GREEN)
+const dim = (m, t) => (m.focus != null && m.focus !== t.i ? 0.45 : 1)
 
-function scene(svg, m) {
+function sky(svg, H) {
   const defs = el("defs", {}, svg)
   const grad = el("linearGradient", { id: "spv-sky", x1: 0, y1: 0, x2: 0, y2: 1 }, defs)
   el("stop", { offset: 0, "stop-color": "#0b0e16" }, grad)
   el("stop", { offset: 1, "stop-color": "#171920" }, grad)
   el("rect", { x: 0, y: 0, width: W, height: H, fill: "url(#spv-sky)" }, svg)
+}
+function flag(parent, x, y, size, at) {
+  const g = el("g", { transform: "translate(" + x + "," + y + ")" }, parent)
+  const f = el("g", {}, g)
+  if (at != null) {
+    f.dataset.at = at
+    f.dataset.pop = "1"
+  }
+  el("path", { d: "M0 0V" + -size, stroke: INK, "stroke-width": 1.6, "stroke-linecap": "round" }, f)
+  el("path", { d: "M0 " + -size + "h" + size * 0.55 + "l" + -size * 0.14 + " " + size * 0.2 + " " + size * 0.14 + " " + size * 0.2 + "H0z", fill: GOLD }, f)
+  return f
+}
+function badge(parent, x, y, n, color, op, at) {
+  const g = el("g", { opacity: op }, parent)
+  if (at != null) g.dataset.at = at
+  el("circle", { cx: x, cy: y, r: 8, fill: color, stroke: HALO, "stroke-width": 1.5 }, g)
+  const t = el("text", { x, y: y + 4, "text-anchor": "middle", fill: "#111", "font-size": 11, "font-weight": 800, "font-family": "Inter,system-ui,sans-serif" }, g)
+  t.textContent = String(n)
+  return g
+}
+const T = (k) => 300 + 2700 * k /* when a thing appears while the picture draws: k from 0 (left) to 1 (today) */
 
-  /* the way on: dashed from today to Free */
-  const trail = el("path", { d: "M" + XNOW + " " + YL + "H" + XFREE, stroke: GOLD, "stroke-width": 2, "stroke-dasharray": "2 5", "stroke-linecap": "round", opacity: 0.6 }, svg)
-  trail.dataset.at = 3200
-  const fl = el("g", {}, el("g", { transform: "translate(" + XFREE + "," + YL + ")" }, svg))
-  fl.dataset.at = 3600
-  fl.dataset.pop = "1"
-  el("path", { d: "M0 0V-22", stroke: INK, "stroke-width": 1.6, "stroke-linecap": "round" }, fl)
-  el("path", { d: "M0 -22h12l-3 4.5 3 4.5H0z", fill: GOLD }, fl)
-  label(svg, SAFE[2], ROW_D, "Free", { color: GOLD, anchor: "end", at: 3600 })
-
-  /* nothing that places anything: a grey line, and a word on what will show here */
+/* ---------- the hills: each try a climb and a fall, Free the mountain ahead ---------- */
+function hillsScene(svg, m, H) {
+  const YV = Math.round(H >= 140 ? H * 0.68 : H * 0.76) /* the valley: using */
+  const YB = Math.round(H * 0.36) /* born: up on the left */
+  const TOPMIN = Math.round(H * 0.5)
+  const TOPMAX = Math.max(Math.round(H * 0.2), H >= 150 ? 40 : 26)
+  const XB = 10
+  const XS = 44 /* started: down into the valley */
+  const XNOW = 262
+  const XPEAK = 316
+  const YPEAK = Math.round(H * 0.42) /* Free: a peak ahead, below the replay button */
+  const ground = "#232833"
+  const n = m.tries.length
+  const longest = Math.max(1, ...m.tries.map((t) => t.days || 1))
+  const span = (XNOW - 34 - (XS + 10)) / Math.max(1, n)
+  const hillW = Math.min(58, span)
+  /* the ground, as one path: born, down, the hills, today, the big climb */
+  let d = "M0 " + YB + "H" + XB + "C" + (XB + 18) + " " + YB + " " + (XS - 14) + " " + YV + " " + XS + " " + YV
+  const peaks = []
+  m.tries.forEach((t, k) => {
+    const x0 = XS + 10 + span * k + (span - hillW) / 2
+    const top = TOPMIN - ((TOPMIN - TOPMAX) * Math.log(1 + (t.days || 1))) / Math.log(1 + longest)
+    const xp = x0 + hillW * 0.62 /* a long climb, a quick fall */
+    d += "H" + x0 + "C" + (x0 + hillW * 0.35) + " " + YV + " " + (xp - hillW * 0.22) + " " + top + " " + xp + " " + top + "C" + (xp + hillW * 0.12) + " " + top + " " + (x0 + hillW - 6) + " " + YV + " " + (x0 + hillW) + " " + YV
+    peaks.push({ t, x0, xp, top })
+  })
+  d += "H" + XNOW + "C" + (XNOW + 22) + " " + YV + " " + (XPEAK - 18) + " " + YPEAK + " " + XPEAK + " " + YPEAK + "C" + (XPEAK + 10) + " " + YPEAK + " " + W + " " + (YPEAK + 8) + " " + W + " " + (YPEAK + 12)
+  el("path", { d: d + "V" + H + "H0Z", fill: ground }, svg)
+  /* the ridge line, coloured: grey before he started, then orange in the valley, green over the hills */
+  el("path", { d: "M0 " + YB + "H" + XB + "C" + (XB + 18) + " " + YB + " " + (XS - 14) + " " + YV + " " + XS + " " + YV, stroke: MUTED, "stroke-width": 2.5, fill: "none" }, svg)
+  const valley = el("path", { d: "M" + XS + " " + YV + "H" + XNOW, stroke: OR, "stroke-width": 3, fill: "none" }, svg)
+  valley.dataset.draw = T(0.1) + "-3000"
+  label(svg, XB, YB - 8, "Born", { anchor: "start", color: MUTED, size: 11 })
   if (!m.ages) {
-    el("path", { d: "M" + X0 + " " + YL + "H" + XNOW, stroke: LINE, "stroke-width": 3, "stroke-linecap": "round" }, svg)
-    label(svg, X0, ROW_D, "Born", { anchor: "start", color: MUTED })
-    label(svg, XNOW, ROW_D, "Today", { anchor: "end", color: MUTED })
-    label(svg, (X0 + XNOW) / 2, ROW_A, "Your answers draw your story here", { color: MUTED, size: 12, weight: 500 })
-    const path = el("path", { d: "M" + (XHERO - 1) + " " + YL + "H" + XHERO, fill: "none", stroke: "none" }, svg)
-    return { path, still: true }
+    label(svg, (XS + XNOW) / 2, YV - 18, "Your answers draw your story here", { color: MUTED, size: 12, weight: 500 })
+    label(svg, XNOW, YV + 16, "Today", { color: INK, weight: 800 })
+    flag(svg, XPEAK, YPEAK, 22)
+    return { path: el("path", { d: "M" + XNOW + " " + YV + "h1", fill: "none", stroke: "none" }, svg), still: true, heroY: YV }
   }
-
-  const X = m.X
-  const T = (x) => 400 + (2600 * (x - X0)) / (XNOW - X0) /* when a thing appears while the line draws */
-
-  /* the line: grey before he started, orange after */
-  const xStart = m.first != null ? X(m.first) : null
-  el("path", { d: "M" + X0 + " " + YL + "H" + XNOW, stroke: LINE, "stroke-width": 3, "stroke-linecap": "round" }, svg)
-  if (xStart != null) {
-    const used = el("path", { d: "M" + xStart + " " + YL + "H" + XNOW, stroke: OR, "stroke-width": 3.5, "stroke-linecap": "round" }, svg)
-    used.dataset.draw = T(xStart) + "-3000"
-  }
-
-  /* the small ages under the line, left out where a named age sits */
-  const named = [0, m.first, m.habit, m.end].filter((a) => a != null)
-  const step = tickStep(m.end)
-  for (let a = step; a < m.end; a += step) {
-    const x = X(a)
-    el("path", { d: "M" + x + " " + (YL + 3) + "v4", stroke: LINE, "stroke-width": 1.2 }, svg)
-    if (named.some((n) => Math.abs(X(n) - x) < 14)) continue
-    label(svg, x, Y_TICK + 2, String(a), { color: "#6b7380", size: 11, weight: 500 })
-  }
-
-  /* under the line: Born, Started, Habit, Today, each on a short stick to its dot */
-  const same = m.habit != null && m.habit === m.first
-  const marks = [{ x: X0, text: "Born", keep: 3, color: MUTED }]
-  if (m.first != null) marks.push({ x: X(m.first), text: (same ? "Started, habit" : "Started") + " \u00b7 " + m.first, keep: 2, color: "#ffb08f", dot: OR })
-  if (m.habit != null && !same) marks.push({ x: X(m.habit), text: "Habit \u00b7 " + m.habit, keep: 1, color: "#ffb08f", dot: OR })
-  marks.push({ x: XNOW, text: m.now != null ? "Today \u00b7 " + m.now : "Today", keep: 4, color: INK })
-  marks.sort((a, b) => a.x - b.x || a.keep - b.keep)
-  const mx = spread(marks.map((k) => ({ x: k.x, w: widthOf(k.text) + 2, keep: k.keep })), SAFE[0], SAFE[2] - 34, 8)
-  marks.forEach((k, i) => {
-    if (k.dot) {
-      const c = el("circle", { cx: k.x, cy: YL, r: 4, fill: k.dot, stroke: HALO, "stroke-width": 1.5 }, svg)
-      c.dataset.at = T(k.x)
-    }
-    if (mx[i] == null) return
-    const stick = el("path", { d: "M" + k.x + " " + (YL + 5) + "L" + mx[i] + " " + (ROW_D - SIZE - 1), stroke: "#4a515d", "stroke-width": 1 }, svg)
-    stick.dataset.at = T(k.x)
-    label(svg, mx[i], ROW_D, k.text, { color: k.color, at: T(k.x) })
-  })
-
-  /* over the line: each try. Its stretch first (as long as it lasted), then its dot, then its callout */
-  m.tries.forEach((t) => {
-    const c = t.best ? GOLD : GREEN
-    const band = el("path", { d: "M" + t.x + " " + YL + "H" + Math.max(t.x + 3, t.x2), stroke: c, "stroke-width": 6, "stroke-linecap": "round", opacity: 0.9 }, svg)
-    band.dataset.at = T(t.x)
-    const dot = el("circle", { cx: t.x, cy: YL, r: 4.5, fill: c, stroke: HALO, "stroke-width": 1.5 }, svg)
-    dot.dataset.at = T(t.x)
-  })
-  /* callouts: one row if they fit, else every second one goes up a row; the longest is kept first, then the newest */
-  const call = m.tries.map((t, n) => ({ t, text: "At " + t.age + (t.label ? " \u00b7 " + t.label : ""), keep: (t.best ? 1000 : 0) + n }))
-  const items = call.map((c) => ({ x: c.t.x, w: widthOf(c.text) + 2, keep: c.keep }))
-  const lo = SAFE[0]
-  const hi = TRY_RIGHT
-  let row = items.map(() => ROW_A)
-  let at = spread(items, lo, hi, 8)
-  if (at.some((x) => x == null)) {
-    const a = []
-    const b = []
-    call.forEach((_, n) => ((call.length - 1 - n) % 2 ? b : a).push(n)) /* the newest stays next to the line */
-    const pa = spread(a.map((n) => items[n]), lo, hi, 8)
-    const pb = spread(b.map((n) => items[n]), lo, hi, 8)
-    at = items.map(() => null)
-    row = items.map(() => ROW_A)
-    a.forEach((n, k) => (at[n] = pa[k]))
-    b.forEach((n, k) => {
-      at[n] = pb[k]
-      row[n] = ROW_B
+  const sub = H >= 112
+  label(svg, 4, YV + 16, "Started " + (m.first != null ? m.first : ""), { color: "#ffb08f", size: 11, anchor: "start", at: T(0.05) })
+  /* what ended each try, in a row under the ages, each under its fall; left out when there is no room */
+  const two = H >= 140
+  /* with many tries the hills get narrow: only tries with room get their number and words, the longest (and the one in
+     focus) first, so nothing piles up; the rest stay as hills */
+  const lo = 4 + widthOf("Started " + (m.first != null ? m.first : ""), 11) + 10
+  const hi = XNOW - (widthOf("Today " + (m.now != null ? m.now : ""), 11.5) + 12) / 2 - 10
+  const named = []
+  ;[...peaks]
+    .sort((a, b) => (b.t.i === m.focus) - (a.t.i === m.focus) || (b.t.days || 0) - (a.t.days || 0) || a.t.i - b.t.i)
+    .forEach((p) => {
+      if (p.xp >= lo && p.xp <= hi && named.every((q) => Math.abs(q.xp - p.xp) >= 20)) named.push(p)
     })
-    /* the longest try always has its callout: if it lost its place, it takes the place of a neighbour in its row */
-    const best = call.findIndex((c) => c.t.best)
-    if (best >= 0 && at[best] == null) {
-      const mine = a.includes(best) ? a : b
-      const p = spread(mine.map((n) => ({ ...items[n], keep: n === best ? 1e6 : items[n].keep })), lo, hi, 8)
-      mine.forEach((n, k) => (at[n] = p[k]))
-    }
-  }
-  call.forEach((c, n) => {
-    if (at[n] == null) return
-    const y = row[n]
-    const color = c.t.best ? GOLD : GREEN
-    const stick = el("path", { d: "M" + c.t.x + " " + (YL - 5) + "L" + at[n] + " " + (y + 4), stroke: color, "stroke-width": 1, opacity: 0.55 }, svg)
-    stick.dataset.at = T(c.t.x) + 100
-    label(svg, at[n], y, c.text, { color, at: T(c.t.x) + 100 })
+  const room = (p) => Math.min(span, ...named.filter((q) => q !== p).map((q) => Math.abs(q.xp - p.xp))) - 6
+  const fit = (x, w) => { const n = Math.max(3, Math.floor(w / 6)); return !x ? "" : x.length > n ? x.slice(0, n - 1).trimEnd() + "\u2026" : x }
+  peaks.forEach((p) => {
+    const { t, x0, xp, top } = p
+    const c = tryColor(m, t)
+    const g = el("g", { opacity: dim(m, t) }, svg)
+    g.dataset.at = T((xp - XB) / (XNOW - XB))
+    const hill = "M" + x0 + " " + YV + "C" + (x0 + hillW * 0.35) + " " + YV + " " + (xp - hillW * 0.22) + " " + top + " " + xp + " " + top + "C" + (xp + hillW * 0.12) + " " + top + " " + (x0 + hillW - 6) + " " + YV + " " + (x0 + hillW) + " " + YV
+    el("path", { d: hill, stroke: c, "stroke-width": 3, fill: "none", "stroke-linecap": "round" }, g)
+    if (!named.includes(p)) return
+    badge(g, xp, top - 11, t.i + 1, c, 1)
+    if (sub) label(g, xp, YV + 16, String(t.age), { color: MUTED, size: 10.5 })
+    if (H >= 150 && t.label && widthOf(t.label, 10.5) <= room(p)) label(g, xp, top - 24, t.label, { color: c, size: 10.5 })
+    /* what ended it, under its age, cut to the room it has */
+    if (two && t.end) label(g, xp, YV + 30, fit(t.end, room(p)), { color: "#ffb08f", size: 10, weight: 600 })
   })
-
-  /* the warrior walks the line from born to today, then stands just after it */
-  const path = el("path", { d: "M" + X0 + " " + YL + "H" + XHERO, fill: "none", stroke: "none" }, svg)
-  return { path, still: false }
+  /* today in the valley, then the big mountain to Free */
+  const tl = "Today " + (m.now != null ? m.now : "")
+  const tw = widthOf(tl, 11.5) + 12
+  el("rect", { x: XNOW - tw / 2, y: YV + 5, width: tw, height: 17, rx: 8.5, fill: INK }, svg)
+  label(svg, XNOW, YV + 17.5, tl.trim(), { color: "#111", weight: 800, size: 11.5 }).setAttribute("stroke-width", 0)
+  const climb = el("path", { d: "M" + (XNOW + 6) + " " + YV + "C" + (XNOW + 22) + " " + YV + " " + (XPEAK - 18) + " " + YPEAK + " " + XPEAK + " " + YPEAK, stroke: GOLD, "stroke-width": 2, "stroke-dasharray": "2 5", fill: "none", opacity: 0.8 }, svg)
+  climb.dataset.at = 3200
+  flag(svg, XPEAK, YPEAK, H >= 140 ? 24 : 18, 3500)
+  label(svg, XPEAK + 2, YPEAK + 15, "Free", { color: GOLD, size: 11, at: 3500 })
+  /* the warrior walks the ground: the hills too */
+  const walk = el("path", { d: d.split("C" + (XNOW + 22))[0], fill: "none", stroke: "none" }, svg)
+  return { path: walk, still: false, heroY: YV }
 }
 
 function hero(parent, size, level) {
@@ -235,24 +174,29 @@ function hero(parent, size, level) {
   return g
 }
 
+
 /**
- * Draw it. `opts`: animate (the warrior walks the line), level (the warrior's level), replay (a "Play again" button).
- * Returns the box to put on the screen.
+ * Draw it. `opts`: animate (the warrior walks), level (the warrior's level), replay (a "Play again" button), focus (a try
+ * in orange), h (the height in drawing units). Returns the box to put on the screen.
  */
 export function drawPicture(inp, opts) {
   opts = opts || {}
+  const H = Math.max(90, Math.min(240, Math.round(opts.h || H0)))
   const m = timelineModel(inp)
+  m.focus = opts.focus == null ? null : opts.focus
   const box = document.createElement("div")
-  box.className = "sp-box"
-  const svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Your story as a line, from when you were born to today" }, box)
-  const r = scene(svg, m)
-  const h = hero(svg, 28, opts.level)
+  box.className = "sp-box sp-hills"
+  const svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Your story, from when you were born to today" }, box)
+  sky(svg, H)
+  const r = hillsScene(svg, m, H)
+  const hs = Math.max(24, Math.min(46, H * 0.21))
+  const h = hero(svg, hs, opts.level)
   const animate = opts.animate !== false && !REDUCED && !r.still
   const items = [...svg.querySelectorAll("[data-at],[data-draw]")]
   const place = (t) => {
     const len = r.path.getTotalLength ? r.path.getTotalLength() : 0
-    const p = len ? r.path.getPointAtLength(len * t) : { x: XHERO, y: YL }
-    h.setAttribute("transform", "translate(" + p.x.toFixed(1) + "," + p.y.toFixed(1) + ")")
+    const p = len ? r.path.getPointAtLength(len * t) : { x: 280, y: H / 2 }
+    h.setAttribute("transform", "translate(" + p.x.toFixed(1) + "," + (t >= 1 && r.heroY != null ? r.heroY : p.y).toFixed(1) + ")")
   }
   const final = () => {
     items.forEach((x) => {
@@ -266,7 +210,7 @@ export function drawPicture(inp, opts) {
     place(1)
     box.classList.remove("sp-walk")
   }
-  let run = 0 /* a new play stops the one still running */
+  let run = 0
   const play = () => {
     const mine = ++run
     if (!animate) return final()
@@ -281,8 +225,7 @@ export function drawPicture(inp, opts) {
     })
     box.classList.add("sp-walk")
     const tick = (now) => {
-      if (mine !== run) return
-      if (!box.isConnected) return
+      if (mine !== run || !box.isConnected) return
       const ms = now - t0
       items.forEach((x) => {
         if (x.dataset.draw) {
@@ -311,7 +254,7 @@ export function drawPicture(inp, opts) {
     const again = document.createElement("button")
     again.type = "button"
     again.className = "sp-replay"
-    again.textContent = "↻"
+    again.textContent = "\u21bb"
     again.setAttribute("aria-label", "Play again")
     again.onclick = play
     box.append(again)

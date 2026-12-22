@@ -207,6 +207,11 @@ const STORY_MOMENTS: Record<string, StoryMoment> = {
   "where:near": { key: "near", tab: "It's right there", tags: ["craving"] },
   "where:cue": { key: "cue", tab: "Set off by a cue", tags: ["craving"] },
   "where:winloss": { key: "winloss", tab: "After a win or loss", tags: ["celebrating", "stress"] },
+  /* where the feelings went when they were folded into "I was ___" (22 Dec): the same moments as the old feelings */
+  "where:bored": { key: "bored", tab: "Bored", tags: ["bored"] },
+  "where:stressday": { key: "stress", tab: "Stressed", tags: ["stress", "anxious"] },
+  "where:lowlone": { key: "low", tab: "Low or lonely", tags: ["low", "lonely", "anxious"] },
+  "where:celebr": { key: "celebrating", tab: "Celebrating", tags: ["celebrating"] },
   "feel:stressed": { key: "stress", tab: "Stressed", tags: ["stress", "anxious"] },
   "feel:low": { key: "low", tab: "Low or anxious", tags: ["low", "anxious"] },
   "feel:bored": { key: "bored", tab: "Bored", tags: ["bored"] },
@@ -334,14 +339,15 @@ export function sameKey(raw: string): string {
   return [...new Set(words)].sort().join(" ")
 }
 
-const optionOfList = (list: string, id: string): { label: string; iff?: string } | undefined =>
-  (options as unknown as Record<string, { id: string; label: string; iff?: string }[]>)[list]?.find((o) => o.id === id)
+/* `moment`: how the plan names a place he tapped ("A party or night out"), since its label fits "I was ___" ("at a party or night out") */
+const optionOfList = (list: string, id: string): { label: string; iff?: string; moment?: string } | undefined =>
+  (options as unknown as Record<string, { id: string; label: string; iff?: string; moment?: string }[]>)[list]?.find((o) => o.id === id)
 
 /** The moment of Your story's lists that a line he typed says too ("that i deserved it" is "I deserve it"), or null. */
 const KNOWN_BY_WORDS = new Map<string, string>()
 for (const k of Object.keys(STORY_MOMENTS)) {
   const [l, id] = k.split(":")
-  for (const text of [optionOfList(l, id)?.label ?? "", STORY_MOMENTS[k].tab.replace(/[\u201c\u201d]/g, "")]) {
+  for (const text of [optionOfList(l, id)?.label ?? "", optionOfList(l, id)?.moment ?? "", STORY_MOMENTS[k].tab.replace(/[\u201c\u201d]/g, "")]) {
     const w = sameKey(text)
     if (w && !KNOWN_BY_WORDS.has(w)) KNOWN_BY_WORDS.set(w, k)
   }
@@ -368,7 +374,7 @@ function storyMoment(list: "where" | "feel" | "think", it: PlanItem): Moment | n
     const [kl, kid] = lk.split(":")
     const opt = optionOfList(kl, kid)
     const iff = it.id ? (it.iff ?? OWN_IFF[list](text)) : (opt?.iff ?? OWN_IFF[list](text))
-    const label = AHEAD[lk] ?? (kl === "think" ? known.tab : capital(opt?.label ?? text))
+    const label = AHEAD[lk] ?? (kl === "think" ? known.tab : capital(opt?.moment ?? opt?.label ?? text))
     return { id: known.key, tab: known.tab, label, iff, tags: known.tags, from: "story", tries: it.tries }
   }
   const tags = it.pool ? (POOL_TAGS[it.pool] ?? []) : inferTags(text)

@@ -31,6 +31,7 @@ const STORY: Stories = {
         where: { ids: ["alone"], own: "" },
         feel: { ids: ["bored"], own: "" },
         think: { ids: ["one"], own: "" },
+        after: { ids: [], own: "" },
       },
       {
         age: 27,
@@ -40,6 +41,7 @@ const STORY: Stories = {
         where: { ids: ["alone"], own: "" },
         feel: { ids: ["stressed"], own: "" },
         think: { ids: [], own: "" },
+        after: { ids: [], own: "" },
       },
     ],
   },
@@ -313,8 +315,8 @@ const HIS: Stories = {
     habit: 20,
     now: 30,
     tries: [
-      { age: 27, days: 40, made: "", madeIds: [], where: { ids: ["night"], own: "" }, feel: { ids: [], own: "" }, think: { ids: [], own: "" } },
-      { age: 29, days: 20, made: "", madeIds: [], where: { ids: [], own: "seeing a friend take snus" }, feel: { ids: [], own: "" }, think: { ids: [], own: "" } },
+      { age: 27, days: 40, made: "", madeIds: [], where: { ids: ["night"], own: "" }, feel: { ids: [], own: "" }, think: { ids: [], own: "" }, after: { ids: [], own: "" } },
+      { age: 29, days: 20, made: "", madeIds: [], where: { ids: [], own: "seeing a friend take snus" }, feel: { ids: [], own: "" }, think: { ids: [], own: "" }, after: { ids: [], own: "" } },
     ],
   },
 }
@@ -367,7 +369,7 @@ test("@phone the screen fits a small 320 x 568 phone with his story and a typed 
 
 /* ---------- the review's test user: Tom, 28, weed, three tries (his "Fix it" list, 21 Dec) ---------- */
 
-const aTry = (t: Partial<Stories[string]["tries"][number]>) => ({ age: null, days: null, made: "", madeIds: [], where: { ids: [], own: "" }, feel: { ids: [], own: "" }, think: { ids: [], own: "" }, ...t })
+const aTry = (t: Partial<Stories[string]["tries"][number]>) => ({ age: null, days: null, made: "", madeIds: [], where: { ids: [], own: "" }, feel: { ids: [], own: "" }, think: { ids: [], own: "" }, after: { ids: [], own: "" }, ...t })
 const TOM: Stories = {
   weed: {
     v: 1,
@@ -443,8 +445,8 @@ const NOTE_STORY: Stories = {
     habit: 20,
     now: 30,
     tries: [
-      { age: 27, days: 40, made: "Parents trip, I decided on it", madeIds: ["trip"], where: { ids: [], own: "at a party" }, feel: { ids: [], own: "too much work" }, think: { ids: ["deserve"], own: "i would just stop" } },
-      { age: 29, days: 20, made: "", madeIds: [], where: { ids: ["friends"], own: "that i deserved it" }, feel: { ids: [], own: "Too much work" }, think: { ids: [], own: "" } },
+      { age: 27, days: 40, made: "Parents trip, I decided on it", madeIds: ["trip"], where: { ids: [], own: "at a party" }, feel: { ids: [], own: "too much work" }, think: { ids: ["deserve"], own: "i would just stop" }, after: { ids: [], own: "" } },
+      { age: 29, days: 20, made: "", madeIds: [], where: { ids: ["friends"], own: "that i deserved it" }, feel: { ids: [], own: "Too much work" }, think: { ids: [], own: "" }, after: { ids: [], own: "" } },
     ],
   },
 }

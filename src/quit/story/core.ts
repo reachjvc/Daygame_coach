@@ -59,9 +59,12 @@ export const TRIED = ["no", "once", "2-5", "5-10", "10+"] as const
 export type Tried = (typeof TRIED)[number]
 export const MAX_TRIED_N = 999
 
-export type ListName = "made" | "where" | "feel" | "think"
-export type BlankName = "where" | "feel" | "think"
-export const BLANKS: readonly BlankName[] = ["where", "feel", "think"]
+export type ListName = "made" | "where" | "feel" | "think" | "after"
+export type BlankName = "where" | "feel" | "think" | "after"
+/* the gaps of "What pulled you back?" (22 Dec): the moment, what he told himself, what happened next. "feel" is still read
+   from older stories and shown with the moment. */
+export const BLANKS: readonly BlankName[] = ["where", "think", "after"]
+const ALL_BLANKS: readonly BlankName[] = ["where", "feel", "think", "after"]
 
 export interface Blank {
   ids: string[]
@@ -76,6 +79,7 @@ export interface StoryTry {
   where: Blank
   feel: Blank
   think: Blank
+  after: Blank
 }
 
 export interface Story {
@@ -101,6 +105,8 @@ export interface Option {
   iff?: string
   /** where, feel, think: which suggestion list of the plan fits it */
   pool?: string
+  /** where: the danger's short name in a lesson ("Parties") */
+  short?: string
 }
 
 const OPTIONS = options as unknown as Record<ListName, Option[]>
@@ -108,7 +114,7 @@ const OPTIONS = options as unknown as Record<ListName, Option[]>
 export const emptyBlank = (): Blank => ({ ids: [], own: "" })
 
 export function emptyTry(): StoryTry {
-  return { age: null, days: null, made: "", madeIds: [], where: emptyBlank(), feel: emptyBlank(), think: emptyBlank() }
+  return { age: null, days: null, made: "", madeIds: [], where: emptyBlank(), feel: emptyBlank(), think: emptyBlank(), after: emptyBlank() }
 }
 
 export function emptyStory(): Story {
@@ -148,6 +154,7 @@ function parseTry(x: unknown): StoryTry {
     where: parseBlank(x.where),
     feel: parseBlank(x.feel),
     think: parseBlank(x.think),
+    after: parseBlank(x.after),
   }
 }
 
@@ -218,7 +225,7 @@ export function optionsFor(list: ListName, add: string): Option[] {
   return OPTIONS[list].filter((o) => o.fits === "all" || o.fits.includes(add))
 }
 
-const labelOf = (list: ListName, id: string): string => OPTIONS[list].find((o) => o.id === id)?.label ?? id
+export const labelOf = (list: ListName, id: string): string => OPTIONS[list].find((o) => o.id === id)?.label ?? id
 const optionOf = (list: ListName, id: string): Option | null => OPTIONS[list].find((o) => o.id === id) ?? null
 
 /* ---------- words and numbers ---------- */
@@ -307,13 +314,13 @@ export function isFilled(t: StoryTry): boolean {
     t.days !== null ||
     t.made.trim() !== "" ||
     t.madeIds.length > 0 ||
-    BLANKS.some((k) => t[k].ids.length > 0 || t[k].own.trim() !== "")
+    ALL_BLANKS.some((k) => t[k].ids.length > 0 || t[k].own.trim() !== "")
   )
 }
 
 /** True when he told more than when and how long: what made it work, or what pulled him back. */
 export function isFilledDetails(t: StoryTry): boolean {
-  return t.made.trim() !== "" || t.madeIds.length > 0 || BLANKS.some((k) => t[k].ids.length > 0 || t[k].own.trim() !== "")
+  return t.made.trim() !== "" || t.madeIds.length > 0 || ALL_BLANKS.some((k) => t[k].ids.length > 0 || t[k].own.trim() !== "")
 }
 
 /** "At 19 · 1 week", or "Try 2 · 1 week" when no age was given. */
@@ -322,9 +329,36 @@ export function tryTag(t: StoryTry, index: number): string {
 }
 
 /** The words of one blank in the sentence: what he typed, then what he tapped (each tapped line starts in lowercase, except "I ..."). */
+const lower = (p: string) => (/^I\b/.test(p) || /^[A-Z]{2,}\b/.test(p) ? p : p.charAt(0).toLowerCase() + p.slice(1))
+
+/* the words each gap already says, so typing them again does not double them ("I was I was at a party") */
+const LEADS: Record<BlankName, RegExp> = {
+  where: /^(and\s+)?i\s+was\s+/i,
+  feel: /^(and\s+)?i\s+(felt|was\s+feeling)\s+/i,
+  think: /^(and\s+)?i\s+(told|said\s+to)\s+myself[,:]?\s*(that\s+)?/i,
+  after: /^(and\s+)?then[,:]?\s+/i,
+}
+const QUOTES = /^["'\u201c\u201d\u2018\u2019]+|["'\u201c\u201d\u2018\u2019]+$/g
+
+/**
+ * His own words, made to fit their gap in "I was ___. I told myself “___”. Then ___." (his doubt, 22 Dec: "Dunno if
+ * everything they could write would always make sense"): the gap's own lead words, wrapping quotes and the closing
+ * full stop come off, a lone "i" becomes "I", a bare place gets its "at", and the first letter is small unless it starts
+ * "I" or a short form ("ADHD").
+ */
+export function fitOwn(list: BlankName, own: string): string {
+  let x = own.replace(/\s+/g, " ").trim().replace(QUOTES, "").trim()
+  x = x.replace(LEADS[list], "").replace(QUOTES, "").trim()
+  x = x.replace(/[\s.,;:]+$/, "").replace(/\bi\b/g, "I")
+  /* a place typed bare reads "I was at a wedding", not "I was a wedding" */
+  x = lower(x)
+  return list === "where" && /^(a|an|the)\s/.test(x) ? "at " + x : x
+}
+
 export function blankWords(list: BlankName, b: Blank): string {
-  const lower = (p: string) => (/^I\b/.test(p) ? p : p.charAt(0).toLowerCase() + p.slice(1))
-  return [b.own.trim(), ...b.ids.map((id) => lower(labelOf(list, id)))].filter(Boolean).join(", ")
+  /* "Didn't think, just did it" is not something he told himself: trySentence says it on its own */
+  const ids = list === "think" ? b.ids.filter((id) => id !== "none") : b.ids
+  return [fitOwn(list, b.own), ...ids.map((id) => lower(labelOf(list, id)))].filter(Boolean).join(", ")
 }
 
 /* ---------- what he can learn, and what the plan reads ---------- */
@@ -342,6 +376,7 @@ export interface Learned {
   where: Line[]
   feel: Line[]
   think: Line[]
+  after: Line[]
 }
 
 function add(list: Line[], key: string, line: Omit<Line, "tries">, tryIndex: number) {
@@ -357,20 +392,20 @@ const byCount = (a: Line, b: Line) => b.tries.length - a.tries.length
 
 /** Everything he named across his tries, grouped, the most repeated first (ties keep the order added). */
 export function learned(s: Story): Learned {
-  const out: Learned = { worked: [], where: [], feel: [], think: [] }
+  const out: Learned = { worked: [], where: [], feel: [], think: [], after: [] }
   s.tries.forEach((t, i) => {
     if (t.made.trim()) add(out.worked, `own:${t.made.trim().toLowerCase()}`, { id: null, text: t.made.trim(), own: true }, i)
     t.madeIds.forEach((id) => add(out.worked, id, { id, text: labelOf("made", id), own: false }, i))
-    BLANKS.forEach((k) => {
+    ALL_BLANKS.forEach((k) => {
       if (t[k].own.trim()) add(out[k], `own:${t[k].own.trim().toLowerCase()}`, { id: null, text: t[k].own.trim(), own: true }, i)
       t[k].ids.filter((id) => !(k === "think" && id === "none")).forEach((id) => add(out[k], id, { id, text: labelOf(k, id), own: false }, i))
     })
   })
-  for (const k of ["worked", ...BLANKS] as const) out[k].sort(byCount)
+  for (const k of ["worked", ...ALL_BLANKS] as const) out[k].sort(byCount)
   return out
 }
 
-/** One try as the "learn" screen shows it: what helped and what pulled him back, side by side (his ask, 21 Dec). */
+/** One try as the "learn" screen shows it (22 Dec): its takeaway first, then what helped and how it ended. */
 export interface TryLesson {
   /** 0-based place of the try */
   index: number
@@ -378,6 +413,29 @@ export interface TryLesson {
   tag: string
   worked: string[]
   back: string[]
+  /** the takeaway: the moment's short names and what he told himself ("Parties", "\u201cjust one\u201d"); empty when he gave neither */
+  danger: string[]
+  /** how it ended, as one sentence: "I was at a party. I told myself \u201cjust one\u201d. Then one turned into the whole night." */
+  sentence: string
+}
+
+const shortOf = (id: string): string => optionOf("where", id)?.short ?? labelOf("where", id)
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1)
+
+/** The takeaway of one try: what set it off (short names) and the excuse, in quotes. */
+export function tryDanger(t: StoryTry): string[] {
+  const moment = [cap(fitOwn("where", t.where.own)), ...t.where.ids.map(shortOf), ...t.feel.ids.map((id) => labelOf("feel", id))].filter(Boolean)
+  const said = [fitOwn("think", t.think.own), ...t.think.ids.filter((id) => id !== "none").map((id) => labelOf("think", id))].filter(Boolean)
+  return [...moment.slice(0, 1), ...said.slice(0, 1).map((x) => "\u201c" + cap(x) + "\u201d")]
+}
+
+/** How a try ended, in his words: "I was ... I told myself "..." Then ..." (only the parts he gave). */
+export function trySentence(t: StoryTry): string {
+  const w = [blankWords("where", t.where), t.feel.ids.length || t.feel.own.trim() ? blankWords("feel", t.feel) : ""].filter(Boolean).join(", ")
+  const th = blankWords("think", t.think)
+  const none = !th && t.think.ids.includes("none")
+  const af = blankWords("after", t.after)
+  return [w ? `I was ${w}.` : "", th ? `I told myself \u201c${th}\u201d.` : none ? "I didn't think, I just did it." : "", af ? `Then ${af}.` : ""].filter(Boolean).join(" ")
 }
 
 /** Each try he told something about, in his order, with its own good and bad (no lines merged across tries). */
@@ -385,18 +443,21 @@ export function tryLessons(s: Story): TryLesson[] {
   return s.tries.flatMap((t, i) => {
     if (!isFilledDetails(t)) return []
     const worked = [t.made.trim(), ...t.madeIds.map((id) => labelOf("made", id))].filter(Boolean)
-    const feel = (x: string) => `Feeling ${x.charAt(0).toLowerCase()}${x.slice(1)}`
-    const back = [
-      t.where.own.trim(),
-      ...t.where.ids.map((id) => labelOf("where", id)),
-      t.feel.own.trim(),
-      ...t.feel.ids.map((id) => feel(labelOf("feel", id))),
-      t.think.own.trim(),
-      ...t.think.ids.filter((id) => id !== "none").map((id) => `\u201c${labelOf("think", id)}\u201d`),
-    ].filter(Boolean)
+    const sentence = trySentence(t)
     const tag = [`Try ${i + 1}`, t.age !== null ? `At ${t.age}` : "", fmtDays(t.days)].filter(Boolean).join(" · ")
-    return [{ index: i, tag, worked, back }]
+    return [{ index: i, tag, worked, back: sentence ? [sentence] : [], danger: tryDanger(t), sentence }]
   })
+}
+
+/** What came back in more than one try: the moment or the excuse, with the tries (1-based) that named it. */
+export function repeats(s: Story): { text: string; tries: number[] }[] {
+  const l = learned(s)
+  const rows = [
+    ...l.where.map((r) => ({ text: r.id ? shortOf(r.id) : cap(r.text), tries: r.tries })),
+    ...l.feel.map((r) => ({ text: r.text, tries: r.tries })),
+    ...l.think.map((r) => ({ text: "\u201c" + cap(r.text) + "\u201d", tries: r.tries })),
+  ]
+  return rows.filter((r) => r.tries.length > 1).map((r) => ({ text: r.text, tries: r.tries.map((i) => i + 1) }))
 }
 
 /** One line the plan can use. */

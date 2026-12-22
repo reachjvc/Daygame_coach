@@ -120,26 +120,64 @@ function numberBox(b, o) {
 }
 
 /* ---------- the picture ---------- */
-const triesForPicture = () => tries().map((t) => ({ age: t.age, days: t.days, label: Q.fmtDays(t.days) }))
+/* the try's number in a small flag; the longest try's flag is gold, as on the picture */
+const flagNo = (i) => {
+  const T = tries()
+  const most = Math.max(-1, ...T.map((t) => t.days || 0))
+  const best = T.filter((t) => t.age != null).length > 1 && most > 0 && (T[i].days || 0) === most
+  return $("span", "st-flagno" + (best ? " st-gold" : ""), String(i + 1))
+}
+const triesForPicture = () => tries().map((t) => ({ age: t.age, days: t.days, label: Q.fmtDays(t.days), end: Q.tryDanger(t)[0] || "" }))
 const pictureInput = () => {
   const s = story()
   return { first: s.first, habit: s.habit, now: s.now, tries: triesForPicture() }
 }
 /* the warrior walks only on the overview screens, and only when what he entered changed since the last walk */
 let shown = ""
-function pictureTop(b, big) {
+/* The picture sits in a slot whose size the style sheet sets (.sp-slot in story.css): the same size on every screen of
+   this part, so it never grows or shrinks from one screen to the next (his ask, 21 Dec). The drawing takes the slot's
+   shape: its height in drawing units is the slot's height over its width, times the drawing's 340. `at` is an element
+   (the old scene) the slot takes the place of; without it the slot goes at the end of the screen so far. */
+const unitsOf = (slot) => {
+  const r = slot.getBoundingClientRect()
+  return r.width > 40 && r.height > 20 ? Math.round((340 * r.height) / r.width) : 0
+}
+function pictureTop(b, big, focus, at) {
+  if (focus != null) {
+    b.dataset.focus = String(focus)
+    b.classList.add("st-ontry")
+  }
   const key = JSON.stringify(pictureInput())
   const animate = !!big && key !== shown
   if (animate) shown = key
   const lv = Warrior.level()
-  const box = drawPicture(pictureInput(), { animate, level: lv, replay: !!big })
-  b.append(box)
+  const slot = $("div", "sp-slot")
+  if (at) at.replaceWith(slot)
+  else b.append(slot)
+  const put = (h, walk) => {
+    slot.dataset.h = String(h)
+    slot.replaceChildren(drawPicture(pictureInput(), { animate: walk, level: lv, replay: !!big, focus, h }))
+  }
+  /* drawn once the slot has its size (a screen is often built before it is on the page); drawn again if the window's
+     shape changes, then without the walk */
+  const first = () => {
+    const h = unitsOf(slot)
+    if (h && !slot.dataset.h) put(h, animate)
+  }
+  first()
+  if (typeof ResizeObserver === "function")
+    new ResizeObserver(() => {
+      const h = unitsOf(slot)
+      if (!h) return
+      if (!slot.dataset.h) put(h, animate)
+      else if (Math.abs(h - +slot.dataset.h) > 1) put(h, false)
+    }).observe(slot)
 }
 const redrawPicture = (b) => {
-  const old = b.querySelector(".sp-box")
+  const slot = b.querySelector(".sp-slot")
+  const old = slot && slot.querySelector(".sp-box")
   if (!old) return
-  const next = drawPicture(pictureInput(), { animate: false, level: Warrior.level() })
-  old.replaceWith(next)
+  old.replaceWith(drawPicture(pictureInput(), { animate: false, level: Warrior.level(), focus: b.dataset.focus ? +b.dataset.focus : null, h: +slot.dataset.h }))
 }
 
 /* ---------- 1 · "Have you tried to stop before?" (the page's own tiles; the answer is kept per story) ---------- */
@@ -152,6 +190,8 @@ SCR.tried.render = function (b) {
   const kick = b.querySelector(".kick")
   if (kick) kick.textContent = "Your story"
   b.classList.add("st-scr", "st-tried")
+  const scene0 = b.querySelector(".r5-scene")
+  if (scene0) pictureTop(b, false, null, scene0)
   /* the tiles keep their look; their answer goes into this kind of user's story, not into one shared answer */
   const s = story()
   const tiles = [...b.querySelectorAll(".t11 > button")].map((old, n) => {
@@ -263,7 +303,7 @@ SCR.st_tries = {
       const row = $("div", "st-tryrow")
       const open = $("button", "st-tryopen")
       open.type = "button"
-      open.append($("b", "", Q.tryTag(t, i)), $("small", "", t.age == null ? "Add your age then" : Q.isFilledDetails(t) ? "Change" : "Tap to fill in"))
+      open.append(flagNo(i), $("b", "", Q.tryTag(t, i)), $("small", t.age == null ? "st-need" : "", t.age == null ? "Add your age then" : Q.isFilledDetails(t) ? "Change" : "Tap to fill in"))
       open.onclick = () => {
         S.at = "st_tw:" + i
         save()
@@ -320,6 +360,7 @@ SCR.st_tw = {
       return
     }
     const s = story()
+    pictureTop(b, false, +arg)
     headTry(b, +arg, "When was it, and how long did it last?", null)
     /* his age then: needed, so the picture puts the try where it was in his life (his ask, 21 Dec) */
     const hint = s.first != null && s.now != null ? "You started at " + s.first + " and you're " + s.now + " now." : "A rough guess is fine."
@@ -340,6 +381,7 @@ SCR.st_tw = {
       input: (i) => {
         t.age = Q.parseAge(i.value)
         persist()
+        redrawPicture(b)
         sayAge(i.value.trim())
         refreshFoot()
       },
@@ -374,6 +416,7 @@ SCR.st_tw = {
         t.days = r.kind === "ok" ? r.days : null
         bad.hidden = r.kind !== "bad"
         persist()
+        redrawPicture(b)
         mark()
         sayDays()
         refreshFoot()
@@ -389,6 +432,7 @@ SCR.st_tw = {
         days.setAttribute("aria-invalid", "false")
         bad.hidden = true
         persist()
+        redrawPicture(b)
         mark()
         sayDays()
         refreshFoot()
@@ -430,6 +474,7 @@ SCR.st_tm = {
       draw()
       return
     }
+    pictureTop(b, false, +arg)
     headTry(b, +arg, t.days != null ? "What made you able to stop for " + Q.fmtDays(t.days) + " back then?" : "What made you able to stop back then?", null)
     b.append(
       (() => {
@@ -465,8 +510,10 @@ SCR.st_tm = {
 /* ---------- 6 · a try: what pulled you back ("I was ..., I felt ..., and I told myself ...") ---------- */
 /* One screen, no second page (his ask, 21 Dec): a tapped gap opens its list right under it (his own words at the top,
    then the things to tap). Tapping another gap closes it and opens that one; tapping it again closes it. */
-const ASK = { where: "Where were you?", feel: "How did you feel?", think: "What did you tell yourself?" }
-const LEAD = { where: "I was", feel: "I felt", think: "and I told myself" }
+const ASK = { where: "Where were you, what was going on?", think: "What did you tell yourself?", after: "What happened after?" }
+/* 22 Dec (his note, 21 Dec: the takeaway is "we gave in at a party, because we told ourselves we could just use one"):
+   the moment, the excuse, and how one slip became the habit again. */
+const LEAD = { where: "I was", think: "and I told myself", after: "Then" }
 const OWN_PH = "Type your own"
 const EMPTY_GAP = "tap to choose"
 /* which gap is open, on which try */
@@ -484,7 +531,8 @@ SCR.st_tb = {
       return
     }
     if (openGap && openGap.i !== i) openGap = null
-    headTry(b, i, "What pulled you back?", "Think of the moment you started again. Tap a gap to fill it in.")
+    pictureTop(b, false, i)
+    headTry(b, i, "What pulled you back?", "The moment you started again. Tap a gap.")
     const sentence = $("div", "st-sent")
     b.append(sentence)
     /* only the sentence is rebuilt on a tap, so the screen does not jump */
@@ -498,7 +546,9 @@ SCR.st_tb = {
         const lead = $("span", "st-lead", LEAD[k])
         if (k !== k0) {
           /* a closed gap: one line, his words or "tap to choose" */
-          const words = Q.blankWords(k, blank)
+          let words = k === "where" ? [Q.blankWords("where", blank), Q.blankWords("feel", t.feel)].filter(Boolean).join(", ") : Q.blankWords(k, blank)
+          /* "Didn't think, just did it" tapped alone still shows in its gap (the sentence leaves it out of "told myself") */
+          if (!words && k === "think" && blank.ids.includes("none")) words = Q.labelOf("think", "none")
           const gap = $("button", "st-gap" + (words ? " set" : ""), words || EMPTY_GAP)
           gap.type = "button"
           gap.setAttribute("aria-expanded", "false")
@@ -549,6 +599,13 @@ SCR.st_tb = {
         row.append(top, own, list)
         sentence.append(row)
       })
+      /* the takeaway, once he gave the moment or the excuse: what to watch for next time */
+      const d = Q.tryDanger(t)
+      if (d.length && !k0) {
+        const box = $("div", "st-take")
+        box.append($("span", "st-takek", "Try " + (i + 1) + " ended with"), $("b", "", d.join(" + ")))
+        sentence.append(box)
+      }
       tighten()
     }
     /* a long list on a small phone: tighten in steps until Back and Next are inside the window (story.css, .sf1 to .sf5) */
@@ -596,12 +653,29 @@ SCR.st_you = {
       box.append(ul)
       return box
     }
+    /* 22 Dec: what came back in more than one try, then one card per try that leads with how it ended */
+    const rep = Q.repeats(story())
+    if (rep.length) {
+      const st = $("div", "st-rep")
+      st.append($("p", "st-sh", "Came back more than once"))
+      const row = $("div", "st-repr")
+      rep.slice(0, 4).forEach((r) => row.append($("span", "st-repc", r.text + " \u00b7 tries " + r.tries.join(", "))))
+      st.append(row)
+      b.append(st)
+    }
     lessons.forEach((x) => {
       const card = $("section", "st-try")
       card.setAttribute("aria-label", x.tag)
-      card.append($("p", "st-tryhead", x.tag))
-      const ok = half("What helped", "st-ok", x.worked)
-      const wt = half("What pulled you back", "st-wt", x.back)
+      const hd = $("p", "st-tryhead")
+      hd.append(flagNo(x.index), document.createTextNode(x.tag.replace(/^Try \d+ · /, "")))
+      card.append(hd)
+      if (x.danger.length) {
+        const dg = $("p", "st-danger")
+        dg.append($("span", "", "Ended with "), $("b", "", x.danger.join(" + ")))
+        card.append(dg)
+      }
+      const ok = half("\u2713 Helped", "st-ok", x.worked)
+      const wt = half("\u21a9 How it ended", "st-wt", x.back)
       if (ok) card.append(ok)
       if (wt) card.append(wt)
       b.append(card)

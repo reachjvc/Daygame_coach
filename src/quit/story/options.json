@@ -1,369 +1,472 @@
 {
- "made": [
-  {
-   "id": "trip",
-   "label": "Somewhere I couldn't (a trip, family)",
-   "fits": "all",
-   "then": "plan a trip or a stay where I can't"
-  },
-  {
-   "id": "decided",
-   "label": "I'd really made up my mind",
-   "fits": "all",
-   "then": "remind myself I've decided"
-  },
-  {
-   "id": "fedup",
-   "label": "I'd been fed up with it for a while",
-   "fits": "all",
-   "then": "read what I was fed up with"
-  },
-  {
-   "id": "told",
-   "label": "Told someone",
-   "fits": "all",
-   "then": "text someone who knows"
-  },
-  {
-   "id": "rid",
-   "label": "Got rid of it at home",
-   "fits": [
-    "nicotine",
-    "alcohol",
-    "weed"
-   ],
-   "then": "keep none at home"
-  },
-  {
-   "id": "dealer",
-   "label": "Deleted my dealer's number",
-   "fits": [
-    "weed"
-   ],
-   "then": ""
-  },
-  {
-   "id": "nrt",
-   "label": "Patches, gum or lozenges",
-   "fits": [
-    "nicotine"
-   ],
-   "then": "use a gum or lozenge"
-  },
-  {
-   "id": "af",
-   "label": "Alcohol-free drinks",
-   "fits": [
-    "alcohol"
-   ],
-   "then": "order an alcohol-free drink"
-  },
-  {
-   "id": "blocker",
-   "label": "Blocked sites or apps",
-   "fits": [
-    "porn",
-    "gambling",
-    "phone",
-    "gaming"
-   ],
-   "then": ""
-  },
-  {
-   "id": "deleted",
-   "label": "Deleted the games or sold the console",
-   "fits": [
-    "gaming"
-   ],
-   "then": ""
-  },
-  {
-   "id": "selfex",
-   "label": "Self-ban or money limits",
-   "fits": [
-    "gambling"
-   ],
-   "then": ""
-  },
-  {
-   "id": "bedroom",
-   "label": "Phone out of the bedroom",
-   "fits": [
-    "porn",
-    "phone",
-    "gaming"
-   ],
-   "then": "put my phone in another room"
-  },
-  {
-   "id": "exercise",
-   "label": "Exercise",
-   "fits": "all",
-   "then": "go for a walk or a run"
-  },
-  {
-   "id": "app",
-   "label": "An app or day counter",
-   "fits": "all",
-   "then": "open this app and look at my days"
-  },
-  {
-   "id": "avoid",
-   "label": "Avoided my usual places",
-   "fits": "all",
-   "then": "go somewhere else"
-  }
- ],
- "where": [
-  {
-   "id": "alone",
-   "label": "Home alone",
-   "fits": "all",
-   "iff": "I'm home alone",
-   "pool": "bored"
-  },
-  {
-   "id": "night",
-   "label": "A party or night out",
-   "fits": [
-    "nicotine",
-    "alcohol",
-    "weed",
-    "gambling"
-   ],
-   "iff": "I'm out at night",
-   "pool": "social"
-  },
-  {
-   "id": "friends",
-   "label": "Friends were using",
-   "fits": [
-    "nicotine",
-    "alcohol",
-    "weed",
-    "gambling",
-    "gaming"
-   ],
-   "iff": "I'm with friends who use",
-   "pool": "social"
-  },
-  {
-   "id": "offered",
-   "label": "Someone offered me some",
-   "fits": [
-    "nicotine",
-    "alcohol",
-    "weed"
-   ],
-   "iff": "someone offers me some",
-   "pool": "social"
-  },
-  {
-   "id": "drink",
-   "label": "Had a drink first",
-   "fits": [
-    "nicotine",
-    "weed",
-    "porn",
-    "gambling"
-   ],
-   "iff": "I've had a drink",
-   "pool": "social"
-  },
-  {
-   "id": "work",
-   "label": "After work",
-   "fits": "all",
-   "iff": "work is over",
-   "pool": "relax"
-  },
-  {
-   "id": "late",
-   "label": "Late at night",
-   "fits": [
-    "porn",
-    "gaming",
-    "phone",
-    "alcohol",
-    "weed",
-    "gambling"
-   ],
-   "iff": "it's late and I'm still up",
-   "pool": "sleep"
-  },
-  {
-   "id": "trip",
-   "label": "Travel or a holiday",
-   "fits": "all",
-   "iff": "I'm away from home",
-   "pool": "enjoy"
-  },
-  {
-   "id": "payday",
-   "label": "Payday, money in hand",
-   "fits": [
-    "gambling",
-    "alcohol",
-    "nicotine"
-   ],
-   "iff": "it's payday",
-   "pool": "reward"
-  },
-  {
-   "id": "fight",
-   "label": "After an argument",
-   "fits": "all",
-   "iff": "I've had an argument",
-   "pool": "cope"
-  },
-  {
-   "id": "near",
-   "label": "It was right there",
-   "fits": "all",
-   "iff": "it's right in front of me",
-   "pool": "relax"
-  },
-  {
-   "id": "cue",
-   "label": "An ad or something set me off",
-   "fits": [
-    "porn",
-    "gambling",
-    "alcohol",
-    "nicotine"
-   ],
-   "iff": "something sets me off",
-   "pool": "relax"
-  },
-  {
-   "id": "winloss",
-   "label": "After a win or a loss",
-   "fits": [
-    "gambling"
-   ],
-   "iff": "I've just won or lost",
-   "pool": "reward"
-  }
- ],
- "feel": [
-  {
-   "id": "stressed",
-   "label": "Stressed, a bad day",
-   "fits": "all",
-   "iff": "I'm stressed",
-   "pool": "cope"
-  },
-  {
-   "id": "low",
-   "label": "Low or anxious",
-   "fits": "all",
-   "iff": "I feel low or anxious",
-   "pool": "cope"
-  },
-  {
-   "id": "bored",
-   "label": "Bored",
-   "fits": "all",
-   "iff": "I'm bored",
-   "pool": "bored"
-  },
-  {
-   "id": "lonely",
-   "label": "Lonely",
-   "fits": "all",
-   "iff": "I feel lonely",
-   "pool": "cope"
-  },
-  {
-   "id": "angry",
-   "label": "Angry",
-   "fits": "all",
-   "iff": "I'm angry",
-   "pool": "cope"
-  },
-  {
-   "id": "tired",
-   "label": "Tired or hungry",
-   "fits": "all",
-   "iff": "I'm tired or hungry",
-   "pool": "relax"
-  },
-  {
-   "id": "good",
-   "label": "Good mood, celebrating",
-   "fits": "all",
-   "iff": "something good happens",
-   "pool": "reward"
-  },
-  {
-   "id": "craving",
-   "label": "A strong craving",
-   "fits": [
-    "nicotine",
-    "alcohol",
-    "weed",
-    "porn"
-   ],
-   "iff": "a craving hits",
-   "pool": "relax"
-  }
- ],
- "think": [
-  {
-   "id": "one",
-   "label": "Just one",
-   "fits": "all",
-   "iff": "I think \"just one\"",
-   "pool": "relax"
-  },
-  {
-   "id": "deserve",
-   "label": "I deserve it",
-   "fits": "all",
-   "iff": "I think \"I deserve it\"",
-   "pool": "reward"
-  },
-  {
-   "id": "blown",
-   "label": "I've blown it anyway",
-   "fits": "all",
-   "iff": "I think \"I've blown it anyway\"",
-   "pool": "relax"
-  },
-  {
-   "id": "notbad",
-   "label": "It's not that bad",
-   "fits": "all",
-   "iff": "I think \"it's not that bad\"",
-   "pool": "relax"
-  },
-  {
-   "id": "monday",
-   "label": "I'll stop again Monday",
-   "fits": "all",
-   "iff": "I think \"I'll start again Monday\"",
-   "pool": "relax"
-  },
-  {
-   "id": "noone",
-   "label": "Nobody will know",
-   "fits": "all",
-   "iff": "I think \"nobody will know\"",
-   "pool": "relax"
-  },
-  {
-   "id": "control",
-   "label": "I had it beaten",
-   "fits": "all",
-   "iff": "I think \"I've got this beaten\"",
-   "pool": "relax"
-  },
-  {
-   "id": "none",
-   "label": "Didn't think, just did it",
-   "fits": "all",
-   "iff": "",
-   "pool": ""
-  }
- ]
+  "made": [
+    {
+      "id": "trip",
+      "label": "Somewhere I couldn't (a trip, family)",
+      "fits": "all",
+      "then": "plan a trip or a stay where I can't"
+    },
+    {
+      "id": "decided",
+      "label": "I'd really made up my mind",
+      "fits": "all",
+      "then": "remind myself I've decided"
+    },
+    {
+      "id": "fedup",
+      "label": "I'd been fed up with it for a while",
+      "fits": "all",
+      "then": "read what I was fed up with"
+    },
+    {
+      "id": "told",
+      "label": "Told someone",
+      "fits": "all",
+      "then": "text someone who knows"
+    },
+    {
+      "id": "rid",
+      "label": "Got rid of it at home",
+      "fits": [
+        "nicotine",
+        "alcohol",
+        "weed"
+      ],
+      "then": "keep none at home"
+    },
+    {
+      "id": "dealer",
+      "label": "Deleted my dealer's number",
+      "fits": [
+        "weed"
+      ],
+      "then": ""
+    },
+    {
+      "id": "nrt",
+      "label": "Patches, gum or lozenges",
+      "fits": [
+        "nicotine"
+      ],
+      "then": "use a gum or lozenge"
+    },
+    {
+      "id": "af",
+      "label": "Alcohol-free drinks",
+      "fits": [
+        "alcohol"
+      ],
+      "then": "order an alcohol-free drink"
+    },
+    {
+      "id": "blocker",
+      "label": "Blocked sites or apps",
+      "fits": [
+        "porn",
+        "gambling",
+        "phone",
+        "gaming"
+      ],
+      "then": ""
+    },
+    {
+      "id": "deleted",
+      "label": "Deleted the games or sold the console",
+      "fits": [
+        "gaming"
+      ],
+      "then": ""
+    },
+    {
+      "id": "selfex",
+      "label": "Self-ban or money limits",
+      "fits": [
+        "gambling"
+      ],
+      "then": ""
+    },
+    {
+      "id": "bedroom",
+      "label": "Phone out of the bedroom",
+      "fits": [
+        "porn",
+        "phone",
+        "gaming"
+      ],
+      "then": "put my phone in another room"
+    },
+    {
+      "id": "exercise",
+      "label": "Exercise",
+      "fits": "all",
+      "then": "go for a walk or a run"
+    },
+    {
+      "id": "app",
+      "label": "An app or day counter",
+      "fits": "all",
+      "then": "open this app and look at my days"
+    },
+    {
+      "id": "avoid",
+      "label": "Avoided my usual places",
+      "fits": "all",
+      "then": "go somewhere else"
+    }
+  ],
+  "where": [
+    {
+      "id": "night",
+      "label": "at a party or night out",
+      "fits": [
+        "nicotine",
+        "alcohol",
+        "weed",
+        "gambling"
+      ],
+      "iff": "I'm out at night",
+      "pool": "social",
+      "short": "Parties",
+      "moment": "A party or night out"
+    },
+    {
+      "id": "friends",
+      "label": "with friends who were using",
+      "fits": [
+        "nicotine",
+        "alcohol",
+        "weed",
+        "gambling",
+        "gaming"
+      ],
+      "iff": "I'm with friends who use",
+      "pool": "social",
+      "short": "Friends who use",
+      "moment": "Friends were using"
+    },
+    {
+      "id": "offered",
+      "label": "offered some",
+      "fits": [
+        "nicotine",
+        "alcohol",
+        "weed"
+      ],
+      "iff": "someone offers me some",
+      "pool": "social",
+      "short": "Being offered some",
+      "moment": "Someone offered me some"
+    },
+    {
+      "id": "drink",
+      "label": "a few drinks in",
+      "fits": [
+        "nicotine",
+        "weed",
+        "porn",
+        "gambling"
+      ],
+      "iff": "I've had a drink",
+      "pool": "social",
+      "short": "Drinking",
+      "moment": "Had a drink first"
+    },
+    {
+      "id": "alone",
+      "label": "home alone",
+      "fits": "all",
+      "iff": "I'm home alone",
+      "pool": "bored",
+      "short": "Home alone",
+      "moment": "Home alone"
+    },
+    {
+      "id": "bored",
+      "label": "bored, nothing to do",
+      "short": "Boredom",
+      "fits": "all",
+      "iff": "I'm bored",
+      "pool": "bored",
+      "moment": "Bored"
+    },
+    {
+      "id": "stressday",
+      "label": "stressed after a bad day",
+      "short": "Stress",
+      "fits": "all",
+      "iff": "I'm stressed",
+      "pool": "cope",
+      "moment": "Stressed, a bad day"
+    },
+    {
+      "id": "lowlone",
+      "label": "low or lonely",
+      "short": "Feeling low",
+      "fits": "all",
+      "iff": "I feel low or lonely",
+      "pool": "cope",
+      "moment": "Low or lonely"
+    },
+    {
+      "id": "celebr",
+      "label": "celebrating something",
+      "short": "Celebrating",
+      "fits": "all",
+      "iff": "something good happens",
+      "pool": "reward",
+      "moment": "Celebrating something"
+    },
+    {
+      "id": "work",
+      "label": "winding down after work",
+      "fits": "all",
+      "iff": "work is over",
+      "pool": "relax",
+      "short": "After work",
+      "moment": "After work"
+    },
+    {
+      "id": "late",
+      "label": "up late at night",
+      "fits": [
+        "porn",
+        "gaming",
+        "phone",
+        "alcohol",
+        "weed",
+        "gambling"
+      ],
+      "iff": "it's late and I'm still up",
+      "pool": "sleep",
+      "short": "Late nights",
+      "moment": "Late at night"
+    },
+    {
+      "id": "trip",
+      "label": "away, on a trip or holiday",
+      "fits": "all",
+      "iff": "I'm away from home",
+      "pool": "enjoy",
+      "short": "Trips",
+      "moment": "Travel or a holiday"
+    },
+    {
+      "id": "payday",
+      "label": "flush, it was payday",
+      "fits": [
+        "gambling",
+        "alcohol",
+        "nicotine"
+      ],
+      "iff": "it's payday",
+      "pool": "reward",
+      "short": "Payday",
+      "moment": "Payday, money in hand"
+    },
+    {
+      "id": "fight",
+      "label": "upset after an argument",
+      "fits": "all",
+      "iff": "I've had an argument",
+      "pool": "cope",
+      "short": "Arguments",
+      "moment": "After an argument"
+    },
+    {
+      "id": "near",
+      "label": "right next to it, it was just there",
+      "fits": "all",
+      "iff": "it's right in front of me",
+      "pool": "relax",
+      "short": "Having it near",
+      "moment": "It was right there"
+    },
+    {
+      "id": "cue",
+      "label": "set off by an ad or a picture",
+      "fits": [
+        "porn",
+        "gambling",
+        "alcohol",
+        "nicotine"
+      ],
+      "iff": "something sets me off",
+      "pool": "relax",
+      "short": "Ads and cues",
+      "moment": "An ad or something set me off"
+    },
+    {
+      "id": "winloss",
+      "label": "on a high or low after a win or loss",
+      "fits": [
+        "gambling"
+      ],
+      "iff": "I've just won or lost",
+      "pool": "reward",
+      "short": "Wins and losses",
+      "moment": "After a win or a loss"
+    }
+  ],
+  "feel": [
+    {
+      "id": "stressed",
+      "label": "Stressed, a bad day",
+      "fits": "all",
+      "iff": "I'm stressed",
+      "pool": "cope"
+    },
+    {
+      "id": "low",
+      "label": "Low or anxious",
+      "fits": "all",
+      "iff": "I feel low or anxious",
+      "pool": "cope"
+    },
+    {
+      "id": "bored",
+      "label": "Bored",
+      "fits": "all",
+      "iff": "I'm bored",
+      "pool": "bored"
+    },
+    {
+      "id": "lonely",
+      "label": "Lonely",
+      "fits": "all",
+      "iff": "I feel lonely",
+      "pool": "cope"
+    },
+    {
+      "id": "angry",
+      "label": "Angry",
+      "fits": "all",
+      "iff": "I'm angry",
+      "pool": "cope"
+    },
+    {
+      "id": "tired",
+      "label": "Tired or hungry",
+      "fits": "all",
+      "iff": "I'm tired or hungry",
+      "pool": "relax"
+    },
+    {
+      "id": "good",
+      "label": "Good mood, celebrating",
+      "fits": "all",
+      "iff": "something good happens",
+      "pool": "reward"
+    },
+    {
+      "id": "craving",
+      "label": "A strong craving",
+      "fits": [
+        "nicotine",
+        "alcohol",
+        "weed",
+        "porn"
+      ],
+      "iff": "a craving hits",
+      "pool": "relax"
+    }
+  ],
+  "think": [
+    {
+      "id": "one",
+      "label": "Just one",
+      "fits": "all",
+      "iff": "I think \"just one\"",
+      "pool": "relax"
+    },
+    {
+      "id": "deserve",
+      "label": "I deserve it",
+      "fits": "all",
+      "iff": "I think \"I deserve it\"",
+      "pool": "reward"
+    },
+    {
+      "id": "blown",
+      "label": "I've blown it anyway",
+      "fits": "all",
+      "iff": "I think \"I've blown it anyway\"",
+      "pool": "relax"
+    },
+    {
+      "id": "notbad",
+      "label": "It's not that bad",
+      "fits": "all",
+      "iff": "I think \"it's not that bad\"",
+      "pool": "relax"
+    },
+    {
+      "id": "monday",
+      "label": "I'll stop again Monday",
+      "fits": "all",
+      "iff": "I think \"I'll start again Monday\"",
+      "pool": "relax"
+    },
+    {
+      "id": "noone",
+      "label": "Nobody will know",
+      "fits": "all",
+      "iff": "I think \"nobody will know\"",
+      "pool": "relax"
+    },
+    {
+      "id": "control",
+      "label": "I had it beaten",
+      "fits": "all",
+      "iff": "I think \"I've got this beaten\"",
+      "pool": "relax"
+    },
+    {
+      "id": "none",
+      "label": "Didn't think, just did it",
+      "fits": "all",
+      "iff": "",
+      "pool": ""
+    }
+  ],
+  "after": [
+    {
+      "id": "night",
+      "label": "one turned into the whole night",
+      "fits": "all"
+    },
+    {
+      "id": "week",
+      "label": "I was back to every day within a week",
+      "fits": "all"
+    },
+    {
+      "id": "slow",
+      "label": "it crept back slowly, over weeks",
+      "fits": "all"
+    },
+    {
+      "id": "blown",
+      "label": "I felt I'd blown it, so I stopped trying",
+      "fits": "all"
+    },
+    {
+      "id": "buy",
+      "label": "I bought my own again",
+      "fits": [
+        "nicotine",
+        "weed",
+        "alcohol"
+      ]
+    },
+    {
+      "id": "hid",
+      "label": "I hid it from people",
+      "fits": "all"
+    },
+    {
+      "id": "bigger",
+      "label": "I went harder than before",
+      "fits": "all"
+    }
+  ]
 }
