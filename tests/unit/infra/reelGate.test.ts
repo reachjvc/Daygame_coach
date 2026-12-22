@@ -32,7 +32,7 @@ const gate = (input: object) =>
   spawnSync("node", [GATE], {
     input: JSON.stringify(input),
     encoding: "utf8",
-    env: { PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: "test", REEL_GATE_LOG: log, REEL_GATE_CONTENT_DIRS: contentDirs, REEL_GATE_SOURCE_ROOTS: sourceRoots, REEL_GATE_FFPROBE: ffprobe },
+    env: { PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: "test", REEL_GATE_LOG: log, REEL_GATE_CONTENT_DIRS: contentDirs, REEL_GATE_SOURCE_ROOTS: sourceRoots, REEL_GATE_FFPROBE: ffprobe, REEL_GATE_SEALS: join(page, "seals.log"), REEL_GATE_FULLVIEW: join(page, "fv") },
   })
 const publish = (files: unknown, extra: object = {}) =>
   gate({ tool_name: "Artifact", cwd: page, tool_input: { file_path: join(page, "index.html"), root: page, files, ...extra } })
@@ -343,5 +343,77 @@ describe("reel gate", () => {
       sources({ "v/new.mp4": fromCoach })
       expect(publish([{ path: "v/new.mp4" }]).stderr).toMatch(/no checks\.json/)
     })
+  })
+})
+
+// First-look-only updates (his ask, 19 Dec 2026): a live reel page may get its "What a viewer sees first" box without a
+// new round, but only that box changes, and the box holds pictures only.
+const FL = (inner = '<img data-firstlook="feed" src="data:image/jpeg;base64,AA">') =>
+  `<section class="card firstlook" data-gate="first-look" data-nk="firstlook">${inner}</section>`
+const LIVE = '<h1>Reel</h1><video src="v/new.mp4" poster="i/p.jpg"></video>'
+const seal = (s: string) => appendFileSync(join(page, "seals.log"), sha256(s.replace(/<section class="card firstlook" data-gate="first-look"[\s\S]*?<\/section>/g, "").replace(/<!--fullview-->[\s\S]*?<!--\/fullview-->/g, "")) + "\n")
+const update = () => gate({ tool_name: "Artifact", cwd: page, tool_input: { url: "https://claude.ai/artifact/X", file_path: join(page, "index.html") } })
+
+describe("first-look-only update", () => {
+  it("lets a sealed live page through with only a first-look box added", () => {
+    seal(LIVE); html('<h1>Reel</h1>' + FL() + '<video src="v/new.mp4" poster="i/p.jpg"></video>')
+    expect(update().status).toBe(0)
+  })
+  it("refuses when anything else on the page changed", () => {
+    seal(LIVE); html('<h1>Reel 2</h1>' + FL() + '<video src="v/new.mp4" poster="i/p.jpg"></video>')
+    expect(update().status).toBe(2)
+  })
+  it("refuses a first-look box that carries a video", () => {
+    seal(LIVE); html('<h1>Reel</h1>' + FL('<video src="v/last.mp4"></video>') + '<video src="v/new.mp4" poster="i/p.jpg"></video>')
+    expect(update().status).toBe(2)
+  })
+  it("refuses a first-look box that carries code", () => {
+    seal(LIVE); html('<h1>Reel</h1>' + FL('<img src="data:image/jpeg;base64,AA" onload="go()">') + '<video src="v/new.mp4" poster="i/p.jpg"></video>')
+    expect(update().status).toBe(2)
+  })
+  it("refuses a box update to a link other than the one the page was sealed from", () => {
+    sealFor(LIVE, "OTHER"); html('<h1>Reel</h1>' + FL() + '<video src="v/new.mp4" poster="i/p.jpg"></video>')
+    expect(update().status).toBe(2)
+  })
+  it("refuses when the live page was never sealed", () => {
+    html('<h1>Reel</h1>' + FL() + '<video src="v/new.mp4" poster="i/p.jpg"></video>')
+    expect(update().status).toBe(2)
+  })
+  it("refuses when files are sent with the page", () => {
+    seal(LIVE); html('<h1>Reel</h1>' + FL() + '<video src="v/new.mp4" poster="i/p.jpg"></video>')
+    expect(gate({ tool_name: "Artifact", cwd: page, tool_input: { url: "https://claude.ai/artifact/X", file_path: join(page, "index.html"), root: page, files: { "v/new.mp4": "v/new.mp4" } } }).status).toBe(2)
+  })
+})
+
+// The "See it on Instagram" kit (his note WH2-1, 21 Dec 2026): it may be added to a sealed live page, but only as the kit
+// on disk, byte for byte.
+const KIT = (js = "fv()") => `<!--fullview--><style>.fv{}</style><script>${js}</script><!--/fullview-->`
+const sealFor = (s: string, id: string) => appendFileSync(join(page, "seals.log"), sha256(s.replace(/<section class="card firstlook" data-gate="first-look"[\s\S]*?<\/section>/g, "").replace(/<!--fullview-->[\s\S]*?<!--\/fullview-->/g, "")) + " " + id + "\n")
+const kitOnDisk = () => { mkdirSync(join(page, "fv"), { recursive: true }); writeFileSync(join(page, "fv", "fullview.css"), ".fv{}"); writeFileSync(join(page, "fv", "fullview.js"), "fv()") }
+
+describe("Instagram-view-kit-only update", () => {
+  it("lets a sealed live page through with only the kit added", () => {
+    kitOnDisk(); sealFor(LIVE, "X"); html(LIVE + KIT())
+    expect(update().status).toBe(0)
+  })
+  it("lets an older kit be swapped for the kit on disk", () => {
+    kitOnDisk(); sealFor(LIVE + KIT("old()"), "X"); html(LIVE + KIT())
+    expect(update().status).toBe(0)
+  })
+  it("refuses a kit block that is not the kit on disk", () => {
+    kitOnDisk(); sealFor(LIVE, "X"); html(LIVE + KIT("fv();fetch('x')"))
+    expect(update().status).toBe(2)
+  })
+  it("refuses when anything else on the page changed", () => {
+    kitOnDisk(); sealFor(LIVE, "X"); html('<h1>Reel 2</h1><video src="v/new.mp4" poster="i/p.jpg"></video>' + KIT())
+    expect(update().status).toBe(2)
+  })
+  it("refuses a page sealed from another link", () => {
+    kitOnDisk(); sealFor(LIVE, "OTHER"); html(LIVE + KIT())
+    expect(update().status).toBe(2)
+  })
+  it("refuses a kit update sealed without a link", () => {
+    kitOnDisk(); seal(LIVE); html(LIVE + KIT())
+    expect(update().status).toBe(2)
   })
 })

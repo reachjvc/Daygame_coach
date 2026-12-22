@@ -147,6 +147,44 @@ if (notContent && !contentPage && !isAsset && !inContentDir) {
   process.exit(0);
 }
 
+// A first-look-only update (his ask, 19 Dec 2026: "looking at the reel tracker page or any reel, ... i can see what it
+// would look like on IG"). An update of a page already published (url given) that sends no files passes when, with every
+// first-look box taken out, it is byte for byte a page copy sealed by `firstlook.py seal <saved live page>` (the sha256 of
+// that copy, its own boxes taken out, is a line in kits/firstlook-seals.log), and every box holds pictures only.
+// So nothing on the page changes but the boxes, and a box cannot carry sound or video in.
+// The same holds for the "See it on Instagram" / "Full size" kit (his note WH2-1, 21 Dec 2026: "for every single page, i
+// need to be able to see it like on instagram"): a block <!--fullview-->...<!--/fullview--> may be added or swapped, but
+// only when it is byte for byte the kit as it is on disk (kits/fullview: fullview.css and fullview.js), so nothing else
+// rides in with it. The seal strips old kit blocks too, so a page with an older kit can get the new one.
+const FL_BOX = /<section class="card firstlook" data-gate="first-look"[\s\S]*?<\/section>/g;
+const FV_BLOCK = /<!--fullview-->[\s\S]*?<!--\/fullview-->/g;
+// A box is pictures and words only: no code, frame or embed that could fetch sound or video after load.
+const BOX_CODE = /<(?:script|iframe|object|embed|link|style|meta|base|form)\b|\son[a-z]+\s*=|javascript:/i;
+const SEALS = process.env.REEL_GATE_SEALS || path.join(os.homedir(), ".cache/daygame-research/content/kits/firstlook-seals.log");
+const FV_DIR = process.env.REEL_GATE_FULLVIEW || path.join(os.homedir(), ".cache/daygame-research/kits/fullview");
+const fvKit = () => {
+  try {
+    return `<!--fullview--><style>${fs.readFileSync(path.join(FV_DIR, "fullview.css"), "utf8")}</style>` +
+      `<script>${fs.readFileSync(path.join(FV_DIR, "fullview.js"), "utf8")}</script><!--/fullview-->`;
+  } catch { return null; }
+};
+if (!isAsset && t.url && t.file_path && !pairs.length && pageText) {
+  const boxes = pageText.match(FL_BOX) || [];
+  const kits = pageText.match(FV_BLOCK) || [];
+  const kit = kits.length ? fvKit() : null;
+  if ((boxes.length || kits.length) && boxes.every((b) => !MEDIA_SIGN.test(b) && !BOX_CODE.test(b)) && kits.every((k) => k === kit)) {
+    let seals = "";
+    try { seals = fs.readFileSync(SEALS, "utf8"); } catch { /* none sealed */ }
+    const bare = crypto.createHash("sha256").update(pageText.replace(FL_BOX, "").replace(FV_BLOCK, ""), "utf8").digest("hex");
+    // A kit update must go to the page it was sealed from: the seal line then carries that page's link id (21 Dec 2026,
+    // two helpers shared a file name and sent one reel's sealed page to another reel's link).
+    const id = (String(t.url).match(/artifact\/([A-Za-z0-9_-]+)/) || [])[1] || "";
+    const lines = seals.split("\n").map((l) => l.trim());
+    // A box-only update also takes an old seal without a link; a seal with a link counts only for that link.
+    if (lines.includes(`${bare} ${id}`) || (!kits.length && lines.includes(bare))) process.exit(0);
+  }
+}
+
 const block = (msg) => {
   process.stderr.write(`Content gate: ${msg}\nRun python3 ~/.cache/daygame-research/content/kits/run_checks.py <page folder> ` +
     `--piece <piece file> [--exempt v/last.mp4:old] in the folder you publish, fix what fails, then publish with ` +
