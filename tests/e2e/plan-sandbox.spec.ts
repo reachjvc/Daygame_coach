@@ -215,7 +215,7 @@ test.describe("the copy space page", () => {
         ["/api/life-plan/reminders", "PUT"],
         ["/api/notifications/devices", "POST"],
         ["/api/programs/enrollments", "POST"],
-        ["/api/quit/count", "POST"],
+        ["/api/visits", "POST"],
         ["/api/goals", "DELETE"],
       ]) {
         out[`${method} ${path}`] = await fetch(path, { method, headers: { "content-type": "application/json" }, body: "{}" }).then((r) => r.status, (e) => (e instanceof TypeError ? "blocked" : String(e)))

@@ -1,6 +1,6 @@
 {
   "title": "Privacy",
-  "draftLine": "Updated 2026-12-21.",
+  "draftLine": "Updated 2026-12-22.",
   "sections": [
     {
       "id": "quit",
@@ -29,6 +29,10 @@
         {
           "text": "In Craving now?, the people you add to text (a name and a number) and the photo you pick count as answers too: they are kept in the same way. We never send those people anything; a text goes only when you press Text, from your own phone.",
           "factRef": "src/quit/page/js/15-sos-tools.js: key qfsos (people, msg, photo, hours, aid) goes through public/quit-save.js like every qf* key; the Text button is an sms: link"
+        },
+        {
+          "text": "To make the tools better, we count which screens you open, for how long, and where you stop, never your answers or anything you type. The count knows which habit you picked, the website you came from, your country and whether you use a phone. It has no name, no account, no IP address and no cookie, nothing is stored on your phone for it, and it is kept on our own server, never shared. Each visit is kept for 30 days, then only as daily totals. If your browser asks sites not to track you (Do Not Track or Global Privacy Control), nothing is counted.",
+          "factRef": "app/api/visits/route.ts, src/visits/events.ts, src/quit/page/js/09-count.js, migration 20261222160000_site_visits.sql"
         }
       ]
     },
@@ -53,10 +57,6 @@
         {
           "text": "If you tap Save the image, the number of beliefs you rated high (0 to 12) is part of the image's web address.",
           "factRef": "Card route app/quit/[addiction]/card/route.tsx: ?held=N in the request URL"
-        },
-        {
-          "text": "When you open a tool or finish a step, the site counts it without your answers. It is sent only which addiction, which tool and which step. If the link you came from carries a short tag, that tag is kept for that visit only.",
-          "factRef": "5. /api/quit/count (payload addiction, tool, step, optional src; quit-src in sessionStorage, section 4)"
         },
         {
           "text": "If your browser blocks storage, the tools still work until you close the page.",
@@ -141,8 +141,8 @@
           "factRef": "Owner promise in the Phase 6 brief (not a code fact); 9. no ad or analytics scripts found"
         },
         {
-          "text": "We show no ads and run no tracking or analytics scripts on this site.",
-          "factRef": "9. Analytics, tracking scripts: none found"
+          "text": "We show no ads and use no outside tracking or analytics tools on this site.",
+          "factRef": "9. No outside analytics or ad scripts; the visitor count is our own (app/api/visits)"
         },
         {
           "text": "We never show your answers to anyone.",

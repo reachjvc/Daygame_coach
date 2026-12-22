@@ -8,6 +8,9 @@
 - The site shows visitors only the launch site (quit tools + Time Log; `src/shared/siteScope.ts`). Accounts in the
   Vercel setting `FULL_SITE_ACCOUNTS` (his) see everything. His PC's servers need the same setting to show him everything.
 - After each production deploy `.github/workflows/live-check.yml` opens the public pages, read-only.
+- Visitors: his dashboard at `/admin/visitors` (a Home tile for his account only). Anonymous visits in `site_visits`, one
+  compact row each, stored only on the live site, kept 30 days, then daily totals (nightly job `site-visits-roll-up`).
+  What a page may send: `src/visits/events.ts`. The quit page's part: `src/quit/page/js/09-count.js`.
 - Crashes: `npx tsx scripts/list-errors.ts --hours 24` (table `error_reports`, kept 30 days, no typed text or emails).
 - Notifications ring from one database clock, `notifications-clock`, every minute. Stop all: `select cron.unschedule('notifications-clock');`
   (deletes nothing). Start: `select cron.schedule('notifications-clock', '* * * * *', 'select public.notifications_clock_tick()');`.

@@ -795,6 +795,7 @@ const SosTools = (() => {
   function openView(v) {
     stopAll();
     if (v !== "shelf" && v !== "setup") used.add(v);
+    Count.act("sos:" + v);
     view = v;
     paintView();
   }

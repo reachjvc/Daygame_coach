@@ -57,7 +57,7 @@ describe("the copy space page's requests", () => {
       ["/api/health/workout", "POST"],
       ["/api/role-models/council/extra", "PUT"],
       ["/api/role-models/other", "PUT"],
-      ["/api/quit/count", "POST"],
+      ["/api/visits", "POST"],
       ["/api/goals", "DELETE"],
       ["/api/goals/batch", "POST"],
       ["/api/workouts", "POST"],

@@ -301,6 +301,7 @@ const coachOn = () => {
         });
         if (r.ok) {
           CH.state = "sent";
+          Count.act("coach:sent");
           draw2();
           return;
         }

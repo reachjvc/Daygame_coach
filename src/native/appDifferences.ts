@@ -20,5 +20,6 @@ export const APP_DIFFERENCES: readonly { file: string; uses: number; what: strin
   { file: "proxy.ts", uses: 1, what: "An account is needed in the app: signed out, every page but sign-up, log in and privacy goes to sign-up; the front page goes to Home or sign-up (his Q5). Pages that sell, show prices or need a paid plan (prices, Life, Dating, Scenarios, Ask Coach, Inner Game) show a plain \"Not available in the app\" screen with a way back Home, no buy wording (his Q2; store rules)" },
   { file: "src/home/components/CheckoutButton.tsx", uses: 1, what: "No buy button anywhere in the app (store rules)" },
   { file: "src/notifications/pushClient.ts", uses: 1, what: "Browser notifications are never offered inside the app (the iPhone app would else say \"add to Home Screen\"); the app's own way comes with its Firebase part" },
+  { file: "src/shared/components/VisitCounter.tsx", uses: 1, what: "The visitor count marks a visit's first page as made in the app, so the dashboard can tell app visits from website visits; nothing else differs" },
   { file: "src/settings/components/AppLockRow.tsx", uses: 1, what: "App lock switch in You > Profile, app only, and only when the app says it can do it (the phone's fingerprint, face or PIN; step 8)" },
 ]

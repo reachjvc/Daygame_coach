@@ -161,11 +161,11 @@
       "items": [
         {
           "type": "App interactions",
-          "collected": "No",
+          "collected": "Yes",
           "shared": "No",
-          "required": "-",
-          "purposes": "-",
-          "why": "Checked 2026-12-19: no analytics and no tracking scripts. The site's step counter (/api/quit/count) checks the request and stores nothing, no cookie, no IP, no log; no live page calls it. Its answer is empty (204). If a stored count table is ever added (the code comment says \"Phase 8\"), answer Yes, Analytics then, and say so on the privacy page. Note: the privacy page's line \"the site counts it\" overstates today's code.",
+          "required": "Required",
+          "purposes": "Analytics",
+          "why": "The visitor count (app/api/visits/route.ts, table site_visits, since 2026-12-22): which screens and pages are opened, for how long, Back taps and a few actions. Never answers or typed text, no account id, no IP, no device id; the visit's id is random, kept in page memory only. Required: there is no switch for it inside the app (a browser's Do Not Track or Global Privacy Control turns it off). Not shared: kept on our own servers.",
           "sure": true
         },
         {
@@ -230,7 +230,7 @@
   ],
   "sharing": {
     "answer": "Nothing is shared with third parties.",
-    "why": "Supabase (database and login) and Vercel (hosting) only handle the data for us, on our instructions. Google's rules say that is not \"sharing\". Stripe sees payments made on the website only, never in the app (buy buttons are hidden in it). The AI features (paying members, Dating part) are not offered in the app: Home and the tab bar list only the quit tools and the Time Log. We never sell data, show no ads and run no analytics scripts (the privacy page says so).",
+    "why": "Supabase (database and login) and Vercel (hosting) only handle the data for us, on our instructions. Google's rules say that is not \"sharing\". Stripe sees payments made on the website only, never in the app (buy buttons are hidden in it). The AI features (paying members, Dating part) are not offered in the app: Home and the tab bar list only the quit tools and the Time Log. We never sell data, show no ads and use no outside analytics tool; our own visitor count stays on our servers (the privacy page says so).",
     "sure": false,
     "unsureWhy": "This is the standard reading of Google's definition. If the AI features ever join the app, the text people type goes to an AI company and this answer changes."
   },

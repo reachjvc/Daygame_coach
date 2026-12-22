@@ -711,6 +711,7 @@ let xWord2 = function() {
   // Start day 1 is a gate: it only counts once day 1 has started (js/23-swaps-gate.js). The hub's options (OPTS) are no
   // steps on the path, so they are never "early" and never hold the path up.
   if (id === "day1" && !S.start) return;
+  Count.act("done:" + id);
   const first = TOOLS.find((t) => isLive(t) && !isOpt(t.id) && (!S.seen[t.id] || S.early && S.early[t.id]));
   const early = !isOpt(id) && !!first && first.id !== id && TOOLS.indexOf(toolById(id)) > TOOLS.indexOf(first);
   S.seen[id] = true;
@@ -759,6 +760,7 @@ let xWord2 = function() {
   draw2(true);
 }, step2 = function(dir) {
   if (performance.now() - shownAt < (window.__tapGuard ?? 450)) return;
+  if (dir < 0) Count.back();
   const [L, i] = idx2();
   const [base, arg] = L[i].split(":");
   const sc = SCR[base];
@@ -844,6 +846,7 @@ let xWord2 = function() {
   if (L[i] !== shownKey) {
     shownKey = L[i];
     shownAt = performance.now();
+    Count.screen(L[i], S.tool, S.add);
   }
   if (base !== "pick" && base !== "how") ensureProds2();
   const FOC = "button,input,textarea,select,summary,[tabindex]";

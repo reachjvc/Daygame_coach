@@ -110,6 +110,7 @@
   "src/db/settingsRepo.ts:updateSubscriptionStatus": "asserted",
   "src/db/settingsRepo.ts:updateTimezone": "asserted",
   "src/db/settingsRepo.ts:updateVoiceLanguage": "asserted",
+  "src/db/siteVisitsRepo.ts:addVisitSteps": "asserted",
   "src/db/timetrackBackupRepo.ts:restoreTimetrack": "asserted",
   "src/db/timetrackRepo.ts:pushTimetrackRows": "mentioned",
   "src/db/timetrackRepo.ts:writeTimerStop": "asserted",

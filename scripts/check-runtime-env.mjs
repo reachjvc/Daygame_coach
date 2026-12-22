@@ -42,6 +42,7 @@ export const READ_IN_CODE = {
   NEXT_DIST_DIR: { kind: "build", why: "a second dev server's own .next folder" },
   NEXT_OUTPUT: { kind: "build", why: "\"standalone\" switches on the self-hosted build (infra/Dockerfile)" },
   NODE_ENV: { kind: "platform", why: "set by Next" },
+  VERCEL_ENV: { kind: "platform", why: "set by Vercel: \"production\" on the live site; the visitor count (app/api/visits) stores only there" },
   NEXT_RUNTIME: { kind: "platform", why: "set by Next: \"nodejs\" or \"edge\"; instrumentation.ts reads it" },
   SUPABASE_SERVICE_ROLE_KEY: { kind: "required", why: "error reports, tracking, embeddings and backups write with it" },
   ADMIN_SECRET_KEY: { kind: "optional", why: "the /api/admin endpoints; unset or shorter than 32 characters, every admin request is refused" },

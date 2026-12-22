@@ -198,10 +198,11 @@ describe("App Privacy answers", () => {
     expect(signUp).not.toContain("full_name")
     expect(read("src/quit/coachApply.ts")).toContain("name: string")
   })
-  it("product-interaction counts stay 'not collected' only while the count stores nothing", () => {
+  it("declares the visitor count as product interaction, not linked to anyone, while it stores no account id", () => {
     const row = privacy.dataTypes.find((r) => r.type === "Product Interaction")
-    expect(row?.collected).toBe(false)
-    expect(read("app/api/quit/count/route.ts")).toContain("stores nothing")
+    expect(row?.collected).toBe(true)
+    expect(row?.linkedToUser).toBe(false)
+    expect(read("src/db/siteVisitsRepo.ts")).not.toMatch(/user_?id/i)
   })
   it("has no Device ID row while the iPhone app has no notifications", () => {
     expect(read("mobile/ios/App/App/App.entitlements")).not.toContain("aps-environment")

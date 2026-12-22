@@ -1,4 +1,4 @@
-import { LayoutDashboard, Dumbbell, Swords, HelpCircle, Timer, ScrollText, BatteryCharging, Brain, Box, CigaretteOff, Footprints, Grid2x2, Heart, Hourglass, NotebookPen, UserRound, type LucideIcon } from "lucide-react"
+import { LayoutDashboard, Dumbbell, Swords, HelpCircle, Timer, ScrollText, BatteryCharging, Brain, Box, ChartNoAxesColumn, CigaretteOff, Footprints, Grid2x2, Heart, Hourglass, NotebookPen, UserRound, type LucideIcon } from "lucide-react"
 import { ROUTES, isUnder } from "@/src/shared/routes"
 
 /**
@@ -208,6 +208,9 @@ export const DATING_TILE = { id: "dating", label: "Dating", icon: Heart, href: R
 
 /** The last tile on Home. */
 export const ALL_TOOLS_TILE = { label: "All tools", icon: Grid2x2, href: ROUTES.tools } as const
+
+/** The owner's visitor dashboard (app/admin/visitors): a Home tile only accounts that see the whole site are shown. */
+export const VISITORS_TILE = { label: "Visitors", icon: ChartNoAxesColumn, href: ROUTES.visitors } as const
 
 /** What to call a route in a back link, for the routes that have a name. */
 export const ROUTE_LABELS: Record<string, string> = {

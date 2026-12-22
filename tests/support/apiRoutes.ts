@@ -106,10 +106,10 @@ export const PUBLIC_API: PublicApi[] = [
     answers: [401, 503],
   },
   {
-    route: "/api/quit/count",
+    route: "/api/visits",
     method: "POST",
-    reason: "Anonymous step counter of the quit tools: stores nothing, takes only a small valid JSON body, so `{}` is a 400 by design.",
-    answers: [400],
+    reason: "The anonymous visitor count (src/visits/events.ts): always 204, so a page never waits on it or shows an error; outside the live site, and for any body it does not take, it stores nothing.",
+    answers: [204],
   },
   {
     route: "/api/quit/answers",

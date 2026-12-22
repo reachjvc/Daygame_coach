@@ -43,6 +43,8 @@ export const ROUTES = {
    * (Plans/site-navigation-build.md). Opened from the last tile on Home.
    */
   tools: "/tools",
+  /** The owner's visitor dashboard (app/admin/visitors): only accounts in FULL_SITE_ACCOUNTS; a Home tile for them. */
+  visitors: "/admin/visitors",
   /** All tools, Dating only: where the Dating tile on Home leads (Plans/rebrand-10kdaysclub.md, Phase 6). */
   datingTools: "/tools/dating",
   training: "/training",

@@ -28,6 +28,14 @@
  */
 ;(function () {
   "use strict"
+  /** Tells the visitor count (src/quit/page/js/09-count.js) what happened; never more than the name of the step. */
+  function counted(what) {
+    try {
+      if (window.QCount) window.QCount.act(what)
+    } catch {
+      // counting must never break saving
+    }
+  }
 
   var MODE = "qfmode"
   var SYNC = "qfsync"
@@ -575,6 +583,7 @@
   /** The sheet; `why` is "offer" when the journal has just been handed over. */
   function openSheet(why) {
     closeSheet()
+    counted(why === "offer" ? "save:offered" : "save:opened")
     lastFocus = document.activeElement
     var dim = el("div", "qs-dim")
     var box = el("div", "qs-sheet")
@@ -679,6 +688,7 @@
       phone.append(el("b", "", "Keep on this phone only"), el("span", "", "Nothing is sent to us. Gone if you clear your browser."))
       phone.addEventListener("click", function () {
         setMode("phone")
+        counted("save:phone")
         closeSheet()
       })
     }
@@ -765,6 +775,7 @@
         })
         .then(function (x) {
           if (x.ok && x.r.pending) {
+            counted("save:signup")
             writeMeta({ pending: true, pendingEmail: email.value.trim(), savedAt: null, dirty: false })
             paint()
             return renderPending()

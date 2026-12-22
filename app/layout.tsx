@@ -12,6 +12,7 @@ import { StaleWorkerCleanup } from "@/src/shared/components/StaleWorkerCleanup"
 import { APP_FLAG_SCRIPT } from "@/src/native/appMode"
 import { FULL_FLAG_SCRIPT } from "@/src/shared/siteScope"
 import { ScopeFlagSync } from "@/src/shared/components/ScopeFlagSync"
+import { VisitCounter } from "@/src/shared/components/VisitCounter"
 import { AppQuitWidget } from "@/src/native/AppQuitWidget"
 import { AppUpdateGate } from "@/src/native/AppUpdateGate"
 import { AppDownloads } from "@/src/native/AppDownloads"
@@ -95,6 +96,7 @@ export default function RootLayout({
         <ErrorReporting />
         {/* Shows or hides the links to the whole site after a move inside it, as after signing in (src/shared/siteScope.ts). */}
         <ScopeFlagSync />
+        <VisitCounter />
         {/* Development only: a worker left over from a production build on this
             same address serves stale styles and fonts over the dev server. It
             used to be cleared only on the two pages that mount the tracker. */}
