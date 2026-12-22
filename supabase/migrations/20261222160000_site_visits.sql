@@ -24,8 +24,10 @@
 -- service key, writes (`/api/visits`, through `site_visit_add`) or reads (the dashboard). Same setting as
 -- `error_reports`.
 --
--- A CEILING. The route is open to anyone, so the table refuses a NEW visit past 2,000 in the last hour or 40,000
--- kept (about 20 MB). A visit already started keeps adding steps, up to 16,000 characters.
+-- A CEILING, BY BYTES. The route is open to anyone, so `site_visit_add` takes nothing once the table (with its index
+-- and overflow storage) passes 30 MB, and no NEW visit past 2,000 in the last hour. One visit holds at most 4,000
+-- characters (about 150 steps; a long walk through every tool is about half that). Space freed by the nightly delete
+-- is used again, so the table stays near its size. The dashboard shows how full it is (`site_visits_bytes`).
 --
 -- KEPT HOW LONG. Step by step for 30 days, then only as daily totals (`site_daily_visits`, `site_daily_screens`),
 -- nightly. Claude's pick, sized to the Free plan; written in data-protection.md.
@@ -41,7 +43,7 @@ create table if not exists public.site_visits (
   country text check (country ~ '^[A-Z]{2}$'),
   addiction text check (addiction ~ '^[a-z]{1,20}$'),
   steps text not null default '' check (
-    length(steps) <= 16000
+    length(steps) <= 4000
     and steps ~ '^([0-9]{1,8}\|[sbxhvoap]\|[a-z0-9]{0,20}\|[a-z0-9/_:.-]{0,80}\|[a-z0-9_:-]{0,40}\n)*$'
   )
 );
@@ -54,67 +56,69 @@ revoke all on public.site_visits from anon, authenticated;
 comment on table public.site_visits is
   'Visitor dashboard: one row per anonymous visit (random in-memory id, no IP, no answers), its steps as a compact log. Service-role access only: RLS on, no policies.';
 
-create or replace function public.site_visits_ceiling()
-returns trigger
-language plpgsql
-set search_path = ''
-as $$
-declare
-  recent integer;
-  kept integer;
-begin
-  select count(*) into recent
-    from (select 1 from public.site_visits
-           where started_at > pg_catalog.now() - interval '1 hour'
-           limit 2000) as r;
-  if recent >= 2000 then
-    raise exception 'site_visits: 2,000 new visits in the last hour is the most it takes'
-      using errcode = '54000';
-  end if;
-
-  select count(*) into kept
-    from (select 1 from public.site_visits limit 40000) as k;
-  if kept >= 40000 then
-    raise exception 'site_visits: 40,000 kept visits is the most it holds'
-      using errcode = '54000';
-  end if;
-
-  return new;
-end;
-$$;
-
-revoke execute on function public.site_visits_ceiling() from public, anon, authenticated;
-
-drop trigger if exists site_visits_ceiling on public.site_visits;
-create trigger site_visits_ceiling
-  before insert on public.site_visits
-  for each row execute function public.site_visits_ceiling();
-
 -- ADD STEPS TO A VISIT (one call per batch the page sends). A new id starts a visit; a known one gets the lines
--- appended, while it is of the same kind, under a day old and under 16,000 characters. Where the visit came from is
--- kept from its first batch; the habit picked is the latest.
+-- appended, while it is of the same kind, under a day old and under 4,000 characters. Where the visit came from is
+-- kept from its first batch; the habit picked is the latest. False when the batch was dropped (the table is full,
+-- the hour's new visits are used up, or the visit is full).
 create or replace function public.site_visit_add(
   p_id uuid, p_kind text, p_src text, p_ref text, p_device text, p_country text, p_addiction text, p_steps text
 )
-returns void
+returns boolean
 language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  recent integer;
 begin
+  if pg_catalog.pg_total_relation_size('public.site_visits') > 30 * 1024 * 1024 then
+    return false;
+  end if;
+
+  update public.site_visits as v
+     set steps = v.steps || p_steps,
+         addiction = coalesce(p_addiction, v.addiction)
+   where v.id = p_id
+     and v.kind = p_kind
+     and v.started_at > pg_catalog.now() - interval '25 hours'
+     and length(v.steps) + length(p_steps) <= 4000;
+  if found then
+    return true;
+  end if;
+  if exists (select 1 from public.site_visits where id = p_id) then
+    return false; -- full, too old, or another kind: dropped
+  end if;
+
+  select count(*) into recent
+    from (select 1 from public.site_visits
+           where started_at >= pg_catalog.date_trunc('hour', pg_catalog.now()) - interval '1 hour'
+           limit 2000) as r;
+  if recent >= 2000 then
+    return false;
+  end if;
+
+  -- Two first batches at the same instant: the second one's lines are appended, not lost.
   insert into public.site_visits as v (id, kind, src, ref, device, country, addiction, steps)
   values (p_id, p_kind, p_src, p_ref, p_device, p_country, p_addiction, p_steps)
-  on conflict (id) do update set
-    steps = v.steps || excluded.steps,
-    addiction = coalesce(excluded.addiction, v.addiction)
-  where v.kind = excluded.kind
-    and v.started_at > pg_catalog.now() - interval '25 hours'
-    and length(v.steps) + length(excluded.steps) <= 16000;
+  on conflict (id) do update set steps = v.steps || excluded.steps
+   where v.kind = excluded.kind and length(v.steps) + length(excluded.steps) <= 4000;
+  return true;
 end;
 $$;
 
 revoke execute on function public.site_visit_add(uuid, text, text, text, text, text, text, text) from public, anon, authenticated;
 grant execute on function public.site_visit_add(uuid, text, text, text, text, text, text, text) to service_role;
+
+-- How full the table is, in bytes, for the dashboard.
+create or replace function public.site_visits_bytes()
+returns bigint
+language sql
+security definer
+set search_path = ''
+as $$ select pg_catalog.pg_total_relation_size('public.site_visits') $$;
+
+revoke execute on function public.site_visits_bytes() from public, anon, authenticated;
+grant execute on function public.site_visits_bytes() to service_role;
 
 -- DAILY TOTALS, kept after the visits themselves are gone. '' stands for "not known".
 create table if not exists public.site_daily_visits (
@@ -155,7 +159,7 @@ declare
   cutoff timestamptz := pg_catalog.now() - interval '30 days';
 begin
   insert into public.site_daily_visits as d (day, kind, src, ref, device, country, addiction, visits)
-  select started_at::date, kind, coalesce(src, ''), coalesce(ref, ''), coalesce(device, ''), coalesce(country, ''),
+  select (started_at at time zone 'Europe/Copenhagen')::date, kind, coalesce(src, ''), coalesce(ref, ''), coalesce(device, ''), coalesce(country, ''),
          coalesce(addiction, ''), count(*)
     from public.site_visits
    where started_at < cutoff
@@ -163,7 +167,7 @@ begin
   on conflict (day, kind, src, ref, device, country, addiction) do update set visits = d.visits + excluded.visits;
 
   with old as (
-    select id, started_at::date as day, coalesce(addiction, '') as addiction, steps
+    select id, (started_at at time zone 'Europe/Copenhagen')::date as day, coalesce(addiction, '') as addiction, steps
       from public.site_visits where started_at < cutoff and kind = 'quit'
   ), shown as (
     select o.id, o.day, o.addiction,

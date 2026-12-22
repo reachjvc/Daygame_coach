@@ -70,6 +70,7 @@ const Count = (() => {
   };
   const push = (kind, what) => {
     if (off) return;
+    if (q.length >= 200) return;
     q.push([Math.round(performance.now() - t0), kind, tool, place, key(what, 40, /[^a-z0-9_:-]/g)]);
     if (q.length >= 20) flush(false);
     else if (!timer) timer = setTimeout(() => flush(false), 4000);
@@ -88,26 +89,30 @@ const Count = (() => {
       if (b && b.disabled) push("x");
     }, true);
   }
+  // Counting must never break the page: every way in is wrapped.
+  const safe = (fn) => (...a) => {
+    try {
+      fn(...a);
+    } catch {
+      // the step is lost, the page goes on
+    }
+  };
   return {
     /** A screen is shown: its key ("ans:calm"), the tool it belongs to, the habit picked. */
-    screen(k, toolId, addiction) {
+    screen: safe((k, toolId, addiction) => {
       if (off) return;
       add = addiction && /^[a-z]{1,20}$/.test(addiction) ? addiction : add;
       tool = key(toolId, 20, /[^a-z0-9]/g);
       place = key(k, 80, /[^a-z0-9/_:.-]/g);
       push("s");
       // Taller than the phone: the visitor has to scroll on a screen meant to fit (his rule: one phone screen).
-      requestAnimationFrame(() => {
+      requestAnimationFrame(safe(() => {
         if (document.documentElement.scrollHeight > innerHeight + 8) push("o");
-      });
-    },
-    back() {
-      push("b");
-    },
+      }));
+    }),
+    back: safe(() => push("b")),
     /** Something done on a screen: "sos:breathe", "save:phone", "coach:sent". */
-    act(what) {
-      push("a", what);
-    },
+    act: safe((what) => push("a", what)),
   };
 })();
 window.QCount = Count;

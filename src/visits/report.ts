@@ -3,7 +3,8 @@
  *
  * Words used below:
  * - reached: visits that saw the screen at least once.
- * - left here: visits whose last screen this was (the tab was closed or left on it).
+ * - left here: visits whose last screen this was (the tab was closed or left on it), unless they had just finished
+ *   a tool there (that is the end of the road, not being stuck).
  * - time: the middle visit's time on the screen (the median), counting only while the tab was in front. A visit's
  *   very last screen counts only when the tab was seen leaving (a "h" step), else its time is unknown.
  * - back / grey next / too tall: visits that went Back from it, tapped its Next while grey, or found it taller than
@@ -111,6 +112,8 @@ interface Walk {
   actions: string[]
   lastKey: string | null
   leftSeen: boolean
+  /** The visit finished a tool on its last screen: it ended there done, not stuck. */
+  endedDone: boolean
 }
 
 const keyOf = (tool: string, place: string) => `${tool}|${place}`
@@ -118,8 +121,9 @@ const keyOf = (tool: string, place: string) => `${tool}|${place}`
 /** One visit's steps, walked in time order. */
 export function walk(steps: Step[]): Walk {
   const s = [...steps].sort((a, b) => a.ms - b.ms)
-  const w: Walk = { screens: [], backFrom: new Set(), greyOn: new Set(), tallOn: new Set(), actions: [], lastKey: null, leftSeen: false }
+  const w: Walk = { screens: [], backFrom: new Set(), greyOn: new Set(), tallOn: new Set(), actions: [], lastKey: null, leftSeen: false, endedDone: false }
   let cur: { tool: string; place: string; since: number | null; acc: number } | null = null
+  let hidden = false
   const close = (at: number | null) => {
     if (!cur) return
     const ms = at === null ? null : cur.acc + (cur.since === null ? 0 : at - cur.since)
@@ -128,21 +132,28 @@ export function walk(steps: Step[]): Walk {
   for (const st of s) {
     if (st.kind === "s") {
       close(st.ms)
-      cur = { tool: st.tool, place: st.place, since: st.ms, acc: 0 }
-      w.leftSeen = false
+      // A screen drawn while the tab is in the background starts its clock when the tab comes back.
+      cur = { tool: st.tool, place: st.place, since: hidden ? null : st.ms, acc: 0 }
+      w.leftSeen = hidden
+      w.endedDone = false
     } else if (st.kind === "h") {
       if (cur && cur.since !== null) {
         cur.acc += st.ms - cur.since
         cur.since = null
       }
+      hidden = true
       w.leftSeen = true
     } else if (st.kind === "v") {
       if (cur && cur.since === null) cur.since = st.ms
+      hidden = false
       w.leftSeen = false
     } else if (st.kind === "b" && cur) w.backFrom.add(keyOf(cur.tool, cur.place))
     else if (st.kind === "x" && cur) w.greyOn.add(keyOf(cur.tool, cur.place))
     else if (st.kind === "o" && cur) w.tallOn.add(keyOf(cur.tool, cur.place))
-    else if (st.kind === "a" && st.what) w.actions.push(st.what)
+    else if (st.kind === "a" && st.what) {
+      w.actions.push(st.what)
+      if (st.what.startsWith("done:")) w.endedDone = true
+    }
   }
   if (cur) {
     // The last screen: its time is known only when the tab was seen leaving on it.
@@ -222,7 +233,7 @@ export function buildReport(rows: VisitInput[], opts: { visitsShown?: number } =
       if (w.greyOn.has(k)) a.grey++
       if (w.tallOn.has(k)) a.tall++
     }
-    if (w.lastKey) get(w.lastKey).left++
+    if (w.lastKey && !w.endedDone) get(w.lastKey).left++
     for (const a of w.actions) {
       if (a.startsWith("done:")) {
         const t = a.slice(5)

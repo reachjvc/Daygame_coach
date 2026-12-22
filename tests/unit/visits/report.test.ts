@@ -50,3 +50,15 @@ describe("the dashboard's numbers", () => {
     expect(r.tags).toEqual([{ tag: "snowglobe", visits: 1, saved: 1, accounts: 0, coach: 0 }])
   })
 })
+
+describe("the dashboard's numbers, edge cases", () => {
+  it("starts a screen's clock when the tab comes back, if it was drawn in the background", () => {
+    const w = walk(readStepLines("0|s||pick|\n1000|h|||\n2000|s||how|\n50000|v|||\n53000|s||why|\n"))
+    expect(w.screens.map((s) => s.ms)).toEqual([1000, 3000, null])
+  })
+
+  it("does not count a visit as stuck where it had just finished a tool", () => {
+    const r = buildReport([visit("a", "0|s|sos|sos|\n5000|a|sos|sos|done:sos\n6000|h|||\n")])
+    expect(r.tools.find((t) => t.tool === "sos")!.screens[0]!.left).toBe(0)
+  })
+})

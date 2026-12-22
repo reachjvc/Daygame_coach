@@ -6,4 +6,4 @@ drop function if exists public.site_visit_add(uuid, text, text, text, text, text
 drop table if exists public.site_visits;
 drop table if exists public.site_daily_visits;
 drop table if exists public.site_daily_screens;
-drop function if exists public.site_visits_ceiling();
+drop function if exists public.site_visits_bytes();

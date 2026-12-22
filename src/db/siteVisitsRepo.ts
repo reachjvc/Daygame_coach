@@ -11,18 +11,15 @@ import { stepLines, type VisitBatch } from "@/src/visits/events"
 import { readAllRows } from "./paging"
 import { createAdminSupabaseClient } from "./server"
 
-/** What the table answers when it is full (the `site_visits_ceiling` trigger). */
-const TABLE_FULL = "54000"
-
 export interface VisitMeta {
   device: Device | null
   country: string | null
 }
 
-/** Add a batch of steps to its visit. False when the table is full (the batch is dropped, never an error). */
+/** Add a batch of steps to its visit. False when the database dropped it (table full, hour used up, visit full). */
 export async function addVisitSteps(batch: VisitBatch, meta: VisitMeta): Promise<boolean> {
   const supabase = createAdminSupabaseClient()
-  const { error } = await supabase.rpc("site_visit_add", {
+  const { data, error } = await supabase.rpc("site_visit_add", {
     p_id: batch.id,
     p_kind: batch.kind,
     p_src: batch.src,
@@ -32,9 +29,17 @@ export async function addVisitSteps(batch: VisitBatch, meta: VisitMeta): Promise
     p_addiction: batch.addiction,
     p_steps: stepLines(batch.steps),
   })
-  if (error?.code === TABLE_FULL) return false
   if (error) throw new Error(`Could not add visit steps: ${error.message}`)
-  return true
+  return data === true
+}
+
+/** How many bytes the visits take, against the 30 MB the database lets them use. */
+export const VISITS_MAX_BYTES_STORED = 30 * 1024 * 1024
+export async function readVisitsBytes(): Promise<number> {
+  const supabase = createAdminSupabaseClient()
+  const { data, error } = await supabase.rpc("site_visits_bytes")
+  if (error) throw new Error(`Could not read the visits' size: ${error.message}`)
+  return Number(data)
 }
 
 export interface VisitRow {
@@ -49,7 +54,7 @@ export interface VisitRow {
   steps: string
 }
 
-/** Every visit started since `since` (ISO time), oldest first. At most 40,000 exist (the table's ceiling). */
+/** Every visit started since `since` (ISO time), oldest first. The table stays under 30 MB. */
 export async function readVisitsSince(since: string): Promise<VisitRow[]> {
   const supabase = createAdminSupabaseClient()
   return readAllRows<VisitRow>("visits", (from, to) =>

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation"
 
 import { BackLink } from "@/components/BackLink"
 import { optionalUserId } from "@/src/db/auth"
-import { readDailyVisitsSince, readVisitsSince } from "@/src/db/siteVisitsRepo"
+import { readDailyVisitsSince, readVisitsBytes, readVisitsSince, VISITS_MAX_BYTES_STORED } from "@/src/db/siteVisitsRepo"
 import { ROUTES } from "@/src/shared/routes"
 import { isFullAccount } from "@/src/shared/siteScope"
 import { buildReport, fmtMs, type Count, type ScreenRow } from "@/src/visits/report"
@@ -55,6 +55,8 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Sea
   const r = buildReport(rows)
   const older = await readDailyVisitsSince(new Date(Date.now() - 365 * 86_400_000).toISOString().slice(0, 10))
   const olderVisits = older.reduce((s, x) => s + x.visits, 0)
+  const bytes = await readVisitsBytes()
+  const fullPct = Math.round((bytes / VISITS_MAX_BYTES_STORED) * 100)
 
   const first = r.start[0]?.reached ?? 0
   const pct = (n: number, of: number) => (of ? Math.round((n / of) * 100) : 0)
@@ -207,7 +209,14 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Sea
 
       <p className="mt-6 text-sm text-muted-foreground">
         Each visit is kept step by step for 30 days, then only as daily totals. Daily totals of the last year: {olderVisits} visits.
+        Room for visits: {fullPct}% used of 30 MB.
       </p>
+      {fullPct >= 80 && (
+        <p className="mt-2 rounded-lg border border-primary p-3 text-sm" role="alert">
+          The visit store is {fullPct}% full. At 100% new visits are not counted until the nightly clean-up makes room.
+          A bigger database plan would lift this (Supabase Pro, $25 a month; your call).
+        </p>
+      )}
     </main>
   )
 }
