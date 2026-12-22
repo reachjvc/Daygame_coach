@@ -608,14 +608,42 @@ SCR.st_tb = {
       }
       tighten()
     }
-    /* a long list on a small phone: tighten in steps until Back and Next are inside the window (story.css, .sf1 to .sf5) */
+    /* a long list, or long words in the gaps, on a small phone: tighten in steps until Back and Next are inside the window
+       (story.css, .sf1 to .sf5) */
     const fit = () => {
       b.classList.remove(...TIGHT)
+      const list = b.querySelector(".st-drop")
+      if (list) {
+        list.querySelectorAll(".chip").forEach((c) => (c.hidden = false))
+        list.querySelector(".st-more")?.remove()
+      }
       const foot = b.querySelector(":scope > .foot")
-      if (!openGap || !foot || innerWidth >= 720) return
+      if (!foot || innerWidth >= 720) return
+      const over = () => foot.getBoundingClientRect().bottom + scrollY > innerHeight
       for (const c of TIGHT) {
-        if (foot.getBoundingClientRect().bottom + scrollY <= innerHeight) break
+        if (!over()) break
         b.classList.add(c)
+      }
+      if (list && over()) inPages(list, over)
+    }
+    /* still too long when all is tight (16 places on a 320 x 568 phone): the choices that fit, then a "More" button that
+       shows the rest in their place, so the screen never scrolls (his rule: every screen fits one phone screen) */
+    const inPages = (list, over) => {
+      const all = [...list.querySelectorAll(".chip")]
+      const more = $("button", "st-more")
+      more.type = "button"
+      list.append(more)
+      let first = all.length
+      const label = () => (more.textContent = all[first - 1].hidden ? "\u2039 The first ones" : "More (" + (all.length - first) + ") \u203a")
+      while (first > 1 && over()) {
+        all[first - 1].hidden = true
+        first--
+        label()
+      }
+      more.onclick = () => {
+        const onFirst = !all[0].hidden
+        all.forEach((c, n) => (c.hidden = onFirst ? n < first : n >= first))
+        label()
       }
     }
     /* on a tap Back and Next are already there; on the first paint they come just after, so it runs again a frame later */

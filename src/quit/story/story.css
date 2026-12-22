@@ -91,6 +91,9 @@ input.st-gap::placeholder{color:#ffb38f;opacity:.85}
 .scr.st-scr.sf4 .st-drop .chip{min-height:25px;padding:1px 7px;font-size:12px}
 .scr.st-scr.sf4 .st-srow:not(.open) .st-gap{min-height:28px;padding:2px 8px;font-size:13.5px}
 .scr.st-scr.sf4 .st-sent{gap:5px}
+/* the "More" button of a list shown in two parts (page.js, inPages): a chip's size, its words in the accent */
+.st-more{font:700 12.5px var(--f);min-height:25px;padding:1px 10px;border-radius:999px;border:1px dashed var(--accent);background:none;color:var(--accent);cursor:pointer}
+.st-drop .chip[hidden]{display:none}
 /* the tiniest phones (320 wide): the level bar and the title step aside while a long list is open */
 .app:has(.scr.st-scr.sf5) .ahead .w-hud{display:none}
 .scr.st-scr.sf5>h2{display:none}

@@ -2,8 +2,8 @@
  * YOUR STORY (the past-attempts part of "Tools for quitting"), walked as a visitor on a phone.
  *
  * His notes of 20 Dec: the part opens at its start with nothing made up; how long a try lasted is five buttons and a
- * plain number box (no slider, no plus or minus); "I was ..., I felt ..., and I told myself ..." with his own words at
- * the top of each list; every screen fits a phone with no text cut off; each kind of user keeps his own story.
+ * plain number box (no slider, no plus or minus); "I was ..., and I told myself ..., Then ..." (22 Dec) with his own words
+ * at the top of each list; every screen fits a phone with no text cut off; each kind of user keeps his own story.
  * What the part keeps, and its shape: src/quit/story/core.ts. The screens are built into `public/quit-tool.html`.
  */
 import type { Page } from "@playwright/test"
@@ -61,7 +61,7 @@ test("@phone the part opens at its start with nothing made up", async ({ page })
   expect(await kept(page)).toBeNull()
 })
 
-test("@phone the picture draws only what he entered: a plain line before the ages, then his ages on it", async ({ page }) => {
+test("@phone the picture draws only what he entered: plain hills before the ages, then his ages on them", async ({ page }) => {
   const app = await openStory(page, "Weed")
   await app.getByRole("button", { name: "Tried 2-5 times" }).click()
   await next(page)
@@ -70,11 +70,8 @@ test("@phone the picture draws only what he entered: a plain line before the age
   await expect(picture).not.toContainText("Started")
   await app.getByLabel("When you started").fill("15")
   await app.getByLabel("Your age now").fill("29")
-  await expect(picture).toContainText("Started · 15")
-  await expect(picture).toContainText("Today · 29")
-  await expect(picture).not.toContainText("Habit")
-  await app.getByLabel("When it became a habit").fill("18")
-  await expect(picture).toContainText("Habit · 18")
+  await expect(picture).toContainText("Started 15")
+  await expect(picture).toContainText("Today 29")
 })
 
 test("@phone how long a try lasted is five buttons and a plain number box, with no slider and no plus or minus", async ({ page }) => {
@@ -134,13 +131,13 @@ test("@phone what pulled you back is a sentence, and each gap's list starts with
   await next(page)
   await next(page)
   await expect(app.getByRole("heading", { name: "What pulled you back?" })).toBeVisible()
-  for (const lead of ["I was", "I felt", "and I told myself"]) await expect(app.getByText(lead, { exact: true })).toBeVisible()
+  for (const lead of ["I was", "and I told myself", "Then"]) await expect(app.getByText(lead, { exact: true })).toBeVisible()
   await app.getByRole("button", { name: /^I was:/ }).click()
-  const own = app.getByLabel(/Where were you\? Type your own/)
+  const own = app.getByLabel(/Where were you, what was going on\? Type your own/)
   const firstTap = app.locator(".chip").first()
   expect((await own.boundingBox())!.y).toBeLessThan((await firstTap.boundingBox())!.y)
   await own.fill("at my sister's wedding")
-  await app.getByRole("button", { name: "Home alone" }).click()
+  await app.getByRole("button", { name: "home alone" }).click()
   await app.getByRole("button", { name: "Close I was" }).click()
   await expect(app.getByRole("button", { name: /^I was:/ })).toHaveText("at my sister's wedding, home alone")
 })
@@ -153,12 +150,12 @@ test("@phone a gap's list opens on the same screen, and opening the next gap clo
   await next(page)
   await app.getByRole("button", { name: /^I was:/ }).click()
   await expect(app.getByRole("heading", { name: "What pulled you back?" })).toBeAttached()
-  await expect(app.getByRole("button", { name: /^I felt:/ })).toBeVisible()
-  await expect(app.getByRole("button", { name: "Home alone" })).toBeVisible()
-  await app.getByRole("button", { name: "Home alone" }).click()
-  await app.getByRole("button", { name: /^I felt:/ }).click()
-  await expect(app.getByRole("button", { name: "Home alone", exact: true })).toHaveCount(0)
-  await expect(app.getByLabel(/How did you feel\? Type your own/)).toBeVisible()
+  await expect(app.getByRole("button", { name: /^and I told myself:/ })).toBeVisible()
+  await expect(app.getByRole("button", { name: "home alone" })).toBeVisible()
+  await app.getByRole("button", { name: "home alone" }).click()
+  await app.getByRole("button", { name: /^and I told myself:/ }).click()
+  await expect(app.getByRole("button", { name: "home alone", exact: true })).toHaveCount(0)
+  await expect(app.getByLabel(/What did you tell yourself\? Type your own/)).toBeVisible()
   await expect(app.getByRole("button", { name: /^I was:/ })).toHaveText("home alone")
 })
 
@@ -190,8 +187,8 @@ test("@phone a story keeps what he entered: the shape saved is the typed one", a
   await app.getByLabel("In your own words").fill("Exam season")
   await app.getByRole("button", { name: "Told someone" }).click()
   await next(page)
-  await app.getByRole("button", { name: /^I felt:/ }).click()
-  await app.getByRole("button", { name: "Bored" }).click()
+  await app.getByRole("button", { name: /^I was:/ }).click()
+  await app.getByRole("button", { name: "bored, nothing to do" }).click()
   await next(page)
   expect(await kept(page)).toEqual({
     v: 1,
@@ -209,9 +206,10 @@ test("@phone a story keeps what he entered: the shape saved is the typed one", a
             days: 30,
             made: "Exam season",
             madeIds: ["told"],
-            where: { ids: [], own: "" },
-            feel: { ids: ["bored"], own: "" },
+            where: { ids: ["bored"], own: "" },
+            feel: { ids: [], own: "" },
             think: { ids: [], own: "" },
+            after: { ids: [], own: "" },
           },
         ],
       },
@@ -329,13 +327,13 @@ test("@phone what his tries teach him shows each try with what helped and what p
   await app.getByRole("button", { name: "Told someone" }).click()
   await next(page)
   await app.getByRole("button", { name: /^I was:/ }).click()
-  await app.getByRole("button", { name: "Home alone" }).click()
+  await app.getByRole("button", { name: "home alone" }).click()
   await next(page) // Done with this try: the overview
   await next(page) // what they teach you
   await expect(app.getByRole("heading", { name: "What you can learn from your past tries" })).toBeVisible()
   const card = app.getByRole("region", { name: "Try 1 · At 19 · 1 week" })
   await expect(card.locator(".st-ok")).toContainText("Told someone")
-  await expect(card.locator(".st-wt")).toContainText("Home alone")
+  await expect(card.locator(".st-wt")).toContainText("I was home alone.")
 })
 
 test("@phone Clear my story empties this kind of user's story and leaves the others", async ({ page }) => {
@@ -431,13 +429,13 @@ for (const [add, product] of [
     await expectFits(page, "what made it work")
     await next(page)
     await expectFits(page, "what pulled you back, empty")
-    for (const gap of [/^I was:/, /^I felt:/, /^and I told myself:/]) {
+    for (const gap of [/^I was:/, /^and I told myself:/, /^Then:/]) {
       await app.getByRole("button", { name: gap }).click()
       await expectFits(page, `a gap's list ${gap}`)
       await app.locator(".chip").first().click()
       await app.locator(".st-blankown").fill("something I wrote myself here")
     }
-    await app.getByRole("button", { name: "Close and I told myself" }).click()
+    await app.getByRole("button", { name: "Close Then" }).click()
     await expectFits(page, "what pulled you back, filled")
     await next(page)
     await expectFits(page, "overview, one try")
@@ -465,6 +463,13 @@ test("@phone the longest gap list fits a small phone (320 x 568)", async ({ page
   await app.getByRole("button", { name: /^I was:/ }).click()
   await app.locator(".st-blankown").fill("something I wrote myself here")
   await expectFits(page, "the where list on a small phone")
+  // what did not fit is one tap away, in the same place, never below the buttons
+  const shown = await app.locator(".st-drop .chip:visible").count()
+  await app.locator(".st-more").click()
+  await expectFits(page, "the rest of the where list on a small phone")
+  expect(shown + (await app.locator(".st-drop .chip:visible").count())).toBe(await app.locator(".st-drop .chip").count())
+  await app.locator(".st-more").click()
+  await expect(app.locator(".st-drop .chip:visible")).toHaveCount(shown)
 })
 
 test("@phone Your story has no sideways scroll on a computer", async ({ page }) => {
