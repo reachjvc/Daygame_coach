@@ -745,7 +745,7 @@ in `src/quit/page/js/46-map-zoom-r9.js`; tests: "after the move to the next isla
   the islands; short names on the map (`SHORT`, `isleName` in `46-map-zoom-r9.js`); map height up to 700px.
 - Talk to a coach: 6 short screens (`js/22-coach.js`, words `data/coach.json`, price from `offer.json`), application to a new
   table `coaching_applications` (`POST /api/quit/coach`, service role only, consent tick, 90 days). Hidden unless `?coach=1`
-  (the preview sets it). The migration `20261221120000_coaching_applications.sql` is NOT applied to live: his go first. What
+  (the preview sets it). The migration `20261221120000_coaching_applications.sql` is NOT applied to live: his go first (the newer visits one went live 24 Dec, so its push needs `--include-all`). What
   it takes to get paid: `~/.cache/daygame-research/notes-1221/earning-money.md` (Stripe Payment Link after the free call).
   Security review (21 Dec): safe while hidden. Before the migration goes live and the flag opens: a bot check or shared rate
   limit on `/api/quit/coach` (the in-memory limit is per server copy; 30 rows an hour then locks real people out), an email
