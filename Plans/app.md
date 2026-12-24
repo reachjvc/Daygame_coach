@@ -8,7 +8,8 @@ save to the phone, "Please update", a small buzz, the Time Log with no internet,
 iPhone build, the real app on an emulator), Time Log fix batches 1-4, safety fixes (no cloud backup of app data, the
 site can't be framed), the privacy page's app section, store drafts in `mobile/store/`, delete my account (step 5b,
 live 2026-12-19 with its list of deleted accounts, his yes and his Q6 answer).
-Waiting: notifications when closed (step 6; branch `app-push`, waits for his Firebase step H3).
+Waiting: notifications when closed (step 6; branch `app-push`, newer on `app19-push` with generic words and the
+BRAND name; waits for his Firebase step H3).
 2026-12-19: his ask "the version that should go live (of the site too) should be smaller": the site and the app are now
 the launch site (quit tools + Time Log); the rest stays built and opens only for his account (see "Launch scope").
 His steps, in order, on one page: https://claude.ai/artifact/THXNGaHrimV1htzVcJYQXU (D-U-N-S first: up to 30 days).

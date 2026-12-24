@@ -17,13 +17,14 @@ Content rules (every owner note as a numbered rule): `RULEBOOK.md`.
 
 - `01-05`: the November source-checked research (31 pages, 382 sources). It still backs the `refs` in `08-v3/`;
   `build_v3.py` reads 01-04 only for the safety level. Their schema is in git history.
-- `06-template.json`, `07-mirror-stats/`, `community/`, and in `board/` the old board and template pages
-  (`board.json`, `build.py`, `build_template.py`, `template*.html`, `one-pager-v3.html`, `merge_rev_v3.py`):
-  earlier rounds, read by nothing live.
+- `06-template.json`: `scripts/quit/import-v3.mjs` still reads it for the page template.
+- `07-mirror-stats/`, `community/`, `board/one-pager-v3.html`: earlier rounds, read by nothing live; `pages/` cite them
+  as sources.
 
 ## Private and history
 
 - The forum posts behind `felt/` stay on his PC: `~/.cache/daygame-research/one-pagers-v2/felt/` (Arctic Shift
   archive, fixed days 2021-2025). Private rule appendix: `~/.cache/daygame-research/one-pagers-v2/rulebook-private.md`.
-- Rounds 1-8 and the old schema: `git show 77e121f4:docs/research/addiction-one-pagers/README.md`;
+- The writer rounds 1-8 (`08-v3/drafts/*-rev*`) and the old board scripts were removed on 2026-12-24 (clean-up);
+  `git show 48ce9c85:<path>` brings any of them back. Rounds 1-8 and the old schema: `git show 77e121f4:docs/research/addiction-one-pagers/README.md`;
   `git show 18efdb10:docs/research/addiction-one-pagers/08-v3/SCHEMA.md`.

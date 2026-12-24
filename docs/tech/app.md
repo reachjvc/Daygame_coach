@@ -14,7 +14,7 @@ Linked from `docs/tech.md`. The app is "one of the next big priorities" (his CLA
 - Traps (Claude): a debug build in a fresh worktree needs `ANDROID_HOME=~/Android` (or `local.properties`); `npx cap
   sync` rewrites `capacitor.settings.gradle`, `tsconfig.json` and the manifest, so revert what you did not mean to
   change. The widget reads `start` in the quit page's saved `qf4` answers (`public/app-widget.js`): if the quit page
-  renames them, change that file too. The quit buzz (`public/app-buzz.js`) reads `crav`, `at` ("slip" then "slipdone") and `start` in the same answers: if the quit page renames them or its slip screens, change that file and `tests/unit/quit/appBuzz.test.ts`. Both scripts' tags are added by the private build (`quit-tool-live/build_public.py`, see `Plans/quit-finish.md`). The app lock's setting lives on the phone only, never in the account.
+  renames them, change that file too. The quit buzz (`public/app-buzz.js`) reads `crav`, `at` ("slip" then "slipdone") and `start` in the same answers: if the quit page renames them or its slip screens, change that file and `tests/unit/quit/appBuzz.test.ts`. Both scripts' tags sit in `src/quit/page/shell.html`, so `npm run quit:build` keeps them. The app lock's setting lives on the phone only, never in the account.
 - Many ships at once jam GitHub (about 20 jobs run at a time, and each landing restarts every other ship). For a
   multi-session push, collect the branches and ship them as one combined change (2026-12-18).
 - Time Log with no internet, run on the emulator 2026-12-19 (Claude): `tests/app-emulator/offline-time-log.spec.ts`, run by hand with
