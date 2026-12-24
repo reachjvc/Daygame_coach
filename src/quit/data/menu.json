@@ -164,7 +164,7 @@
         {
           "id": "lesson",
           "name": "Today's lesson",
-          "line": "One short lesson a day, to keep you going. From 3 days before day 1 to day 14.",
+          "line": "Short lessons to keep you going, from 3 days before day 1 to day 90.",
           "minutes": 3,
           "account": "none",
           "wave": 1

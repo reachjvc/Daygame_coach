@@ -8,7 +8,13 @@
  * The page keeps its answers under the storage key "qf4"; `start` is day 1.
  */
 import type { Page } from "@playwright/test"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { test, expect, SIGNED_OUT } from "../fixtures/test"
+
+const LESSONS: { day: number; by?: Record<string, { t: string }> }[] = JSON.parse(
+  readFileSync(join(process.cwd(), "src/quit/page/data/live.json"), "utf8"),
+).lessons
 
 test.use({ storageState: SIGNED_OUT, viewport: { width: 360, height: 640 } })
 
@@ -82,5 +88,43 @@ test("@phone every lesson, from 3 days before day 1 to day 14, fits the smallest
     await expect(page.locator("#app .scr.lsn")).toBeVisible()
     const over = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
     expect(over, `day ${day}`).toBeLessThanOrEqual(2)
+  }
+})
+
+// Days 15 to 90 (his ask, 24 Dec: "Lessons for days 15-90"): a lesson every few days, then about weekly, with milestones on
+// days 21, 30, 60 and 90. A day without its own lesson shows the latest one and says when the next comes.
+const LATER_DAYS = [15, 17, 19, 21, 24, 27, 30, 35, 42, 50, 60, 70, 80, 90]
+
+test("@phone a day with its own later lesson shows that lesson", async ({ page }) => {
+  const app = await openLesson(page, "nicotine", 30)
+  await expect(app.locator("h2")).toHaveText("One month")
+  await expect(app.locator(".kick").first()).toHaveText("Today's lesson · Day 30")
+})
+
+test("@phone a day between two lessons shows the latest one and when the next comes", async ({ page }) => {
+  const app = await openLesson(page, "nicotine", 22)
+  await expect(app.locator("h2")).toHaveText("Three weeks")
+  await expect(app.locator(".kick").first()).toHaveText("Day 22 · next lesson on day 24")
+})
+
+test("@phone after the last lesson, day 90's lesson stays", async ({ page }) => {
+  const app = await openLesson(page, "weed", 120)
+  await expect(app.locator("h2")).toHaveText("Ninety days")
+  await expect(app.locator(".kick").first()).toHaveText("Day 120 · the lessons end at day 90")
+})
+
+test("@phone every lesson from day 15 to day 90 fits the smallest phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  const extra = { whyOwn: "I want my mornings back and my lungs clear again", wt: { dec: "I am done letting this run my evenings." } }
+  for (const day of LATER_DAYS) {
+    // Each day with the addiction whose fact is longest, so the tallest screen of that day is the one checked.
+    const by = LESSONS.find((l) => l.day === day)?.by ?? {}
+    const add = Object.entries(by).sort((a, b) => b[1].t.length - a[1].t.length)[0]?.[0] ?? "nicotine"
+    await openLesson(page, add, day, extra)
+    await expect(page.locator("#app .scr.lsn")).toBeVisible()
+    // The fit steps (99-fit.js) run again once the fonts have loaded, so wait for the screen to settle.
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight), { message: `${add} day ${day}` })
+      .toBeLessThanOrEqual(2)
   }
 })

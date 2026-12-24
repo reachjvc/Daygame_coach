@@ -771,7 +771,13 @@ audit drafts `quit-audit/content/<add>.json`); his picked quote; the user's own 
 ifthen). Words `src/quit/page/data/live.json` "lessons" (the old `lessons` in `src/quit/data/nicotine.json` are not shown);
 spec `tests/e2e/quit/lessons.spec.ts`. Celebration research: no study tests it directly; praise as "who you are now", not
 "you earned a break" (Fishbach & Dhar 2005: progress framing can license a lapse). Page source `notes-1221/lessons/build2.py`
-(db `notes/ls2-*`). Open: days 15-90 not written.
+(db `notes/ls2-*`). Days 15-90 (24 Dec, his "Lessons for days 15-90 ... Should I start?" then "do this work now"): 14 more, on days
+15, 17, 19, 21, 24, 27, 30, 35, 42, 50, 60, 70, 80, 90; milestones 21, 30, 60, 90 celebrate "who you are now". Why fewer than daily
+(Claude's pick, his to change): the biggest text-message quit trial (txt2stop, 5,800 smokers, Lancet 2011) sent 5 a day for
+5 weeks, then 3 a week; the withdrawal weeks are over by about day 28; a daily lesson for 90 days would repeat itself. A day
+between lessons shows the latest with "next lesson on day N"; after day 90 day 90 stays. Facts reuse only the tool's checked
+findings (feel/how data, `quit-audit/content`), themes from his book v13 (willpower only at the start, a habit not a flaw, the
+thought as an echo, the 80-year-old, help is strategy). Same rules as round 2. Tests in `lessons.spec.ts`; on his review page.
 22 Dec, his round 2 notes on day -3 ("let today's story be a light one ... is just AI speak") and day -1 ("remember the reasons, not
 the rules" and "and smile" too AI): both rewritten in plain words from his book v13 (willpower for a few days, "don't make it
 bigger than it needs to be", the decision already made, "I'm glad I'm done with {it}"). Every lesson, days -3 to 14, now fits a
