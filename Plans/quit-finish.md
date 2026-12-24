@@ -745,11 +745,13 @@ in `src/quit/page/js/46-map-zoom-r9.js`; tests: "after the move to the next isla
   the islands; short names on the map (`SHORT`, `isleName` in `46-map-zoom-r9.js`); map height up to 700px.
 - Talk to a coach: 6 short screens (`js/22-coach.js`, words `data/coach.json`, price from `offer.json`), application to a new
   table `coaching_applications` (`POST /api/quit/coach`, service role only, consent tick, 90 days). Hidden unless `?coach=1`
-  (the preview sets it). The migration `20261221120000_coaching_applications.sql` is NOT applied to live: his go first (the newer visits one went live 24 Dec, so its push needs `--include-all`). What
-  it takes to get paid: `~/.cache/daygame-research/notes-1221/earning-money.md` (Stripe Payment Link after the free call).
-  Security review (21 Dec): safe while hidden. Before the migration goes live and the flag opens: a bot check or shared rate
-  limit on `/api/quit/coach` (the in-memory limit is per server copy; 30 rows an hour then locks real people out), an email
-  confirm step (anyone can apply with someone else's email), a retention rule for accepted rows, and an 18+ tick.
+  (the preview sets it). What it takes to get paid: `~/.cache/daygame-research/notes-1221/earning-money.md` (Stripe Payment
+  Link after the free call). 24 Dec, the safety review's four items, built (his "do this work now"): applying needs a free
+  account with a confirmed email (the email stored is the account's, so nobody applies in a stranger's name, and a script
+  needs a real inbox per try: the bot check; Cloudflare's check waits on bot-protection O1); signed out, the name screen
+  offers "Sign up free" (the save sheet, `window.QuitSave.signUp`) or log in; one open application per account; his own
+  "I am 18 or older" tick (the table refuses a row without it); accepted rows go a year after the application, others after
+  90 days, all with the account. Migration renamed `20261224120000_coaching_applications.sql` (never applied before).
 Pages: "Quit world, round 2" https://claude.ai/artifact/X4f6zG4QopzB1CbYpXK5zG (order of the journey: 3 proposals, db
 `picks/qw2-order`; looks `picks/qw2-look`; source `~/.cache/daygame-research/quit-world-proto/r7/`). His marks (21 Dec): 👍
 order 1, "this is a clean overview that i can understand"; look "Glide": "lets do this one, but ... the planet youre currently

@@ -6,9 +6,13 @@
  * His note (21 Dec, on the map): "lets also make the talk to a coach page, and the necessary stuff to begin earning
  * money". Six short screens, one phone screen each (the page's top bar leaves a 320x568 phone only about 380px, so
  * each holds one idea): coach (who it is for), coachget (what you get, the price), coachhow (the steps, the guarantee),
- * coachfaq (five questions), coachapply (name, email), coachabout (what you want to quit, one line why, the box he ticks
- * himself, send). Until payment exists the one next step is a free 15-minute call: the application goes to
+ * coachfaq (five questions), coachapply (name, the 18+ tick), coachabout (what you want to quit, one line why, the box
+ * he ticks himself, send). Until payment exists the one next step is a free 15-minute call: the application goes to
  * `/api/quit/coach` (app/api/quit/coach/route.ts) and lands in the `coaching_applications` table.
+ *
+ * ONLY WITH A FREE ACCOUNT (24 Dec). The call is booked on the account's email, which sign-in has confirmed, so nobody
+ * can apply in a stranger's name and a script needs a real inbox per try. coachapply asks the route which email that
+ * is (GET); signed out, it offers the save sheet's sign-up (`window.QuitSave.signUp`, public/quit-save.js) or log in.
  *
  * HIDDEN UNTIL HE SAYS GO. The tool is only there when the page is opened with `?coach=1` (kept for the tab in
  * sessionStorage "quit-coach"; `?coach=0` turns it off again) or in his preview, which sets that key itself
@@ -86,6 +90,7 @@ const coachOn = () => {
 .ch-agree{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;font-size:13.5px;line-height:1.4;color:#c9ced6;cursor:pointer;padding:2px 0}
 .ch-agree input{width:24px;height:24px;margin:1px 0 0;accent-color:var(--accent)}
 .ch-err{margin:0;color:#ff8a8a;font-size:14px}
+.ch-login{display:flex;align-items:center;min-height:44px;color:var(--accent);font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .ch-err:empty{display:none}
 @media (max-height:700px){.ch-scr{gap:10px;padding-top:10px}.ch-scr h2{font-size:21px}.ch-scr h3{font-size:16px}.ch-scr .kick{font-size:12px}.ch-list{gap:6px}.ch-list li,.ch-steps li,.ch-guar p{font-size:14.5px;line-height:1.32}.ch-steps{gap:7px}.ch-steps li::before{width:24px;height:24px}.ch-steps li{grid-template-columns:26px 1fr}.ch-form{gap:8px}.ch-form .field{gap:3px}.ch-form .field label{font-size:13.5px}.ch-form input[type=text],.ch-form input[type=email],.ch-form select{min-height:42px;padding:7px 12px}.ch-form textarea{min-height:56px;height:56px;padding:7px 12px}.ch-agree{font-size:12.5px;line-height:1.35}.ch-price b{font-size:28px}.ch-scr .box{padding:10px 12px;gap:6px}.ch-scr .lead{font-size:14.5px;line-height:1.35}.ch-q{min-height:42px;padding:6px 12px;font-size:14.5px}.ch-a{font-size:13.5px;line-height:1.4}.ch-scr .foot{margin-top:0}.ch-scr .foot .btn{min-height:46px}.ch-scr .foot .ghost{min-height:44px}}
 `;
@@ -168,10 +173,10 @@ const coachOn = () => {
   }, next: () => "Apply for a free call" };
 
   // What he types lives here only: never in S, so it never reaches the save script's answers.
-  const fresh = () => ({ name: "", email: "", quit: null, why: "", agree: false, state: "idle", msg: "" });
+  // acct: "?" not asked yet, "asking", "in" (CH.email is the account's), "out" (nobody signed in), "error".
+  const fresh = () => ({ name: "", email: "", acct: "?", adult: false, quit: null, why: "", agree: false, state: "idle", msg: "" });
   let CH = fresh();
-  const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) && v.trim().length <= 254;
-  const contactOk = () => !!CH.name.trim() && emailOk(CH.email);
+  const contactOk = () => CH.acct === "in" && !!CH.name.trim() && CH.adult;
   const ready = () => contactOk() && !!CH.quit && !!CH.why.trim() && CH.agree;
   const field = (label, el) => {
     const f = $("div", "field");
@@ -182,28 +187,95 @@ const coachOn = () => {
     return f;
   };
 
-  SCR.coachapply = { title: () => C.apply.title, render(b) {
+  /** Which email the call would go to: the signed-in account's, or none. Asked once per visit to the screen. */
+  const askAccount = async () => {
+    CH.acct = "asking";
+    try {
+      const r = await fetch("/api/quit/coach", { credentials: "same-origin", cache: "no-store" });
+      if (!r.ok) throw new Error(String(r.status));
+      const j = await r.json();
+      CH.email = typeof j.email === "string" ? j.email : "";
+      CH.acct = CH.email ? "in" : "out";
+    } catch (e) {
+      CH.acct = "error";
+    }
+    if (S.at === "coachapply") draw2();
+  };
+
+  // Back from the email's confirm link, or a log in, in another tab: ask again when this tab is looked at.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible" || S.at !== "coachapply" || CH.acct === "in" || CH.acct === "asking") return;
+    CH.acct = "?";
+    draw2();
+  });
+
+  SCR.coachapply = { title: () => C.apply.title, get noNext() {
+    return CH.acct !== "in";
+  }, render(b) {
     const P = C.apply;
+    if (CH.acct === "?") askAccount();
+    if (CH.acct !== "in") {
+      // No name form yet, so no Next: the screen's own foot holds Back and the one thing to do.
+      b.classList.add("ch-scr");
+      b.append($("p", "kick", P.kick));
+      const f = $("div", "foot");
+      const back = $("button", "ghost", "Back");
+      back.type = "button";
+      back.setAttribute("data-testid", "back");
+      back.onclick = () => step2(-1);
+      const main = (label, testid, onclick) => {
+        const m = $("button", "btn", label);
+        m.type = "button";
+        m.setAttribute("data-testid", testid);
+        if (onclick) m.onclick = onclick;
+        else m.disabled = true;
+        return m;
+      };
+      if (CH.acct === "asking" || CH.acct === "?") {
+        b.append($("h2", "", P.title), $("p", "lead", P.checking));
+        f.append(back, main(P.next, "next", null));
+      } else if (CH.acct === "error") {
+        b.append($("h2", "", P.title), $("p", "ch-err", P.errorCheck));
+        f.append(back, main(P.retry, "coach-retry", () => askAccount()));
+      } else {
+        const pending = !!(window.QuitSave && window.QuitSave.pending && window.QuitSave.pending());
+        b.append($("h2", "", P.outTitle), $("p", "lead", pending ? P.pendingLead : P.outLead));
+        const login = $("a", "ch-login", P.outLogin);
+        login.href = "/auth/login?next=" + encodeURIComponent("/quit");
+        login.setAttribute("data-testid", "coach-login");
+        b.append(login);
+        f.append(back, pending ? main(P.next, "next", null) : main(P.outButton, "coach-signup", () => window.QuitSave && window.QuitSave.signUp()));
+      }
+      b.append(f);
+      return;
+    }
     head(b, P);
     const form = $("form", "ch-form");
     form.noValidate = true;
     form.onsubmit = (e) => e.preventDefault();
-    const text = (key, type, auto, testid) => {
-      const i = $("input");
-      i.type = type;
-      i.value = CH[key];
-      i.autocomplete = auto;
-      if (type === "email") i.inputMode = "email";
-      i.maxLength = key === "email" ? 254 : 80;
-      i.setAttribute("data-testid", testid);
-      i.addEventListener("input", () => {
-        CH[key] = i.value;
-        refreshFoot2();
-      });
-      return i;
-    };
-    form.append(field(P.nameLabel, text("name", "text", "given-name", "coach-name")), field(P.emailLabel, text("email", "email", "email", "coach-email")));
-    b.append(form, $("p", "small", P.ageLine));
+    const name = $("input");
+    name.type = "text";
+    name.value = CH.name;
+    name.autocomplete = "given-name";
+    name.maxLength = 80;
+    name.setAttribute("data-testid", "coach-name");
+    name.addEventListener("input", () => {
+      CH.name = name.value;
+      refreshFoot2();
+    });
+    // His own tick, never made for him.
+    const ag = $("label", "ch-agree");
+    const cb = $("input");
+    cb.type = "checkbox";
+    cb.checked = CH.adult;
+    cb.setAttribute("data-testid", "coach-adult");
+    cb.addEventListener("change", () => {
+      CH.adult = cb.checked;
+      refreshFoot2();
+    });
+    ag.append(cb, $("span", "", P.adult));
+    form.append(field(P.nameLabel, name), $("p", "small", P.emailLine.replace("{email}", () => CH.email)), ag);
+    b.append(form);
   }, ok: () => contactOk(), next: () => C.apply.next };
 
   SCR.coachabout = { title: () => C.about.title, noNext: true, render(b) {
@@ -297,12 +369,20 @@ const coachOn = () => {
         const r = await fetch("/api/quit/coach", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ name: CH.name, email: CH.email, quitting: CH.quit, why: CH.why, consent: P.consentId, hp: hp.value }),
+          body: JSON.stringify({ name: CH.name, quitting: CH.quit, why: CH.why, adult: CH.adult, consent: P.consentId, hp: hp.value }),
         });
         if (r.ok) {
           CH.state = "sent";
           Count.act("coach:sent");
           draw2();
+          return;
+        }
+        if (r.status === 401) {
+          // Logged out since the name screen: back there, where log in is offered.
+          CH.acct = "?";
+          CH.state = "idle";
+          CH.msg = "";
+          step2(-1);
           return;
         }
         CH.msg = r.status === 429 ? P.errorTooMany : P.errorOther;

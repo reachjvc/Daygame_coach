@@ -3,8 +3,9 @@
  * begin earning money").
  *
  * Hidden until he says go: the page shows it only when opened with `?coach=1` (kept for the tab). Six short screens,
- * each fits a 320 x 568 phone with no scrolling. The one next step is a free 15-minute call: name, email, what he
- * quits, one line why and a box he ticks himself. The server route is replaced here, so nothing is stored.
+ * each fits a 320 x 568 phone with no scrolling. The one next step is a free 15-minute call, from a free account only
+ * (its confirmed email is where the call is booked): name, his 18+ tick, what he quits, one line why and a box he ticks
+ * himself. The server route is replaced here (signed in or not, as each test says), so nothing is stored.
  * The price and the guarantee come from src/quit/data/offer.json.
  */
 import type { Page } from "@playwright/test"
@@ -13,13 +14,20 @@ import offer from "../../../src/quit/data/offer.json"
 
 test.use({ storageState: SIGNED_OUT, viewport: { width: 320, height: 568 } })
 
-type Sent = { name: string; email: string; quitting: string; why: string; consent: string; hp: string }
+type Sent = { name: string; quitting: string; why: string; adult: boolean; consent: string; hp: string }
 
-/** Open the map as a user, with the coach flag on or off. `sent` collects what the page posts to the coach route. */
-async function openMap(page: Page, add: string, flag: boolean, reply: { status: number } = { status: 200 }) {
+/**
+ * Open the map as a user, with the coach flag on or off. `sent` collects what the page posts to the coach route.
+ * `account`: the email the route says is signed in (null: nobody).
+ */
+async function openMap(page: Page, add: string, flag: boolean, reply: { status: number } = { status: 200 }, account: string | null = "alex@example.com") {
   const sent: Sent[] = []
   await page.route("**/api/quit/answers", (r) => r.abort())
   await page.route("**/api/quit/coach", async (r) => {
+    if (r.request().method() === "GET") {
+      await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ email: account }) })
+      return
+    }
     sent.push(JSON.parse(r.request().postData() ?? "{}"))
     await r.fulfill({ status: reply.status, contentType: "application/json", body: reply.status === 200 ? '{"sent":true}' : "{}" })
   })
@@ -43,9 +51,9 @@ const openCoach = (page: Page) =>
   })
 const next = (page: Page) => page.getByTestId("next").click()
 
-async function fillContact(page: Page, name = "Alex Test", email = "alex@example.com") {
+async function fillContact(page: Page, name = "Alex Test") {
   await page.getByTestId("coach-name").fill(name)
-  await page.getByTestId("coach-email").fill(email)
+  await page.getByTestId("coach-adult").check()
 }
 
 test("the coach is not on the menu and cannot be opened without the flag", async ({ page }) => {
@@ -117,11 +125,42 @@ test("the guarantee names what this person quits, not nicotine, when he quits so
   expect(text).not.toContain("nicotine")
 })
 
+test("the name screen needs his own 18+ tick, which starts empty, and shows the account's email", async ({ page }) => {
+  await openMap(page, "nicotine", true)
+  await openCoach(page)
+  for (let i = 0; i < 4; i++) await next(page)
+  await expect(page.locator("#app .scr")).toContainText("alex@example.com")
+  await expect(page.getByTestId("coach-adult")).not.toBeChecked()
+  await page.getByTestId("coach-name").fill("Alex")
+  await expect(page.getByTestId("next")).toBeDisabled()
+  await page.getByTestId("coach-adult").check()
+  await expect(page.getByTestId("next")).toBeEnabled()
+})
+
+test("signed out, the name screen offers a free account or log in, and cannot go on", async ({ page }) => {
+  await openMap(page, "nicotine", true, { status: 200 }, null)
+  await openCoach(page)
+  for (let i = 0; i < 4; i++) await next(page)
+  await expect(page.getByTestId("coach-signup")).toBeVisible()
+  await expect(page.getByTestId("coach-login")).toHaveAttribute("href", /\/auth\/login\?next=/)
+  await expect(page.getByTestId("coach-name")).toHaveCount(0)
+  await expect(page.getByTestId("next")).toHaveCount(0)
+  expect(await overflow(page)).toBeLessThanOrEqual(0)
+})
+
+test("signed out, 'Sign up free' opens the sign-up form", async ({ page }) => {
+  await openMap(page, "nicotine", true, { status: 200 }, null)
+  await openCoach(page)
+  for (let i = 0; i < 4; i++) await next(page)
+  await page.getByTestId("coach-signup").click()
+  await expect(page.getByTestId("save-sheet")).toBeVisible()
+  await expect(page.locator("#qs-email")).toBeVisible()
+})
+
 test("the application cannot be sent until the box is ticked, and the box starts empty", async ({ page }) => {
   await openMap(page, "nicotine", true)
   await openCoach(page)
   for (let i = 0; i < 4; i++) await next(page)
-  await expect(page.getByTestId("next")).toBeDisabled()
   await fillContact(page)
   await next(page)
   await expect(page.getByTestId("coach-agree")).not.toBeChecked()
@@ -131,11 +170,11 @@ test("the application cannot be sent until the box is ticked, and the box starts
   await expect(page.getByTestId("coach-send")).toBeEnabled()
 })
 
-test("a sent application carries what he typed, the ticked wording's id, and ends on a thank-you", async ({ page }) => {
-  const sent = await openMap(page, "alcohol", true)
+test("a sent application carries what he typed, his 18+ tick, the ticked wording's id, and ends on a thank-you", async ({ page }) => {
+  const sent = await openMap(page, "alcohol", true, { status: 200 }, "sam@example.com")
   await openCoach(page)
   for (let i = 0; i < 4; i++) await next(page)
-  await fillContact(page, "Sam Rivers", "sam@example.com")
+  await fillContact(page, "Sam Rivers")
   await next(page)
   await expect(page.getByTestId("coach-quit")).toHaveValue("alcohol")
   await page.getByTestId("coach-why").fill("Mornings are the worst.")
@@ -146,7 +185,7 @@ test("a sent application carries what he typed, the ticked wording's id, and end
   await expect(page.locator("#app .scr")).toContainText("sam@example.com")
   expect(await overflow(page)).toBeLessThanOrEqual(0)
   expect(sent).toEqual([
-    { name: "Sam Rivers", email: "sam@example.com", quitting: "alcohol", why: "Mornings are the worst.", consent: "coach-v1", hp: "" },
+    { name: "Sam Rivers", quitting: "alcohol", why: "Mornings are the worst.", adult: true, consent: "coach-v1", hp: "" },
   ])
 })
 
@@ -168,11 +207,10 @@ test("what he types is never kept in the page's saved answers", async ({ page })
   await openMap(page, "nicotine", true)
   await openCoach(page)
   for (let i = 0; i < 4; i++) await next(page)
-  await fillContact(page, "Private Person", "private@example.com")
+  await fillContact(page, "Private Person")
   await next(page)
   await page.getByTestId("coach-why").fill("a very private reason")
   const kept = await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]))
-  expect(kept).not.toContain("private@example.com")
   expect(kept).not.toContain("a very private reason")
   expect(kept).not.toContain("Private Person")
 })

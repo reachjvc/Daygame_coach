@@ -1,15 +1,19 @@
 // @vitest-environment node
-/** /api/quit/coach: what the route answers, with the table behind it replaced. */
+/** /api/quit/coach: what the route answers, with the account check and the table behind it replaced. */
 import { NextRequest } from "next/server"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const add = vi.fn()
+const signIn = vi.fn()
 vi.mock("@/src/db/coachingApplicationsRepo", () => ({ addCoachingApplication: (...a: unknown[]) => add(...a) }))
+vi.mock("@/src/db/supabase", () => ({ createServerSupabaseClient: async () => ({}) }))
+vi.mock("@/src/db/authResilience", () => ({ checkSignIn: () => signIn() }))
 
-import { POST } from "@/app/api/quit/coach/route"
+import { GET, POST } from "@/app/api/quit/coach/route"
 import { COACH_WORDING_ID } from "@/src/quit/coachApply"
 
-const good = { name: "Alex", email: "alex@example.com", quitting: "nicotine", why: "Tomorrow.", consent: COACH_WORDING_ID, hp: "" }
+const ME = { id: "user-1", email: "alex@example.com", email_confirmed_at: "2026-12-24T10:00:00Z" }
+const good = { name: "Alex", quitting: "nicotine", why: "Tomorrow.", adult: true, consent: COACH_WORDING_ID, hp: "" }
 let n = 0
 const call = (body: unknown, headers: Record<string, string> = {}, address = `10.0.0.${++n}`) =>
   POST(
@@ -20,24 +24,45 @@ const call = (body: unknown, headers: Record<string, string> = {}, address = `10
     }),
   )
 
-beforeEach(() => add.mockReset().mockResolvedValue("saved"))
+beforeEach(() => {
+  add.mockReset().mockResolvedValue("saved")
+  signIn.mockReset().mockResolvedValue({ state: "signed-in", user: ME })
+})
 
 describe("POST /api/quit/coach", () => {
-  it("stores a good application and answers sent", async () => {
-    const r = await call(good)
+  it("stores a good application under the signed-in account's id and email, and answers sent", async () => {
+    const r = await call({ ...good, email: "someone.else@example.com" })
     expect(r.status).toBe(200)
     expect(await r.json()).toEqual({ sent: true })
-    expect(add).toHaveBeenCalledWith({ name: "Alex", email: "alex@example.com", quitting: "nicotine", why: "Tomorrow." })
+    expect(add).toHaveBeenCalledWith({ userId: "user-1", email: "alex@example.com" }, { name: "Alex", quitting: "nicotine", why: "Tomorrow." })
   })
 
-  it("answers sent, not an error, for an email that already applied", async () => {
+  it("answers 401 and stores nothing when nobody is signed in", async () => {
+    signIn.mockResolvedValue({ state: "signed-out" })
+    expect((await call(good)).status).toBe(401)
+    expect(add).not.toHaveBeenCalled()
+  })
+
+  it("answers 401 and stores nothing for an account whose email is not confirmed", async () => {
+    signIn.mockResolvedValue({ state: "signed-in", user: { ...ME, email_confirmed_at: null } })
+    expect((await call(good)).status).toBe(401)
+    expect(add).not.toHaveBeenCalled()
+  })
+
+  it("answers 503, not 401, when it could not tell who is signed in", async () => {
+    signIn.mockResolvedValue({ state: "unknown" })
+    expect((await call(good)).status).toBe(503)
+    expect(add).not.toHaveBeenCalled()
+  })
+
+  it("answers sent, not an error, for an account that already applied", async () => {
     add.mockResolvedValue("duplicate")
     expect(await (await call(good)).json()).toEqual({ sent: true })
   })
 
-  it("answers 400 and stores nothing when the box was not ticked", async () => {
-    const r = await call({ ...good, consent: "" })
-    expect(r.status).toBe(400)
+  it("answers 400 and stores nothing when a box was not ticked", async () => {
+    expect((await call({ ...good, consent: "" })).status).toBe(400)
+    expect((await call({ ...good, adult: false })).status).toBe(400)
     expect(add).not.toHaveBeenCalled()
   })
 
@@ -78,8 +103,26 @@ describe("POST /api/quit/coach", () => {
   it("never puts what was typed in an error message it logs", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {})
     add.mockRejectedValueOnce(new Error("coaching application save failed: 23505"))
-    await call(good)
-    expect(JSON.stringify(log.mock.calls)).not.toContain("alex@example.com")
+    await call({ ...good, why: "a very private reason" })
+    expect(JSON.stringify(log.mock.calls)).not.toContain("a very private reason")
     log.mockRestore()
+  })
+})
+
+describe("GET /api/quit/coach", () => {
+  it("gives the signed-in account's email", async () => {
+    expect(await (await GET()).json()).toEqual({ email: "alex@example.com" })
+  })
+
+  it("gives null when nobody is signed in, or the email is not confirmed", async () => {
+    signIn.mockResolvedValueOnce({ state: "signed-out" })
+    expect(await (await GET()).json()).toEqual({ email: null })
+    signIn.mockResolvedValueOnce({ state: "signed-in", user: { ...ME, email_confirmed_at: null } })
+    expect(await (await GET()).json()).toEqual({ email: null })
+  })
+
+  it("answers 503 when it could not tell", async () => {
+    signIn.mockResolvedValueOnce({ state: "unknown" })
+    expect((await GET()).status).toBe(503)
   })
 })

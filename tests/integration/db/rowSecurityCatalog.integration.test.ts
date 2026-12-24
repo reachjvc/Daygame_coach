@@ -50,7 +50,7 @@ const SERVER_ONLY: Record<string, string> = {
     "which tables count against the storage allowance and how to find each row's owner, for the nightly recount (20261219100000_storage_allowance_and_earned_numbers.sql)",
   waitlist_emails: "sign-ups for the waitlist, written by the server",
   coaching_applications:
-    "free-call applications from Talk to a coach (an email and what he quits): written by /api/quit/coach and read by /api/admin/coaching, both with the service role (20261221120000_coaching_applications.sql)",
+    "free-call applications from Talk to a coach (an email and what he quits): written by /api/quit/coach and read by /api/admin/coaching, both with the service role (20261224120000_coaching_applications.sql)",
   site_visits:
     "the anonymous visitor count: written by /api/visits through site_visit_add, read by the owner's dashboard, both with the service role (20261222160000_site_visits.sql)",
   site_daily_visits: "daily totals of visits past 30 days, written by the nightly site_visits_roll_up (20261222160000_site_visits.sql)",

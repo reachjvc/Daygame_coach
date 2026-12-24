@@ -46,7 +46,7 @@
       },
       {
         "q": "What happens to what I send?",
-        "a": "Only I read it. I keep your name, email and answers to book the call. If we do not start, I delete them after 90 days. Ask me and I delete them sooner."
+        "a": "Only I read it. I keep your name, your account's email and your answers to book the call. If we do not start, I delete them after 90 days; if we do, a year after you applied. Ask me and I delete them sooner."
       }
     ]
   },
@@ -54,9 +54,17 @@
     "kick": "Free 15-minute call",
     "title": "Who should I write to?",
     "nameLabel": "Your name",
-    "emailLabel": "Your email",
-    "ageLine": "You must be 18 or older.",
-    "next": "Next"
+    "emailLine": "I will write to you at {email}, the email of your account.",
+    "adult": "I am 18 or older.",
+    "next": "Next",
+    "checking": "Checking your account...",
+    "outTitle": "First, a free account",
+    "outLead": "I book the call on your account's email, so I know it is really you. The account is free, and it keeps your answers too.",
+    "outButton": "Sign up free",
+    "outLogin": "I have an account · Log in",
+    "pendingLead": "Check your email and tap the link in it. Then come back here.",
+    "errorCheck": "Could not check your account. Check your connection.",
+    "retry": "Try again"
   },
   "get": {
     "kick": "What you get",
@@ -79,6 +87,7 @@
     "sentKick": "Sent",
     "sentTitle": "Got it, {name}.",
     "sentLead": "I will email you at {email} to book your free call. Check your spam folder if you do not see it.",
-    "sentButton": "Back to the menu"
+    "sentButton": "Back to the menu",
+    "errorLogin": "Log in to your free account first."
   }
 }

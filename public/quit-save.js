@@ -932,5 +932,18 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot)
   else boot()
 
+  // For the page's own tools: "Talk to a coach" asks for an account first (js/22-coach.js), and opens this sheet's
+  // sign-up for it. A sign-up already on its way, or an account already here, gets the sheet's own screen instead.
+  window.QuitSave = {
+    signUp: function () {
+      openSheet()
+      if (!server.account && !readMeta().pending) renderSignup()
+    },
+    /** A sign-up from this page waits for its email to be confirmed. */
+    pending: function () {
+      return !!readMeta().pending
+    },
+  }
+
   start()
 })()

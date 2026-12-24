@@ -1,15 +1,15 @@
-/** WHAT /api/quit/coach ACCEPTS (src/quit/coachApply.ts): one free-call application, with the box ticked. */
+/** WHAT /api/quit/coach ACCEPTS (src/quit/coachApply.ts): one free-call application, with both boxes ticked. */
 import { describe, expect, it } from "vitest"
 import add from "@/src/quit/page/data/add.json"
 import { COACH_QUIT_CHOICES, COACH_WORDING, COACH_WORDING_ID, parseCoachApplication } from "@/src/quit/coachApply"
 
-const good = { name: "Alex", email: "alex@example.com", quitting: "nicotine", why: "I keep saying tomorrow.", consent: COACH_WORDING_ID, hp: "" }
+const good = { name: "Alex", quitting: "nicotine", why: "I keep saying tomorrow.", adult: true, consent: COACH_WORDING_ID, hp: "" }
 
 describe("parseCoachApplication", () => {
   it("accepts a full application", () => {
     expect(parseCoachApplication(good)).toEqual({
       kind: "application",
-      value: { name: "Alex", email: "alex@example.com", quitting: "nicotine", why: "I keep saying tomorrow." },
+      value: { name: "Alex", quitting: "nicotine", why: "I keep saying tomorrow." },
     })
   })
 
@@ -30,10 +30,15 @@ describe("parseCoachApplication", () => {
     expect(parseCoachApplication({ ...good, consent: true })).toBeNull()
   })
 
-  it("refuses a bad email", () => {
-    for (const email of ["", "alex", "alex@", "a lex@example.com", "alex@example", 5]) {
-      expect(parseCoachApplication({ ...good, email }), String(email)).toBeNull()
+  it("refuses an application without his own 18+ tick", () => {
+    for (const adult of [undefined, false, "true", 1]) {
+      expect(parseCoachApplication({ ...good, adult }), String(adult)).toBeNull()
     }
+  })
+
+  it("never takes an email from the body (the route uses the account's)", () => {
+    const r = parseCoachApplication({ ...good, email: "someone.else@example.com" })
+    expect(JSON.stringify(r)).not.toContain("someone.else@example.com")
   })
 
   it("refuses an empty or too long name and why", () => {

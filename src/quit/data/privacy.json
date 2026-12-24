@@ -41,12 +41,12 @@
       "heading": "If you apply to talk to a coach",
       "items": [
         {
-          "text": "If you apply for a free 15-minute call, we keep your name, your email, what you want to quit and your one line on why. We use them to book the call and to write to you about coaching. We also keep the exact words you ticked and when.",
-          "factRef": "table coaching_applications (name, email, quitting, why, consent_wording_id, consent_wording, consent_given_at); route app/api/quit/coach/route.ts refuses an application without the ticked wording id (20261221120000_coaching_applications.sql)"
+          "text": "You apply for a free 15-minute call from your free account. We keep your name, your account's email, what you want to quit, your one line on why and that you said you are 18 or older. We use them to book the call and to write to you about coaching. We also keep the exact words you ticked and when.",
+          "factRef": "table coaching_applications (user_id, name, email, quitting, why, is_adult, consent_wording_id, consent_wording, consent_given_at); route app/api/quit/coach/route.ts takes the email from the signed-in account with a confirmed email and refuses an application without the ticked wording id or the 18+ tick (20261224120000_coaching_applications.sql)"
         },
         {
-          "text": "Only the person who runs the coaching reads them. If we do not start together, they are deleted after 90 days. Ask us and we delete them sooner.",
-          "factRef": "coaching_applications is service-role only (RLS on, no policies); admin read route app/api/admin/coaching/route.ts needs the admin key; cron coaching-applications-forget-old deletes rows not 'accepted' after 90 days"
+          "text": "Only the person who runs the coaching reads them. If we do not start together, they are deleted after 90 days; if we do, a year after you applied. Deleting your account deletes them too. Ask us and we delete them sooner.",
+          "factRef": "coaching_applications is service-role only (RLS on, no policies); admin read route app/api/admin/coaching/route.ts needs the admin key; cron coaching-applications-forget-old deletes rows not 'accepted' after 90 days and 'accepted' rows after 365 days; user_id references auth.users on delete cascade"
         }
       ]
     },
