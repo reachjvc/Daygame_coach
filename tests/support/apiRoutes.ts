@@ -126,7 +126,13 @@ export const PUBLIC_API: PublicApi[] = [
   {
     route: "/api/quit/coach",
     method: "POST",
-    reason: "Talk to a coach takes a free-call application from someone with no account; `{}` has no name, email or consent, so a 400 by design.",
+    reason: "Talk to a coach reads the body before it asks who is signed in; `{}` has no name, 18+ tick or consent, so a 400 by design (a full application from a stranger gets 401).",
     answers: [400],
+  },
+  {
+    route: "/api/quit/coach",
+    method: "GET",
+    reason: "The coach's name screen asks whether anyone is signed in, to offer a free account first; a stranger gets `{ email: null }`, nothing else.",
+    answers: [200],
   },
 ]
