@@ -698,6 +698,21 @@ window.Loc = (() => {
     } catch (e) {
     }
   };
+  /**
+   * THE COUNTRY OF THE CONNECTION beats the clock's guess (app/api/quit/country/route.ts): asked once per visit, used
+   * only while the country is still a guess and only for a country we have prices for. Elsewhere the clock's guess
+   * (euros in Europe, dollars otherwise) stays. A pick by hand is never overwritten.
+   */
+  if (st.guessed && typeof fetch === "function") {
+    fetch("/api/quit/country", { credentials: "same-origin" }).then((r) => r.ok ? r.json() : null).then((j) => {
+      const c = j && j.country;
+      if (!st.guessed || !c || !C[c] || c === st.country) return;
+      st.country = c;
+      save3();
+      change();
+    }).catch(() => {
+    });
+  }
   const info = () => C[st.country];
   const fmtOf = () => {
     try {
@@ -731,6 +746,31 @@ window.Loc = (() => {
     save3();
     change();
   };
+  /**
+   * "[Denmark · kr]": the country pick on the money screens (his ask, 2026-12-22: "a country box,
+   * so they can choose it and the input changes"). What the switch does to the amounts: the subscriber below.
+   */
+  function countryEl() {
+    const w = document.createElement("span");
+    w.className = "loc-line";
+    const sel = document.createElement("select");
+    sel.setAttribute("data-testid", "loc-country");
+    // The box shows the country and its money ("Denmark · kr"), which says what it is; the words are for screen readers.
+    sel.setAttribute("aria-label", "Prices in");
+    Object.keys(C).forEach((k) => {
+      const o = document.createElement("option");
+      o.value = k;
+      o.textContent = C[k].name + " · " + C[k].sym;
+      sel.append(o);
+    });
+    sel.value = st.country;
+    sel.onchange = () => set({ country: sel.value });
+    subs.push(() => {
+      sel.value = st.country;
+    });
+    w.append(sel);
+    return w;
+  }
   function switchEl() {
     const w = document.createElement("div");
     w.className = "loc-sw";
@@ -771,14 +811,28 @@ window.Loc = (() => {
     }
     return w;
   }
+  /**
+   * A NEW COUNTRY MOVES THE EXAMPLE AMOUNTS, NOT THE TYPED ONES (his ask, 2026-12-22: "so they can choose it and the
+   * input changes"). An amount still on the old country's typical spend (data/add.json, "day") becomes the new
+   * country's; one the person typed stays. This used to empty every amount.
+   */
   setTimeout(() => {
+    let last = st.country;
     subs.push(() => {
+      const before = last;
+      last = st.country;
       try {
-        S.amt = {};
+        if (before !== st.country && S.amt) {
+          (A().prods || []).forEach((p) => {
+            const m = S.amt[p.id];
+            if (!m || !p.day) return;
+            if (m.spend == null || m.spend === p.day[before]) m.spend = p.day[st.country] == null ? null : p.day[st.country];
+          });
+        }
         draw2();
       } catch (e) {
       }
     });
   }, 0);
-  return { country: () => st.country, name: () => info().name, cur: () => info().cur, sym, money, price, units, grams, set, switchEl, on: (f) => subs.push(f), info };
+  return { country: () => st.country, name: () => info().name, cur: () => info().cur, sym, money, price, units, grams, set, switchEl, countryEl, on: (f) => subs.push(f), info };
 })();

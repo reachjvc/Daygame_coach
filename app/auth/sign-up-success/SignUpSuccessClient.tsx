@@ -15,7 +15,8 @@ import { AuthShell } from "@/components/AuthShell"
  * "Check your email" -- and a way out when the email never arrives.
  *
  * Without the resend button this page is a dead end: the only other route is to
- * sign up again, which now correctly answers "you already have an account".
+ * sign up again. Every sign-up lands here, also one with an email that already
+ * has an account; that owner's email says so (src/shared/existingAccount.ts).
  * Mail goes missing often enough (spam folders, delays, typos) that this is the
  * single most likely place for a new user to get stuck.
  *
@@ -38,10 +39,15 @@ export default function SignUpSuccessClient() {
     setError(null)
     setSent(false)
 
-    const { error } = await supabase.auth.resend({
-      type: "signup",
+    // A sign-in link request, not `resend({ type: "signup" })`: for an account
+    // still waiting it sends the confirm email again, and for one that is
+    // already confirmed (someone signed up with an email that has an account)
+    // it sends "You already have an account", which `resend` silently skips.
+    // An unknown address gets nothing. src/shared/existingAccount.ts.
+    const { error } = await supabase.auth.signInWithOtp({
       email,
       options: {
+        shouldCreateUser: false,
         emailRedirectTo: `${window.location.origin}/auth/confirm?next=/redirect`,
       },
     })
@@ -93,8 +99,8 @@ export default function SignUpSuccessClient() {
 
           {sent && (
             <p className="text-sm text-muted-foreground" data-testid="resend-sent-message">
-              Sent again. If an account is waiting to be confirmed, the link
-              is on its way.
+              Sent again. If this email has an account, the link is on its
+              way.
             </p>
           )}
 

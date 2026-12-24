@@ -211,7 +211,7 @@ test.describe('Confirmation email resend', { tag: '@phone' }, () => {
     await waitForHydration(page)
     await expect(page.getByTestId('resend-form')).toBeVisible({ timeout: AUTH_TIMEOUT })
 
-    await page.route('**/auth/v1/resend**', (route) => route.fulfill(COOLDOWN))
+    await page.route('**/auth/v1/otp**', (route) => route.fulfill(COOLDOWN))
 
     await page.getByTestId('resend-submit-button').click({ timeout: ACTION_TIMEOUT })
 

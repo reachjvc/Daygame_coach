@@ -215,6 +215,12 @@ SCR.how = { title: () => "How do you take it?", render(b) {
   })));
   b.append(g);
 }, next: () => S.prods.length ? "Next" : "Pick at least one", ok: () => S.prods.length > 0 };
+/** The lead line with "Prices in [country]" at its end, so the pick costs no extra row on a small phone. */
+const withPrices = (lead) => {
+  lead.classList.add("has-loc");
+  lead.append(" ", Loc.countryEl());
+  return lead;
+};
 SCR.amount = { title: () => "How much do you use?", render(b) {
   const a = A();
   const sum = $("p", "kick sum");
@@ -224,7 +230,7 @@ SCR.amount = { title: () => "How much do you use?", render(b) {
     refreshFoot2();
   };
   if (a.kind === "money") {
-    b.append($("h2", "", "What do you spend on it?"), $("p", "lead", "A rough guess is fine."));
+    b.append($("h2", "", "What do you spend on it?"), withPrices($("p", "lead", "A rough guess is fine.")));
     prodList2().forEach((p) => {
       const m = amt2(p);
       const r = $("div", "prow");
@@ -245,7 +251,7 @@ SCR.amount = { title: () => "How much do you use?", render(b) {
       b.append(r);
     });
   } else if (a.kind === "stake") {
-    b.append($("h2", "", "About how much do you lose in a week?"), $("p", "lead", "What you put in minus what you won back. A rough guess is fine."));
+    b.append($("h2", "", "About how much do you lose in a week?"), withPrices($("p", "lead", "What you put in minus what you won back. A rough guess is fine.")));
     b.append(numBox2(S.stake, { id: "n-stake", label: "Money lost a week", pre: Loc.sym(), step: 10, max: 1e5, set: (v) => {
       S.stake = v;
     }, after: paintSum }));

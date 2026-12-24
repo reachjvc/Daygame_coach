@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import { urlOf } from "@/tests/support/appRoutes"
 import { ROUTES } from "@/src/shared/routes"
 import { test, expect, SIGNED_OUT } from './fixtures/test'
-import { emailedAuthLink, freshAddress, openEmailedLink, strongPassword } from './helpers/authEmail'
+import { emailedAuthLink, emailedLoginLink, freshAddress, openEmailedLink, strongPassword } from './helpers/authEmail'
 import { waitForHydration } from './helpers/hydration'
 import { fillSecret } from './helpers/secret'
 import { SELECTORS } from './helpers/selectors'
@@ -84,34 +84,25 @@ test.describe('Signup Flow', { tag: '@phone' }, () => {
     await expect(page.getByTestId('consent-ask')).toHaveCount(0)
   })
 
-  test('offers a way forward when the email already has an account', async ({ page, throwawayAccount }) => {
-    // The auth service answers "User already registered", which reads as a dead
-    // end. The most likely person to see it is someone who signed up months ago
-    // and forgot -- so the page must point at logging in or resetting, not just
-    // report a failure. This happened to the owner on 2026-09-03.
-    //
-    // A real, confirmed account and a real answer. The stub this replaced
-    // assumed the 422 `user_already_exists`. Supabase documents that answer
-    // only while email OR phone confirmation is off; with both on, signUp
-    // returns a made-up user instead and this page would say nothing. This is
-    // the test that notices if the backend's settings ever make that so.
+  test('an email that already has an account sees "check your email", and its inbox gets a log-in link', async ({ page, throwawayAccount }) => {
+    // His pick (2026-12-24): the screen never says "this email has an account",
+    // or anyone could test a stranger's address. The owner learns it by email
+    // (src/shared/existingAccount.ts). A real, confirmed account, a real answer
+    // from the auth service and the real email.
     await signUp(page, { email: throwawayAccount.email, password: strongPassword() })
+    await page.waitForURL(/\/auth\/sign-up-success/, { timeout: AUTH_TIMEOUT })
+    await expect(page.getByTestId(SELECTORS.signup.errorMessage)).toHaveCount(0)
 
-    await expect(page.getByTestId('signup-existing-account')).toBeVisible({ timeout: AUTH_TIMEOUT })
-    // The raw error must NOT be what the user is left with.
-    await expect(page.getByTestId(SELECTORS.signup.errorMessage)).not.toBeVisible({ timeout: ACTION_TIMEOUT })
-
-    // And the way out must carry the address over, so it need not be retyped.
-    await page.getByTestId('signup-existing-login-link').click({ timeout: ACTION_TIMEOUT })
-    await page.waitForURL(/\/auth\/login/, { timeout: AUTH_TIMEOUT })
-    await expect(page.getByTestId(SELECTORS.auth.emailInput)).toHaveValue(throwawayAccount.email, { timeout: AUTH_TIMEOUT })
+    const link = await emailedLoginLink(throwawayAccount.email)
+    await openEmailedLink(page, link)
+    await page.goto(ROUTES.settings, { timeout: AUTH_TIMEOUT })
+    await expect(page.getByTestId(SELECTORS.settings.userEmail)).toHaveText(throwawayAccount.email, { timeout: AUTH_TIMEOUT })
   })
 
-  test('with email confirmation on, an email that has an account still gets the way forward', async ({ page }) => {
-    // The live site has email confirmation on. There the auth service sends no
-    // error and no email for a known address: it answers with a stand-in user
-    // that has no identities. The test stack has confirmation off, so that
-    // answer is played here. The owner met the silent version on 2026-12-22.
+  test('a known email answered with a stand-in user (no error) still sends the log-in email', async ({ page }) => {
+    // Some auth versions answer a known address with a user that has no
+    // identities instead of an error; the live site did on 2026-12-22. That
+    // answer is played here, and the page must ask for the log-in email.
     const email = freshAddress('known')
     await page.route('**/auth/v1/signup**', (r) =>
       r.fulfill({
@@ -130,8 +121,9 @@ test.describe('Signup Flow', { tag: '@phone' }, () => {
         }),
       }),
     )
+    const asked = page.waitForRequest((r) => r.url().includes('/auth/v1/otp') && r.method() === 'POST', { timeout: AUTH_TIMEOUT })
     await signUp(page, { email, password: strongPassword() })
-    await expect(page.getByTestId('signup-existing-account')).toBeVisible({ timeout: AUTH_TIMEOUT })
-    await expect(page).toHaveURL(/\/auth\/sign-up(?!-success)/)
+    expect((await asked).postDataJSON()).toMatchObject({ email, create_user: false })
+    await page.waitForURL(/\/auth\/sign-up-success/, { timeout: AUTH_TIMEOUT })
   })
 })

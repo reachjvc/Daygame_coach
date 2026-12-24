@@ -118,6 +118,12 @@ export const PUBLIC_API: PublicApi[] = [
     answers: [200],
   },
   {
+    route: "/api/quit/country",
+    method: "GET",
+    reason: "Tools for quitting asks on every load which country the visitor connects from, to show prices in their money; it reads one header Vercel adds and stores nothing.",
+    answers: [200],
+  },
+  {
     route: "/api/quit/signup",
     method: "POST",
     reason: "Tools for quitting makes the free account from its save sheet, so the caller has no session yet; `{}` has no email or password, so a 400 by design.",

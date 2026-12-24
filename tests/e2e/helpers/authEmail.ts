@@ -72,6 +72,16 @@ export async function emailedAuthLink(to: string, type: 'signup' | 'recovery'): 
 }
 
 /**
+ * The "You already have an account" email (supabase/templates/existing-account.html)
+ * mailed to `to`, and its log-in link.
+ */
+export async function emailedLoginLink(to: string): Promise<EmailedLink> {
+  const email = await waitForEmail(to, { subject: /already have an account/i, timeout: 30000 })
+  const href = onTheAppUnderTest(linkIn(email, /\/auth\/confirm\?token_hash=[^&]+&type=email/))
+  return { href, redirectTo: new URL(href).searchParams.get('redirect_to') ?? '' }
+}
+
+/**
  * The email names the site by the auth service's fixed Site URL (localhost:3200),
  * not by wherever this run's app is. A run pointed at another address
  * (`PW_BASE_URL`) would open the link on whatever else answers on :3200 -- an

@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 
 import { checkPassword, isWeakPasswordError } from "@/src/shared/passwordRules"
+import { isAlreadyRegistered, mailExistingAccount } from "@/src/shared/existingAccount"
 import { AGE_LINE, SITE_WORDING } from "@/src/shared/consentWordings"
 import { AuthShell } from "@/components/AuthShell"
 import { ConsentTick } from "@/components/ConsentTick"
@@ -20,7 +21,6 @@ export default function SignUpPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
-  const [existingAccount, setExistingAccount] = useState(false)
   // Starts empty: the person ticks it themselves (Plans/save-with-consent.md).
   const [agreed, setAgreed] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
@@ -42,14 +42,17 @@ export default function SignUpPage() {
       return
     }
 
+    // Must land on /auth/confirm: the link carries a one-time code that has
+    // to be exchanged for a session before any protected page will load.
+    const confirmUrl = `${window.location.origin}/auth/confirm?next=/redirect`
+    const checkEmail = () => router.push(`/auth/sign-up-success?email=${encodeURIComponent(email)}`)
+
     try {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
-          // Must land on /auth/confirm: the link carries a one-time code that has
-          // to be exchanged for a session before any protected page will load.
-          emailRedirectTo: `${window.location.origin}/auth/confirm?next=/redirect`,
+          emailRedirectTo: confirmUrl,
           data: {
             /**
              * THE ZONE THE BROWSER ALREADY KNOWS, sent once at signup.
@@ -74,36 +77,24 @@ export default function SignUpPage() {
         },
       })
       if (error) throw error
-      /**
-       * AN EMAIL THAT ALREADY HAS AN ACCOUNT. With email confirmation on, Supabase
-       * sends no error and no email for it: it answers with a stand-in user that has
-       * no identities. Without this check the person was sent to "check your email"
-       * for a mail that never comes (his find, 22 Dec). Show the same "you already
-       * have an account" box the error path below shows.
-       */
-      if (data.user && (data.user.identities ?? []).length === 0) {
-        setExistingAccount(true)
-        return
-      }
-      router.push(`/auth/sign-up-success?email=${encodeURIComponent(email)}`)
+      // A known email comes back as a stand-in user with no identities: the
+      // owner gets an email instead of a message here (src/shared/existingAccount.ts).
+      if (data.user && (data.user.identities ?? []).length === 0) await mailExistingAccount(supabase, email, confirmUrl)
+      checkEmail()
     } catch (error: unknown) {
-      // Supabase says "User already registered", which reads like a failure
-      // rather than a next step. It is the single most likely thing to happen
-      // to someone who signed up months ago and forgot -- so say what to do
-      // about it, and let the buttons below do it.
       const message = error instanceof Error ? error.message : "An error occurred"
       if (isWeakPasswordError(message)) {
         // Never show Supabase's version of this: it prints the alphabet.
         setError(checkPassword(password) ?? "Choose a longer password with a capital letter and a number.")
-        setIsLoading(false)
         return
       }
-      if (/already\s*registered|already\s*exists/i.test(message)) {
-        setExistingAccount(true)
-        setError(null)
-      } else {
-        setError(message)
+      if (isAlreadyRegistered(message)) {
+        // The same screen a new address gets; the email says the rest.
+        await mailExistingAccount(supabase, email, confirmUrl)
+        checkEmail()
+        return
       }
+      setError(message)
     } finally {
       setIsLoading(false)
     }
@@ -127,10 +118,7 @@ export default function SignUpPage() {
               required
               autoComplete="email"
               value={email}
-              onChange={(e) => {
-                setEmail(e.target.value)
-                setExistingAccount(false)
-              }}
+              onChange={(e) => setEmail(e.target.value)}
               data-testid="signup-email-input"
             />
           </div>
@@ -153,32 +141,6 @@ export default function SignUpPage() {
               </p>
             )}
           </div>
-          {existingAccount && (
-            <div
-              className="rounded-md bg-muted p-3 text-sm"
-              data-testid="signup-existing-account"
-            >
-              <p className="mb-3 leading-relaxed">
-                You already have an account with that email.
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <Link
-                  href={`/auth/login?email=${encodeURIComponent(email)}`}
-                  className="underline underline-offset-4 font-medium"
-                  data-testid="signup-existing-login-link"
-                >
-                  Log in instead
-                </Link>
-                <Link
-                  href="/auth/forgot-password"
-                  className="underline underline-offset-4 text-muted-foreground"
-                  data-testid="signup-existing-reset-link"
-                >
-                  Forgot your password?
-                </Link>
-              </div>
-            </div>
-          )}
           <ConsentTick checked={agreed} onChange={setAgreed} />
           {error && <p className="text-sm text-red-500" data-testid="signup-error-message">{error}</p>}
           <Button type="submit" className="w-full" disabled={isLoading || !agreed} data-testid="signup-submit-button">

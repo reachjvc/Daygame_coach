@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You already have an account</title>
+</head>
+<body style="margin:0;padding:24px;background:#f6f7f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1a1a1a;">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;padding:32px;">
+<tr><td>
+<h1 style="margin:0 0 16px;font-size:20px;font-weight:600;">You already have an account</h1>
+<p style="margin:0 0 24px;font-size:15px;line-height:1.6;">Someone tried to sign up for 10K Days Club with this email. It already has an account, so we did not make a new one. Tap the button to log in.</p>
+<p style="margin:0 0 24px;">
+<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&redirect_to={{ .RedirectTo }}" style="display:inline-block;background:#1a1a1a;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:8px;font-size:15px;font-weight:500;">Log me in</a>
+</p>
+<p style="margin:0 0 8px;font-size:13px;line-height:1.6;color:#666;">If the button does not work, copy this address into your browser:</p>
+<p style="margin:0 0 24px;font-size:12px;line-height:1.5;color:#666;word-break:break-all;">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&redirect_to={{ .RedirectTo }}</p>
+<p style="margin:0;font-size:13px;line-height:1.6;color:#666;">This link works once and expires in an hour. Forgot your password? Tap "Forgot your password?" on the login page to choose a new one. If you did not try to sign up, ignore this email: nothing has changed.</p>
+</td></tr>
+</table>
+<p style="max-width:520px;margin:16px auto 0;font-size:12px;color:#888;text-align:center;">10K Days Club</p>
+</body>
+</html>

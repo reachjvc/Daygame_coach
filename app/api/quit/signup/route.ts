@@ -5,6 +5,7 @@ import { saveQuitAnswers } from "@/src/db/quitAnswersRepo"
 import { createServerSupabaseClient } from "@/src/db/supabase"
 import { ANSWERS_MAX_BYTES, QUIT_SIGNUP_WORDING, parseSignupRequest } from "@/src/quit/answers"
 import { addressOf, fromThisSite, json, readJson } from "@/src/quit/requestRules"
+import { isAlreadyRegistered, mailExistingAccount } from "@/src/shared/existingAccount"
 import { checkPassword, isWeakPasswordError } from "@/src/shared/passwordRules"
 import { ROUTES } from "@/src/shared/routes"
 import { checkRateLimit } from "@/src/timetrack/rateLimitService"
@@ -16,7 +17,9 @@ import { checkRateLimit } from "@/src/timetrack/rateLimitService"
  * POST { email, password, answers, timezone, consent: "site-v1" }
  *   -> { pending: true }   the same answer whether the email is new or already has an
  *                          account, so nobody can test which emails are signed up here
- *                          (with the quit tool that would also say who is quitting)
+ *                          (with the quit tool that would also say who is quitting).
+ *                          An account's owner is told by email instead, with a log-in
+ *                          link (src/shared/existingAccount.ts)
  *   -> 400 { error }       a password the rules refuse, or a bad body
  *
  * Why here and not on the sign-up page: the email's confirm link often opens
@@ -69,14 +72,22 @@ export async function POST(request: NextRequest) {
   })
   if (error) {
     if (isWeakPasswordError(error.message)) return json({ error: "Choose a longer password with a capital letter and a number." }, 400)
-    if (/already\s*registered|already\s*exists/i.test(error.message)) return json(SENT)
+    if (isAlreadyRegistered(error.message)) {
+      await mailExistingAccount(supabase, signup.email, confirm.toString())
+      return json(SENT)
+    }
     console.error("Quit sign-up failed:", error.code ?? error.status ?? "unknown")
     return json({ error: "Could not make your account. Try again shortly." }, 502)
   }
   // An email that already has an account comes back as a stand-in with no
   // identities, or as that older unconfirmed account: nothing may be stored under either.
   const user = data.user
-  if (!user || (user.identities ?? []).length === 0) return json(SENT)
+  if (!user) return json(SENT)
+  if ((user.identities ?? []).length === 0) {
+    // The owner is told by email, never here (src/shared/existingAccount.ts).
+    await mailExistingAccount(supabase, signup.email, confirm.toString())
+    return json(SENT)
+  }
   if (Date.now() - Date.parse(user.created_at) > NEW_ACCOUNT_WINDOW_MS) return json(SENT)
 
   try {

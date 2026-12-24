@@ -982,6 +982,7 @@ mark.hlm{background:rgba(255,214,10,.22);color:inherit;border-bottom:2px solid #
 .v6-chest{position:absolute;z-index:7;min-width:44px;min-height:44px;border-radius:12px;border:1px dashed var(--accent);background:#2a1a13;font-size:20px;cursor:pointer}
 .v6-save-bar{min-height:48px;border-radius:12px;border:1.5px solid var(--accent);background:var(--soft);color:var(--ink);font:700 14px var(--f);padding:0 12px;cursor:pointer;text-align:left}
 
+.loc-line{display:inline-block;vertical-align:middle;margin:-4px 0}.loc-line select{min-height:28px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 4px;font:600 13px var(--f)}
 .loc-sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}
 .loc-sw span{color:var(--muted);font-size:13.5px}.loc-sw select{min-height:40px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 8px;font:600 14px var(--f)}
 .loc-u{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:0 14px;font:600 13.5px var(--f);cursor:pointer}.loc-u[aria-pressed=true]{border-color:var(--accent)}

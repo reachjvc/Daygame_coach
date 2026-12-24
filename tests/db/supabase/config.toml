@@ -86,3 +86,11 @@ content_path = "./supabase/templates/confirm-signup.html"
 [auth.email.template.recovery]
 subject = "Reset Your Password"
 content_path = "./supabase/templates/recovery.html"
+
+# The email an address that already has an account gets when someone signs up
+# with it (supabase/templates/existing-account.html). It is the sign-in link
+# email: the sign-up pages ask for one instead of saying "this email has an
+# account" on screen. Production gets it the same way as the two above.
+[auth.email.template.magic_link]
+subject = "You already have an account"
+content_path = "./supabase/templates/existing-account.html"

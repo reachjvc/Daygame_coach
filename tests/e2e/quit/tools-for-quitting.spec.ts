@@ -14,7 +14,7 @@
  */
 import type { Browser, Page } from "@playwright/test"
 import { test, expect, SIGNED_OUT, signIn } from "../fixtures/test"
-import { emailedAuthLink, freshAddress, openEmailedLink, strongPassword } from "../helpers/authEmail"
+import { emailedAuthLink, emailedLoginLink, freshAddress, openEmailedLink, strongPassword } from "../helpers/authEmail"
 import { fillSecret } from "../helpers/secret"
 
 test.use({ storageState: SIGNED_OUT, viewport: { width: 390, height: 844 } })
@@ -132,6 +132,23 @@ test("@phone a sign-up from the sheet keeps the answers; the email link works in
   expect(await openEmailedLink(mailApp, await emailedAuthLink(email, "signup"))).toBe("/quit")
   await expect.poll(() => answerOn(mailApp)).toBe("kept-at-sign-up")
   await expect(mailApp.getByTestId("save-button")).toHaveText("Saved")
+})
+
+test("@phone a sign-up from the sheet with an email that has an account: same screen, and the owner gets a log-in link", async ({ page, browser, throwawayAccount }) => {
+  test.slow() // a sign-up, an email and a log-in
+  // The sheet never says the email has an account (that would tell a stranger who is quitting);
+  // the owner's inbox does (src/shared/existingAccount.ts, his pick 2026-12-24).
+  await page.goto("/quit")
+  const sheet = await openSaveSheet(page)
+  await sheet.getByRole("button", { name: /Make a free account/ }).click()
+  await sheet.getByLabel("Email").fill(throwawayAccount.email)
+  await fillSecret(sheet.getByLabel("Password"), strongPassword())
+  await sheet.getByTestId("save-agree").check()
+  await sheet.getByRole("button", { name: "Create free account and save" }).click()
+  await expect(sheet.getByRole("heading", { name: "One tap left" })).toBeVisible({ timeout: 15000 })
+
+  const mailApp = await otherPhone(browser)
+  expect(await openEmailedLink(mailApp, await emailedLoginLink(throwawayAccount.email))).toBe("/quit")
 })
 
 test("@phone signed in without the quit yes: nothing is sent until the box is ticked, then the answer saves", async ({ page, browser, accountWithoutYes }) => {
