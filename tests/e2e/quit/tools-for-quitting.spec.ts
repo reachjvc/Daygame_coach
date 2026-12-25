@@ -42,6 +42,12 @@ for (const old of OLD) {
   })
 }
 
+/**
+ * No animations: for a test about what a screen says or where a button goes. The hero's walks and the level-up scene
+ * took such a test past its 60 s on the nightly's iPhone runner. hero.spec.ts and the map tests below watch them move.
+ */
+const still = (page: Page) => page.emulateMedia({ reducedMotion: "reduce" })
+
 /** Write an answer the way the page does. */
 async function answer(page: Page, value: string): Promise<void> {
   await page.evaluate((v) => localStorage.setItem("qfe2e", v), value)
@@ -241,7 +247,7 @@ test("@phone after Start over, the own-words screen still shows its box", async 
 // His note (2026-12-18) on the map of tools: drop the big "Not nicotine? Change what you're quitting" button, "we need
 // to find another solution to changing it". A small "Change" link next to the title takes the user back to the start.
 test("@phone the map's Change link goes back to choosing what to quit", async ({ page }) => {
-  test.setTimeout(90_000) // it walks five screens: 56 s on the nightly's iPhone runner
+  await still(page)
   await page.route("**/api/quit/answers", (r) => r.abort())
   await page.goto("/quit")
   const app = page.locator("#app")
@@ -265,8 +271,6 @@ test("@phone the map's Change link goes back to choosing what to quit", async ({
     await tools.click({ timeout: 5000 })
     await expect(change).toBeVisible({ timeout: 3000 })
   }).toPass({ timeout: 30000 })
-  // Reaching the map gives level 2, whose moment plays over the whole screen until it ends or is tapped.
-  await page.addLocatorHandler(page.getByRole("dialog", { name: /^Level up/ }), (moment) => moment.click())
   await change.click()
   await expect(app.getByRole("heading", { name: "What do you want to quit?" })).toBeVisible()
 })
@@ -420,6 +424,7 @@ test("@phone after the last belief screen the book is in the bag", async ({ page
 
 // His 👍 (2026-12-18, round 5 page) on the book's tabs: Answers, Why beliefs matter, Thinking traps.
 test("@phone the book opens from the bag with three tabs", async ({ page }) => {
+  await still(page)
   await page.route("**/api/quit/answers", (r) => r.abort())
   await skipSaveOffer(page)
   await page.goto("/quit")
@@ -563,6 +568,7 @@ for (const [product, startsWith, notThis] of [
   ["Nicotine pouches", "You said it is not that bad", "You said you use a lighter version"],
 ] as const) {
   test(`@phone the "not that bad" answer for ${product}`, async ({ page }) => {
+    await still(page)
     await page.route("**/api/quit/answers", (r) => r.abort())
     await skipSaveOffer(page)
     await page.goto("/quit")
@@ -773,6 +779,7 @@ test("@phone a tool's last screen ends with the small world, and tapping it goes
 
 // "the book says a next step, but it should not do so, it should just go back to the map with the actual next step"
 test("@phone the book ends with Back to the map and names no next step", async ({ page }) => {
+  await still(page)
   await startAs(page, "Nicotine", "Cigarettes")
   await openScreen(page, "own8")
   await backToMap(page)
@@ -830,6 +837,7 @@ test("@phone selecting words shows visitors no note button", async ({ page }) =>
 
 // Rate every belief 5 (fully believe), so the book holds every answer this user can read.
 async function bookWithEveryAnswer(page: Page, add: string, product?: string) {
+  await still(page)
   const app = await startAs(page, add, product)
   const screens = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLButtonElement>(".map button[data-k]")].map((b) => b.dataset.k!).filter((k) => /^(g-|og-)/.test(k)),

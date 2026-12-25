@@ -401,11 +401,12 @@ jobs:
           # half of the phone lanes: desktop and android from three green ship
           # runs (51835967324, 51783644608, 51778035810; desktop 7/8 held 1,338 s
           # of test time and the others 230-553 s, now about 500 s each), phone
-          # from nightly 51772851243 (its second half took 29 minutes).
+          # from nightly 51772851243 (its second half took 29 minutes) and full
+          # run 51841649937.
           # Not in Playwright's documentation: if an upgrade drops it, the lanes
           # fall back to equal counts, still run every test, and the nightly
           # ratchet says which shard got slow. Re-measure when it does.
-          PWTEST_SHARD_WEIGHTS: ${{ matrix.lane == 'desktop' && '122:116:59:147:157:92:68:122' || matrix.lane == 'android' && '201:169:70:95' || matrix.lane == 'phone' && '131:171:104:26:33:70' || '' }}
+          PWTEST_SHARD_WEIGHTS: ${{ matrix.lane == 'desktop' && '122:116:59:147:157:92:68:122' || matrix.lane == 'android' && '201:169:70:95' || matrix.lane == 'phone' && '111:150:89:79:27:79' || '' }}
 
       # A blob per shard; `report` merges them into one. Traces are off under
       # CI (playwright.config.ts), so a blob carries no credential.
