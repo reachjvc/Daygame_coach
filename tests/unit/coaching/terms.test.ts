@@ -20,9 +20,9 @@ describe("the terms", () => {
   it("show what is still missing as [your ...]", () => {
     expect(termsAsText(sellerFrom({}))).toContain("[your CVR]")
   })
-  it("the tick asks for an early start and says what cancelling then costs", () => {
+  it("the tick asks for an early start and promises all the money back", () => {
     expect(TERMS_TICK).toMatch(/start right away/)
-    expect(TERMS_TICK).toMatch(/pay only for the part/)
+    expect(TERMS_TICK).toMatch(/all my money back/)
   })
 })
 

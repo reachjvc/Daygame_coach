@@ -2,7 +2,7 @@
   "id": "coaching-terms-v1",
   "approvedOn": null,
   "title": "Coaching terms",
-  "tick": "I agree to the terms, and I want us to start right away. If I cancel within 14 days, I pay only for the part I had.",
+  "tick": "I agree to the terms, and I want us to start right away. I can cancel within 14 days and get all my money back.",
   "sections": [
     {
       "id": "seller",
@@ -35,20 +35,18 @@
     },
     {
       "id": "cancel",
-      "heading": "Your right to cancel: 14 days",
+      "heading": "14-day refund, guaranteed",
       "items": [
-        "You can cancel within 14 days of the day you paid, without giving a reason.",
+        "Cancel within 14 days of the day you paid and you get all your money back, also if we have already started. You do not have to give a reason.",
         "To cancel, send a clear message to {email} before the 14 days are over. You can use the form at the bottom, but you do not have to.",
-        "You asked us to start right away. So if you cancel after we started, you pay for the part you had by then, and get the rest back. If we have not started, you get everything back.",
-        "We send the money back within 14 days of your message, to the card you paid with, at no cost to you.",
-        "Once all the coaching has been given, the right to cancel ends."
+        "We send the money back within 14 days of your message, to the card you paid with, at no cost to you."
       ]
     },
     {
       "id": "after",
       "heading": "After the 14 days",
       "items": [
-        "After the 14 days, there is no refund for a change of mind.",
+        "The 14-day refund ends 14 days after you paid.",
         "If I cannot finish the coaching, you get back the part you did not get.",
         "Your normal rights by law still apply if the coaching is not what was promised."
       ]
