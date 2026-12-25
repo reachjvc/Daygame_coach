@@ -1097,7 +1097,8 @@ SCR.lesson = { title: () => "Today's lesson", render(b) {
      box. One text for every addiction ({it}, {X}); a fact only where a checked study fits this addiction (l.by[add]); on
      some days the user's own words (l.mine); his picked quote last. Words: data/live.json "lessons". */
   const l = D.live.lessons.find((x) => x.day === day) || D.live.lesson;
-  const fill = (t) => t.replace(/\{(it|X)\}/g, (m, k) => k === "it" ? A().it : xWord2());
+  // Nothing picked yet: "it", never another addiction's word (A() falls back to nicotine).
+  const fill = (t) => t.replace(/\{(it|X)\}/g, (m, k) => !S.add ? ADD.other[k] : k === "it" ? A().it : xWord2());
   const fact = (l.by || {})[addKey()];
   b.classList.add("lsn");
   b.append($("p", "kick", kick), $("h2", "", l.title), $("p", "lsb", fill(l.body)));
@@ -1135,7 +1136,7 @@ const lessonMine = (k) => {
   if (k === "name") return wv.name ? ["Who you told", wv.name] : null;
   if (k === "slip") return wv.slip.length ? ["Your plan for a slip", wv.slip.slice(0, 3).join(" · ")] : null;
   if (k === "dec") {
-    const dec = (S.wt.dec || "").trim();
+    const dec = window.__quitDec ? window.__quitDec() : (S.wt.dec || "").trim();
     return dec ? ["Your decision, in your words", "“" + dec + "”"] : lessonMine("why");
   }
   if (k === "swap") {

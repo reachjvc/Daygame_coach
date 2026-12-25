@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { test, expect, SIGNED_OUT } from "../fixtures/test"
 
-const LESSONS: { day: number; title: string; by?: Record<string, { t: string }> }[] = JSON.parse(
+const LESSONS: { day: number; title: string; body: string; by?: Record<string, { t: string }> }[] = JSON.parse(
   readFileSync(join(process.cwd(), "src/quit/page/data/live.json"), "utf8"),
 ).lessons
 
@@ -41,7 +41,7 @@ async function openLesson(page: Page, add: string, day: number, extra: Record<st
 
 test("@phone a lesson has no 'Do this' box", async ({ page }) => {
   const app = await openLesson(page, "nicotine", 3)
-  await expect(app.locator("h2")).toHaveText("Day 3: the fog")
+  await expect(app.locator("h2")).toHaveText("The fog")
   await expect(app).not.toContainText("Do this")
 })
 
@@ -63,7 +63,7 @@ test("@phone with no study for this addiction, the lesson shows no fact", async 
 
 test("@phone the lesson uses the user's own addiction word", async ({ page }) => {
   const app = await openLesson(page, "gaming", 13)
-  await expect(app).toContainText("For a long time, gaming was the exit.")
+  await expect(app).toContainText("For a long time gaming was the exit when life got hard.")
 })
 
 test("@phone day 7 shows the user's own reasons", async ({ page }) => {
@@ -150,3 +150,27 @@ for (const [from, to] of [[15, 39], [40, 64], [65, 90]]) {
     }
   })
 }
+
+// His ask, 25 Dec: "Make sure there are no nicotine if i had picked weed earlier".
+const NICOTINE = /nicotine|smok|cigar|tobacco|vap(e|ing)|pouch|snus/i
+
+test("the words every addiction shares never mention nicotine", () => {
+  expect(LESSONS.filter((l) => NICOTINE.test(l.title + " " + l.body)).map((l) => l.day)).toEqual([])
+})
+
+test("a fact shown for another addiction is never about nicotine", () => {
+  const wrong = LESSONS.flatMap((l) => Object.entries(l.by ?? {}).filter(([add, f]) => add !== "nicotine" && NICOTINE.test(f.t)).map(([add]) => `${add} day ${l.day}`))
+  expect(wrong).toEqual([])
+})
+
+test("@phone after changing from nicotine to weed, a nicotine swap is gone from the lesson", async ({ page }) => {
+  const app = await openLesson(page, "weed", 5, { swaps: ["n-normal:0"], swapMore: "Call my brother" })
+  await expect(app.locator(".xt")).toContainText("Call my brother")
+  await expect(app).not.toContainText(NICOTINE)
+})
+
+test("@phone after changing from nicotine to weed, a nicotine starting line is gone from the decision", async ({ page }) => {
+  const app = await openLesson(page, "weed", 14, { wt: { dec: "From day 1, I don’t use nicotine." }, whyOwn: "I want my mornings back" })
+  await expect(app.locator(".xt")).toContainText("I want my mornings back")
+  await expect(app).not.toContainText(NICOTINE)
+})

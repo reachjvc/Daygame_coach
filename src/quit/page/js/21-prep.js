@@ -188,13 +188,14 @@
     m.append(ownLine(B.length ? T.gap.more : T.gap.morePlace, S.swapMore || "", (v) => (S.swapMore = v)));
     box.append(m);
   }
-  /* every swap he chose, in his words too: the picked ways, his own lines, his extra line */
+  /* every swap he chose, in his words too: the picked ways, his own lines, his extra line. A way picked for another
+     addiction (he changed what he quits) stays out unless it fits this one too: no nicotine patch for weed. */
   function swapLines() {
     const L = [];
     (S.swaps || []).forEach((key) => {
       const i = key.lastIndexOf(":");
-      const t = ((D.pool[key.slice(0, i)] || [])[+key.slice(i + 1)] || {}).t;
-      if (t) L.push(t);
+      const it = (D.pool[key.slice(0, i)] || [])[+key.slice(i + 1)];
+      if (it && it.t && !(it.hide || []).includes(S.add) && fitLine2(it.t)) L.push(it.t);
     });
     Object.values(S.swapOwn || {}).forEach((t) => typeof t === "string" && t.trim() && L.push(t.trim()));
     if (typeof S.swapMore === "string" && S.swapMore.trim()) L.push(S.swapMore.trim());
@@ -256,7 +257,7 @@
         R.forEach((r) => c.append($("span", "pp-chip", r)));
         box.append(c);
       } else gap(box, T.why.noWhy, T.why.noWhyBtn, () => jump2("why"));
-      const dec = (S.wt.dec || "").trim();
+      const dec = window.__quitDec ? window.__quitDec() : (S.wt.dec || "").trim();
       if (dec) box.append($("blockquote", "pp-dec", dec));
       else gap(box, T.why.noDec, T.why.noDecBtn, () => jump2("decide"));
       jobs(box, "why", T.why.jobs);
@@ -335,7 +336,7 @@
     },
     day1(box) {
       box.append($("p", "pp-lead", T.day1.lead));
-      const dec = (S.wt.dec || "").trim();
+      const dec = window.__quitDec ? window.__quitDec() : (S.wt.dec || "").trim();
       if (dec) box.append($("blockquote", "pp-dec", dec));
       const L = (window.QuitIfThen && QuitIfThen.lines()) || [];
       if (L.length) box.append($("p", "pp-if", fill(T.day1.ifLine, { iff: lc(L[0].iff), pick: lc(L[0].picks[0]) })));

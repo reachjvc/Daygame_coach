@@ -28,11 +28,11 @@
   if (document.fonts) document.fonts.ready.then(fit);
   fit();
 })();
-/* Today's lesson on a small phone: tighten in up to 6 steps (lfit1-lfit6, base.css) until the screen and its world fit. */
+/* Today's lesson on a small phone: tighten in up to 7 steps (lfit1-lfit7, base.css) until the screen and its world fit. */
 (() => {
   const app = document.getElementById("app");
   if (!app) return;
-  const STEPS = ["lfit1", "lfit2", "lfit3", "lfit4", "lfit5", "lfit6"];
+  const STEPS = ["lfit1", "lfit2", "lfit3", "lfit4", "lfit5", "lfit6", "lfit7"];
   let busy = false;
   const fit = () => {
     if (busy) return;

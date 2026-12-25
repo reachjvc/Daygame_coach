@@ -619,6 +619,11 @@
     return true;
   }, ok: () => S.wt.dec.trim().length >= 3 && !!quitDate2(), next: () => T.dec_next };
   window.__quitCraving = () => ({ lines: myLines(), acts: myActs() });
+  /* his decision for the other screens, without a starting line kept from an addiction he had picked before */
+  window.__quitDec = () => {
+    dropStaleDec();
+    return S.wt.dec.trim();
+  };
   /* for Today's lesson (data/live.json "mine"): the person he told, and his plan for a slip */
   window.__quitWeight = () => ({ name: S.wt.name.trim(), slip: slipPicks(), newOne: S.wt.newOne.trim() });
   const baseSos = SCR.sos.render;

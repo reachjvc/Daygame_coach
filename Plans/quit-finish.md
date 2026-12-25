@@ -790,6 +790,11 @@ reasons (`mine: "whyall"`), day -1 the line he picked for a craving (`say`). New
 for word). Copyrighted sources (AA, NA, Hazelden, most sites) give the idea only; our text is written fresh. Review page,
 same link: each day beside its originals, a proposed new version for the 31 older days, other quotes to pick (db
 `notes|thumbs/ls3-*`); builder `~/research/daily-lessons/r3/build3.py`.
+His marks and "these generally seem fine ... implement them onto the real site" (25 Dec, evening): the new versions are live on
+27 older days; days -1 and 1 keep the text he gave a thumbs up. Days 2 and 10 lost their facts (the new text no longer talks
+about moving or appetite). His "Make sure there are no nicotine if i had picked weed earlier": swaps picked for another
+addiction are filtered (`swapLines`, js/21-prep.js), a starting line of another addiction leaves the decision (`__quitDec`,
+js/47-weight.js); tests in `lessons.spec.ts`. No other quote was picked, so his stay.
 
 **0z. Your story, round 3 (22 Dec), shipped.** He picked the hills (of 3 looks, page https://claude.ai/artifact/XhgoPR1FbmiFAFPdyDETuw); the other two looks are gone. What pulled you back is "I was / and I told myself / Then" (list `after`; feelings folded into `where`, old `feel` still read). His note on "What they teach you": "Dunno if everything they could write would always make sense": `fitOwn` in `src/quit/story/core.ts` cleans typed words (tests: story.test.ts, "his own words in the sentence"). The plan names places by their `moment` words (options.json). Old draft folder `~/.cache/daygame-research/quit-story/r6/` can go once this is live.
 

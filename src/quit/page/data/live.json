@@ -1,39 +1,140 @@
 {
   "endings": [
-    {"id": "stress", "label": "A bad day or stress", "blackBoxEnding": "stress"},
-    {"id": "offered", "label": "Someone offered one", "blackBoxEnding": "drink"},
-    {"id": "right-there", "label": "It was right there", "blackBoxEnding": "other"},
-    {"id": "just-one", "label": "The “just one” thought", "blackBoxEnding": "justone"},
-    {"id": "empty-evening", "label": "An empty evening", "blackBoxEnding": "other"},
-    {"id": "no-sleep", "label": "I couldn’t sleep", "blackBoxEnding": "other"},
-    {"id": "drinks", "label": "Drinks or a night out", "blackBoxEnding": "drink"},
-    {"id": "celebration", "label": "A celebration", "blackBoxEnding": "drink"},
-    {"id": "fight", "label": "A fight", "blackBoxEnding": "stress"},
-    {"id": "boredom", "label": "Boredom", "blackBoxEnding": "faded"},
-    {"id": "other", "label": "Something else", "blackBoxEnding": "other"}
+    {
+      "id": "stress",
+      "label": "A bad day or stress",
+      "blackBoxEnding": "stress"
+    },
+    {
+      "id": "offered",
+      "label": "Someone offered one",
+      "blackBoxEnding": "drink"
+    },
+    {
+      "id": "right-there",
+      "label": "It was right there",
+      "blackBoxEnding": "other"
+    },
+    {
+      "id": "just-one",
+      "label": "The “just one” thought",
+      "blackBoxEnding": "justone"
+    },
+    {
+      "id": "empty-evening",
+      "label": "An empty evening",
+      "blackBoxEnding": "other"
+    },
+    {
+      "id": "no-sleep",
+      "label": "I couldn’t sleep",
+      "blackBoxEnding": "other"
+    },
+    {
+      "id": "drinks",
+      "label": "Drinks or a night out",
+      "blackBoxEnding": "drink"
+    },
+    {
+      "id": "celebration",
+      "label": "A celebration",
+      "blackBoxEnding": "drink"
+    },
+    {
+      "id": "fight",
+      "label": "A fight",
+      "blackBoxEnding": "stress"
+    },
+    {
+      "id": "boredom",
+      "label": "Boredom",
+      "blackBoxEnding": "faded"
+    },
+    {
+      "id": "other",
+      "label": "Something else",
+      "blackBoxEnding": "other"
+    }
   ],
   "helped": [
-    {"id": "supply", "label": "Got rid of the supply"},
-    {"id": "told", "label": "Told someone"},
-    {"id": "busy", "label": "Kept busy"},
-    {"id": "moved", "label": "Moved or exercised"},
-    {"id": "nrt", "label": "Patches, nicotine gum or lozenges"},
-    {"id": "count", "label": "Counted the days"},
-    {"id": "reasons", "label": "Wrote down why I wanted to stop"},
-    {"id": "group", "label": "A group or a person"},
-    {"id": "water", "label": "Water, sugar-free gum or a snack"}
+    {
+      "id": "supply",
+      "label": "Got rid of the supply"
+    },
+    {
+      "id": "told",
+      "label": "Told someone"
+    },
+    {
+      "id": "busy",
+      "label": "Kept busy"
+    },
+    {
+      "id": "moved",
+      "label": "Moved or exercised"
+    },
+    {
+      "id": "nrt",
+      "label": "Patches, nicotine gum or lozenges"
+    },
+    {
+      "id": "count",
+      "label": "Counted the days"
+    },
+    {
+      "id": "reasons",
+      "label": "Wrote down why I wanted to stop"
+    },
+    {
+      "id": "group",
+      "label": "A group or a person"
+    },
+    {
+      "id": "water",
+      "label": "Water, sugar-free gum or a snack"
+    }
   ],
   "risky": [
-    {"id": "after-food", "label": "After a meal"},
-    {"id": "coffee", "label": "With a coffee"},
-    {"id": "drinks", "label": "When I’m drinking"},
-    {"id": "work-break", "label": "On a work break"},
-    {"id": "stress", "label": "When I’m stressed"},
-    {"id": "bored", "label": "When I’m bored"},
-    {"id": "others-smoking", "label": "Around people who smoke or vape"},
-    {"id": "late-night", "label": "Late at night, alone"},
-    {"id": "waking", "label": "Right after waking up"},
-    {"id": "driving", "label": "In the car"}
+    {
+      "id": "after-food",
+      "label": "After a meal"
+    },
+    {
+      "id": "coffee",
+      "label": "With a coffee"
+    },
+    {
+      "id": "drinks",
+      "label": "When I’m drinking"
+    },
+    {
+      "id": "work-break",
+      "label": "On a work break"
+    },
+    {
+      "id": "stress",
+      "label": "When I’m stressed"
+    },
+    {
+      "id": "bored",
+      "label": "When I’m bored"
+    },
+    {
+      "id": "others-smoking",
+      "label": "Around people who smoke or vape"
+    },
+    {
+      "id": "late-night",
+      "label": "Late at night, alone"
+    },
+    {
+      "id": "waking",
+      "label": "Right after waking up"
+    },
+    {
+      "id": "driving",
+      "label": "In the car"
+    }
   ],
   "momentSwaps": [
     {
@@ -122,7 +223,7 @@
     "day": 14,
     "title": "Two weeks",
     "mine": "dec",
-    "body": "Two weeks. That's real, and it's yours. Be proud, and tell someone who'll be glad for you. The first stretch is behind you. Now it's less about holding on, more about building what this makes room for.",
+    "body": "Two weeks. That isn't luck. It's hundreds of small choices you made, one after another. Be proud, and tell someone who'll be glad for you. The first stretch is behind you. From here it's less about holding on and more about building what this makes room for.",
     "by": {
       "nicotine": {
         "t": "The symptoms that peaked in week one are fading, and they keep fading over the next two weeks.",
@@ -153,7 +254,7 @@
       "day": -3,
       "title": "You picked the day",
       "mine": "whyall",
-      "body": "You have a day now. Until it comes, you don't have to change anything. When day 1 comes, it will take some willpower for a few days, and you can handle that. Just don't make it bigger in your head than it needs to be.",
+      "body": "Somewhere along the way you said: I'm not going to live like this anymore. That was the hardest part, and it's behind you. Until day 1 you don't have to change a thing. Then it takes some willpower for a few days, and you can handle that. Just don't make it bigger than it is.",
       "by": {
         "alcohol": {
           "t": "Drink heavily every day, or get shaky when you skip a drink? See a doctor before your day. Stopping alone can be dangerous.",
@@ -171,7 +272,7 @@
       "day": -2,
       "title": "What it was doing for you",
       "mine": "swap",
-      "body": "{X} was never only a problem. It was trying to give you something: a break, relief, a moment of your own. You don't need all of that back. Getting 80% of it in a better way is plenty.",
+      "body": "{X} was never only a problem. It was trying to give you something. Most of that you can have in better ways, and some of it was never really there. You're not giving up something good. You're getting back time, pride and a clear head.",
       "quote": {
         "q": "There is no satisfying lusts, even by a shower of gold pieces; he who knows that lusts have a short taste and cause pain, he is wise.",
         "a": "The Buddha",
@@ -218,18 +319,9 @@
     },
     {
       "day": 2,
-      "title": "Day 2: move five minutes",
-      "body": "A short bout of movement can take the edge off a craving. A brisk walk, a flight of stairs, or pressing your palms together hard for five minutes all count. Use it before the urge peaks, not after you give in.",
-      "by": {
-        "nicotine": {
-          "t": "In all 12 lab studies that compared it with sitting still, a short bout of exercise cut cravings.",
-          "counted": "12 lab studies in one review. In all but one, smokers stayed off only for the experiment."
-        },
-        "alcohol": {
-          "t": "In 20 people just out of alcohol detox, urges were lower during 10 minutes of moderate cycling than during very light cycling.",
-          "counted": "20 people just out of alcohol detox, in one small crossover trial."
-        }
-      },
+      "title": "It passes",
+      "mine": "act",
+      "body": "A craving feels like it will grow until you give in. It doesn't. It rises, peaks and sets you back down, usually within minutes, whether you give in or not. Every one you let pass is a little weaker next time. You're not fighting it. You're letting it run out.",
       "quote": {
         "q": "Afoot and light-hearted I take to the open road, Healthy, free, the world before me, The long brown path before me leading wherever I choose.",
         "a": "Walt Whitman",
@@ -239,8 +331,8 @@
     },
     {
       "day": 3,
-      "title": "Day 3: the fog",
-      "body": "Many people find it harder to focus in the first days off. It fades. You are not losing a superpower. Work in short blocks, write the task down before you start, and walk for five minutes between blocks. Judge your focus in a month, not today.",
+      "title": "The fog",
+      "body": "If your head feels slow these days, that's normal, and it lifts. Your brain is adjusting to life without {it}, the way eyes adjust after the lights go off. Go easy on yourself, keep the day simple, and judge your focus in a month, not today.",
       "by": {
         "nicotine": {
           "t": "Trouble concentrating is a known withdrawal sign. It peaks in the first week and fades within weeks.",
@@ -261,7 +353,7 @@
     {
       "day": 4,
       "title": "It comes back",
-      "body": "Some nights and moods now are heavy, and they pass. The good comes back too, often sooner than you expect: a laugh, a calm morning, plain happiness for no reason. Let yourself have it. The old story is losing its grip.",
+      "body": "Some moods now are heavy, and they pass. The good comes back in small signs first: a laugh, a calm morning, a meal you really enjoy. Like the first green under late snow, it's easy to miss. Look for it today. It's proof something is healing.",
       "by": {
         "porn": {
           "t": "In forum posts from days 6 and 7 off porn, 21 in 100 mention a better mood.",
@@ -279,7 +371,7 @@
       "day": 5,
       "title": "Make room for better",
       "mine": "swap",
-      "body": "Quitting frees time, money and attention, and something will fill that space. Let it be good: something you enjoy, something that moves your life forward, someone you like. You're building a life you don't need to escape from.",
+      "body": "Quitting gives you back time, money and attention, and something will fill that space. Think of what you loved before {it} took over. It's still there, waiting. Put your mind on the life you're building, not on what you left.",
       "by": {
         "weed": {
           "t": "Of 25 long-time daily users who quit on their own, most said a new routine and new interests kept them off.",
@@ -296,7 +388,7 @@
     {
       "day": 6,
       "title": "Your change spreads",
-      "body": "You're not doing this only for yourself. The people around you feel it: more presence, more patience, more of you. Change travels through people, and you may make it easier for someone close to you. Two are stronger than one.",
+      "body": "You're not doing this only for yourself. Someone around you is watching how you handle this, maybe without saying so. More patience, more presence, more of you. Change travels through people, and yours may make it easier for someone close to you.",
       "by": {
         "nicotine": {
           "t": "In a study of 12,067 people, when a friend quit smoking, a person's own chances of smoking fell by 36%.",
@@ -314,7 +406,7 @@
       "day": 7,
       "title": "One week",
       "mine": "why",
-      "body": "One week. Take that in: seven days ago this was a plan, now it's something you did. That isn't luck, it's proof. Celebrate it, not as a reward that earns a break, but as a fact about who you are now.",
+      "body": "One week. The first days are usually the hardest, and they're behind you. You just used a strength you may not have known you had, seven days in a row. Celebrate it, not as a break you've earned, but as a fact about who you are now.",
       "by": {
         "nicotine": {
           "t": "Withdrawal usually peaks in the first week. In smokers who quit, mood, attention and restlessness were back to normal within about 10 days.",
@@ -347,7 +439,8 @@
     {
       "day": 8,
       "title": "The friendly voice",
-      "body": "Around now a calm, kind-sounding thought often shows up: “just one, I've done so well”, or “a little would make life 5% better.” It's the old story trying a new door. Notice it, smile at it, and let it wait. Given time, it loses interest.",
+      "mine": "say",
+      "body": "Around now a calm, friendly thought may show up: “just one, I've done so well.” It's the old story trying a new door. There are two voices now, and the one you feed is the one that grows. You don't have to argue. Just don't feed it.",
       "by": {
         "nicotine": {
           "t": "Among smokers who smoked at all in week 2, at least 83 in 100 were smoking again six months later.",
@@ -373,7 +466,7 @@
       "day": 9,
       "title": "Know your moments",
       "mine": "ifthen",
-      "body": "You know your hard moments better than anyone: a night out, certain friends, a bad day, a quiet evening alone. Where the pull will be bigger, plan for it before it comes, like taking a coat when rain is coming. That's not fear. It's respect.",
+      "body": "Hard moments tend to come at the same times: a night out, certain friends, a bad day, a quiet evening. You know yours. Planning for them isn't fear. It's like taking a coat when rain is coming. When the moment comes, you're already ready.",
       "by": {
         "nicotine": {
           "t": "In the first week of quitting, 300 women who smoked had more urges and more slips on occasions when they had been drinking.",
@@ -393,18 +486,8 @@
     },
     {
       "day": 10,
-      "title": "Day 10: one thing at a time",
-      "body": "Your appetite can change in these weeks, often toward something sweet. Regular meals, a snack you like and a daily walk make it easier. Do not diet this month. One thing at a time.",
-      "by": {
-        "nicotine": {
-          "t": "After a year, about 53 in 100 people who quit on their own had lost weight or gained under 5 kg.",
-          "counted": "62 studies pooled; the authors' estimate for quitters without treatment who stayed off a year."
-        },
-        "alcohol": {
-          "t": "In 35 people treated for severe drinking problems, sugar craving went up in 14 while their alcohol craving fell.",
-          "counted": "35 people with severe drinking problems, 7 days in a withdrawal unit, then 6 weeks in rehab."
-        }
-      },
+      "title": "One thing at a time",
+      "body": "It's tempting to fix everything at once now: eat better, train more, sort out work. Don't stare at the whole mountain. Keep to the step in front of you. Getting free of {it} is the one big thing this month, and it's enough.",
       "quote": {
         "q": "Let us run with patience the race that is set before us.",
         "a": "The Bible",
@@ -415,7 +498,7 @@
     {
       "day": 11,
       "title": "No new master",
-      "body": "When one habit goes, the old need can knock on a new door: more food, more phone, another kick. That's normal; it's still looking for relief. Notice it with curiosity, not shame. The aim was never a new master. It was to be free.",
+      "body": "When one habit goes, the old need can knock on a new door: more food, more phone, another kick. That's normal. The need was real; it just went to the wrong place. Give it the real thing: people, rest, something you're good at. The aim was never a new master. It was to be free.",
       "by": {
         "nicotine": {
           "t": "Switching to a vape or pouch keeps nicotine's hold: in 3,609 ex-smokers who vaped, stronger liquid meant more dependence.",
@@ -443,8 +526,8 @@
     },
     {
       "day": 12,
-      "title": "Day 12: too late",
-      "body": "Maybe a thought says it is too late for you. Put the days you have kept so far next to that thought.",
+      "title": "Not too late",
+      "body": "Maybe a thought says it's too late for you, that too many years went to {it}. It's never too late to become what you could have been. Everyone who got where they are had to begin where they were. You began, and look at the days you've kept already.",
       "by": {
         "nicotine": {
           "t": "Male British doctors who stopped smoking as late as 60 still gained about 3 years of life, on average.",
@@ -477,7 +560,7 @@
     {
       "day": 13,
       "title": "Stronger than the hard day",
-      "body": "Stress will come. For a long time, {it} was the exit. Now you find out you can stand in the middle of a hard day and stay standing. Real confidence comes from hard days you got through, and each makes the next lighter.",
+      "body": "For a long time {it} was the exit when life got hard. But it never solved a single problem. You did that, every time, even then. Now you find out you can stand in the middle of a hard day and stay standing. Each one you get through makes the next lighter.",
       "by": {
         "nicotine": {
           "t": "In 469 heart patients, stress fell more over a year in those who stayed off than in those who kept smoking.",
@@ -499,7 +582,7 @@
       "day": 14,
       "title": "Two weeks",
       "mine": "dec",
-      "body": "Two weeks. That's real, and it's yours. Be proud, and tell someone who'll be glad for you. The first stretch is behind you. Now it's less about holding on, more about building what this makes room for.",
+      "body": "Two weeks. That isn't luck. It's hundreds of small choices you made, one after another. Be proud, and tell someone who'll be glad for you. The first stretch is behind you. From here it's less about holding on and more about building what this makes room for.",
       "by": {
         "nicotine": {
           "t": "The symptoms that peaked in week one are fading, and they keep fading over the next two weeks.",
@@ -528,7 +611,7 @@
     {
       "day": 15,
       "title": "Less to hold on to",
-      "body": "The first days took willpower. From here it takes less. Slowly, staying off turns into a habit of its own, the same way {it} once did. You don't have to be strong every day for the rest of your life. You had to get through the start, and you did.",
+      "body": "The first days took willpower. From here it takes less. Each time you let a craving pass, it gets easier, like a muscle that grows with use. Slowly, staying off becomes a habit of its own. You don't have to be strong every day for the rest of your life. You had to get through the start, and you did.",
       "by": {
         "weed": {
           "t": "Short temper after stopping weed can still show up in weeks 3 and 4. It's the withdrawal, not who you are.",
@@ -556,7 +639,8 @@
     {
       "day": 17,
       "title": "Let the thought pass",
-      "body": "A thought about {it} will still come by now and then. You don't have to argue with it. Fighting a thought keeps it in your head. Seeing it is enough: there's the thought, and nothing needs to happen. Then you go back to your day.",
+      "mine": "say",
+      "body": "A thought about {it} will still come by now and then, sometimes a strong one. You don't have to fear it or argue with it. Fighting a thought keeps it in your head. Be still and let it pass. There's the thought, and nothing needs to happen. Then back to your day.",
       "by": {
         "nicotine": {
           "t": "In a lab study, cravings set off by places and moments were stronger at day 35 than at day 7, while other withdrawal eased.",
@@ -588,7 +672,7 @@
     {
       "day": 19,
       "title": "A habit, not a flaw",
-      "body": "For years {it} may have felt like proof that something was wrong with you. Look at the last few weeks. Maybe it was never a flaw in you. Maybe it was a habit with a story around it. Habits can change, and yours already is.",
+      "body": "For years {it} may have felt like proof that something was wrong with you. Look at the last few weeks. You were never weak or bad. Your brain did what brains do with something that pays fast. That's a habit with a story around it, and habits can change. Yours already is.",
       "by": {
         "weed": {
           "t": "Of people who beat a weed problem, 54 in 100 used no help at all: no groups, treatment or medicine.",
@@ -621,7 +705,7 @@
       "day": 21,
       "title": "Three weeks",
       "mine": "why",
-      "body": "Three weeks. Twenty-one days ago this was a plan. Now it's how you live. Be proud of that, and let it change how you see yourself. You're not someone trying to quit anymore. You're someone who lives without {it}.",
+      "body": "Three weeks. You did something most people find very hard, so take an honest bow. The hardest part is done, and the skills are yours now. Notice the shift: three weeks ago you were getting through days. Now you're starting to build something.",
       "by": {
         "nicotine": {
           "t": "In reviews of people who quit smoking, most withdrawal feelings faded within 2 to 4 weeks.",
@@ -660,7 +744,7 @@
     {
       "day": 24,
       "title": "Proof you can stop",
-      "body": "Weeks in, a new thought can show up: you've proven you can stop, so surely a little now and then is fine. It sounds reasonable, and it's the oldest way back in. Proving you could stop was never the point. The point was to be free of {it}.",
+      "body": "Weeks in, a new thought can show up: you've proven you can stop, so surely a little now and then is fine. It sounds reasonable, and it's the oldest way back in. Nearly every return starts with just one. Proving you could stop was never the point. The point was to be free of {it}.",
       "by": {
         "alcohol": {
           "t": "Problems came back in 7 in 100 people who stayed off drink, and in 27 in 100 who drank lightly.",
@@ -745,7 +829,7 @@
       "day": 30,
       "title": "One month",
       "mine": "dec",
-      "body": "One month. A month ago you didn't know if you could do one week. Now you've done four. Let that change how you talk about yourself. This isn't something you're trying anymore. It's something you do, and every day adds to it.",
+      "body": "One month. A month ago you didn't know if you could do one week. Now you've done four. The things that got you here, deciding, planning, riding out a bad day, work on anything else you want in life. This isn't something you're trying anymore. It's something you do.",
       "by": {
         "alcohol": {
           "t": "Of 191 men in hospital for drinking, 42 in 100 were clearly depressed on arrival. After a month off, 6 in 100 were.",
@@ -811,7 +895,7 @@
     {
       "day": 35,
       "title": "Just a bad day",
-      "body": "Some days will still be bad: bad sleep, bad news, or nothing in particular. Before, a bad day pointed straight at {it}. Now a bad day is just a bad day. It passes on its own, and all it needs from you is time.",
+      "body": "Some days will still be bad: bad sleep, bad news, or nothing in particular. Before, a bad day pointed straight at {it}. Now a bad day is just a bad day. A plant grows under clouds as well as in sun. Finish the day, be done with it, and start the next one fresh.",
       "by": {
         "alcohol": {
           "t": "Food, friends and fun can feel flat for a while. In people studied from day 15 to month 12 off drink, it showed at every stage.",
@@ -902,7 +986,7 @@
     {
       "day": 42,
       "title": "Looking back from 80",
-      "body": "Picture yourself at 80, looking back at this year. What would that older you be glad about? Probably not {it}. More likely the people you were there for, and what you built. Those days are being made now.",
+      "body": "Picture yourself at 80, looking back at this year. What would that older you be glad about? Probably not {it}. More likely the people you were there for, and what you built. You trade a day of your life for every day you live. These ones are good trades.",
       "quote": {
         "q": "Do not act as if thou wert going to live ten thousand years. Death hangs over thee. While thou livest, while it is in thy power, be good.",
         "a": "Marcus Aurelius",
@@ -992,7 +1076,7 @@
     {
       "day": 50,
       "title": "Help makes it stronger",
-      "body": "Fifty days. If it still feels heavy at times, telling someone is not a step back. Many people stay free because they let others in, a friend or a professional. Asking for help isn't weakness. It's a smart way to make your decision stronger.",
+      "body": "Fifty days. You can row alone with all your strength, or put up a sail. If it still feels heavy at times, telling someone isn't a step back. Many people stay free because they let others in, a friend or a professional. Asking for help isn't weakness. It's strategy.",
       "by": {
         "nicotine": {
           "t": "After 6 months, 11 in 100 were still off with one-to-one counselling, against 7 in 100 with brief advice.",
@@ -1125,7 +1209,7 @@
       "day": 60,
       "title": "Two months",
       "mine": "why",
-      "body": "Two months. The early weeks were about getting through. Now {it} takes up less room in your head, and that room is yours again. Fill it with what your life is about.",
+      "body": "Two months. The early weeks were about getting through. Now {it} takes up less room in your head, and that room is yours again. Quiet things can be enjoyable again: a book, a walk, a slow evening. Fill the room with what your life is about.",
       "by": {
         "nicotine": {
           "t": "People who quit smoking ended up with less anxiety, depression and stress than people who kept smoking.",
@@ -1369,7 +1453,7 @@
     {
       "day": 80,
       "title": "Smaller than the fear",
-      "body": "Think back to the week before day 1, and how big this looked then. It turned out smaller than the fear of it. That's worth knowing for the next hard thing in your life. You can do more than the voice in your head says you can.",
+      "body": "Think back to the week before day 1, and how big this looked then. It turned out smaller than the fear of it. Fears are learned, and they can be unlearned. That's worth knowing for the next hard thing in your life. You can do more than the voice in your head says.",
       "quote": {
         "q": "There are more things, Lucilius, likely to frighten us than there are to crush us; we suffer more often in imagination than in reality.",
         "a": "Seneca",
@@ -1482,7 +1566,7 @@
       "day": 90,
       "title": "Ninety days",
       "mine": "dec",
-      "body": "Ninety days. Three months ago this was something you hoped to do. Now it's simply true. You got through the hard days and the ordinary ones, mostly without anyone watching. This is who you are now: someone who made a decision and kept it.",
+      "body": "Ninety days. Three months ago this was something you hoped to do. Now it's simply true. You got through the hard days and the ordinary ones, mostly without anyone watching. You're not the person who started. This is who you are now: someone who made a decision and kept it.",
       "by": {
         "nicotine": {
           "t": "Of people who stayed off a full year, about 90 in 100 were still off a year later.",
