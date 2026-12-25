@@ -6,8 +6,8 @@ test.use({ storageState: SIGNED_OUT, viewport: { width: 320, height: 568 } })
 
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)
 
-async function fill(page: Page, status: number) {
-  await page.route("**/api/quit/coach/withdraw", (r) => r.fulfill({ status, contentType: "application/json", body: status === 200 ? '{"withdrawn":true,"receipt":true}' : "{}" }))
+async function fill(page: Page, status: number, receipt = true) {
+  await page.route("**/api/quit/coach/withdraw", (r) => r.fulfill({ status, contentType: "application/json", body: status === 200 ? JSON.stringify({ withdrawn: true, receipt }) : "{}" }))
   await page.goto("/withdraw")
   await page.getByLabel("Your name").fill("Sam Rivers")
   await page.getByLabel(/Your email/).fill("sam@example.com")
@@ -30,4 +30,11 @@ test("when it cannot be sent, he is told to email instead and can try again", as
   await page.getByRole("button", { name: "Confirm withdrawal" }).click()
   await expect(page.getByRole("main").getByRole("alert").getByRole("link")).toHaveAttribute("href", /^mailto:support@/)
   await expect(page.getByRole("button", { name: "Confirm withdrawal" })).toBeEnabled()
+})
+
+test("when only his confirmation email failed, the page never says it is on its way", async ({ page }) => {
+  await fill(page, 200, false)
+  await page.getByRole("button", { name: "Continue" }).click()
+  await page.getByRole("button", { name: "Confirm withdrawal" }).click()
+  await expect(page.getByTestId("withdraw-done")).toContainText("did not go out")
 })

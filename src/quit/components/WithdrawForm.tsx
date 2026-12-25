@@ -16,6 +16,7 @@ export function WithdrawForm({ supportEmail }: { supportEmail: string }) {
   // Closed until the page is live: a form sent before that would reload the page and lose what he typed.
   const live = useSyncExternalStore(noSubscription, () => true, () => false)
   const [step, setStep] = useState<Step>("form")
+  const [receipt, setReceipt] = useState(true)
   const [problem, setProblem] = useState("")
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
@@ -29,7 +30,11 @@ export function WithdrawForm({ supportEmail }: { supportEmail: string }) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ name, email, ordered }),
     }).catch(() => null)
-    if (answer?.ok) return setStep("done")
+    if (answer?.ok) {
+      const said = await answer.json().catch(() => null)
+      setReceipt(said?.receipt === true)
+      return setStep("done")
+    }
     setProblem(answer?.status === 400 ? w.check : w.failed)
     setStep(answer?.status === 400 ? "form" : "check")
   }
@@ -47,7 +52,7 @@ export function WithdrawForm({ supportEmail }: { supportEmail: string }) {
     return (
       <div className="mt-3" data-testid="withdraw-done">
         <h2 className="text-lg font-semibold">{w.doneTitle}</h2>
-        <p className="mt-2 break-words leading-relaxed">{w.doneLead.replace("{to}", () => email)}</p>
+        <p className="mt-2 break-words leading-relaxed">{(receipt ? w.doneLead : w.doneNoReceipt).replace("{to}", () => email)}</p>
       </div>
     )
   }
