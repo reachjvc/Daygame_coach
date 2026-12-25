@@ -68,6 +68,8 @@ interface ForeignKey {
 const NOT_DELETED_WITH_THE_PERSON: Record<string, string> = {
   error_reports:
     "a crash report outlives the account it came from; its user_id is SET NULL (20260906100000_error_reports.sql)",
+  coaching_payments:
+    "bookkeeping law wants payment records kept; the row stays without the person: no name, no email, user_id SET NULL, deleted after six years (20261225180000_coaching_payments.sql; said on /privacy)",
 }
 
 /**
@@ -76,6 +78,9 @@ const NOT_DELETED_WITH_THE_PERSON: Record<string, string> = {
  */
 const OUTLIVES_ITS_PARENT: Record<string, string> = {
   error_reports_user_id_fkey: "a crash report outlives the account; see NOT_DELETED_WITH_THE_PERSON",
+  coaching_payments_user_id_fkey: "a payment record outlives the account; see NOT_DELETED_WITH_THE_PERSON",
+  coaching_payments_application_id_fkey:
+    "a payment record outlives the application it paid for, which is health data and goes with the account or after a year",
   fk_parent_goal: "deleting a parent goal un-parents its children rather than deleting them",
   field_reports_template_id_fkey: "a field report stays written when the template it was written from is deleted",
   reviews_template_id_fkey: "a review stays written when the template it was written from is deleted",
