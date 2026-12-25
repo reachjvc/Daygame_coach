@@ -52,8 +52,8 @@ describe("privacy text", () => {
     expect(visibleItems(items, null).map((i) => i.text)).toEqual(["Ask on the page.", "Always."])
     expect(visibleItems(items, "a@b.co").map((i) => i.text)).toEqual(["Write to a@b.co.", "Always."])
   })
-  it("has the eight sections, with the coach applications after the quit answers and the phone app's after what stays on the phone", () => {
-    expect(privacyDoc.sections.map((s) => s.id)).toEqual(["quit", "coach", "phone", "app", "account", "never", "processors", "delete"])
+  it("has the nine sections, with the coach applications after the quit answers, feedback after them, and the phone app's after what stays on the phone", () => {
+    expect(privacyDoc.sections.map((s) => s.id)).toEqual(["quit", "coach", "feedback", "phone", "app", "account", "never", "processors", "delete"])
   })
   it("is no longer marked a draft", () => {
     expect(privacyDoc.draftLine).not.toMatch(/draft/i)

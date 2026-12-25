@@ -889,6 +889,10 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
 - His notes (21 Dec: "From now on, ill be using the preview tool to gather all my notes"): no new review pages for the quit
   tool. He leaves notes on the preview; a chat reads `~/research/quit-preview/notes.jsonl`, changes the tool, ships, and
   ends its report with the preview link, checked byte for byte against live (the preview adds only its notes tab).
+- Feedback flag (his picks 25 Dec, review page https://claude.ai/artifact/2d7zQyDh5P2s7X9bn5UW4d): `public/feedback.js`, loaded by
+  `app/layout.tsx` and `src/quit/page/shell.html`, so every page but the front page has it by itself. Notes: `/api/feedback` into
+  table `feedback`; he reads them at `/admin/feedback` (Home tile "Feedback"). Off in automated browsers unless a test sets
+  `__feedbackAnywhere` (keeps the Time Log's approved photos). Tests: `tests/e2e/feedback-flag.spec.ts`, `tests/unit/feedback/`.
 - Code: `src/quit/` (the live page's source in `src/quit/page/`, data in `src/quit/data/`; the old React tools were deleted 21 Dec), Black Box in
   `src/vice/blackbox/`, tests in `tests/unit/quit/` and `tests/e2e/quit/`.
 - Content rules: `docs/research/addiction-one-pagers/RULEBOOK.md`; private appendix

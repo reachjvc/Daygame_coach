@@ -847,6 +847,9 @@ let xWord2 = function() {
     shownKey = L[i];
     shownAt = performance.now();
     Count.screen(L[i], S.tool, S.add);
+    // The feedback flag (public/feedback.js) shows "Give feedback" when a new tool opens.
+    if (window.Feedback) Feedback.tool(S.tool);
+    else window.__feedbackTool = S.tool || null;
   }
   if (base !== "pick" && base !== "how") ensureProds2();
   const FOC = "button,input,textarea,select,summary,[tabindex]";

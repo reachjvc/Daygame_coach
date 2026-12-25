@@ -45,6 +45,8 @@ export const ROUTES = {
   tools: "/tools",
   /** The owner's visitor dashboard (app/admin/visitors): only accounts in FULL_SITE_ACCOUNTS; a Home tile for them. */
   visitors: "/admin/visitors",
+  /** What visitors sent from the feedback flag (app/admin/feedback): only accounts in FULL_SITE_ACCOUNTS; a Home tile for them. */
+  feedback: "/admin/feedback",
   /** All tools, Dating only: where the Dating tile on Home leads (Plans/rebrand-10kdaysclub.md, Phase 6). */
   datingTools: "/tools/dating",
   training: "/training",

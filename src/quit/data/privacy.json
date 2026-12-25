@@ -1,6 +1,6 @@
 {
   "title": "Privacy",
-  "draftLine": "Updated 2026-12-22.",
+  "draftLine": "Updated 2026-12-25.",
   "sections": [
     {
       "id": "quit",
@@ -47,6 +47,16 @@
         {
           "text": "Only the person who runs the coaching reads them. If we do not start together, they are deleted after 90 days; if we do, a year after you applied. Deleting your account deletes them too. Ask us and we delete them sooner.",
           "factRef": "coaching_applications is service-role only (RLS on, no policies); admin read route app/api/admin/coaching/route.ts needs the admin key; cron coaching-applications-forget-old deletes rows not 'accepted' after 90 days and 'accepted' rows after 365 days; user_id references auth.users on delete cascade"
+        }
+      ]
+    },
+    {
+      "id": "feedback",
+      "heading": "If you send feedback",
+      "items": [
+        {
+          "text": "The orange flag at the top of each page sends us a note. We keep what you tap and write, your email only if you type one for a reply, which page and screen you were on and your screen size, never your answers. If you are logged in, the note is linked to your account. Only we read it, to fix and improve the tools. It is deleted after a year, or sooner if you ask.",
+          "factRef": "table feedback (kind, body, email, path, screen, tool, device, width, height, from_app, user_id); route app/api/feedback/route.ts; cron feedback-forget-old deletes after 1 year (20261225120000_feedback.sql); public/feedback.js"
         }
       ]
     },
