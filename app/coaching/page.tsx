@@ -87,7 +87,7 @@ export default async function CoachingPage({ searchParams }: { searchParams: Sea
       <p className="rounded-xl border border-primary/60 bg-card p-3 text-[15px] leading-snug">{guaranteeFor(application.quitting)}</p>
       <div className="flex items-center justify-between gap-3">
         <p>
-          <b className="text-3xl">${offer.coachingPriceUsd}</b> <span className="text-sm text-muted-foreground">once, no renewal</span>
+          <b className="text-3xl">${offer.coachingPriceUsd}</b> <span className="text-sm text-muted-foreground">paid once</span>
         </p>
         <Link href={withFrom(ROUTES.terms, ROUTES.coaching)} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">
           Read the terms

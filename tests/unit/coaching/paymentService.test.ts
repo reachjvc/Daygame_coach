@@ -9,7 +9,7 @@ vi.mock("server-only", () => ({}))
 vi.mock("@/src/db/coachingPaymentsRepo", () => repo)
 vi.mock("@/src/settings/stripe", () => ({ getStripe: () => ({ checkout: { sessions } }) }))
 
-import { handleStripeEvent, payState, startPayment } from "@/src/coaching/paymentService"
+import { closeOpenPayment, handleStripeEvent, payState, startPayment } from "@/src/coaching/paymentService"
 import { TERMS_ID } from "@/src/coaching/terms"
 import offer from "@/src/quit/data/offer.json"
 
@@ -33,7 +33,7 @@ describe("starting a payment", () => {
   it("asks for the price in offer.json, once, and remembers the page before handing it out", async () => {
     expect(await start()).toBe("https://pay/new")
     const [asked] = sessions.create.mock.calls[0]!
-    expect(asked).toMatchObject({ mode: "payment", customer_email: "alex@example.com" })
+    expect(asked).toMatchObject({ mode: "payment", payment_method_types: ["card"], customer_email: "alex@example.com" })
     expect(asked.line_items[0].price_data).toMatchObject({ currency: "usd", unit_amount: CENTS })
     expect(repo.savePendingPayment).toHaveBeenCalledWith(expect.objectContaining({ stripe_session_id: "cs_new", livemode: false, terms_id: TERMS_ID }), null)
   })
@@ -71,6 +71,20 @@ describe("starting a payment", () => {
   it("tells Stripe the charity he picked", async () => {
     await startPayment({ ...payer, charity: "ukraine" }, "test", "https://site")
     expect(sessions.create.mock.calls[0]![0].metadata.charity).toBe("ukraine")
+  })
+})
+
+describe("when the owner takes his yes back", () => {
+  it("a page still open can no longer be paid", async () => {
+    repo.paymentForApplication.mockResolvedValue(row)
+    sessions.retrieve.mockResolvedValue(page())
+    await closeOpenPayment("app-1", "test")
+    expect(sessions.expire).toHaveBeenCalledWith("cs_1")
+  })
+  it("a paid one is left alone", async () => {
+    repo.paymentForApplication.mockResolvedValue({ ...row, status: "paid" })
+    await closeOpenPayment("app-1", "test")
+    expect(sessions.expire).not.toHaveBeenCalled()
   })
 })
 

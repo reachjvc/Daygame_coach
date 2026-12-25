@@ -47,7 +47,11 @@ export default async function CoachingAdminPage() {
   const [applications, payments] = await Promise.all([listCoachingApplications(200), listPaidPayments()])
   const host = (await headers()).get("host") ?? ""
   const payLink = `https://${host}${ROUTES.coaching}`
-  const paidFor = new Map(payments.filter((p) => p.livemode === (ready.mode === "live")).map((p) => [p.application_id, p]))
+  // Rehearsals show only while a test key is in; real payments always otherwise.
+  const shown = payments.filter((p) => p.livemode === (ready.mode !== "test"))
+  const paidFor = new Map(shown.map((p) => [p.application_id, p]))
+  const known = new Set(applications.map((a) => a.id))
+  const alone = shown.filter((p) => !p.application_id || !known.has(p.application_id))
   const seller = sellerFrom(process.env)
 
   return (
@@ -81,9 +85,23 @@ export default async function CoachingAdminPage() {
       {applications.length === 0 && <p className="mt-6 text-muted-foreground">No applications yet.</p>}
       <ul className="mt-4 flex flex-col gap-3">
         {applications.map((a) => (
-          <Application key={a.id} a={a} payment={paidFor.get(a.id)} payLink={payLink} open={ready.open} />
+          <Application key={a.id} a={a} payment={paidFor.get(a.id)} payLink={payLink} open={ready.open} paidBefore={shown.some((p) => p.user_id === a.user_id && p.application_id !== a.id)} />
         ))}
       </ul>
+
+      {alone.length > 0 && (
+        <section className="mt-6">
+          <h2 className="font-semibold">Payments whose application is gone</h2>
+          <ul className="mt-2 flex flex-col gap-1 text-sm text-muted-foreground">
+            {alone.map((p) => (
+              <li key={p.id} className="break-all">
+                {p.paid_at && day(p.paid_at)} · {money(p.amount_cents)}
+                {p.refunded_cents > 0 && ` · ${money(p.refunded_cents)} sent back`} · {p.stripe_payment_intent_id}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <details className="mt-6">
         <summary className="min-h-11 cursor-pointer text-sm font-semibold">Text of the terms, to paste into the email after someone pays</summary>
@@ -93,7 +111,7 @@ export default async function CoachingAdminPage() {
   )
 }
 
-function Application({ a, payment, payLink, open }: { a: StoredCoachingApplication; payment: CoachingPayment | undefined; payLink: string; open: boolean }) {
+function Application({ a, payment, payLink, open, paidBefore }: { a: StoredCoachingApplication; payment: CoachingPayment | undefined; payLink: string; open: boolean; paidBefore: boolean }) {
   const first = a.name.split(" ")[0]
   return (
     <li className="rounded-xl border border-border bg-card p-4" data-testid="coaching-application">
@@ -103,6 +121,7 @@ function Application({ a, payment, payLink, open }: { a: StoredCoachingApplicati
       <p className="text-sm text-muted-foreground">
         {day(a.created_at)} · {payment ? `Paid ${money(payment.amount_cents)}` : (STATUS[a.status] ?? a.status)}
         {payment && payment.refunded_cents > 0 && ` · ${money(payment.refunded_cents)} sent back`}
+        {paidBefore && " · Paid for an earlier round"}
       </p>
       <p className="mt-2 whitespace-pre-wrap break-words">{a.why}</p>
       <div className="mt-3 flex flex-wrap gap-2">

@@ -91,6 +91,8 @@ export async function startPayment(payer: Payer, mode: StripeMode, origin: strin
     {
       mode: "payment",
       submit_type: "pay",
+      // Cards only (Apple Pay and Google Pay are cards too): a slow bank payment that fails later would leave him stuck.
+      payment_method_types: ["card"],
       line_items: [
         {
           quantity: 1,
@@ -105,7 +107,7 @@ export async function startPayment(payer: Payer, mode: StripeMode, origin: strin
       cancel_url: `${origin}${ROUTES.coaching}`,
     },
     // Two taps at once make one page: Stripe answers the second with the first one's.
-    { idempotencyKey: `coaching-${payer.id}-${attempt}-${amount}-${TERMS_ID}-${payer.charity ?? "none"}` },
+    { idempotencyKey: `coaching-${payer.id}-${attempt}-${amount}-${offer.days}-${TERMS_ID}-${payer.charity ?? "none"}-${origin}` },
   )
   const saved = await savePendingPayment(
     {
@@ -127,6 +129,14 @@ export async function startPayment(payer: Payer, mode: StripeMode, origin: strin
   }
   if (!session.url) throw new Error("coaching payment: Stripe gave no page")
   return session.url
+}
+
+/** The owner took his yes back: a Stripe page still open for this application can no longer be paid. */
+export async function closeOpenPayment(applicationId: string, mode: StripeMode): Promise<void> {
+  const payment = await paymentForApplication(applicationId, mode === "live")
+  if (!payment || payment.status === "paid") return
+  const session = await readSession(payment.stripe_session_id)
+  if (session?.status === "open") await getStripe().checkout.sessions.expire(session.id)
 }
 
 /**

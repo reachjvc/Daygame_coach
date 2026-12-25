@@ -36,6 +36,7 @@ export async function addCoachingApplication(who: Applicant, app: CoachApplicati
 
 export type StoredCoachingApplication = {
   id: string
+  user_id: string
   name: string
   email: string
   quitting: string
@@ -50,7 +51,7 @@ export type StoredCoachingApplication = {
 export async function listCoachingApplications(limit = 100): Promise<StoredCoachingApplication[]> {
   const { data, error } = await createAdminSupabaseClient()
     .from("coaching_applications")
-    .select("id, name, email, quitting, why, status, created_at, consent_wording_id, consent_given_at")
+    .select("id, user_id, name, email, quitting, why, status, created_at, consent_wording_id, consent_given_at")
     .order("created_at", { ascending: false })
     .limit(limit)
   if (error) throw new Error(`coaching applications read failed: ${error.code ?? "unknown"}`)

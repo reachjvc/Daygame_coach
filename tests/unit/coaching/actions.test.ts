@@ -5,9 +5,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 const access = vi.hoisted(() => ({ value: {} as object }))
 const apps = vi.hoisted(() => ({ acceptedApplication: vi.fn(), setCoachingStatus: vi.fn() }))
 const start = vi.hoisted(() => vi.fn())
+const close = vi.hoisted(() => vi.fn())
 vi.mock("@/src/coaching/access", () => ({ coachingAccess: async () => access.value }))
 vi.mock("@/src/db/coachingApplicationsRepo", () => apps)
-vi.mock("@/src/coaching/paymentService", () => ({ startPayment: start }))
+vi.mock("@/src/coaching/paymentService", () => ({ startPayment: start, closeOpenPayment: close }))
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ origin: "https://site" }) }))
 vi.mock("next/navigation", () => ({
@@ -67,6 +68,14 @@ describe("the owner's buttons", () => {
   it("refuse anyone else", async () => {
     await expect(answerApplication(form({ id: ID, status: "accepted" }))).rejects.toThrow("Not allowed")
     expect(apps.setCoachingStatus).not.toHaveBeenCalled()
+  })
+  it("undoing a yes closes the page he could still pay on; a yes does not", async () => {
+    close.mockReset()
+    access.value = { ...open, owner: true }
+    await answerApplication(form({ id: ID, status: "accepted" }))
+    expect(close).not.toHaveBeenCalled()
+    await answerApplication(form({ id: ID, status: "called" }))
+    expect(close).toHaveBeenCalledWith(ID, "test")
   })
   it("store his answer, and only a known one", async () => {
     access.value = { ...open, owner: true }
