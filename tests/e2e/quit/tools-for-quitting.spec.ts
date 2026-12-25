@@ -409,6 +409,7 @@ const backToMap = async (page: Page) =>
 // His 👍 (2026-12-18, round 5 page) on the chest and the bag: after the last belief screen he is back on the map and
 // the book is in his bag, top right, where the journal icon was.
 test("@phone after the last belief screen the book is in the bag", async ({ page }) => {
+  await still(page)
   await page.route("**/api/quit/answers", (r) => r.abort())
   await skipSaveOffer(page)
   await page.goto("/quit")
