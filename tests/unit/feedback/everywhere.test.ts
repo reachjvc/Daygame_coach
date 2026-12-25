@@ -10,7 +10,7 @@ const read = (p: string) => readFileSync(path.join(__dirname, "../../..", p), "u
 
 describe("the feedback flag is on every page", () => {
   it("the site's root layout loads it", () => {
-    expect(read("app/layout.tsx")).toMatch(/src="\/feedback\.js"/)
+    expect(read("app/layout.tsx")).toContain('s.src="/feedback.js"')
   })
   it("the quit page loads it", () => {
     expect(read("public/quit-tool.html")).toContain('<script src="/feedback.js" defer></script>')

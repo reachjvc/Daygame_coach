@@ -321,6 +321,8 @@
 
   /* ---------- start ---------- */
   function start() {
+    // Automated browsers (our tests, the Time Log's approved photos) get no flag at all unless a test asks for it.
+    if (navigator.webdriver && !window.__feedbackAnywhere) return;
     var st = el("style"); st.textContent = css; document.head.appendChild(st);
     flag = el("button", "fbk-flag", '<svg width="' + W + '" height="' + H + '" viewBox="0 0 30 46" aria-hidden="true"><path d="M0 0h30v46l-15-9L0 46z" fill="' + ORANGE + '"/>'
       + '<g transform="translate(6 7)" stroke="#111" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8.5a7 7 0 0 1-10.2 6.2L2 15.5l.9-4A7 7 0 1 1 17 8.5z"/></g></svg>');

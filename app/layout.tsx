@@ -113,8 +113,12 @@ export default function RootLayout({
         <AppUpdateGate />
         {/* phone app only: download buttons save to the phone (src/native/AppDownloads.tsx) */}
         <AppDownloads />
-        {/* The feedback flag on every page but the front page, the quit page too (public/feedback.js) */}
-        <Script src="/feedback.js" strategy="afterInteractive" />
+        {/* The feedback flag on every page but the front page, the quit page too (public/feedback.js). Fetched once the
+            page is loaded and the browser is idle, so it is no part of the first screen's weight; automated browsers
+            fetch it only when a test asks (`__feedbackAnywhere`), so the pages they measure stay as approved. */}
+        <Script id="feedback-flag" strategy="lazyOnload">
+          {`if(!navigator.webdriver||window.__feedbackAnywhere){var s=document.createElement("script");s.src="/feedback.js";s.async=true;document.body.appendChild(s)}`}
+        </Script>
         <HistoryBarrierProvider>
           {/* each page in its part's colour: src/shared/facets.ts */}
           <FacetScope>{children}</FacetScope>

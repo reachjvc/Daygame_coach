@@ -106,6 +106,12 @@ export const PUBLIC_API: PublicApi[] = [
     answers: [401, 503],
   },
   {
+    route: "/api/feedback",
+    method: "POST",
+    reason: "The feedback flag's form (public/feedback.js): most quit-tool visitors have no account, so it is open on purpose. A body that is no note gets 400; it is limited per address and per hour (src/feedback/note.ts, 20261225120000_feedback.sql).",
+    answers: [400, 415, 429],
+  },
+  {
     route: "/api/visits",
     method: "POST",
     reason: "The anonymous visitor count (src/visits/events.ts): always 204, so a page never waits on it or shows an error; outside the live site, and for any body it does not take, it stores nothing.",
