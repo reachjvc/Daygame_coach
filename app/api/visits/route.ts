@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server"
 import { optionalUserId } from "@/src/db/auth"
 import { addVisitSteps } from "@/src/db/siteVisitsRepo"
 import { addressOf, fromThisSite, readCapped } from "@/src/quit/requestRules"
-import { hasFullCookie, isFullAccount } from "@/src/shared/siteScope"
+import { hasFullCookie, hasSwitchCookie, isFullAccount } from "@/src/shared/siteScope"
 import { countryOf, deviceOf, isRobot } from "@/src/visits/device"
 import { VISITS_MAX_BYTES, parseVisitBatch } from "@/src/visits/events"
 import { checkRateLimit } from "@/src/timetrack/rateLimitService"
@@ -42,8 +42,9 @@ export async function POST(request: NextRequest) {
   if (!batch) return NOTHING()
 
   try {
-    // The owner's browsers carry the whole-site mark, also after he logs out.
-    if (hasFullCookie(request.headers.get("cookie") ?? "")) return NOTHING()
+    // The owner's browsers carry the whole-site mark, or the switch's while he looks at the visitor's view.
+    const cookies = request.headers.get("cookie") ?? ""
+    if (hasFullCookie(cookies) || hasSwitchCookie(cookies)) return NOTHING()
     // Only a signed-in caller can be the owner; asking the login service costs a round trip, so only then.
     const signedIn = request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"))
     if (signedIn && isFullAccount(await optionalUserId(), process.env.FULL_SITE_ACCOUNTS)) return NOTHING()

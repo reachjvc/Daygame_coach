@@ -41,6 +41,11 @@ describe("POST /api/visits", () => {
     expect(added).not.toHaveBeenCalled()
   })
 
+  it("does not store the owner's browser while it looks at the visitor's view", async () => {
+    await send(IPHONE, { cookie: "site_scope=launch; site_switch=1" })
+    expect(added).not.toHaveBeenCalled()
+  })
+
   it("answers 204 whatever it does, so a page never waits on it", async () => {
     expect((await send(HEADLESS)).status).toBe(204)
   })

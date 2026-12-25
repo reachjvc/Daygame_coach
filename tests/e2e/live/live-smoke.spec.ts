@@ -23,10 +23,11 @@ const HIDDEN = ["/life", "/dating", "/pricing"]
 
 /**
  * Non-GET requests to the live site that are allowed to go out (and are still
- * aborted here: the test only stops failing for them). Empty on purpose; add a
- * line with a reason, for example an analytics beacon the page sends on load.
+ * aborted here: the test only stops failing for them). Each needs a reason.
  */
-const ALLOWED_WRITES: Array<{ method: string; path: RegExp; reason: string }> = []
+const ALLOWED_WRITES: Array<{ method: string; path: RegExp; reason: string }> = [
+  { method: "POST", path: /^\/api\/visits$/, reason: "the anonymous visitor count every page sends (src/visits/events.ts)" },
+]
 
 /**
  * Failed requests (status 400 or more) a signed-out visitor's page is allowed to make. The browser's

@@ -6,7 +6,9 @@
 - Vercel Pro ($20/month), because the site sells coaching: "As it looks now, i will buy vercel pro" (2026-11-28). He buys it himself.
 - What is live: `https://10kdaysclub.com/api/healthz` gives `buildId`. Compare with `git rev-parse origin/main`.
 - The site shows visitors only the launch site (quit tools + Time Log; `src/shared/siteScope.ts`). Accounts in the
-  Vercel setting `FULL_SITE_ACCOUNTS` (his) see everything. His PC's servers need the same setting to show him everything.
+  Vercel setting `FULL_SITE_ACCOUNTS` (his) see everything, and get a tab on the left edge ("My view" / "Visitor view") that switches to exactly
+  what a signed-in visitor sees and back (`SWITCH_COOKIE`; it keeps his own data, so a brand-new account still needs a
+  private window). The quit page is the same for everyone and has no tab. His PC's servers need the same setting to show him everything.
 - After each production deploy `.github/workflows/live-check.yml` opens the public pages, read-only.
 - Visitors: his dashboard at `/admin/visitors` (a Home tile for his account only). Anonymous visits in `site_visits`, one
   compact row each, stored only on the live site, kept 30 days, then daily totals (nightly job `site-visits-roll-up`).

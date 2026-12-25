@@ -1,7 +1,7 @@
 import { test, expect, SIGNED_OUT } from "./fixtures/test"
 import type { BrowserContext, Page } from "@playwright/test"
 import { ROUTES } from "@/src/shared/routes"
-import { inLaunchScope, SCOPE_COOKIE } from "@/src/shared/siteScope"
+import { inLaunchScope, SCOPE_COOKIE, SWITCH_COOKIE } from "@/src/shared/siteScope"
 
 /**
  * THE LAUNCH SITE, AS A VISITOR SEES IT (src/shared/siteScope.ts): the quit
@@ -62,5 +62,28 @@ test.describe("signed in", { tag: ["@phone"] }, () => {
   test("a page outside it, like the plan, sends you Home", async ({ page }) => {
     await page.goto(ROUTES.plan)
     await expect(page).toHaveURL(new RegExp(`${ROUTES.dashboard}$`))
+  })
+})
+
+/** The owner's switch between his view and the visitor's. The mark is what the proxy gives a listed account. */
+test.describe("the owner's switch", { tag: ["@phone"] }, () => {
+  test("turns Home into what a visitor sees, and back", async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: SWITCH_COOKIE, value: "1", url: baseURL ?? "http://localhost" }])
+    await page.goto(ROUTES.dashboard)
+    await expect(page.getByTestId("home-tile-visitors")).toBeVisible()
+
+    await page.getByTestId("view-switch").click()
+    await expect(page.getByTestId("view-switch")).toHaveText("Visitor view")
+    await expect(page.getByTestId("home-tiles").locator("a:visible")).toHaveCount(2)
+
+    await page.getByTestId("view-switch").click()
+    await expect(page.getByTestId("view-switch")).toHaveText("My view")
+    await expect(page.getByTestId("home-tile-visitors")).toBeVisible()
+  })
+
+  test("is not drawn for anyone else", async ({ page }) => {
+    await page.goto(ROUTES.dashboard)
+    await expect(page.getByTestId("home-tiles")).toBeVisible()
+    await expect(page.getByTestId("view-switch")).toHaveCount(0)
   })
 })

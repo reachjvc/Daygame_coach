@@ -86,7 +86,7 @@ for one lands on Home (signed in) or the front page (signed out).
 - The list: `src/shared/siteScope.ts` (`LAUNCH_PAGES`, a list of what is in, so a new page starts hidden;
   `LAUNCH_TOOLS` for Home's tiles). The proxy refuses the rest; links to it carry `FULL_ONLY` and hide by CSS.
 - Who sees everything: the account ids in the server setting `FULL_SITE_ACCOUNTS` (Vercel; his account only; never in
-  the repo). The app is the launch site for every account.
+  the repo). They switch between their view and a visitor's with the tab on the left edge. The app is the launch site for every account.
 - Tests see the whole site (`SITE_SCOPE=full` on the test servers); `tests/e2e/launch-scope.spec.ts` checks the launch
   site a visitor sees (Home's two tiles, no link out of scope, hidden pages send you on); the live check after each
   deploy checks Life, Dating and Prices send a stranger to the front page.

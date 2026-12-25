@@ -1,4 +1,4 @@
-import { SCOPE_COOKIE } from "@/src/shared/siteScope"
+import { SCOPE_COOKIE, SWITCH_COOKIE } from "@/src/shared/siteScope"
 
 /**
  * The flags on the cookie that keeps someone signed in.
@@ -85,4 +85,5 @@ export function forgetSessionInThisBrowser(): void {
   }
   // The links to the whole site belong to the signed-in account (src/shared/siteScope.ts).
   document.cookie = `${SCOPE_COOKIE}=; Max-Age=0; path=/`
+  document.cookie = `${SWITCH_COOKIE}=; Max-Age=0; path=/`
 }

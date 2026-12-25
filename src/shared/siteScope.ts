@@ -109,6 +109,33 @@ export function scopeRedirect(pathname: string, opts: { signedIn: boolean; isPub
 export const SCOPE_COOKIE = "site_scope"
 
 /**
+ * THE OWNER'S SWITCH (his ask, 2026-12-25: "make it a toggle, so that i can
+ * easily switch between what the normal user sees, and what i see").
+ *
+ * A listed account may set `SCOPE_COOKIE` to "launch" and gets the launch site
+ * from both halves, server and page, until it switches back. The proxy marks a
+ * listed account's browser with `SWITCH_COOKIE`, and only that draws the
+ * switch (`ScopeFlagSync`). A forged mark draws a switch that opens nothing.
+ */
+export const SWITCH_COOKIE = "site_switch"
+
+/** Does this listed account see the whole site now, or has it switched to the visitor's view? */
+export function listedSeesFull(listed: boolean, cookie: string | undefined): boolean {
+  return listed && cookie !== "launch"
+}
+
+/** True when a `document.cookie` string belongs to a browser that gets the switch. */
+export function hasSwitchCookie(cookies: string): boolean {
+  return `; ${cookies};`.includes(`; ${SWITCH_COOKIE}=1;`)
+}
+
+/** Remember which view this browser asked for. The caller reloads: the server decides on the next page. */
+export function chooseScope(view: "full" | "launch"): void {
+  const secure = window.location.protocol === "https:" ? "; Secure" : ""
+  document.cookie = `${SCOPE_COOKIE}=${view}; Max-Age=${60 * 60 * 24 * 365}; path=/; SameSite=Lax${secure}`
+}
+
+/**
  * Runs in <head> before anything draws: marks `<html data-full>` when the
  * cookie says so. Kept tiny and dependency-free, like the app's flag script.
  */

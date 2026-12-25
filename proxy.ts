@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server"
 import { isPublicPage, legacyRedirect } from "@/src/shared/routes"
 import { checkSignIn, couldNotTellPage, refreshSafeFetch, withoutUnreadableSession } from "@/src/db/authResilience"
 import { appGate, appGateApplies, appOpenToAll } from "@/src/native/appGate"
-import { everyoneSeesFull, inLaunchScope, isFullAccount, SCOPE_COOKIE, scopeRedirect } from "@/src/shared/siteScope"
+import { everyoneSeesFull, inLaunchScope, isFullAccount, listedSeesFull, SCOPE_COOKIE, scopeRedirect, SWITCH_COOKIE } from "@/src/shared/siteScope"
 
 /**
  * Tell the page whether to show the links to the whole site (src/shared/siteScope.ts).
@@ -15,6 +15,17 @@ function markScope(request: NextRequest, response: NextResponse, full: boolean):
     response.cookies.set(SCOPE_COOKIE, "full", { path: "/", sameSite: "lax", secure: request.nextUrl.protocol === "https:", maxAge: 60 * 60 * 24 * 365 })
   } else if (!full && now === "full") {
     response.cookies.delete(SCOPE_COOKIE)
+  }
+  return response
+}
+
+/** Mark a listed account's browser, so the page draws the switch between the two views (src/shared/siteScope.ts). */
+function markSwitch(request: NextRequest, response: NextResponse, listed: boolean): NextResponse {
+  const has = request.cookies.has(SWITCH_COOKIE)
+  if (listed && !has) {
+    response.cookies.set(SWITCH_COOKIE, "1", { path: "/", sameSite: "lax", secure: request.nextUrl.protocol === "https:", maxAge: 60 * 60 * 24 * 365 })
+  } else if (!listed && has) {
+    response.cookies.delete(SWITCH_COOKIE)
   }
   return response
 }
@@ -190,9 +201,11 @@ export async function proxy(request: NextRequest) {
 
   /**
    * THE LAUNCH SITE: a page outside it opens only for the listed accounts
-   * (src/shared/siteScope.ts). Carries this request's cookies, as above.
+   * (src/shared/siteScope.ts), and not while one looks at the visitor's view.
+   * Carries this request's cookies, as above.
    */
-  const full = allFull || (!fromApp && isFullAccount(user?.id, process.env.FULL_SITE_ACCOUNTS))
+  const listed = !fromApp && isFullAccount(user?.id, process.env.FULL_SITE_ACCOUNTS)
+  const full = allFull || listedSeesFull(listed, request.cookies.get(SCOPE_COOKIE)?.value)
   const outOfScope = scopeRedirect(pathname, { signedIn: user !== null, isPublic: isPublicPage(pathname), full })
   if (outOfScope) {
     const away = NextResponse.redirect(new URL(outOfScope, request.url))
@@ -200,6 +213,8 @@ export async function proxy(request: NextRequest) {
     return away
   }
   if (user || allFull) markScope(request, response, full)
+  // Not where everyone sees the whole site: a test gives its own browser the switch.
+  if (user && process.env.SITE_SCOPE !== "full") markSwitch(request, response, listed)
 
   if (fromApp && isPublicPage(pathname)) return response
 
@@ -217,7 +232,7 @@ export async function proxy(request: NextRequest) {
      */
     redirectUrl.searchParams.set("next", pathname + search)
     // Signed out: the links to the whole site go too (src/shared/siteScope.ts).
-    return markScope(request, NextResponse.redirect(redirectUrl), allFull)
+    return markSwitch(request, markScope(request, NextResponse.redirect(redirectUrl), allFull), false)
   }
 
   return response
