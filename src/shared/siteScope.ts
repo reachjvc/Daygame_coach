@@ -115,7 +115,7 @@ export const SCOPE_COOKIE = "site_scope"
  * A listed account may set `SCOPE_COOKIE` to "launch" and gets the launch site
  * from both halves, server and page, until it switches back. The proxy marks a
  * listed account's browser with `SWITCH_COOKIE`, and only that draws the
- * switch (`ScopeFlagSync`). A forged mark draws a switch that opens nothing.
+ * switch (`ViewSwitch`). A forged mark draws a switch that opens nothing.
  */
 export const SWITCH_COOKIE = "site_switch"
 
@@ -129,8 +129,16 @@ export function hasSwitchCookie(cookies: string): boolean {
   return `; ${cookies};`.includes(`; ${SWITCH_COOKIE}=1;`)
 }
 
+export type SiteView = "full" | "launch"
+
+/** The view a browser with the switch is on, or null for everyone who gets no switch. */
+export function switchView(cookies: string): SiteView | null {
+  if (!hasSwitchCookie(cookies)) return null
+  return hasFullCookie(cookies) ? "full" : "launch"
+}
+
 /** Remember which view this browser asked for. The caller reloads: the server decides on the next page. */
-export function chooseScope(view: "full" | "launch"): void {
+export function chooseScope(view: SiteView): void {
   const secure = window.location.protocol === "https:" ? "; Secure" : ""
   document.cookie = `${SCOPE_COOKIE}=${view}; Max-Age=${60 * 60 * 24 * 365}; path=/; SameSite=Lax${secure}`
 }

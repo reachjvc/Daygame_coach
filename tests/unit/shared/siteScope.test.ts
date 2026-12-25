@@ -8,6 +8,7 @@ import {
   FULL_ONLY,
   inLaunchScope,
   isFullAccount,
+  switchView,
   LAUNCH_TOOLS,
   launchAttrs,
   scopeRedirect,
@@ -129,5 +130,19 @@ describe("reading the whole-site mark", () => {
 
   it("a cookie whose name only ends the same is not the mark", () => {
     expect(hasFullCookie("my_site_scope=full")).toBe(false)
+  })
+})
+
+describe("the view a browser with the owner's switch is on", () => {
+  it("his own", () => {
+    expect(switchView("site_switch=1; site_scope=full")).toBe("full")
+  })
+
+  it("the visitor's", () => {
+    expect(switchView("site_scope=launch; site_switch=1")).toBe("launch")
+  })
+
+  it("none without the switch, whatever the scope says", () => {
+    expect(switchView("site_scope=full")).toBeNull()
   })
 })

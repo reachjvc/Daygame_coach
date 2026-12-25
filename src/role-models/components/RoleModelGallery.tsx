@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react"
 
 import { filterCards, type GalleryCardData } from "../format"
-import { RoleModelCard } from "./RoleModelCard"
+import { categoryColors, RoleModelCard } from "./RoleModelCard"
 
 type GalleryCategory = { id: string; label: string; description: string; color: string }
 
@@ -59,7 +59,7 @@ export function RoleModelGallery({
         <p className="py-8 text-center text-sm text-white/40">Nobody matches that. Try another word.</p>
       ) : (
         sections.map(({ cat, people }) => (
-          <section key={cat.id} className="mb-6" data-testid={`role-model-section-${cat.id}`}>
+          <section key={cat.id} className="mb-6" style={categoryColors(cat.color)} data-testid={`role-model-section-${cat.id}`}>
             <div className="mb-4">
               <div className="flex items-center gap-3">
                 <div className="h-8 w-1 rounded-full" style={{ backgroundColor: cat.color }} />

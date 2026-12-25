@@ -1,12 +1,15 @@
 "use client"
 
 import Link from "next/link"
+import { lazy, Suspense } from "react"
 
 import { NO_CATEGORY_COLOR, type GalleryCardData } from "../format"
 import { useCouncil } from "../hooks/useCouncil"
 import { useRoleModelHref } from "../RoleModelsHome"
-import { CouncilSettings } from "./CouncilSettings"
 import { RoleModelVisual } from "./RoleModelVisual"
+
+/** Its code comes with the first council member: the gallery's first screen stays light for everyone else. */
+const CouncilSettings = lazy(() => import("./CouncilSettings").then((m) => ({ default: m.CouncilSettings })))
 
 /**
  * "Your council" on top of the gallery, when it has members: each person with
@@ -56,7 +59,9 @@ export function CouncilStrip({ cards, categories }: { cards: GalleryCardData[]; 
         })}
       </ol>
       {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
-      <CouncilSettings members={members} />
+      <Suspense fallback={null}>
+        <CouncilSettings members={members} />
+      </Suspense>
     </section>
   )
 }
