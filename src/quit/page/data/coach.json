@@ -9,7 +9,8 @@
       "You tried to quit before and it did not stick.",
       "You keep saying \"tomorrow\".",
       "You want a person, not another app."
-    ]
+    ],
+    "medical": "Coaching, not medical help. Heavy drinking, pills or a health condition? Ask your doctor before you stop."
   },
   "how": {
     "kick": "How it works",
@@ -23,32 +24,6 @@
     "guaranteeTitle": "My guarantee",
     "freeOf": "free of {it}",
     "freeOfOther": "free of this"
-  },
-  "faq": {
-    "kick": "Questions",
-    "title": "Before you apply",
-    "items": [
-      {
-        "q": "Is this medical help?",
-        "a": "No. It is coaching: a plan and a person who checks in with you every day. Take medicine or have a health condition? Ask your doctor first. Stopping heavy drinking or some pills all at once can be dangerous."
-      },
-      {
-        "q": "Does it work for what I quit?",
-        "a": "The plan is the same for any habit: nicotine, weed, drinking, porn, gaming, gambling, scrolling. Only the swaps change. Tell me yours on the call."
-      },
-      {
-        "q": "Do I need the free tools first?",
-        "a": "No. They help, and they stay free."
-      },
-      {
-        "q": "What does the call cost?",
-        "a": "Nothing. It is 15 minutes. You decide after it."
-      },
-      {
-        "q": "What happens to what I send?",
-        "a": "Only I read it. I keep your name, your account's email and your answers to book the call. If we do not start, I delete them after 90 days; if we do, a year after you applied. Ask me and I delete them sooner."
-      }
-    ]
   },
   "apply": {
     "kick": "Free 15-minute call",

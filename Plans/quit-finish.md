@@ -743,7 +743,7 @@ in `src/quit/page/js/46-map-zoom-r9.js`; tests: "after the move to the next isla
   besides apps" is deleted everywhere. Spec `tests/e2e/quit/days-tools.spec.ts`.
 - Map: a step used early (Craving now before Start day 1) is no longer skipped (`finishTool2`, `S.early`); no XP or "Done" on
   the islands; short names on the map (`SHORT`, `isleName` in `46-map-zoom-r9.js`); map height up to 700px.
-- Talk to a coach: 6 short screens (`js/22-coach.js`, words `data/coach.json`, price from `offer.json`), application to a new
+- Talk to a coach: 5 short screens (`js/22-coach.js`, words `data/coach.json`, price from `offer.json`), application to a new
   table `coaching_applications` (`POST /api/quit/coach`, service role only, consent tick, 90 days). Hidden unless `?coach=1`
   (the preview sets it). What it takes to get paid: `~/.cache/daygame-research/notes-1221/earning-money.md` (Stripe Payment
   Link after the free call). 24 Dec, the safety review's four items, built (his "do this work now"): applying needs a free
@@ -858,7 +858,7 @@ under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no
 one, as a question, when work reaches its step; not before.
 - Charity hold: the legal check and the payment service, before any real money moves (step: Give your decision weight's
   money card goes past "a saved wish").
-- Coaching page: drafted 21 Dec on his ask (0y), hidden behind `?coach=1`. 25 Dec, his note: "a 50 min call, and 3 more calls. Price will be 500 usd" (built). The whole path (every way in, each screen, each step after send, what is missing) waits for his taps on https://claude.ai/artifact/6cnGAC6r9C2ZUj2cFxxLV4 (builder: scratchpad, rebuild from `src/quit/page/js/22-coach.js`). Missing before it opens: no alert to him on an application, no payment link.
+- Coaching page: drafted 21 Dec on his ask (0y), hidden behind `?coach=1`. 25 Dec, his note: "a 50 min call, and 3 more calls. Price will be 500 usd" (built). The whole path (every way in, each screen, each step after send, what is missing) waits for his taps on https://claude.ai/artifact/6cnGAC6r9C2ZUj2cFxxLV4 (builder: scratchpad, rebuild from `src/quit/page/js/22-coach.js`). 25 Dec, his note there: drop the Questions screen, the rest is fine (no option taps); done, its doctor line moved to the first coach screen. Missing before it opens: the applications table on the live database, an alert to him plus a list page, terms with a 14-day withdrawal form and seller details, a payment link; until then the two popups should hide "Talk to a coach".
 
 Your answer of 2026-11-28, "do all other things you want to recommend", is a yes to B4, B2, 5 and 8 below.
 

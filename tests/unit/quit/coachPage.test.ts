@@ -28,9 +28,7 @@ describe("the coach part of the page's data", () => {
   })
 
   it("names no one addiction on the screens (it works for every addiction)", () => {
-    const screens: Record<string, unknown> = { ...words }
-    delete screens.faq
-    expect(JSON.stringify(screens)).not.toMatch(/nicotine|vape|cigarette|smok/i)
+    expect(JSON.stringify(words)).not.toMatch(/nicotine|vape|cigarette|smok/i)
   })
 
   it("holds a consent wording the server and the table both accept", () => {
@@ -40,8 +38,9 @@ describe("the coach part of the page's data", () => {
     expect(about.consent.length).toBeLessThanOrEqual(600)
   })
 
-  it("has an FAQ that says it is not medical help", () => {
-    const faq = words.faq as { items: { q: string; a: string }[] }
-    expect(faq.items.some((i) => /medical/i.test(i.q) && /^No\b/.test(i.a))).toBe(true)
+  it("says it is coaching, not medical help, and to ask a doctor before stopping", () => {
+    const intro = words.intro as { medical: string }
+    expect(intro.medical).toMatch(/not medical help/i)
+    expect(intro.medical).toMatch(/doctor/i)
   })
 })

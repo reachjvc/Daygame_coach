@@ -4,10 +4,10 @@
  * the first draw (js/52-belief-pick.js calls setView2), because it changes the tool list the menu is drawn from.
  *
  * His note (21 Dec, on the map): "lets also make the talk to a coach page, and the necessary stuff to begin earning
- * money". Six short screens, one phone screen each (the page's top bar leaves a 320x568 phone only about 380px, so
- * each holds one idea): coach (who it is for), coachget (what you get, the price), coachhow (the steps, the guarantee),
- * coachfaq (five questions), coachapply (name, the 18+ tick), coachabout (what you want to quit, one line why, the box
- * he ticks himself, send). Until payment exists the one next step is a free 15-minute call: the application goes to
+ * money". Five short screens, one phone screen each (the page's top bar leaves a 320x568 phone only about 380px, so
+ * each holds one idea): coach (who it is for, the doctor line), coachget (what you get,
+ * the price), coachhow (the steps, the guarantee), coachapply (name, the 18+ tick), coachabout (what you want to quit,
+ * one line why, the box he ticks himself, send). Until payment exists the one next step is a free 15-minute call: the application goes to
  * `/api/quit/coach` (app/api/quit/coach/route.ts) and lands in the `coaching_applications` table.
  *
  * ONLY WITH A FREE ACCOUNT (24 Dec). The call is booked on the account's email, which sign-in has confirmed, so nobody
@@ -38,7 +38,7 @@ const coachOn = () => {
 };
 (() => {
   const C = D.coach;
-  const KEYS = ["coach", "coachget", "coachhow", "coachfaq", "coachapply", "coachabout"];
+  const KEYS = ["coach", "coachget", "coachhow", "coachapply", "coachabout"];
   const ON = coachOn();
   const item = GROUPS.flatMap((g) => g.tools).find((t) => t.id === "coach");
   const tool = TOOLS.find((t) => t.id === "coach");
@@ -73,12 +73,6 @@ const coachOn = () => {
 .ch-price span{color:var(--muted);font-size:15px}
 .ch-guar{border-color:var(--accent);background:var(--soft)}
 .ch-guar p{margin:0;font-size:15.5px;line-height:1.4}
-.ch-faq{display:grid;gap:8px}
-.ch-q{width:100%;text-align:left;display:grid;grid-template-columns:1fr 20px;gap:8px;align-items:center;min-height:48px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:13px;cursor:pointer;font:600 15.5px/1.3 var(--f);color:var(--ink)}
-.ch-q[aria-expanded=true]{border-color:var(--accent);background:var(--soft)}
-.ch-q i{font-style:normal;font-size:18px;color:var(--muted);text-align:center;transition:transform .15s}
-.ch-q[aria-expanded=true] i{transform:rotate(45deg);color:var(--accent)}
-.ch-a{margin:-2px 0 2px;padding:0 4px 0 14px;font-size:14.5px;line-height:1.45;color:#c9ced6}
 .ch-form{display:grid;gap:12px}
 .ch-form .field{gap:5px}
 .ch-form .field label{font-size:14.5px}
@@ -92,7 +86,7 @@ const coachOn = () => {
 .ch-err{margin:0;color:#ff8a8a;font-size:14px}
 .ch-login{display:flex;align-items:center;min-height:44px;color:var(--accent);font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .ch-err:empty{display:none}
-@media (max-height:700px){.ch-scr{gap:10px;padding-top:10px}.ch-scr h2{font-size:21px}.ch-scr h3{font-size:16px}.ch-scr .kick{font-size:12px}.ch-list{gap:6px}.ch-list li,.ch-steps li,.ch-guar p{font-size:14.5px;line-height:1.32}.ch-steps{gap:7px}.ch-steps li::before{width:24px;height:24px}.ch-steps li{grid-template-columns:26px 1fr}.ch-form{gap:8px}.ch-form .field{gap:3px}.ch-form .field label{font-size:13.5px}.ch-form input[type=text],.ch-form input[type=email],.ch-form select{min-height:42px;padding:7px 12px}.ch-form textarea{min-height:56px;height:56px;padding:7px 12px}.ch-agree{font-size:12.5px;line-height:1.35}.ch-price b{font-size:28px}.ch-scr .box{padding:10px 12px;gap:6px}.ch-scr .lead{font-size:14.5px;line-height:1.35}.ch-q{min-height:42px;padding:6px 12px;font-size:14.5px}.ch-a{font-size:13.5px;line-height:1.4}.ch-scr .foot{margin-top:0}.ch-scr .foot .btn{min-height:46px}.ch-scr .foot .ghost{min-height:44px}}
+@media (max-height:700px){.ch-scr{gap:10px;padding-top:10px}.ch-scr h2{font-size:21px}.ch-scr h3{font-size:16px}.ch-scr .kick{font-size:12px}.ch-list{gap:6px}.ch-list li,.ch-steps li,.ch-guar p{font-size:14.5px;line-height:1.32}.ch-steps{gap:7px}.ch-steps li::before{width:24px;height:24px}.ch-steps li{grid-template-columns:26px 1fr}.ch-form{gap:8px}.ch-form .field{gap:3px}.ch-form .field label{font-size:13.5px}.ch-form input[type=text],.ch-form input[type=email],.ch-form select{min-height:42px;padding:7px 12px}.ch-form textarea{min-height:56px;height:56px;padding:7px 12px}.ch-agree{font-size:12.5px;line-height:1.35}.ch-price b{font-size:28px}.ch-scr .box{padding:10px 12px;gap:6px}.ch-scr .lead{font-size:14.5px;line-height:1.35}.ch-scr .foot{margin-top:0}.ch-scr .foot .btn{min-height:46px}.ch-scr .foot .ghost{min-height:44px}}
 `;
   if (!document.getElementById("ch-css")) {
     const t = document.createElement("style");
@@ -128,7 +122,7 @@ const coachOn = () => {
   SCR.coach = { title: () => C.intro.title, render(b) {
     const I = C.intro;
     head(b, I);
-    b.append($("p", "lead", I.lead), box("", $("h3", "", I.forTitle), list("ch-list", I.for)));
+    b.append($("p", "lead", I.lead), box("", $("h3", "", I.forTitle), list("ch-list", I.for)), $("p", "small", I.medical));
   }, next: () => "What you get" };
 
   SCR.coachget = { title: () => fill(C.get.title), render(b) {
@@ -144,32 +138,6 @@ const coachOn = () => {
     const H = C.how;
     head(b, H);
     b.append(list("ch-steps", H.steps), box("ch-guar", $("h3", "", H.guaranteeTitle), $("p", "", guarantee())));
-  }, next: () => "Questions" };
-
-  let openQ = -1;
-  SCR.coachfaq = { title: () => C.faq.title, render(b) {
-    const F = C.faq;
-    head(b, F);
-    const wrap = $("div", "ch-faq");
-    const paint = () => {
-      wrap.replaceChildren();
-      F.items.forEach((it, i) => {
-        // One answer open: the other questions step aside, so a long answer never pushes the screen past the phone.
-        if (openQ >= 0 && openQ !== i) return;
-        const q = $("button", "ch-q");
-        q.type = "button";
-        q.setAttribute("aria-expanded", String(openQ === i));
-        q.append($("span", "", it.q), $("i", "", "+"));
-        q.onclick = () => {
-          openQ = openQ === i ? -1 : i;
-          paint();
-        };
-        wrap.append(q);
-        if (openQ === i) wrap.append($("p", "ch-a", it.a));
-      });
-    };
-    paint();
-    b.append(wrap);
   }, next: () => "Apply for a free call" };
 
   // What he types lives here only: never in S, so it never reaches the save script's answers.

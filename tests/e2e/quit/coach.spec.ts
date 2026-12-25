@@ -2,7 +2,7 @@
  * "TALK TO A COACH" ON /quit (his note, 21 Dec: "lets also make the talk to a coach page, and the necessary stuff to
  * begin earning money").
  *
- * Hidden until he says go: the page shows it only when opened with `?coach=1` (kept for the tab). Six short screens,
+ * Hidden until he says go: the page shows it only when opened with `?coach=1` (kept for the tab). Five short screens,
  * each fits a 320 x 568 phone with no scrolling. The one next step is a free 15-minute call, from a free account only
  * (its confirmed email is where the call is booked): name, his 18+ tick, what he quits, one line why and a box he ticks
  * himself. The server route is replaced here (signed in or not, as each test says), so nothing is stored.
@@ -78,7 +78,7 @@ test("?coach=0 turns it off again", async ({ page }) => {
   expect(await rowNames(page)).not.toContain("Talk to a coach")
 })
 
-const SCREENS = ["coach", "coachget", "coachhow", "coachfaq", "coachapply", "coachabout"]
+const SCREENS = ["coach", "coachget", "coachhow", "coachapply", "coachabout"]
 
 for (const size of [
   { width: 320, height: 568 },
@@ -91,15 +91,7 @@ for (const size of [
     for (let i = 0; i < SCREENS.length; i++) {
       await expect(page.locator("#app .scr")).toBeVisible()
       expect(await overflow(page), `screen ${i + 1} of ${SCREENS.length}`).toBeLessThanOrEqual(0)
-      if (i === 3) {
-        // every answer open in turn
-        for (let q = 0; q < 5; q++) {
-          await page.locator(".ch-q").nth(q).click()
-          expect(await overflow(page), `with answer ${q + 1} open`).toBeLessThanOrEqual(0)
-          await page.locator(".ch-q").first().click()
-        }
-      }
-      if (i === 4) await fillContact(page)
+      if (i === 3) await fillContact(page)
       if (i < SCREENS.length - 1) await next(page)
     }
   })
@@ -128,7 +120,7 @@ test("the guarantee names what this person quits, not nicotine, when he quits so
 test("the name screen needs his own 18+ tick, which starts empty, and shows the account's email", async ({ page }) => {
   await openMap(page, "nicotine", true)
   await openCoach(page)
-  for (let i = 0; i < 4; i++) await next(page)
+  for (let i = 0; i < 3; i++) await next(page)
   await expect(page.locator("#app .scr")).toContainText("alex@example.com")
   await expect(page.getByTestId("coach-adult")).not.toBeChecked()
   await page.getByTestId("coach-name").fill("Alex")
@@ -140,7 +132,7 @@ test("the name screen needs his own 18+ tick, which starts empty, and shows the 
 test("signed out, the name screen offers a free account or log in, and cannot go on", async ({ page }) => {
   await openMap(page, "nicotine", true, { status: 200 }, null)
   await openCoach(page)
-  for (let i = 0; i < 4; i++) await next(page)
+  for (let i = 0; i < 3; i++) await next(page)
   await expect(page.getByTestId("coach-signup")).toBeVisible()
   await expect(page.getByTestId("coach-login")).toHaveAttribute("href", /\/auth\/login\?next=/)
   await expect(page.getByTestId("coach-name")).toHaveCount(0)
@@ -151,7 +143,7 @@ test("signed out, the name screen offers a free account or log in, and cannot go
 test("signed out, 'Sign up free' opens the sign-up form", async ({ page }) => {
   await openMap(page, "nicotine", true, { status: 200 }, null)
   await openCoach(page)
-  for (let i = 0; i < 4; i++) await next(page)
+  for (let i = 0; i < 3; i++) await next(page)
   await page.getByTestId("coach-signup").click()
   await expect(page.getByTestId("save-sheet")).toBeVisible()
   await expect(page.locator("#qs-email")).toBeVisible()
@@ -160,7 +152,7 @@ test("signed out, 'Sign up free' opens the sign-up form", async ({ page }) => {
 test("the application cannot be sent until the box is ticked, and the box starts empty", async ({ page }) => {
   await openMap(page, "nicotine", true)
   await openCoach(page)
-  for (let i = 0; i < 4; i++) await next(page)
+  for (let i = 0; i < 3; i++) await next(page)
   await fillContact(page)
   await next(page)
   await expect(page.getByTestId("coach-agree")).not.toBeChecked()
@@ -173,7 +165,7 @@ test("the application cannot be sent until the box is ticked, and the box starts
 test("a sent application carries what he typed, his 18+ tick, the ticked wording's id, and ends on a thank-you", async ({ page }) => {
   const sent = await openMap(page, "alcohol", true, { status: 200 }, "sam@example.com")
   await openCoach(page)
-  for (let i = 0; i < 4; i++) await next(page)
+  for (let i = 0; i < 3; i++) await next(page)
   await fillContact(page, "Sam Rivers")
   await next(page)
   await expect(page.getByTestId("coach-quit")).toHaveValue("alcohol")
@@ -192,7 +184,7 @@ test("a sent application carries what he typed, his 18+ tick, the ticked wording
 test("a failed send says so, keeps what he typed, and lets him try again", async ({ page }) => {
   await openMap(page, "nicotine", true, { status: 503 })
   await openCoach(page)
-  for (let i = 0; i < 4; i++) await next(page)
+  for (let i = 0; i < 3; i++) await next(page)
   await fillContact(page)
   await next(page)
   await page.getByTestId("coach-why").fill("Because.")
@@ -206,7 +198,7 @@ test("a failed send says so, keeps what he typed, and lets him try again", async
 test("what he types is never kept in the page's saved answers", async ({ page }) => {
   await openMap(page, "nicotine", true)
   await openCoach(page)
-  for (let i = 0; i < 4; i++) await next(page)
+  for (let i = 0; i < 3; i++) await next(page)
   await fillContact(page, "Private Person")
   await next(page)
   await page.getByTestId("coach-why").fill("a very private reason")
@@ -215,17 +207,8 @@ test("what he types is never kept in the page's saved answers", async ({ page })
   expect(kept).not.toContain("Private Person")
 })
 
-test("the FAQ opens one answer at a time and says it is not medical help", async ({ page }) => {
-  await openMap(page, "nicotine", true)
+test("the first coach screen says it is not medical help", async ({ page }) => {
+  await openMap(page, "alcohol", true)
   await openCoach(page)
-  for (let i = 0; i < 3; i++) await next(page)
-  await page.getByRole("button", { name: /medical help/i }).click()
-  await expect(page.locator(".ch-a")).toHaveCount(1)
-  await expect(page.locator(".ch-a")).toContainText("No. It is coaching")
-  // the open question closes with a tap on itself, and the list comes back
-  await page.getByRole("button", { name: /medical help/i }).click()
-  await expect(page.locator(".ch-a")).toHaveCount(0)
-  await page.getByRole("button", { name: /free tools first/i }).click()
-  await expect(page.locator(".ch-a")).toHaveCount(1)
-  await expect(page.locator(".ch-a")).not.toContainText("No. It is coaching")
+  await expect(page.locator("#app .scr")).toContainText("not medical help")
 })
