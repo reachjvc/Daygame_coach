@@ -133,7 +133,7 @@
           "factRef": "3. Vice / quit: deletes are soft (deleted_at set, row kept), app/api/black-box/route.ts"
         },
         {
-          "text": "For a payment, we keep the payment ids and the amount, not your card details.",
+          "text": "For a payment, we keep the payment ids and the amount, not your card details. For coaching we also keep which terms you agreed to and when.",
           "factRef": "3. purchases table (stripe ids, product, amount_cents, status); 9. Stripe: no card data in code"
         },
         {
@@ -223,7 +223,7 @@
           "factRef": "src/account/components/DeleteAccountCard.tsx (in You > Profile, site and app), app/delete-account/page.tsx"
         },
         {
-          "text": "Deleting removes your account and everything in it at once. A paid plan that is running ends at the same moment. Crash reports stay, without your account id.",
+          "text": "Deleting removes your account and everything in it at once. If you paid for coaching, the amount and the payment ids stay for up to 6 years, without your name or account, because bookkeeping law asks for them. A paid plan that is running ends at the same moment. Crash reports stay, without your account id.",
           "factRef": "src/account/deleteAccount.ts: subscriptions ended, then auth.users deleted, every table ON DELETE CASCADE (userDataCascades test); error_reports.user_id set null"
         },
         {

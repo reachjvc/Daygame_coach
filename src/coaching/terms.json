@@ -1,0 +1,75 @@
+{
+  "id": "coaching-terms-v1",
+  "approvedOn": null,
+  "title": "Coaching terms",
+  "tick": "I agree to the terms, and I want us to start right away. If I cancel within 14 days, I pay only for the part I had.",
+  "sections": [
+    {
+      "id": "seller",
+      "heading": "Who you buy from",
+      "items": ["{name}, {address}, Denmark.", "Danish business number (CVR): {cvr}.", "Email: {email}. Phone: {phone}."]
+    },
+    {
+      "id": "what",
+      "heading": "What you get",
+      "items": [
+        "{days} days of one-to-one coaching, from our first full call.",
+        "{steps}",
+        "This is coaching, not medical care or therapy. Talk to a doctor before you stop heavy drinking or any medicine.",
+        "You must be 18 or older."
+      ]
+    },
+    {
+      "id": "price",
+      "heading": "Price and payment",
+      "items": [
+        "${price}, paid once, by card, through Stripe. It never renews by itself.",
+        "That is the whole price. We add nothing. Your bank may add its own fee for changing money.",
+        "Your card details go to Stripe only. We never see them."
+      ]
+    },
+    {
+      "id": "guarantee",
+      "heading": "My guarantee",
+      "items": ["{guarantee}", "It is on top of your rights by law and takes none of them away."]
+    },
+    {
+      "id": "cancel",
+      "heading": "Your right to cancel: 14 days",
+      "items": [
+        "You can cancel within 14 days of the day you paid, without giving a reason.",
+        "To cancel, send a clear message to {email} before the 14 days are over. You can use the form at the bottom, but you do not have to.",
+        "You asked us to start right away. So if you cancel after we started, you pay for the part you had by then, and get the rest back. If we have not started, you get everything back.",
+        "We send the money back within 14 days of your message, to the card you paid with, at no cost to you.",
+        "Once all the coaching has been given, the right to cancel ends."
+      ]
+    },
+    {
+      "id": "after",
+      "heading": "After the 14 days",
+      "items": [
+        "After the 14 days, there is no refund for a change of mind.",
+        "If I cannot finish the coaching, you get back the part you did not get.",
+        "Your normal rights by law still apply if the coaching is not what was promised."
+      ]
+    },
+    {
+      "id": "complaints",
+      "heading": "If you are not happy",
+      "items": [
+        "Write to {email} first, so I can put it right.",
+        "If we cannot agree, you can complain to the Danish consumer complaint service: Nævnenes Hus, Toldboden 2, 8800 Viborg, Denmark, naevneneshus.dk.",
+        "Danish law applies. If you live in another country, you also keep the consumer rights that country gives you."
+      ]
+    },
+    {
+      "id": "form",
+      "heading": "Cancel form",
+      "items": [
+        "To {name}, {address}, Denmark, {email}:",
+        "I hereby cancel my purchase of {days} days of coaching.",
+        "Paid on: ____  My name: ____  My address: ____  Date: ____"
+      ]
+    }
+  ]
+}

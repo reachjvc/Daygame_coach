@@ -32,6 +32,9 @@ export const NOT_SWEPT: Record<string, string> = {
   "/auth/reset-password": "signed-out flow, owned by cold-open-signed-out.spec.ts",
   "/admin/ai-usage": "behind an admin key this account does not have",
   "/admin/feedback": "only for the accounts in FULL_SITE_ACCOUNTS (the owner); every test account gets 404 by design (tests/integration/db/feedback.integration.test.ts checks what it reads and writes)",
+  [PAGES.coachingAdmin]: "only for the accounts in FULL_SITE_ACCOUNTS (the owner); every test account gets 404 by design (tests/unit/coaching checks its buttons)",
+  [PAGES.coaching]: "404 by design until the Stripe settings are filled in (src/coaching/readiness.ts); tests/unit/coaching covers it",
+  [PAGES.terms]: "404 by design until the owner approves the terms (src/coaching/terms.json); tests/unit/coaching covers it",
   "/admin/visitors": "only for the accounts in FULL_SITE_ACCOUNTS (the owner); every test account gets 404 by design (tests/unit/visits/report.test.ts checks its numbers)",
   [PAGES.liveWorkout]:
     "its whole purpose is an open workout, and a sweep that has to start one is not a read. " +

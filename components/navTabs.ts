@@ -1,4 +1,4 @@
-import { LayoutDashboard, Dumbbell, Swords, HelpCircle, MessageSquareText, Timer, ScrollText, BatteryCharging, Brain, Box, ChartNoAxesColumn, CigaretteOff, Footprints, Grid2x2, Heart, Hourglass, NotebookPen, UserRound, type LucideIcon } from "lucide-react"
+import { LayoutDashboard, Dumbbell, Swords, HelpCircle, MessageSquareText, Timer, ScrollText, BatteryCharging, Brain, Box, ChartNoAxesColumn, CigaretteOff, Footprints, Grid2x2, HandCoins, Heart, Hourglass, NotebookPen, UserRound, type LucideIcon } from "lucide-react"
 import { ROUTES, isUnder } from "@/src/shared/routes"
 
 /**
@@ -214,6 +214,9 @@ export const VISITORS_TILE = { label: "Visitors", icon: ChartNoAxesColumn, href:
 
 /** What visitors sent from the feedback flag (app/admin/feedback): a Home tile only accounts that see the whole site are shown. */
 export const FEEDBACK_TILE = { label: "Feedback", icon: MessageSquareText, href: ROUTES.feedback } as const
+
+/** Coaching applications and payments (app/admin/coaching): a Home tile only accounts that see the whole site are shown. */
+export const COACHING_TILE = { label: "Coaching", icon: HandCoins, href: ROUTES.coachingAdmin } as const
 
 /** What to call a route in a back link, for the routes that have a name. */
 export const ROUTE_LABELS: Record<string, string> = {

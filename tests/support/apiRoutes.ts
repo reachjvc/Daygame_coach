@@ -112,6 +112,12 @@ export const PUBLIC_API: PublicApi[] = [
     answers: [400, 415, 429],
   },
   {
+    route: "/api/stripe/webhook",
+    method: "POST",
+    reason: "Stripe calls it with no session; the lock is its signature over the body. No signature means 400, payments not set up means 503.",
+    answers: [400, 503],
+  },
+  {
     route: "/api/visits",
     method: "POST",
     reason: "The anonymous visitor count (src/visits/events.ts): always 204, so a page never waits on it or shows an error; outside the live site, and for any body it does not take, it stores nothing.",

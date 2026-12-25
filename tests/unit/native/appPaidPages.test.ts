@@ -62,6 +62,7 @@ describe("the phone app shows no page that sells or needs a paid plan", () => {
       "app/(app)/coach/page.tsx": ROUTES.coach,
       "app/(app)/inner-game/page.tsx": ROUTES.innerGame,
       "src/scenarios/components/ScenariosPage.tsx": ROUTES.scenarios,
+      "src/coaching/paymentService.ts": ROUTES.coaching,
       "src/hometab/tileAccess.ts": "reads the flag for Home's lock badge",
       "src/hometab/index.ts": "re-exports tileAccess",
       "src/hometab/components/HomePage.tsx": "reads the flag for Home's lock badge",

@@ -2,7 +2,7 @@ import { Suspense } from "react"
 import { redirect } from "next/navigation"
 import { createServerSupabaseClient, getProfile } from "@/src/db/server"
 import { getUserTimezone } from "@/src/db/settingsRepo"
-import { ALL_TOOLS_TILE, DATING_TILE, FEEDBACK_TILE, TOOLS, VISITORS_TILE } from "@/components/navTabs"
+import { ALL_TOOLS_TILE, COACHING_TILE, DATING_TILE, FEEDBACK_TILE, TOOLS, VISITORS_TILE } from "@/components/navTabs"
 import { TrainingCard } from "@/src/programs/components/TrainingCard"
 import { ROUTES } from "@/src/shared/routes"
 import { facetFor } from "@/src/shared/facets"
@@ -65,6 +65,7 @@ export async function HomePage() {
         <ToolTile id="all" label={ALL_TOOLS_TILE.label} icon={ALL_TOOLS_TILE.icon} access={{ state: "open", href: ALL_TOOLS_TILE.href }} href={ALL_TOOLS_TILE.href} where={FULL_ONLY} />
         <ToolTile id="visitors" label={VISITORS_TILE.label} icon={VISITORS_TILE.icon} access={{ state: "open", href: VISITORS_TILE.href }} href={VISITORS_TILE.href} where={FULL_ONLY} />
         <ToolTile id="feedback" label={FEEDBACK_TILE.label} icon={FEEDBACK_TILE.icon} access={{ state: "open", href: FEEDBACK_TILE.href }} href={FEEDBACK_TILE.href} where={FULL_ONLY} />
+        <ToolTile id="coaching" label={COACHING_TILE.label} icon={COACHING_TILE.icon} access={{ state: "open", href: COACHING_TILE.href }} href={COACHING_TILE.href} where={FULL_ONLY} />
       </nav>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 [&>*]:min-w-0">

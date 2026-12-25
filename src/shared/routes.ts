@@ -49,6 +49,12 @@ export const ROUTES = {
   feedback: "/admin/feedback",
   /** The online way out of a coaching contract (app/withdraw): open to everyone. */
   withdraw: "/withdraw",
+  /** Who applied for coaching, his yes or no, and who paid (app/admin/coaching): only accounts in FULL_SITE_ACCOUNTS; a Home tile for them. */
+  coachingAdmin: "/admin/coaching",
+  /** Where a man he accepted pays for the 30 days (app/coaching). Signed in only; 404 while payments are not set up. */
+  coaching: "/coaching",
+  /** The coaching terms (app/terms). Public; 404 to visitors until the owner has approved them. */
+  terms: "/terms",
   /** All tools, Dating only: where the Dating tile on Home leads (Plans/rebrand-10kdaysclub.md, Phase 6). */
   datingTools: "/tools/dating",
   training: "/training",
@@ -182,6 +188,7 @@ export function isPublicPage(pathname: string): boolean {
     // How to delete your account: Google Play links here, for people without the app (Plans/app.md, step 5b).
     isUnder(pathname, "/delete-account") ||
     isUnder(pathname, ROUTES.withdraw) ||
+    isUnder(pathname, ROUTES.terms) ||
     isUnder(pathname, ROUTES.life) ||
     isUnder(pathname, ROUTES.dating) ||
     isUnder(pathname, ROUTES.pricing)

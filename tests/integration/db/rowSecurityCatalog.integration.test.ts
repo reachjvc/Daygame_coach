@@ -51,6 +51,8 @@ const SERVER_ONLY: Record<string, string> = {
   waitlist_emails: "sign-ups for the waitlist, written by the server",
   coaching_applications:
     "free-call applications from Talk to a coach (an email and what he quits): written by /api/quit/coach and read by /api/admin/coaching, both with the service role (20261224120000_coaching_applications.sql)",
+  coaching_payments:
+    "who paid for coaching, written only from Stripe's own answer with the service role; a client-written row would let anyone mark himself paid (20261225180000_coaching_payments.sql)",
   feedback:
     "notes sent from the feedback flag (words, an optional email): written by /api/feedback and read by /admin/feedback, both with the service role (20261225120000_feedback.sql)",
   site_visits:

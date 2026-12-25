@@ -56,3 +56,26 @@ export async function listCoachingApplications(limit = 100): Promise<StoredCoach
   if (error) throw new Error(`coaching applications read failed: ${error.code ?? "unknown"}`)
   return data as StoredCoachingApplication[]
 }
+
+export type CoachingStatus = "new" | "called" | "accepted" | "declined"
+
+/** The owner's answer to an application. "accepted" is what lets that account pay (/coaching). */
+export async function setCoachingStatus(id: string, status: Exclude<CoachingStatus, "new">): Promise<void> {
+  const { error } = await createAdminSupabaseClient().from("coaching_applications").update({ status }).eq("id", id)
+  if (error) throw new Error(`coaching application update failed: ${error.code ?? "unknown"}`)
+}
+
+/** The newest application of this account that the owner accepted, or null: only that one may be paid for. */
+export async function acceptedApplication(userId: string): Promise<Pick<StoredCoachingApplication, "id" | "name" | "email" | "quitting"> | null> {
+  const { data, error } = await createAdminSupabaseClient()
+    .from("coaching_applications")
+    .select("id, name, email, quitting")
+    .eq("user_id", userId)
+    .eq("status", "accepted")
+    .order("created_at", { ascending: false })
+    .order("id")
+    .limit(1)
+    .maybeSingle()
+  if (error) throw new Error(`coaching application read failed: ${error.code ?? "unknown"}`)
+  return data
+}

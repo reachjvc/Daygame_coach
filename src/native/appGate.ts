@@ -46,6 +46,9 @@ export const APP_PAID_PAGES: readonly string[] = [
   ROUTES.scenarios,
   ROUTES.coach,
   ROUTES.innerGame,
+  // Paying for the one-to-one coaching, and its terms, which name the price.
+  ROUTES.coaching,
+  ROUTES.terms,
 ]
 
 /** Free pages that sit below a paid page's address: "Your dating answers" asks for no plan. */

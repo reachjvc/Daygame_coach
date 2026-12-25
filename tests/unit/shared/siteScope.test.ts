@@ -37,8 +37,10 @@ describe("which pages are in the launch site", () => {
     expect(inLaunchScope("/timeline")).toBe(false)
   })
 
-  it("nothing that sells or needs a paid plan is in", () => {
-    for (const page of APP_PAID_PAGES) expect(inLaunchScope(page), page).toBe(false)
+  it("nothing that sells or needs a paid plan is in, but the coaching pay page and its terms (closed until payments are set up)", () => {
+    const coaching: readonly string[] = [ROUTES.coaching, ROUTES.terms]
+    for (const page of coaching) expect(inLaunchScope(page), page).toBe(true)
+    for (const page of APP_PAID_PAGES.filter((p) => !coaching.includes(p))) expect(inLaunchScope(page), page).toBe(false)
   })
 
   it("every launch tool's tile leads to a page in the launch site", () => {

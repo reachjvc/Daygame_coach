@@ -56,6 +56,9 @@ export const LAUNCH_PAGES: readonly string[] = [
   "/privacy",
   "/delete-account",
   ROUTES.withdraw,
+  // Paying for coaching and its terms (both 404 until payments are set up).
+  ROUTES.coaching,
+  ROUTES.terms,
   // The phone app's "Not available in the app" screen (src/native/appGate.ts).
   "/web-only",
 ]
