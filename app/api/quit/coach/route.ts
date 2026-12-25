@@ -3,7 +3,9 @@ import type { NextRequest } from "next/server"
 import { checkSignIn } from "@/src/db/authResilience"
 import { addCoachingApplication } from "@/src/db/coachingApplicationsRepo"
 import { createServerSupabaseClient } from "@/src/db/supabase"
+import { sendEmail } from "@/src/email/sendEmail"
 import { COACH_BODY_MAX_BYTES, parseCoachApplication } from "@/src/quit/coachApply"
+import { alertEmail } from "@/src/quit/coachMail"
 import { addressOf, fromThisSite, json, readJson } from "@/src/quit/requestRules"
 import { checkRateLimit } from "@/src/timetrack/rateLimitService"
 
@@ -25,8 +27,8 @@ import { checkRateLimit } from "@/src/timetrack/rateLimitService"
  *   -> 429 { error }    too many from one address
  *   -> 503 { error }    the table is at its ceiling, or the account or the table could not be read
  *
- * The yes (the exact words, the time) and the 18+ tick are stored with the row. He reads the rows through
- * `/api/admin/coaching` or the Supabase dashboard; nothing is emailed.
+ * The yes (the exact words, the time) and the 18+ tick are stored with the row. A new row emails
+ * him that someone applied (never what or who: health data); he reads the rows on /admin/coaching.
  */
 
 /** Applications per network address per hour (people behind one router share it). */
@@ -72,6 +74,8 @@ export async function POST(request: NextRequest) {
     if (who.kind === "nobody") return json({ error: "Log in to your free account first." }, 401)
     const result = await addCoachingApplication({ userId: who.userId, email: who.email }, parsed.value)
     if (result === "full") return json({ error: TRY_LATER }, 503)
+    // The row is saved first: an alert that fails never costs him the application (sendEmail does not throw).
+    if (result === "saved") await sendEmail(alertEmail(`${who.userId}-${Date.now()}`))
     return json(SENT)
   } catch (error) {
     console.error("Coaching application failed:", error instanceof Error ? error.message : "unknown")

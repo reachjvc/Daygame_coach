@@ -1,5 +1,6 @@
 import { SiteLink } from "@/components/SiteLink"
 import { privacyDoc, privacyEmail, tooltextDoc, visibleItems } from "@/src/quit/privacyText"
+import withdraw from "@/src/quit/data/withdraw.json"
 import { ROUTES } from "@/src/shared/routes"
 
 export const metadata = { title: privacyDoc.title }
@@ -26,6 +27,11 @@ export default function PrivacyPage() {
                 </li>
               ))}
             </ul>
+            {s.id === "coach" && (
+              <SiteLink href={ROUTES.withdraw} className="mt-2 inline-flex min-h-11 items-center underline underline-offset-4">
+                {withdraw.title}
+              </SiteLink>
+            )}
             {/* The steps, signed out, on their own page: the web link the Play Store asks for (Plans/app.md, step 5b). */}
             {s.id === "delete" && (
               <SiteLink href="/delete-account" className="mt-2 inline-flex min-h-11 items-center underline underline-offset-4">

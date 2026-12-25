@@ -47,6 +47,7 @@ export const READ_IN_CODE = {
   SUPABASE_SERVICE_ROLE_KEY: { kind: "required", why: "error reports, tracking, embeddings and backups write with it" },
   ADMIN_SECRET_KEY: { kind: "optional", why: "the /api/admin endpoints; unset or shorter than 32 characters, every admin request is refused" },
   STRIPE_SECRET_KEY: { kind: "optional", why: "payments; unset, src/settings/stripe.ts says Stripe is not configured" },
+  RESEND_API_KEY: { kind: "optional", why: "the site's own emails (coaching alerts, withdrawal receipts); unset, src/email/sendEmail.ts says \"off\"" },
   GOOGLE_SERVICE_ACCOUNT_JSON: { kind: "optional", why: "Google Calendar sync and the exercise sheet import" },
   GOOGLE_EXERCISE_SHEET_ID: { kind: "optional", why: "the exercise sheet import" },
   AI_MODEL: { kind: "optional", why: "which Claude model; a fixed model name when unset" },

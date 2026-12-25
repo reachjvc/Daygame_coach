@@ -33,6 +33,7 @@ const QUIT_DOOR = ROUTES.quit
 const MAP: readonly (readonly [string, Facet])[] = [
   [ROUTES.quitVice, "quit"],
   [QUIT_DOOR, "quit"],
+  [ROUTES.withdraw, "quit"],
   [ROUTES.trackingDaily, "life"],
   [ROUTES.life, "life"],
   [ROUTES.plan, "life"],

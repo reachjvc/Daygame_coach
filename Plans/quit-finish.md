@@ -751,7 +751,10 @@ in `src/quit/page/js/46-map-zoom-r9.js`; tests: "after the move to the next isla
   needs a real inbox per try: the bot check; Cloudflare's check waits on bot-protection O1); signed out, the name screen
   offers "Sign up free" (the save sheet, `window.QuitSave.signUp`) or log in; one open application per account; his own
   "I am 18 or older" tick (the table refuses a row without it); accepted rows go a year after the application, others after
-  90 days, all with the account. Migration renamed `20261224120000_coaching_applications.sql` (never applied before).
+  90 days, all with the account. Migration renamed `20261224120000_coaching_applications.sql` (live since 25 Dec, his yes).
+  25 Dec: a new application emails support@ (never who or what; `src/quit/coachMail.ts`, sender `src/email/sendEmail.ts`, needs
+  `RESEND_API_KEY` on Vercel). `/withdraw` is the online withdrawal the law asks for (forbrugeraftaleloven § 20 a). The two
+  popups offer our coach only when `coachOn()`.
 Pages: "Quit world, round 2" https://claude.ai/artifact/X4f6zG4QopzB1CbYpXK5zG (order of the journey: 3 proposals, db
 `picks/qw2-order`; looks `picks/qw2-look`; source `~/.cache/daygame-research/quit-world-proto/r7/`). His marks (21 Dec): 👍
 order 1, "this is a clean overview that i can understand"; look "Glide": "lets do this one, but ... the planet youre currently
@@ -872,7 +875,8 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
    Black Box rows (`supabase/migrations/20261120090000_vice_rows_newer_wins.sql`, undo file in
    `supabase/migrations/rollback/`). Tests: `tests/integration/db/viceRowsNewerWins.integration.test.ts`.
 3. **B3, coaching: price set 25 Dec, $500** (his note: "a 50 min call, and 3 more calls. Price will be 500 usd").
-   Still open on the coach path page: the later calls' length and timing, the free call, the guarantee, and when it opens.
+   His yes, 25 Dec: guarantee "one more month of calls, free"; 3 later calls of 30 minutes in weeks 1, 2 and 4; daily check-in on
+   WhatsApp. Opening is two stages: applications and free calls first, payment after. Opening the page needs his go.
 4. **B2, privacy email: yes (2026-11-28), being filled in** with the support@ address (`src/quit/data/contact.json`).
 5. **How people quit: lead with "About 84 in 100": yes (2026-11-28), being done.**
 6. **Next addiction, and when.** Recommendation (Claude's proposal): weed next (Claude's reading of your CLAUDE.md list), once

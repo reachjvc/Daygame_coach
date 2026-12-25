@@ -68,7 +68,7 @@ export function appGateApplies(userAgent: string | null): boolean {
  * the sign-in service cannot be reached (else "log in again" would loop).
  */
 export function appOpenToAll(pathname: string): boolean {
-  return isUnder(pathname, "/auth") || isUnder(pathname, "/privacy") || isUnder(pathname, "/delete-account")
+  return isUnder(pathname, "/auth") || isUnder(pathname, "/privacy") || isUnder(pathname, "/delete-account") || isUnder(pathname, ROUTES.withdraw)
 }
 
 /** Where the app should go instead of `pathname`, or null to show it. Only for requests from the app. */

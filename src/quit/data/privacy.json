@@ -47,6 +47,14 @@
         {
           "text": "Only the person who runs the coaching reads them. If we do not start together, they are deleted after 90 days; if we do, a year after you applied. Deleting your account deletes them too. Ask us and we delete them sooner.",
           "factRef": "coaching_applications is service-role only (RLS on, no policies); admin read route app/api/admin/coaching/route.ts needs the admin key; cron coaching-applications-forget-old deletes rows not 'accepted' after 90 days and 'accepted' rows after 365 days; user_id references auth.users on delete cascade"
+        },
+        {
+          "text": "If we start together, we write to each other on WhatsApp, which belongs to Meta. Those messages stay on your phone and ours, not on this site.",
+          "factRef": "src/quit/data/coaching.json step 3 (his pick, 2026-12-25); nothing in the code stores a phone number or a message"
+        },
+        {
+          "text": "If you withdraw from a coaching contract on this site, your name, email and the day you paid are emailed to us and to you. The site itself keeps nothing.",
+          "factRef": "app/api/quit/coach/withdraw/route.ts sends two emails and writes no table"
         }
       ]
     },
@@ -167,6 +175,10 @@
         {
           "text": "Vercel hosts the site. Supabase holds the database and the login. Both may keep their own server logs of requests.",
           "factRef": "10. Processors and hosting; 11. Platform request logs outside the repo"
+        },
+        {
+          "text": "Resend sends our emails, so it handles your email address and the text of the email.",
+          "factRef": "src/email/sendEmail.ts; Supabase sign-in emails go out through Resend too"
         },
         {
           "text": "Stripe handles payments.",

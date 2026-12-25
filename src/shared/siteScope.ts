@@ -55,6 +55,7 @@ export const LAUNCH_PAGES: readonly string[] = [
   ROUTES.settings,
   "/privacy",
   "/delete-account",
+  ROUTES.withdraw,
   // The phone app's "Not available in the app" screen (src/native/appGate.ts).
   "/web-only",
 ]

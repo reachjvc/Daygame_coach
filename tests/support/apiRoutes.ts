@@ -136,6 +136,12 @@ export const PUBLIC_API: PublicApi[] = [
     answers: [400],
   },
   {
+    route: "/api/quit/coach/withdraw",
+    method: "POST",
+    reason: "Withdraw from a coaching contract: the law wants it open to a buyer with no log in (forbrugeraftaleloven § 20 a); `{}` names nobody, so a 400 by design. It stores nothing and is limited per address.",
+    answers: [400, 429],
+  },
+  {
     route: "/api/quit/coach",
     method: "POST",
     reason: "Talk to a coach reads the body before it asks who is signed in; `{}` has no name, 18+ tick or consent, so a 400 by design (a full application from a stranger gets 401).",

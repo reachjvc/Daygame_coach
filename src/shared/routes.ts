@@ -47,6 +47,8 @@ export const ROUTES = {
   visitors: "/admin/visitors",
   /** What visitors sent from the feedback flag (app/admin/feedback): only accounts in FULL_SITE_ACCOUNTS; a Home tile for them. */
   feedback: "/admin/feedback",
+  /** The online way out of a coaching contract (app/withdraw): open to everyone. */
+  withdraw: "/withdraw",
   /** All tools, Dating only: where the Dating tile on Home leads (Plans/rebrand-10kdaysclub.md, Phase 6). */
   datingTools: "/tools/dating",
   training: "/training",
@@ -179,6 +181,7 @@ export function isPublicPage(pathname: string): boolean {
     isUnder(pathname, "/privacy") ||
     // How to delete your account: Google Play links here, for people without the app (Plans/app.md, step 5b).
     isUnder(pathname, "/delete-account") ||
+    isUnder(pathname, ROUTES.withdraw) ||
     isUnder(pathname, ROUTES.life) ||
     isUnder(pathname, ROUTES.dating) ||
     isUnder(pathname, ROUTES.pricing)

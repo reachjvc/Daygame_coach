@@ -34,6 +34,9 @@ async function openAs(page: Page, user: UserType, extra: Record<string, unknown>
   return page.locator("#app")
 }
 
+/** Coaching is hidden until he opens it; `quit-coach` is the preview's switch (js/22-coach.js). */
+const coachingOpen = (page: Page) => page.addInitScript(() => sessionStorage.setItem("quit-coach", "1"))
+
 const openScreen = (page: Page, key: string) =>
   page.evaluate((k) => {
     window.scrollTo(0, 0)
@@ -253,6 +256,7 @@ test("@phone the surroundings card fits one phone screen for every user type", a
 
 // His ask, 21 Dec: tapping "Get real help" and "Put money on it" should open OUR options (coaching, charity).
 test("@phone Get real help opens with our coaching first, and picking it ticks the card", async ({ page }) => {
+  await coachingOpen(page)
   const app = await openAs(page, { add: "nicotine", prods: ["vape"] })
   await openScreen(page, "wcards")
   await app.getByRole("button", { name: /Get real help/ }).click()
@@ -265,6 +269,7 @@ test("@phone Get real help opens with our coaching first, and picking it ticks t
 })
 
 test("@phone Put money on it opens with our coaching and our charity hold side by side", async ({ page }) => {
+  await coachingOpen(page)
   const app = await openAs(page, { add: "weed", prods: ["joint"] })
   await openScreen(page, "wcards")
   await app.getByRole("button", { name: /Put money on it/ }).click()
@@ -274,11 +279,23 @@ test("@phone Put money on it opens with our coaching and our charity hold side b
 })
 
 test("@phone a gambler is still offered our coaching under Put money on it", async ({ page }) => {
+  await coachingOpen(page)
   const app = await openAs(page, { add: "gambling", prods: [] })
   await openScreen(page, "wcards")
   await app.getByRole("button", { name: /Put money on it/ }).click()
   await expect(app.locator(".wx-sheet").getByTestId("our-coach")).toBeVisible()
 })
+
+// His yes, 25 Dec: hide "Talk to a coach" in both popups until coaching opens, because it led nowhere.
+for (const card of [/Get real help/, /Put money on it/]) {
+  test(`@phone while coaching is closed, ${card.source} does not offer it`, async ({ page }) => {
+    const app = await openAs(page, { add: "nicotine", prods: ["vape"] })
+    await openScreen(page, "wcards")
+    await app.getByRole("button", { name: card }).click()
+    await expect(app.locator(".wx-sheet")).toBeVisible()
+    await expect(app.locator(".wx-sheet")).not.toContainText(/coach/i)
+  })
+}
 
 // His note, 21 Dec: "dont offer gum, lozenges etc as a get real help, that is not the vibe of what we're doing".
 test("@phone a smoker's real help offers a quitline and a doctor, never gum, lozenges or patches", async ({ page }) => {

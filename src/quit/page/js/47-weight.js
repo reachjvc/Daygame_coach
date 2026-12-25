@@ -110,7 +110,9 @@
       s.append(i, msg, row);
     }
     if (id === "money") {
-      s.append($("h4", "wx-oh", T.ours_h), ourCoach2("money"));
+      // Our coach only while coaching is open (coachOn, 22-coach.js): a pick that leads nowhere is worse than none.
+      if (coachOn()) s.append($("h4", "wx-oh", T.ours_h), ourCoach2("money"));
+      else if (!group().noMoney) s.append($("h4", "wx-oh", T.ours_h));
       if (!group().noMoney) {
         const hb = $("button", "wx-idea", T.charity_label);
         hb.type = "button";
@@ -127,8 +129,8 @@
       s.append($("p", "wx-safe", T.money_note));
     }
     if (id === "book") {
-      s.append($("h4", "wx-oh", T.ours_h), ourCoach2("book"));
-      s.append($("h4", "wx-oh", T.elsewhere_h), pickChips2("book", group().book));
+      if (coachOn()) s.append($("h4", "wx-oh", T.ours_h), ourCoach2("book"), $("h4", "wx-oh", T.elsewhere_h));
+      s.append(pickChips2("book", group().book));
       if (group().bookSafe) s.append($("p", "wx-safe", group().bookSafe));
     }
     if (id === "clear") {

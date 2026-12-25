@@ -1,0 +1,16 @@
+{
+  "title": "Withdraw from contract",
+  "lead": "For your 30 days of coaching. You need no reason.",
+  "nameLabel": "Your name",
+  "emailLabel": "Your email (we send the confirmation there)",
+  "orderedLabel": "The day you paid",
+  "next": "Continue",
+  "checkTitle": "Is this right?",
+  "confirm": "Confirm withdrawal",
+  "sending": "Sending...",
+  "back": "Back",
+  "doneTitle": "You have withdrawn.",
+  "doneLead": "A confirmation is on its way to {to}. Your money comes back within 14 days.",
+  "failed": "That did not go through. Please email {email} instead: it counts just the same.",
+  "check": "Check your name, email and the day you paid."
+}
