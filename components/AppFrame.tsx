@@ -100,8 +100,6 @@ export function SiteHeader({ folded = false }: { folded?: boolean } = {}) {
     <header
       className={`hidden sm:block border-b border-border bg-card/50 backdrop-blur backdrop-fallback-card lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:border-b-0 lg:border-r ${folded ? "lg:w-16" : "lg:w-56"}`}
       data-testid="site-nav"
-      // the feedback flag hangs from this bar while it is a row (public/feedback.js)
-      data-feedback-bar=""
       data-folded={folded ? "true" : undefined}
     >
       <div className={`mx-auto max-w-6xl flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:mx-0 lg:h-full lg:flex-col lg:items-stretch lg:justify-start lg:gap-6 lg:py-5 ${folded ? "lg:px-2" : "lg:px-3"}`}>

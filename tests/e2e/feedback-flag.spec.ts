@@ -72,7 +72,8 @@ test("the flag covers nothing to tap on a small phone", async ({ page }) => {
   await openQuit(page)
   const flag = page.getByTestId("feedback-flag")
   await expect(flag).toBeVisible()
-  const covered = await flag.evaluate((f) => {
+  // the flag looks again every 0.4 s while the screen draws in, so this waits for it to settle
+  await expect.poll(() => flag.evaluate((f) => {
     const r = f.getBoundingClientRect()
     const hits: string[] = []
     for (let x = r.left + 2; x < r.right; x += 6) for (let y = r.top + 2; y < r.bottom; y += 6) {
@@ -81,8 +82,7 @@ test("the flag covers nothing to tap on a small phone", async ({ page }) => {
       if (tap) hits.push(tap.textContent?.trim() || tap.tagName)
     }
     return hits
-  })
-  expect(covered).toEqual([])
+  })).toEqual([])
 })
 
 test("a page of the rest of the site has the flag too", async ({ page }) => {

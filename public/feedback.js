@@ -9,10 +9,11 @@
  * page (src/quit/page/shell.html) load this file, so a page added later has the flag without anyone adding it.
  * tests/unit/feedback/everywhere.test.ts fails if either stops loading it.
  *
- * WHERE IT HANGS. From the bottom of the page's top bar, the element marked `data-feedback-bar` (the quit page's
- * header; the site's header row on a tablet). With no such bar in view (a phone page of the site, the laptop's side
- * bar), from the top of the screen. Along that edge it takes the first spot that covers no button, link or field
- * (and, when it can, no words), and moves when something to tap slides under it.
+ * WHERE IT HANGS (his note, 25 Dec: "looks a little too weird or big on some pages of the quit tool"). From the top
+ * of the screen, small enough to sit inside the top bar, in the gap left of the bar's buttons on the right (the quit
+ * page: left of Save). It first hung from the bar's bottom edge, into the screen, where it covered headings and took
+ * a new spot on each screen. Along the top edge it takes the first spot from the right that covers no button, link or
+ * field (and, when it can, no words), and moves when something slides under it.
  *
  * NOT SHOWN: on the front page ("/"), on his admin pages, on a page that carries `data-no-feedback`, while a dialog is
  * open, while its own form is open, and in automated browsers (tests) unless the test sets `__feedbackAnywhere`.
@@ -29,13 +30,15 @@
   if (window.Feedback) return;
   var ORANGE = "#ff6b35";
   var KINDS = [["broken", "Something's broken"], ["confusing", "Confusing"], ["idea", "Idea"], ["like", "I like it"]];
-  var W = 30, H = 46;
+  var W = 22, H = 32;
   var INTERACTIVE = "a[href],button,input,select,textarea,summary,label,[role=button],[role=link],[role=tab],[role=checkbox],[contenteditable=true]";
   var reduce = false;
   try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { /* an old browser: motion stays on */ }
 
   var css = ""
     + ".fbk-flag{all:unset;box-sizing:border-box;position:fixed;z-index:45;width:" + W + "px;height:" + H + "px;cursor:pointer;-webkit-tap-highlight-color:transparent;transform-origin:50% 0}"
+    // a bigger place to tap than the flag itself, for a thumb
+    + ".fbk-flag::after{content:'';position:absolute;inset:-4px -8px -8px}"
     + ".fbk-flag svg{display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}"
     + ".fbk-flag:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:2px}"
     + ".fbk-flag[hidden],.fbk-call[hidden]{display:none!important}"
@@ -43,7 +46,7 @@
     + "@keyframes fbkSwing{0%,100%{transform:rotate(0)}25%{transform:rotate(6deg)}75%{transform:rotate(-5deg)}}"
     + ".fbk-call{all:unset;box-sizing:border-box;position:fixed;z-index:45;cursor:pointer;white-space:nowrap;background:" + ORANGE + ";color:#111;"
     + "font:800 13px/1 Inter,system-ui,-apple-system,sans-serif;padding:8px 11px;border-radius:999px;box-shadow:0 3px 12px rgba(0,0,0,.4);"
-    + "opacity:0;transform:translateX(var(--fbk-dx,-6px));transition:opacity .35s ease,transform .35s ease;pointer-events:none}"
+    + "opacity:0;transform:translate(var(--fbk-dx,0px),var(--fbk-dy,-6px));transition:opacity .35s ease,transform .35s ease;pointer-events:none}"
     + ".fbk-call.on{opacity:1;transform:none;pointer-events:auto}"
     + ".fbk-dim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:2147483001;opacity:0;transition:opacity .18s}"
     + ".fbk-dim.on{opacity:1}"
@@ -141,24 +144,15 @@
     var p = el("div"); p.style.cssText = "position:fixed;top:0;left:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px)";
     document.body.appendChild(p); safeTop = p.getBoundingClientRect().height || 0; p.remove();
   }
-  // The edge it hangs from: the top bar's bottom when a bar is in view and wider than tall, else the top of the screen.
+  // The edge it hangs from: the top of the screen (below a phone's notch).
   function edge() {
-    // `.ahead` is the quit page's header, drawn anew on each of its screens by several of its scripts
-    var bars = document.querySelectorAll("[data-feedback-bar],.ahead");
-    for (var i = 0; i < bars.length; i++) {
-      var r = bars[i].getBoundingClientRect();
-      if (r.width > r.height && r.width >= 120 && r.bottom > safeTop + 8 && r.bottom < innerHeight * 0.4 && r.top < innerHeight) {
-        return { y: Math.round(r.bottom), left: Math.max(0, r.left), right: Math.min(innerWidth, r.right), fromLeft: true, bar: bars[i] };
-      }
-    }
-    return { y: Math.round(safeTop), left: 0, right: innerWidth, fromLeft: false, bar: null };
+    return { y: Math.round(safeTop), left: 0, right: innerWidth };
   }
+  // From the right end, away from Back, in small steps so it lands close beside the bar's right-hand buttons.
   function xs(e) {
-    var out = [], a = Math.round(e.left + 10), b = Math.round(e.right - W - 10);
+    var out = [], a = Math.round(e.left + 8), b = Math.round(e.right - W - 8);
     if (b < a) return [a];
-    // a bar: from its left end (his pick, the review mock); the top of the screen: from the right end, away from Back
-    if (e.fromLeft) for (var x = a; x <= b; x += 22) out.push(x);
-    else for (var x2 = b; x2 >= a; x2 -= 22) out.push(x2);
+    for (var x = b; x >= a; x -= 8) out.push(x);
     return out;
   }
   function choose(e) {
@@ -170,10 +164,10 @@
     }
     return best !== null ? best : list[0];
   }
-  // The layer just above the bar it hangs from (the Time Log's header sits at 9,500, the quit page's at 2), and never
-  // under 45: so it is never drawn under its own bar, while the page's sheets and pop-ups, a layer higher, still cover
-  // it. Only a bar counts: something pinned to the top that is less than 40% of the screen tall (a full-screen layer
-  // is a pop-up, and the flag stays under it).
+  // The layer just above the bar it hangs in (the Time Log's header sits at 9,500), and never under 45: so it is never
+  // drawn under its own bar, while the page's sheets and pop-ups, a layer higher, still cover it. Only a bar counts:
+  // something pinned to the top that is less than 40% of the screen tall (a full-screen layer is a pop-up, and the
+  // flag stays under it).
   function barLayer(bar) {
     var z = 45;
     for (var a = bar; a && a.nodeType === 1; a = a.parentElement) {
@@ -183,7 +177,6 @@
     return z;
   }
   function layerAt(e, x) {
-    if (e.bar) return barLayer(e.bar);
     for (var a = topOf(x, e.y + 4); a && a.nodeType === 1; a = a.parentElement) {
       var cs = getComputedStyle(a);
       if (cs.position === "fixed" || cs.position === "sticky") {
@@ -198,7 +191,8 @@
     var show = pageAllowed() && !sheet && !dialogOpen() && document.visibilityState !== "hidden";
     if (!show) { flag.hidden = true; hideCall(true); return; }
     var e = edge();
-    var keep = !force && spot && spot.y === e.y && spot.x >= e.left && spot.x <= e.right - W && cost(spot.x, e.y) < 2;
+    // A spot that has words under it now (a screen drawn after it landed) is looked for again.
+    var keep = !force && spot && spot.y === e.y && spot.x >= e.left && spot.x <= e.right - W && cost(spot.x, e.y) === 0;
     var x = keep ? spot.x : choose(e);
     spot = { x: x, y: e.y };
     flag.style.left = x + "px"; flag.style.top = e.y + "px";
@@ -209,21 +203,29 @@
   }
 
   /* ---------- the "Give feedback" line ---------- */
-  // Beside the flag, on the side with room that covers nothing to tap; else under it.
+  // Under the flag, its right end under the flag (beside it, it covered the bar's name); else beside it. The first
+  // spot that covers nothing, else the first that covers no button, link or field.
   function placeCall() {
     if (!spot) return;
-    var w = call.offsetWidth || 110, h = call.offsetHeight || 30, y = spot.y + 10;
+    var w = call.offsetWidth || 110, h = call.offsetHeight || 30, y = spot.y + 10, below = spot.y + H + 4;
     var sides = [
-      { x: spot.x + W + 8, y: y, dx: "-6px" },
-      { x: spot.x - 8 - w, y: y, dx: "6px" },
-      { x: Math.min(Math.max(6, spot.x + W / 2 - w / 2), innerWidth - w - 6), y: spot.y + H + 6, dx: "0px" },
+      { x: Math.min(spot.x + W + 4 - w, innerWidth - w - 6), y: below, dx: "0px", dy: "-6px" },
+      { x: Math.min(Math.max(6, spot.x + W / 2 - w / 2), innerWidth - w - 6), y: below, dx: "0px", dy: "-6px" },
+      { x: spot.x + W + 8, y: y, dx: "-6px", dy: "0px" },
+      { x: spot.x - 8 - w, y: y, dx: "6px", dy: "0px" },
     ].filter(function (o) { return o.x >= 6 && o.x + w <= innerWidth - 6; });
-    var pick = sides[sides.length - 1];
-    for (var i = 0; i < sides.length; i++) if (cost(sides[i].x, sides[i].y, w, h) < 2) { pick = sides[i]; break; }
+    var pick = sides[sides.length - 1], ok = null;
+    for (var i = 0; i < sides.length; i++) {
+      var c = cost(sides[i].x, sides[i].y, w, h);
+      if (c === 0) { pick = sides[i]; ok = null; break; }
+      if (c === 1 && !ok) ok = sides[i];
+    }
+    if (ok) pick = ok;
     if (!pick) return;
     call.style.left = Math.round(pick.x) + "px";
     call.style.top = Math.round(pick.y) + "px";
     call.style.setProperty("--fbk-dx", pick.dx);
+    call.style.setProperty("--fbk-dy", pick.dy);
   }
   function showCall() {
     clearTimeout(callTimer); clearTimeout(callOutTimer);

@@ -893,6 +893,7 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
   `app/layout.tsx` and `src/quit/page/shell.html`, so every page but the front page has it by itself. Notes: `/api/feedback` into
   table `feedback`; he reads them at `/admin/feedback` (Home tile "Feedback"). Off in automated browsers unless a test sets
   `__feedbackAnywhere` (keeps the Time Log's approved photos). Tests: `tests/e2e/feedback-flag.spec.ts`, `tests/unit/feedback/`.
+  Since his note of 25 Dec ("too weird or big"): smaller, it hangs from the top of the screen inside the top bar, left of Save, the same spot on every screen; "Give feedback" shows under it.
 - Code: `src/quit/` (the live page's source in `src/quit/page/`, data in `src/quit/data/`; the old React tools were deleted 21 Dec), Black Box in
   `src/vice/blackbox/`, tests in `tests/unit/quit/` and `tests/e2e/quit/`.
 - Content rules: `docs/research/addiction-one-pagers/RULEBOOK.md`; private appendix
