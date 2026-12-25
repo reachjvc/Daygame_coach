@@ -1075,8 +1075,9 @@ SCR.lesson = { title: () => "Today's lesson", render(b) {
   const dn = dayNo(), q = quitDate2();
   let day = null, kick = "";
   if (dn) {
-    /* A lesson every day to day 14, then fewer (days 15-90 in data/live.json): a day without its own lesson shows the
-       latest one before it and says when the next comes. Past the last lesson, the last one stays. */
+    /* A lesson for every day to day 90 (his ask, 25 Dec: "every day until day 90 needs a lesson"). A day without its own
+       lesson (none now; kept in case one is taken out) shows the latest one before it and says when the next comes. Past
+       the last lesson, the last one stays. */
     const days = D.live.lessons.map((x) => x.day).filter((x) => x >= 1 && x <= dn);
     day = days.length ? Math.max(...days) : 1;
     const next = D.live.lessons.map((x) => x.day).filter((x) => x > dn).sort((a, b) => a - b)[0];
@@ -1115,13 +1116,24 @@ SCR.lesson = { title: () => "Today's lesson", render(b) {
 } };
 /* the user's own words for a lesson: [label, text], or null when he has not written them yet */
 const lessonMine = (k) => {
-  if (k === "why") {
+  if (k === "why" || k === "whyall") {
     const pool = whyPool();
     const L = whyPicked().map((id) => (pool.find((o) => o[0] === id) || [])[1]).filter(Boolean);
     const own = (S.whyOwn || "").trim();
-    const all = (own ? ["“" + own + "”"] : []).concat(L).slice(0, 2);
+    // "whyall": every reason he picked (his note on day -3, 25 Dec: "We should have all the reasons here"); "why": two
+    const all = (own ? ["“" + own + "”"] : []).concat(L).slice(0, k === "whyall" ? 99 : 2);
     return all.length ? ["Your reasons", all.join(" · ")] : null;
   }
+  /* Round 3 (25 Dec): more of his own words. "say": what he tells a craving (his note on day -1: "this should be connected
+     to ... the wording they use along the quit tool. There's a place where they pick a wording for when cravings arise");
+     "act": what he does then; "name": the person he told; "slip": his plan for a slip; all from Give your decision weight
+     and Your swaps (js/47-weight.js, js/21-prep.js). */
+  const cv = window.__quitCraving ? window.__quitCraving() : { lines: [], acts: [] };
+  const wv = window.__quitWeight ? window.__quitWeight() : { name: "", slip: [], newOne: "" };
+  if (k === "say") return cv.lines.length ? ["When a craving comes, you say", "“" + cv.lines[0] + "”"] : null;
+  if (k === "act") return cv.acts.length ? ["When a craving comes, you", cv.acts.slice(0, 3).join(" · ")] : lessonMine("say");
+  if (k === "name") return wv.name ? ["Who you told", wv.name] : null;
+  if (k === "slip") return wv.slip.length ? ["Your plan for a slip", wv.slip.slice(0, 3).join(" · ")] : null;
   if (k === "dec") {
     const dec = (S.wt.dec || "").trim();
     return dec ? ["Your decision, in your words", "“" + dec + "”"] : lessonMine("why");

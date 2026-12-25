@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { test, expect, SIGNED_OUT } from "../fixtures/test"
 
-const LESSONS: { day: number; by?: Record<string, { t: string }> }[] = JSON.parse(
+const LESSONS: { day: number; title: string; by?: Record<string, { t: string }> }[] = JSON.parse(
   readFileSync(join(process.cwd(), "src/quit/page/data/live.json"), "utf8"),
 ).lessons
 
@@ -79,7 +79,7 @@ test("@phone the longest lesson fits one small phone screen", async ({ page }) =
 
 test("@phone every lesson, from 3 days before day 1 to day 14, fits the smallest phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 })
-  const extra = { whyOwn: "I want my mornings back and my lungs clear again", wt: { dec: "I am done letting this run my evenings." } }
+  const extra = { ...extraLong, why: { alcohol: ["health", "money", "control", "family"] } }
   for (let day = -3; day <= 14; day++) {
     if (day === 0) continue
     // Before day 1 the lesson follows the chosen date; from day 1 on, the start day.
@@ -91,9 +91,14 @@ test("@phone every lesson, from 3 days before day 1 to day 14, fits the smallest
   }
 })
 
-// Days 15 to 90 (his ask, 24 Dec: "Lessons for days 15-90"): a lesson every few days, then about weekly, with milestones on
-// days 21, 30, 60 and 90. A day without its own lesson shows the latest one and says when the next comes.
-const LATER_DAYS = [15, 17, 19, 21, 24, 27, 30, 35, 42, 50, 60, 70, 80, 90]
+// Days 15 to 90: since 25 Dec a lesson for every day (his ask: "every day until day 90 needs a lesson"), with milestones
+// on days 21, 30, 60 and 90. Past day 90, day 90's lesson stays.
+test("every day from 3 days before day 1 to day 90 has its own lesson", () => {
+  const days = new Set(LESSONS.map((l) => l.day))
+  const missing = []
+  for (let d = -3; d <= 90; d++) if (d !== 0 && !days.has(d)) missing.push(d)
+  expect(missing).toEqual([])
+})
 
 test("@phone a day with its own later lesson shows that lesson", async ({ page }) => {
   const app = await openLesson(page, "nicotine", 30)
@@ -101,10 +106,10 @@ test("@phone a day with its own later lesson shows that lesson", async ({ page }
   await expect(app.locator(".kick").first()).toHaveText("Today's lesson · Day 30")
 })
 
-test("@phone a day between two lessons shows the latest one and when the next comes", async ({ page }) => {
+test("@phone a day that once had no lesson now shows its own", async ({ page }) => {
   const app = await openLesson(page, "nicotine", 22)
-  await expect(app.locator("h2")).toHaveText("Three weeks")
-  await expect(app.locator(".kick").first()).toHaveText("Day 22 · next lesson on day 24")
+  await expect(app.locator(".kick").first()).toHaveText("Today's lesson · Day 22")
+  await expect(app.locator("h2")).toHaveText(LESSONS.find((l) => l.day === 22)!.title)
 })
 
 test("@phone after the last lesson, day 90's lesson stays", async ({ page }) => {
@@ -113,18 +118,35 @@ test("@phone after the last lesson, day 90's lesson stays", async ({ page }) => 
   await expect(app.locator(".kick").first()).toHaveText("Day 120 · the lessons end at day 90")
 })
 
-test("@phone every lesson from day 15 to day 90 fits the smallest phone", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 568 })
-  const extra = { whyOwn: "I want my mornings back and my lungs clear again", wt: { dec: "I am done letting this run my evenings." } }
-  for (const day of LATER_DAYS) {
-    // Each day with the addiction whose fact is longest, so the tallest screen of that day is the one checked.
-    const by = LESSONS.find((l) => l.day === day)?.by ?? {}
-    const add = Object.entries(by).sort((a, b) => b[1].t.length - a[1].t.length)[0]?.[0] ?? "nicotine"
-    await openLesson(page, add, day, extra)
-    await expect(page.locator("#app .scr.lsn")).toBeVisible()
-    // The fit steps (99-fit.js) run again once the fonts have loaded, so wait for the screen to settle.
-    await expect
-      .poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight), { message: `${add} day ${day}` })
-      .toBeLessThanOrEqual(2)
-  }
+// His notes of 25 Dec: day -3 "We should have all the reasons here"; day -1 "should be connected to ... the wording they
+// use along the quit tool. There's a place where they pick a wording for when cravings arise".
+test("@phone 3 days before day 1, the lesson shows every reason the user picked", async ({ page }) => {
+  const why = { nicotine: ["health", "money", "control", "family"] }
+  const app = await openLesson(page, "nicotine", -3, { why, whyOwn: "I want my mornings back", when: "own", dateOwn: daysAgo(-3), start: undefined })
+  const box = app.locator(".xt")
+  for (const t of ["I want my mornings back", "To save money", "For my family or friends"]) await expect(box).toContainText(t)
 })
+
+test("@phone the night before day 1, the lesson shows the line the user picked for a craving", async ({ page }) => {
+  const app = await openLesson(page, "nicotine", -1, { wt: { says: ["0"] }, when: "own", dateOwn: daysAgo(-1), start: undefined })
+  await expect(app.locator(".xt")).toContainText("I have already quit.")
+})
+
+// Every later lesson fits the smallest phone; three groups of days so the runs go side by side.
+const extraLong = { whyOwn: "I want my mornings back and my lungs clear again", wt: { dec: "I am done letting this run my evenings.", says: ["0"], act: ["Drink a glass of water"], name: "my brother", slip: ["tell"] } }
+for (const [from, to] of [[15, 39], [40, 64], [65, 90]]) {
+  test(`@phone every lesson from day ${from} to day ${to} fits the smallest phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    for (let day = from; day <= to; day++) {
+      // Each day with the addiction whose fact is longest, so the tallest screen of that day is the one checked.
+      const by = LESSONS.find((l) => l.day === day)?.by ?? {}
+      const add = Object.entries(by).sort((a, b) => b[1].t.length - a[1].t.length)[0]?.[0] ?? "nicotine"
+      await openLesson(page, add, day, extraLong)
+      await expect(page.locator("#app .scr.lsn")).toBeVisible()
+      // The fit steps (99-fit.js) run again once the fonts have loaded, so wait for the screen to settle.
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight), { message: `${add} day ${day}` })
+        .toBeLessThanOrEqual(2)
+    }
+  })
+}

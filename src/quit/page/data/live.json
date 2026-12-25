@@ -152,7 +152,7 @@
     {
       "day": -3,
       "title": "You picked the day",
-      "mine": "why",
+      "mine": "whyall",
       "body": "You have a day now. Until it comes, you don't have to change anything. When day 1 comes, it will take some willpower for a few days, and you can handle that. Just don't make it bigger in your head than it needs to be.",
       "by": {
         "alcohol": {
@@ -182,8 +182,8 @@
     {
       "day": -1,
       "title": "The night before",
-      "mine": "dec",
-      "body": "Tomorrow is day 1. The decision is already made, so tomorrow you only have to keep it. A craving doesn't mean anything is wrong. Try saying it as if it's done: “I'm glad I'm done with {it}.” It can be true from the first morning.",
+      "mine": "say",
+      "body": "Tomorrow is day 1. Deciding was the hard part, and you've done it, so tomorrow you only have to keep it. A craving will come, and it doesn't mean anything is wrong. You already know what you'll say to it.",
       "quote": {
         "q": "Until one is committed, there is hesitancy, the chance to draw back, always ineffectiveness. ... The moment one definitely commits oneself, then Providence moves too.",
         "a": "W. H. Murray",
@@ -543,6 +543,17 @@
       }
     },
     {
+      "day": 16,
+      "title": "It was yours all along",
+      "body": "Maybe {it} felt like the thing that made you relaxed, fun, creative or brave. Look closer. The jokes, the ideas, the calm were yours. {X} only held them hostage. As the weeks go on, you get to find out what they look like without it.",
+      "quote": {
+        "q": "Look within. Within is the fountain of good, and it will ever bubble up, if thou wilt ever dig.",
+        "a": "Marcus Aurelius",
+        "w": "Meditations, Book VII, 59, tr. George Long, 1862",
+        "u": "https://www.gutenberg.org/cache/epub/6920/pg6920.txt"
+      }
+    },
+    {
       "day": 17,
       "title": "Let the thought pass",
       "body": "A thought about {it} will still come by now and then. You don't have to argue with it. Fighting a thought keeps it in your head. Seeing it is enough: there's the thought, and nothing needs to happen. Then you go back to your day.",
@@ -561,6 +572,17 @@
         "a": "Marcus Aurelius",
         "w": "Meditations 8.47, George Long, 1862",
         "u": "http://classics.mit.edu/Antoninus/meditations.html"
+      }
+    },
+    {
+      "day": 18,
+      "title": "Not a sacrifice",
+      "body": "People talk about quitting as giving something up. Look at what you actually gave up: the hiding, the hangover of guilt, the hours. What you're getting is better: pride, trust in yourself, a future. You're not someone going without. You're becoming someone who doesn't need it.",
+      "quote": {
+        "q": "We may accustom ourselves to exaggerate small evils, and to underestimate great blessings.",
+        "a": "Samuel Smiles",
+        "w": "Character, 1871",
+        "u": "https://www.gutenberg.org/cache/epub/2541/pg2541.txt"
       }
     },
     {
@@ -585,6 +607,17 @@
       }
     },
     {
+      "day": 20,
+      "title": "Boredom is a door",
+      "body": "Some evenings will feel empty, and the old pull knows it. Boredom isn't an enemy. It's where ideas and plans used to start, before {it} filled every gap in seconds. Give the empty hour a minute before you fill it. Something of yours might show up in it.",
+      "quote": {
+        "q": "In any weather, at any hour of the day or night, I have been anxious to improve the nick of time, and notch it on my stick too.",
+        "a": "Henry David Thoreau",
+        "w": "Walden, The Bean-Field, 1854",
+        "u": "https://www.gutenberg.org/cache/epub/205/pg205.txt"
+      }
+    },
+    {
       "day": 21,
       "title": "Three weeks",
       "mine": "why",
@@ -603,6 +636,28 @@
       }
     },
     {
+      "day": 22,
+      "title": "Won in inches",
+      "body": "Big changes rarely come in one jump. They're won in inches: a little ground today, held tomorrow, a little more next week. You don't have to feel transformed. Each ordinary day without {it} is another inch, and the inches add up to a different life.",
+      "quote": {
+        "q": "The tree does not fall at the first stroke, but only by repeated strokes and after great labour.",
+        "a": "Samuel Smiles",
+        "w": "Character, 1871",
+        "u": "https://www.gutenberg.org/cache/epub/2541/pg2541.txt"
+      }
+    },
+    {
+      "day": 23,
+      "title": "Growing before you see it",
+      "body": "Some days it may feel like nothing has changed. Growth is often invisible for a long time, roots before leaves, and then it shows all at once. Sleep, mood, patience, trust in yourself: they're growing now, whether or not you can see them yet.",
+      "quote": {
+        "q": "Our strength grows out of our weakness.",
+        "a": "Ralph Waldo Emerson",
+        "w": "Essays, First Series, Compensation, 1841",
+        "u": "https://www.gutenberg.org/cache/epub/2944/pg2944.txt"
+      }
+    },
+    {
       "day": 24,
       "title": "Proof you can stop",
       "body": "Weeks in, a new thought can show up: you've proven you can stop, so surely a little now and then is fine. It sounds reasonable, and it's the oldest way back in. Proving you could stop was never the point. The point was to be free of {it}.",
@@ -617,6 +672,29 @@
         "a": "William James",
         "w": "The Principles of Psychology, chapter 4, 'Habit', 1890",
         "u": "https://psychclassics.yorku.ca/James/Principles/prin4.htm"
+      }
+    },
+    {
+      "day": 25,
+      "title": "What you said yes to",
+      "body": "Think back over the last few weeks. Was there a moment you noticed, a morning you enjoyed, an invitation you said yes to, that {it} would have taken from you? Those moments are easy to miss. They're the life that's opening up, and there will be more.",
+      "quote": {
+        "q": "The world is so full of a number of things, / I'm sure we should all be as happy as kings.",
+        "a": "Robert Louis Stevenson",
+        "w": "A Child's Garden of Verses, Happy Thought, 1885",
+        "u": "https://www.gutenberg.org/cache/epub/136/pg136.txt"
+      }
+    },
+    {
+      "day": 26,
+      "title": "Say it out loud",
+      "mine": "name",
+      "body": "Shared joy is double joy, and shared trouble is half as heavy. You don't have to carry this quietly. Tell someone how it's going, the small wins and the hard days. Saying it out loud makes it real, and it lets the people who care about you be part of it.",
+      "quote": {
+        "q": "Bear ye one another's burdens.",
+        "a": "The Bible",
+        "w": "Galatians 6:2, King James Version, 1611",
+        "u": "https://www.gutenberg.org/cache/epub/10/pg10.txt"
       }
     },
     {
@@ -642,6 +720,28 @@
       }
     },
     {
+      "day": 28,
+      "title": "Four weeks",
+      "body": "Four weeks. Many people find this is where it turns, where staying off starts to feel like normal life. Take a moment with how today feels. Remember it. On some hard day later, you'll want to know that this is real, and that you've felt it.",
+      "quote": {
+        "q": "Success is to be measured not so much by the position that one has reached in life as by the obstacles which he has overcome while trying to succeed.",
+        "a": "Booker T. Washington",
+        "w": "Up from Slavery, Chapter II, 1901",
+        "u": "https://www.gutenberg.org/cache/epub/2376/pg2376.txt"
+      }
+    },
+    {
+      "day": 29,
+      "title": "Showing up",
+      "body": "When you stop numbing out, you start showing up. You're there for the conversation, the evening, the person in front of you. That's the part people notice first, often before you do. Stopping {it} was the start. Being present is what it was for.",
+      "quote": {
+        "q": "Virtue is not left to stand alone. He who practises it will have neighbors.",
+        "a": "Confucius",
+        "w": "Analects, tr. James Legge, 1861",
+        "u": "https://www.gutenberg.org/cache/epub/3330/pg3330.txt"
+      }
+    },
+    {
       "day": 30,
       "title": "One month",
       "mine": "dec",
@@ -661,6 +761,51 @@
         "a": "Marcus Aurelius",
         "w": "Meditations 5.16, George Long, 1862",
         "u": "http://classics.mit.edu/Antoninus/meditations.html"
+      }
+    },
+    {
+      "day": 31,
+      "title": "Who you decide to be",
+      "body": "For years {it} decided a lot of things for you: your evenings, your mood, your plans. Now there's room to decide on purpose. Who do you want to be, now that you have the choice? You don't need the full answer. Just keep asking it.",
+      "quote": {
+        "q": "Man is made or unmade by himself.",
+        "a": "James Allen",
+        "w": "As a Man Thinketh, Thought And Character, 1903",
+        "u": "https://www.gutenberg.org/cache/epub/4507/pg4507.txt"
+      }
+    },
+    {
+      "day": 32,
+      "title": "Better mornings",
+      "body": "Notice your mornings. Many people find they start the day with a small win instead of a small defeat, with no guilt from the night before and a clearer head. It's a quiet change, and it's one of the best ones. Every morning like this is one you gave yourself.",
+      "quote": {
+        "q": "The morning, which is the most memorable season of the day, is the awakening hour.",
+        "a": "Henry David Thoreau",
+        "w": "Walden, Where I Lived, and What I Lived For, 1854",
+        "u": "https://www.gutenberg.org/cache/epub/205/pg205.txt"
+      }
+    },
+    {
+      "day": 33,
+      "title": "If you ever slip",
+      "mine": "slip",
+      "body": "You may never slip. But if you do, it's a stumble, not a verdict. It doesn't wipe out the days you've kept; they all still count. Get up and go on as if you hadn't fallen, and look at what set it off. Most people who get free didn't do it in a straight line.",
+      "quote": {
+        "q": "A just man falleth seven times, and riseth up again.",
+        "a": "The Bible",
+        "w": "Proverbs 24:16, King James Version, 1611",
+        "u": "https://www.gutenberg.org/cache/epub/10/pg10.txt"
+      }
+    },
+    {
+      "day": 34,
+      "title": "Self-respect",
+      "body": "Self-respect doesn't come from big moments. It comes from quiet ones nobody sees: the craving you let pass, the night you went home, the morning you kept your word to yourself. You've had a month of those. That's where the respect comes from, and it lasts.",
+      "quote": {
+        "q": "Self-control is strength; Right Thought is mastery; Calmness is power.",
+        "a": "James Allen",
+        "w": "As a Man Thinketh, Serenity, 1903",
+        "u": "https://www.gutenberg.org/cache/epub/4507/pg4507.txt"
       }
     },
     {
@@ -689,6 +834,72 @@
       }
     },
     {
+      "day": 36,
+      "title": "Talk to yourself like a friend",
+      "body": "Listen to how you talk to yourself on a hard day. Would you talk to a friend like that? Someone trying hard deserves a kinder voice, and so do you. Harshness doesn't keep you off {it}. Being on your own side does.",
+      "quote": {
+        "q": "I exist as I am, that is enough.",
+        "a": "Walt Whitman",
+        "w": "Leaves of Grass, Song of Myself, 1892",
+        "u": "https://www.gutenberg.org/cache/epub/1322/pg1322.txt"
+      }
+    },
+    {
+      "day": 37,
+      "title": "Your own pace",
+      "body": "It's easy to compare: someone else felt great by week two, someone else never had cravings. Your body and mind have their own schedule. This isn't a race, and you're not behind. If you're still off {it}, you're right on time.",
+      "quote": {
+        "q": "Patience lies at the root of all pleasures, as well as of all powers.",
+        "a": "Samuel Smiles",
+        "w": "Self-Help, Chapter III, 1859",
+        "u": "https://www.gutenberg.org/cache/epub/935/pg935.txt"
+      }
+    },
+    {
+      "day": 38,
+      "title": "Feelings come back",
+      "body": "With {it} gone, feelings can come back stronger than you're used to: sadness, anger, but also joy and closeness. That can feel like too much at first. Feelings aren't there to punish you. They point to what matters. Feeling them is better than drowning them.",
+      "quote": {
+        "q": "The web of our life is of a mingled yarn, good and ill together.",
+        "a": "William Shakespeare",
+        "w": "Complete Works, All's Well That Ends Well, Act 4, Scene 3, 1623",
+        "u": "https://www.gutenberg.org/cache/epub/100/pg100.txt"
+      }
+    },
+    {
+      "day": 39,
+      "title": "Laughing at it",
+      "body": "Maybe you've caught yourself smiling at how much power {it} once had over you, the plans made around it, the excuses. When you can laugh at it, it has lost its hold. Laugh freely. A day with no laughter in it is the only wasted one.",
+      "quote": {
+        "q": "I hope some day to be wise, but meanwhile I am not wise.",
+        "a": "Seneca",
+        "w": "Moral Letters to Lucilius, Letter 117, tr. Richard Mott Gummere, 1917",
+        "u": "https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_117"
+      }
+    },
+    {
+      "day": 40,
+      "title": "What it cost",
+      "body": "Every day off {it}, you get something back: money, hours, energy. Most people don't notice it piling up until they look. Have a look. Then spend some of it on something that makes your life better. That's the trade you made, and it was a good one.",
+      "quote": {
+        "q": "It is not the man who has too little, but the man who craves more, that is poor.",
+        "a": "Seneca",
+        "w": "Moral Letters to Lucilius, Letter 2, tr. Richard Mott Gummere, 1917",
+        "u": "https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_2"
+      }
+    },
+    {
+      "day": 41,
+      "title": "Who stays",
+      "body": "Changing shows you who is really there for you. Some people may feel distant now, others closer than ever. The ones who stay through this are the ones who care about you, not about {it}. Spend your time with them. They're part of what you're building.",
+      "quote": {
+        "q": "The only way to have a friend is to be one.",
+        "a": "Ralph Waldo Emerson",
+        "w": "Essays, First Series, Friendship, 1841",
+        "u": "https://www.gutenberg.org/cache/epub/2944/pg2944.txt"
+      }
+    },
+    {
       "day": 42,
       "title": "Looking back from 80",
       "body": "Picture yourself at 80, looking back at this year. What would that older you be glad about? Probably not {it}. More likely the people you were there for, and what you built. Those days are being made now.",
@@ -697,6 +908,85 @@
         "a": "Marcus Aurelius",
         "w": "Meditations 4.17, George Long, 1862",
         "u": "http://classics.mit.edu/Antoninus/meditations.html"
+      }
+    },
+    {
+      "day": 43,
+      "title": "No scoreboard",
+      "body": "Real progress has no scoreboard. Some weeks feel like big steps, others like nothing happened. Don't judge it by a perfect streak or a perfect mood. Judge it by the direction. You're facing the right way, and you keep walking.",
+      "quote": {
+        "q": "The creation of a thousand forests is in one acorn.",
+        "a": "Ralph Waldo Emerson",
+        "w": "Essays, First Series, History, 1841",
+        "u": "https://www.gutenberg.org/cache/epub/2944/pg2944.txt"
+      }
+    },
+    {
+      "day": 44,
+      "title": "Who you are now",
+      "body": "Maybe you still think of yourself as someone who's quitting {it}. Try the other version: someone who doesn't do it. Not someone holding back, someone it no longer belongs to. Say it to yourself and see how it fits. After six weeks, it's simply true.",
+      "quote": {
+        "q": "What a man thinks of himself, that it is which determines, or rather indicates, his fate.",
+        "a": "Henry David Thoreau",
+        "w": "Walden, Economy, 1854",
+        "u": "https://www.gutenberg.org/cache/epub/205/pg205.txt"
+      }
+    },
+    {
+      "day": 45,
+      "title": "Small things count",
+      "body": "Most of what you do today will look small: a walk, a call, going to bed on time, letting a thought pass. It's easy to think it doesn't matter. It does. A life is mostly made of small days, and you're filling yours with good ones.",
+      "quote": {
+        "q": "Constant dropping wears away stones.",
+        "a": "Benjamin Franklin",
+        "w": "The Way to Wealth, 1758",
+        "u": "https://www.gutenberg.org/cache/epub/43855/pg43855.txt"
+      }
+    },
+    {
+      "day": 46,
+      "title": "When life gets rough",
+      "body": "At some point life will hit hard: a loss, a fight, bad news. That's when the old thought says this is the exception. It isn't. Be like the rock the waves break against. Stay where you are and let them wear out. They always do.",
+      "quote": {
+        "q": "If you can force your heart and nerve and sinew / To serve your turn long after they are gone, / And so hold on when there is nothing in you / Except the Will which says to them: 'Hold on!'",
+        "a": "Rudyard Kipling",
+        "w": "Rewards and Fairies, If—, 1910",
+        "u": "https://www.gutenberg.org/cache/epub/556/pg556.txt"
+      }
+    },
+    {
+      "day": 47,
+      "title": "Putting the load down",
+      "body": "In the beginning, staying off {it} could feel like a war. Now it's mostly a few small moments. Somewhere along the way the decision stopped being a fight. It became something you set down, like a heavy bag you'd carried so long you forgot it was there.",
+      "quote": {
+        "q": "Is virtue a thing remote? I wish to be virtuous, and lo! virtue is at hand.",
+        "a": "Confucius",
+        "w": "Analects, tr. James Legge, 1861",
+        "u": "https://www.gutenberg.org/cache/epub/3330/pg3330.txt"
+      }
+    },
+    {
+      "day": 48,
+      "title": "The small gap",
+      "mine": "say",
+      "body": "Between the urge and the action there is a small gap, a moment where you choose. In the beginning it was tiny. Now you know it's there, and it gets wider each time you use it. That moment is where your freedom lives.",
+      "quote": {
+        "q": "If you can dream—and not make dreams your master; / If you can think—and not make thoughts your aim.",
+        "a": "Rudyard Kipling",
+        "w": "Rewards and Fairies, If—, 1910",
+        "u": "https://www.gutenberg.org/cache/epub/556/pg556.txt"
+      }
+    },
+    {
+      "day": 49,
+      "title": "Seven weeks",
+      "mine": "why",
+      "body": "Seven weeks. For many people hope was one of the things {it} took. It comes back the same way it went: slowly, one day at a time, until one morning you notice it's there. The future is made of ordinary days like this one, and they're yours now.",
+      "quote": {
+        "q": "Hitch your wagon to a star.",
+        "a": "Ralph Waldo Emerson",
+        "w": "Society and Solitude, Civilization, 1870",
+        "u": "https://www.gutenberg.org/cache/epub/69258/pg69258.txt"
       }
     },
     {
@@ -733,6 +1023,105 @@
       }
     },
     {
+      "day": 51,
+      "title": "Pass it on",
+      "body": "Now that you've done this, you know something many people don't: it can be done. Someone near you may be stuck where you were. You don't need to preach. Just being proof helps. And helping someone else is one of the best ways to keep what you've got.",
+      "quote": {
+        "q": "How far that little candle throws his beams! / So shines a good deed in a naughty world.",
+        "a": "William Shakespeare",
+        "w": "Complete Works, The Merchant of Venice, Act 5, Scene 1, 1623",
+        "u": "https://www.gutenberg.org/cache/epub/100/pg100.txt"
+      }
+    },
+    {
+      "day": 52,
+      "title": "A bigger life",
+      "body": "{X} gave quick, small highs. Life has bigger ones, they just take longer: a trip, a skill, real closeness, a body that can do more. Some people fill their freed time with running, a sport, something they always wanted to try. What would you go after now?",
+      "quote": {
+        "q": "Allons! whoever you are come travel with me! / Traveling with me you find what never tires.",
+        "a": "Walt Whitman",
+        "w": "Leaves of Grass, Song of the Open Road, 1892",
+        "u": "https://www.gutenberg.org/cache/epub/1322/pg1322.txt"
+      }
+    },
+    {
+      "day": 53,
+      "title": "Starting again is a skill",
+      "body": "Strength isn't only keeping going. It's also being able to start again: after a bad week, a lost job, a slip, a breakup. Every time you start again, you get better at it. That's a skill this has taught you, and you'll use it for the rest of your life.",
+      "quote": {
+        "q": "If you can make one heap of all your winnings / And risk it on one turn of pitch-and-toss, / And lose, and start again at your beginnings / And never breathe a word about your loss.",
+        "a": "Rudyard Kipling",
+        "w": "Rewards and Fairies, If—, 1910",
+        "u": "https://www.gutenberg.org/cache/epub/556/pg556.txt"
+      }
+    },
+    {
+      "day": 54,
+      "title": "Just today",
+      "body": "You don't have to plan the rest of your life this morning. You don't have to promise forever. Put a fence around today and fill it with good things. Tomorrow will take care of itself, and whatever comes, you can handle one day.",
+      "quote": {
+        "q": "Confine thyself to the present.",
+        "a": "Marcus Aurelius",
+        "w": "Meditations, Book VII, 29, tr. George Long, 1862",
+        "u": "https://www.gutenberg.org/cache/epub/6920/pg6920.txt"
+      }
+    },
+    {
+      "day": 55,
+      "title": "Have some fun",
+      "body": "Getting free of {it} isn't meant to be grim. A good life has fun in it, laughter and play and doing things just because you like them. When a joy runs past today, reach out and take it. That's not a reward for quitting. It's the point of it.",
+      "quote": {
+        "q": "A merry heart doeth good like a medicine: but a broken spirit drieth the bones.",
+        "a": "The Bible",
+        "w": "Proverbs 17:22, King James Version, 1611",
+        "u": "https://www.gutenberg.org/cache/epub/10/pg10.txt"
+      }
+    },
+    {
+      "day": 56,
+      "title": "Eight weeks",
+      "body": "Eight weeks. At some point you may notice you've stopped arguing with yourself about {it}. The fight just went quiet. That's not luck or willpower. It's what happens when a decision has been kept long enough to become part of you.",
+      "quote": {
+        "q": "As it is not one swallow or one fine day that makes a spring, so it is not one day or a short time that makes a man blessed and happy.",
+        "a": "Aristotle",
+        "w": "Nicomachean Ethics, Book I, Chapter VII, tr. D. P. Chase (Everyman's Library ed.), 1911",
+        "u": "https://www.gutenberg.org/cache/epub/8438/pg8438.txt"
+      }
+    },
+    {
+      "day": 57,
+      "title": "More in you than you knew",
+      "body": "Two months ago you couldn't know you'd get here. Most people who stop find a strength in themselves they didn't know about. There are places in you that you only reach by pushing a little past what you thought you could. You've found some of them.",
+      "quote": {
+        "q": "If one man conquer in battle a thousand times thousand men, and if another conquer himself, he is the greatest of conquerors.",
+        "a": "The Buddha",
+        "w": "Dhammapada, verse 103, tr. F. Max Müller, 1881",
+        "u": "https://www.gutenberg.org/cache/epub/2017/pg2017.txt"
+      }
+    },
+    {
+      "day": 58,
+      "title": "Nothing to hide",
+      "body": "{X} often comes with hiding: the excuses, the cover stories, the things you hoped no one noticed. That's gone now. Not having to hide is a quiet kind of freedom. You can look people in the eye, and look at yourself the same way.",
+      "quote": {
+        "q": "Nothing is at last sacred but the integrity of your own mind.",
+        "a": "Ralph Waldo Emerson",
+        "w": "Essays, First Series, Self-Reliance, 1841",
+        "u": "https://www.gutenberg.org/cache/epub/2944/pg2944.txt"
+      }
+    },
+    {
+      "day": 59,
+      "title": "Thankful",
+      "body": "Tonight, think of a few things that are better now than two months ago. A morning, a person, a feeling. Thankfulness isn't soft. It turns what you have into enough, and it leaves less room for wanting {it}.",
+      "quote": {
+        "q": "If I have only will to be grateful, I am so.",
+        "a": "Seneca",
+        "w": "Morals of a Happy Life, tr. Roger L'Estrange, 1678",
+        "u": "https://www.gutenberg.org/cache/epub/56075/pg56075.txt"
+      }
+    },
+    {
       "day": 60,
       "title": "Two months",
       "mine": "why",
@@ -752,6 +1141,105 @@
         "a": "Henry David Thoreau",
         "w": "Walden, 'Conclusion', 1854",
         "u": "https://www.gutenberg.org/ebooks/205"
+      }
+    },
+    {
+      "day": 61,
+      "title": "A life worth staying in",
+      "body": "What keeps people free in the long run isn't fear of going back. It's building a life that's better than the one they left. Every good thing you add, a friend, a skill, a plan, makes {it} matter less. Keep adding.",
+      "quote": {
+        "q": "What's past is prologue.",
+        "a": "William Shakespeare",
+        "w": "Complete Works, The Tempest, Act 2, Scene 1, 1623",
+        "u": "https://www.gutenberg.org/cache/epub/100/pg100.txt"
+      }
+    },
+    {
+      "day": 62,
+      "title": "What your time became",
+      "body": "Think about the hours {it} used to take. Where do they go now? Maybe training, friends, work you care about, or just rest. Some people only notice when they look back. Look back today. Those hours are turning into a life.",
+      "quote": {
+        "q": "Lost time is never found again.",
+        "a": "Benjamin Franklin",
+        "w": "The Way to Wealth, 1758",
+        "u": "https://www.gutenberg.org/cache/epub/43855/pg43855.txt"
+      }
+    },
+    {
+      "day": 63,
+      "title": "When it feels easy",
+      "body": "Nine weeks in, it can start to feel almost too easy, as if it's all behind you. Mostly it is. But sometimes the strongest urge comes when you least expect it. It's no reason to worry. Just keep the reasons close, and the urge passes like the others did.",
+      "quote": {
+        "q": "Be sober, be vigilant.",
+        "a": "The Bible",
+        "w": "1 Peter 5:8, King James Version, 1611",
+        "u": "https://www.gutenberg.org/cache/epub/10/pg10.txt"
+      }
+    },
+    {
+      "day": 64,
+      "title": "Ordinary days",
+      "body": "Not every good day is exciting. Some of the best ones are plain: work done, a meal with someone, early to bed, no fight in your head. Those ordinary days used to be hard to have. Now they're just your life, and that's a lot.",
+      "quote": {
+        "q": "Nature never wears a mean appearance.",
+        "a": "Ralph Waldo Emerson",
+        "w": "Nature, Contents, 1836",
+        "u": "https://www.gutenberg.org/cache/epub/29433/pg29433.txt"
+      }
+    },
+    {
+      "day": 65,
+      "title": "Notice it yourself",
+      "body": "At first people noticed and cheered. By now, most have stopped mentioning it. That doesn't mean it's small. The effort is still real, even when it's quiet. If nobody else notices today, notice it yourself. You're doing something good, every day.",
+      "quote": {
+        "q": "Resolution. Resolve to perform what you ought; perform without fail what you resolve.",
+        "a": "Benjamin Franklin",
+        "w": "The Autobiography of Benjamin Franklin, 1791",
+        "u": "https://www.gutenberg.org/cache/epub/148/pg148.txt"
+      }
+    },
+    {
+      "day": 66,
+      "title": "Your story helps someone",
+      "body": "The years with {it} can feel like wasted time. But they're also the reason you understand people who are still stuck. One day your story may be exactly what someone needs to hear. Nothing you went through has to be wasted.",
+      "quote": {
+        "q": "No man who continues to add something to the material, intellectual, and moral well-being of the place in which he lives is long left without proper reward.",
+        "a": "Booker T. Washington",
+        "w": "Up from Slavery, Chapter XVI, 1901",
+        "u": "https://www.gutenberg.org/cache/epub/2376/pg2376.txt"
+      }
+    },
+    {
+      "day": 67,
+      "title": "Mistakes still teach",
+      "body": "Think of your past attempts, the ones that didn't last. They weren't wasted. Each taught you something: a moment to watch, a thought not to trust, what you really want. You didn't get here in spite of them. You got here partly because of them.",
+      "quote": {
+        "q": "Difficulty, and even failure, are far better teachers.",
+        "a": "Samuel Smiles",
+        "w": "Character, 1871",
+        "u": "https://www.gutenberg.org/cache/epub/2541/pg2541.txt"
+      }
+    },
+    {
+      "day": 68,
+      "title": "Believe it before you see it",
+      "body": "Some of what you're working for you can't see yet: who you'll be in a year, what your life will hold. You don't need proof to keep going. Believing in what isn't proven yet is what keeps the future open. Every day off {it} is a vote for it.",
+      "quote": {
+        "q": "Hope springs eternal in the human breast: / Man never is, but always to be blest.",
+        "a": "Alexander Pope",
+        "w": "An Essay on Man, An Essay on Man, Epistle I, 1733",
+        "u": "https://www.gutenberg.org/cache/epub/2428/pg2428.txt"
+      }
+    },
+    {
+      "day": 69,
+      "title": "Your attitude is yours",
+      "body": "Some days you can't choose what happens: the weather, other people, bad luck. You can always choose how you meet it. That choice was there even in the worst weeks with {it}. Now you get to use it every day, and it makes you hard to knock over.",
+      "quote": {
+        "q": "It is a masterpiece to draw good out of evil; and, by the help of virtue, to improve misfortunes into blessings.",
+        "a": "Seneca",
+        "w": "Morals of a Happy Life, tr. Roger L'Estrange, 1678",
+        "u": "https://www.gutenberg.org/cache/epub/56075/pg56075.txt"
       }
     },
     {
@@ -780,6 +1268,105 @@
       }
     },
     {
+      "day": 71,
+      "title": "Right here",
+      "body": "For a long time {it} was a way to be somewhere else. Now you get to be where you are: this conversation, this meal, this walk. Not every moment is pleasant, but it's yours. Being fully here is a skill, and you're getting good at it.",
+      "quote": {
+        "q": "Only that day dawns to which we are awake.",
+        "a": "Henry David Thoreau",
+        "w": "Walden, Conclusion, 1854",
+        "u": "https://www.gutenberg.org/cache/epub/205/pg205.txt"
+      }
+    },
+    {
+      "day": 72,
+      "title": "Your people",
+      "body": "The people you spend time with shape your days. Find more of the ones going the same way: people who make you feel worthwhile and bring some joy. You don't have to drop anyone. Just give more of your time to those who are good for you.",
+      "quote": {
+        "q": "Let us greedily enjoy our friends, because we do not know how long this privilege will be ours.",
+        "a": "Seneca",
+        "w": "Moral Letters to Lucilius, Letter 63, tr. Richard Mott Gummere, 1917",
+        "u": "https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_63"
+      }
+    },
+    {
+      "day": 73,
+      "title": "Free to",
+      "body": "Quitting began as freedom from: from {it}, the guilt, the hiding. Now it's becoming freedom to: to be yourself, to make plans, to say yes to things, to be at peace in your own head. The first kind ends a problem. The second kind starts a life.",
+      "quote": {
+        "q": "No man is free who is a slave to his body.",
+        "a": "Seneca",
+        "w": "Moral Letters to Lucilius, Letter 92, tr. Richard Mott Gummere, 1917",
+        "u": "https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_92"
+      }
+    },
+    {
+      "day": 74,
+      "title": "It takes time to become",
+      "body": "Change doesn't happen all at once. You don't wake up one day a new person. You become one, slowly, a little more each week, and it can feel messy. That's fine. You're further along than you think, and you're still becoming.",
+      "quote": {
+        "q": "Things do not change; we change.",
+        "a": "Henry David Thoreau",
+        "w": "Walden, The Village, 1854",
+        "u": "https://www.gutenberg.org/cache/epub/205/pg205.txt"
+      }
+    },
+    {
+      "day": 75,
+      "title": "You can rely on yourself",
+      "body": "Seventy-five days ago, you might not have trusted yourself to do this. Now you have proof. Getting through this shows you can rely on yourself, and that you're capable of far more than you believed. Carry that into everything else you take on.",
+      "quote": {
+        "q": "Give me that man / That is not passion's slave, and I will wear him / In my heart's core, ay, in my heart of heart.",
+        "a": "William Shakespeare",
+        "w": "Complete Works, Hamlet, Act 3, Scene 2, 1623",
+        "u": "https://www.gutenberg.org/cache/epub/100/pg100.txt"
+      }
+    },
+    {
+      "day": 76,
+      "title": "What's next",
+      "body": "Getting free of {it} was the one big thing. Now there may be room for one more, if you want: your health, your work, a relationship, a skill. Not everything at once. Pick one, gently, and use what you've learned here: decide, plan, take it a day at a time.",
+      "quote": {
+        "q": "Who hath despised the day of small things?",
+        "a": "The Bible",
+        "w": "Zechariah 4:10, King James Version, 1611",
+        "u": "https://www.gutenberg.org/cache/epub/10/pg10.txt"
+      }
+    },
+    {
+      "day": 77,
+      "title": "Eleven weeks",
+      "body": "Eleven weeks. For many people there comes a day when the “must have it” feeling simply switches off. A thought may still come, but it no longer pulls. Other things you want are bigger now. That's what it feels like to really have a choice.",
+      "quote": {
+        "q": "A man is rich in proportion to the number of things which he can afford to let alone.",
+        "a": "Henry David Thoreau",
+        "w": "Walden, Economy, 1854",
+        "u": "https://www.gutenberg.org/cache/epub/205/pg205.txt"
+      }
+    },
+    {
+      "day": 78,
+      "title": "Good to people",
+      "body": "You don't have to do great things for others to make the world better. Being steady, kind and honest is enough. Whatever you're carrying, you can lighten someone else's day. The person you're becoming without {it} is good for the people around you.",
+      "quote": {
+        "q": "To be honest, to be kind—to earn a little and to spend a little less, to make upon the whole a family happier for his presence.",
+        "a": "Robert Louis Stevenson",
+        "w": "Across the Plains, A Christmas Sermon, 1892",
+        "u": "https://www.gutenberg.org/cache/epub/614/pg614.txt"
+      }
+    },
+    {
+      "day": 79,
+      "title": "Firsts",
+      "body": "There are firsts in this: the first party, holiday, birthday or bad news without {it}. Each one can feel strange, and each one you only do once. After that it's just how you do things. Every first you get through is a door you never have to open again.",
+      "quote": {
+        "q": "Be not afraid of life. Believe that life is worth living, and your belief will help create the fact.",
+        "a": "William James",
+        "w": "The Will to Believe and Other Essays, The Dilemma of Determinism, 1897",
+        "u": "https://www.gutenberg.org/cache/epub/26659/pg26659.txt"
+      }
+    },
+    {
       "day": 80,
       "title": "Smaller than the fear",
       "body": "Think back to the week before day 1, and how big this looked then. It turned out smaller than the fear of it. That's worth knowing for the next hard thing in your life. You can do more than the voice in your head says you can.",
@@ -788,6 +1375,107 @@
         "a": "Seneca",
         "w": "Letters to Lucilius, letter 13, R. M. Gummere, 1917",
         "u": "https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_13"
+      }
+    },
+    {
+      "day": 81,
+      "title": "What you leave behind",
+      "body": "What you leave behind isn't what you owned. It's what you wove into other people's lives. For a long time {it} took part of that. It's never too late to change it. The patience, the presence, the kept word: that's what people will remember.",
+      "quote": {
+        "q": "That you are here—that life exists and identity, / That the powerful play goes on, and you may contribute a verse.",
+        "a": "Walt Whitman",
+        "w": "Leaves of Grass, O Me! O Life!, 1892",
+        "u": "https://www.gutenberg.org/cache/epub/1322/pg1322.txt"
+      }
+    },
+    {
+      "day": 82,
+      "title": "Becoming, not removing",
+      "body": "At first this was about removing something. Somewhere along the way it became about becoming someone: a person who chooses a clear head and keeps his word to himself. It doesn't come with fireworks. It comes quietly, as a return to yourself, again and again.",
+      "quote": {
+        "q": "What progress, you ask, have I made? I have begun to be a friend to myself.",
+        "a": "Seneca",
+        "w": "Moral Letters to Lucilius, Letter 6, tr. Richard Mott Gummere, 1917",
+        "u": "https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_6"
+      }
+    },
+    {
+      "day": 83,
+      "title": "Something that can't be beaten",
+      "body": "You've had dark days in these weeks, and you kept going. That means something in you held, even in the worst of it. It's still there, and it doesn't wear out. Whatever winter comes later in life, you know now there's something in you it can't beat.",
+      "quote": {
+        "q": "They that sow in tears shall reap in joy.",
+        "a": "The Bible",
+        "w": "Psalm 126:5, King James Version, 1611",
+        "u": "https://www.gutenberg.org/cache/epub/10/pg10.txt"
+      }
+    },
+    {
+      "day": 84,
+      "title": "Twelve weeks",
+      "body": "Twelve weeks. Twelve weeks is short next to the years with {it}, and yet it's enough to find the person underneath. If a big wave of craving still comes, let it come. In one man's story, his strongest urge came near the end, lasted two hours, and was gone for good.",
+      "quote": {
+        "q": "Blessed is the man that endureth temptation: for when he is tried, he shall receive the crown of life.",
+        "a": "The Bible",
+        "w": "James 1:12, King James Version, 1611",
+        "u": "https://www.gutenberg.org/cache/epub/10/pg10.txt"
+      }
+    },
+    {
+      "day": 85,
+      "title": "Not who you were",
+      "body": "Remember who you were when you started. Not who you'll be at the end, who you were then. You're not that person anymore. You've learned things about yourself, and you've shown you can change. That will stay true whatever comes next.",
+      "quote": {
+        "q": "You have seen how a man was made a slave; you shall see how a slave was made a man.",
+        "a": "Frederick Douglass",
+        "w": "Narrative of the Life of Frederick Douglass, Chapter X, 1845",
+        "u": "https://www.gutenberg.org/cache/epub/23/pg23.txt"
+      }
+    },
+    {
+      "day": 86,
+      "title": "Thank them, and you",
+      "mine": "name",
+      "body": "Think of who helped you get here: someone who listened, believed in you, or just didn't make it harder. Thank them, out loud if you can. Then thank yourself too. You were the one who got up every one of these days and did it.",
+      "quote": {
+        "q": "I awoke this morning with devout thanksgiving for my friends, the old and the new.",
+        "a": "Ralph Waldo Emerson",
+        "w": "Essays, First Series, Friendship, 1841",
+        "u": "https://www.gutenberg.org/cache/epub/2944/pg2944.txt"
+      }
+    },
+    {
+      "day": 87,
+      "title": "Look back at day 1",
+      "body": "Remember how hard the first days were: the cravings, the fog, the doubt. Now look at today. If you could talk to yourself on day 1, what would you say? Probably that it's worth it, and that it gets so much better. You know that now, because you lived it.",
+      "quote": {
+        "q": "We have not wings, we cannot soar; / But we have feet to scale and climb / By slow degrees, by more and more, / The cloudy summits of our time.",
+        "a": "Henry Wadsworth Longfellow",
+        "w": "Complete Poetical Works, The Ladder of St. Augustine, 1893",
+        "u": "https://www.gutenberg.org/cache/epub/1365/pg1365.txt"
+      }
+    },
+    {
+      "day": 88,
+      "title": "The foundation",
+      "body": "Stopping {it} was never the finish line. It's the foundation, the ground you build on. On it, you can build a life you couldn't even picture back then. The house is yours to design. You've already laid the hardest part.",
+      "quote": {
+        "q": "Dream lofty dreams, and as you dream, so shall you become.",
+        "a": "James Allen",
+        "w": "As a Man Thinketh, Visions And Ideals, 1903",
+        "u": "https://www.gutenberg.org/cache/epub/4507/pg4507.txt"
+      }
+    },
+    {
+      "day": 89,
+      "title": "Tomorrow, ninety days",
+      "mine": "why",
+      "body": "Tomorrow is day 90. There's no need to make it a finish line. Every day is a fresh start, and that will still be true on day 91 and day 300. Tonight, look at why you started. You've been living it for almost three months.",
+      "quote": {
+        "q": "Begin at once to live, and count each separate day as a separate life.",
+        "a": "Seneca",
+        "w": "Moral Letters to Lucilius, Letter 101, tr. Richard Mott Gummere, 1917",
+        "u": "https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_101"
       }
     },
     {

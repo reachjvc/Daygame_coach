@@ -619,6 +619,8 @@
     return true;
   }, ok: () => S.wt.dec.trim().length >= 3 && !!quitDate2(), next: () => T.dec_next };
   window.__quitCraving = () => ({ lines: myLines(), acts: myActs() });
+  /* for Today's lesson (data/live.json "mine"): the person he told, and his plan for a slip */
+  window.__quitWeight = () => ({ name: S.wt.name.trim(), slip: slipPicks(), newOne: S.wt.newOne.trim() });
   const baseSos = SCR.sos.render;
   SCR.sos.render = function(b) {
     baseSos.call(this, b);
