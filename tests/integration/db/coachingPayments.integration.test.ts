@@ -44,7 +44,6 @@ const pending = (a: { user: { id: string }; id: string }, over = {}) => ({
   stripe_session_id: `cs_coachpay_${randomUUID()}`,
   amount_cents: 50000,
   currency: "usd",
-  charity: null,
   terms_id: "coaching-terms-v1",
   ...over,
 })

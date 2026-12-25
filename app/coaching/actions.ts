@@ -25,7 +25,7 @@ export async function payForCoaching(form: FormData) {
   let url: string | null
   try {
     if (!origin) throw new Error("no origin")
-    url = await startPayment({ ...application, userId, charity: null }, ready.mode, origin)
+    url = await startPayment({ ...application, userId }, ready.mode, origin)
   } catch (error) {
     console.error("Coaching payment could not start:", error instanceof Error ? error.message : "unknown")
     redirect(`${ROUTES.coaching}?problem=stripe`)

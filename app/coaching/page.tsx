@@ -9,6 +9,7 @@ import { payState } from "@/src/coaching/paymentService"
 import { coachingSteps, guaranteeFor, TERMS_ID, TERMS_TICK } from "@/src/coaching/terms"
 import { acceptedApplication } from "@/src/db/coachingApplicationsRepo"
 import { getOffer } from "@/src/quit/offer"
+import withdraw from "@/src/quit/data/withdraw.json"
 import { ROUTES, withFrom } from "@/src/shared/routes"
 
 import { payForCoaching } from "./actions"
@@ -57,7 +58,10 @@ export default async function CoachingPage({ searchParams }: { searchParams: Sea
   if (state === "paid") {
     return (
       <Screen test={test} title="Paid. We are on.">
-        <p>I will write to {application.email} to set up our first call. Your receipt is in the same inbox.</p>
+        <p>I will write to {application.email} to set up our first call. Your receipt and the terms are in the same inbox.</p>
+        <Link href={withFrom(ROUTES.withdraw, ROUTES.coaching)} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">
+          {withdraw.title}
+        </Link>
       </Screen>
     )
   }

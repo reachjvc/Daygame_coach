@@ -5,7 +5,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const repo = vi.hoisted(() => ({ paymentForApplication: vi.fn(), savePendingPayment: vi.fn(), markPaid: vi.fn(), markRefunded: vi.fn() }))
 const sessions = vi.hoisted(() => ({ create: vi.fn(), retrieve: vi.fn(), expire: vi.fn() }))
-vi.mock("server-only", () => ({}))
+const send = vi.hoisted(() => vi.fn())
+vi.mock("@/src/email/sendEmail", () => ({ sendEmail: send, SITE_EMAIL: "support@example.com" }))
 vi.mock("@/src/db/coachingPaymentsRepo", () => repo)
 vi.mock("@/src/settings/stripe", () => ({ getStripe: () => ({ checkout: { sessions } }) }))
 
@@ -14,9 +15,9 @@ import { TERMS_ID } from "@/src/coaching/terms"
 import offer from "@/src/quit/data/offer.json"
 
 const CENTS = offer.coachingPriceUsd * 100
-const payer = { id: "app-1", email: "alex@example.com", userId: "user-1", charity: null }
-const row = { id: "row-1", status: "pending", attempt: 1, stripe_session_id: "cs_1", amount_cents: CENTS, refunded_cents: 0, terms_id: TERMS_ID, charity: null }
-const page = (over = {}) => ({ id: "cs_1", status: "open", payment_status: "unpaid", url: "https://pay/1", amount_total: CENTS, currency: "usd", payment_intent: null, ...over })
+const payer = { id: "app-1", email: "alex@example.com", userId: "user-1" }
+const row = { id: "row-1", status: "pending", attempt: 1, stripe_session_id: "cs_1", amount_cents: CENTS, refunded_cents: 0, terms_id: TERMS_ID }
+const page = (over = {}) => ({ id: "cs_1", customer_email: "alex@example.com", status: "open", payment_status: "unpaid", url: "https://pay/1", amount_total: CENTS, currency: "usd", payment_intent: null, ...over })
 const paidPage = page({ status: "complete", payment_status: "paid", url: null, payment_intent: "pi_1" })
 const start = () => startPayment(payer, "test", "https://site")
 
@@ -26,6 +27,8 @@ beforeEach(() => {
   repo.savePendingPayment.mockResolvedValue(true)
   repo.markPaid.mockResolvedValue(true)
   repo.markRefunded.mockResolvedValue(true)
+  send.mockReset().mockResolvedValue("sent")
+  vi.stubEnv("STRIPE_SECRET_KEY", "sk_live_x")
   sessions.create.mockResolvedValue(page({ id: "cs_new", url: "https://pay/new" }))
 })
 
@@ -67,10 +70,6 @@ describe("starting a payment", () => {
   it("does not hand out a page it could not remember", async () => {
     repo.savePendingPayment.mockResolvedValue(false)
     await expect(start()).rejects.toThrow("another page was opened first")
-  })
-  it("tells Stripe the charity he picked", async () => {
-    await startPayment({ ...payer, charity: "ukraine" }, "test", "https://site")
-    expect(sessions.create.mock.calls[0]![0].metadata.charity).toBe("ukraine")
   })
 })
 
@@ -115,6 +114,25 @@ describe("Stripe's events", () => {
   it("a paid page is written down", async () => {
     expect(await handleStripeEvent(event("checkout.session.completed", { ...paidPage, ...ours }))).toBe("done")
     expect(repo.markPaid).toHaveBeenCalled()
+  })
+  it("emails the buyer the whole terms and the way out, once per payment", async () => {
+    await handleStripeEvent(event("checkout.session.completed", { ...paidPage, ...ours }))
+    const [mail] = send.mock.calls[0]!
+    expect(mail.to).toBe("alex@example.com")
+    // The same payment gives the same key, which is what makes Resend send it once.
+    expect(mail.key).toContain("cs_1")
+    for (const part of [TERMS_ID, "/withdraw", "Withdrawal form"]) expect(mail.text).toContain(part)
+  })
+  it("a terms email that did not go out is an error, so Stripe tells us again", async () => {
+    for (const result of ["failed", "off"]) {
+      send.mockResolvedValue(result)
+      await expect(handleStripeEvent(event("checkout.session.completed", { ...paidPage, ...ours }))).rejects.toThrow("did not go out")
+    }
+  })
+  it("a rehearsal works without an email key", async () => {
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_x")
+    send.mockResolvedValue("off")
+    expect(await handleStripeEvent(event("checkout.session.completed", { ...paidPage, ...ours }))).toBe("done")
   })
   it("a finished page that is not paid yet is not written as paid", async () => {
     await handleStripeEvent(event("checkout.session.completed", { ...page({ status: "complete" }), ...ours }))

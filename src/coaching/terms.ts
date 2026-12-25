@@ -1,6 +1,9 @@
 import coaching from "@/src/quit/data/coaching.json"
 import { getOffer } from "@/src/quit/offer"
 
+import { BRAND } from "@/src/shared/brand"
+import { ROUTES } from "@/src/shared/routes"
+
 import type { Seller } from "./readiness"
 import terms from "./terms.json"
 
@@ -48,7 +51,8 @@ export function termsSections(seller: Seller): TermsSection[] {
     name: seller.name ?? "[your business name]",
     address: seller.address ?? "[your address]",
     cvr: seller.cvr ?? "[your CVR]",
-    email: seller.email ?? "[your email]",
+    email: seller.email,
+    withdraw: `${BRAND.domain}${ROUTES.withdraw}`,
     phone: seller.phone ?? "[your phone number]",
     days: String(offer.days),
     price: String(offer.coachingPriceUsd),

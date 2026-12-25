@@ -1,18 +1,20 @@
 /**
  * MAY COACHING BE PAID FOR RIGHT NOW? Everything the owner has to fill in is a setting on the server, so taking real
- * money needs no new code: SELLER_NAME, SELLER_ADDRESS, SELLER_CVR, SELLER_EMAIL, SELLER_PHONE,
- * STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, and his yes to the terms (terms.json).
+ * money needs no new code: SELLER_NAME, SELLER_ADDRESS, SELLER_CVR, SELLER_PHONE,
+ * STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY (each buyer is emailed the terms), and his yes to the terms (terms.json).
  *
  * TWO LOCKS ON THE KEYS:
  * - A test key on the live site opens the pay page for the owner's accounts only. Otherwise anyone he accepted could
  *   "pay" with Stripe's public test card.
  * - A real key works on the live site only, so a computer or preview build can never charge a real card.
  */
+import { SITE_EMAIL } from "@/src/email/sendEmail"
+
 export interface Seller {
   name: string | null
   address: string | null
   cvr: string | null
-  email: string | null
+  email: string
   phone: string | null
 }
 
@@ -35,7 +37,7 @@ export function sellerFrom(env: Env): Seller {
     name: read(env.SELLER_NAME),
     address: read(env.SELLER_ADDRESS),
     cvr: cvr && /^\d{8}$/.test(cvr) ? cvr : null,
-    email: read(env.SELLER_EMAIL),
+    email: SITE_EMAIL,
     phone: read(env.SELLER_PHONE),
   }
 }
@@ -53,10 +55,10 @@ export function readiness(env: Env, who: { owner: boolean; termsApproved: boolea
     !seller.name && "Business name (SELLER_NAME)",
     !seller.address && "Business address (SELLER_ADDRESS)",
     !seller.cvr && "CVR, 8 digits (SELLER_CVR)",
-    !seller.email && "Contact email (SELLER_EMAIL)",
     !seller.phone && "Contact phone number (SELLER_PHONE)",
     !who.termsApproved && "Your yes to the terms",
     mode !== "live" && "Stripe's live key (STRIPE_SECRET_KEY)",
+    !read(env.RESEND_API_KEY) && "Resend's key, to email buyers the terms (RESEND_API_KEY)",
     !webhook && "Stripe's webhook secret (STRIPE_WEBHOOK_SECRET)",
   ].filter((m): m is string => m !== false)
 

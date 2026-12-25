@@ -38,7 +38,7 @@
       "heading": "14-day refund, guaranteed",
       "items": [
         "Cancel within 14 days of the day you paid and you get all your money back, also if we have already started. You do not have to give a reason.",
-        "To cancel, send a clear message to {email} before the 14 days are over. You can use the form at the bottom, but you do not have to.",
+        "To cancel, use the page \"Withdraw from contract\" at {withdraw}, or send a clear message to {email}, before the 14 days are over. You can use the form at the bottom, but you do not have to.",
         "We send the money back within 14 days of your message, to the card you paid with, at no cost to you."
       ]
     },
@@ -62,11 +62,16 @@
     },
     {
       "id": "form",
-      "heading": "Cancel form",
+      "heading": "Withdrawal form",
       "items": [
+        "Fill this in and send it only if you want to withdraw from the contract.",
         "To {name}, {address}, Denmark, {email}:",
-        "I hereby cancel my purchase of {days} days of coaching.",
-        "Paid on: ____  My name: ____  My address: ____  Date: ____"
+        "I hereby give notice that I withdraw from my contract for the following service: {days} days of one-to-one coaching.",
+        "Ordered on: ____",
+        "Name of the buyer: ____",
+        "Address of the buyer: ____",
+        "Signature (only on paper): ____",
+        "Date: ____"
       ]
     }
   ]

@@ -15,7 +15,7 @@ describe("the terms", () => {
     expect(text).not.toContain("[your")
   })
   it("name the seller, the price and the 14 days", () => {
-    for (const part of [...Object.values(seller), `$${offer.coachingPriceUsd}`, "within 14 days"]) expect(text).toContain(part)
+    for (const part of [...Object.values(seller), `$${offer.coachingPriceUsd}`, "within 14 days", "/withdraw"]) expect(text).toContain(part)
   })
   it("show what is still missing as [your ...]", () => {
     expect(termsAsText(sellerFrom({}))).toContain("[your CVR]")

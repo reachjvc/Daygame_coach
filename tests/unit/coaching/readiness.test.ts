@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest"
 
 import { readiness, sellerFrom } from "@/src/coaching/readiness"
 
-const SELLER = { SELLER_NAME: "Test Coaching", SELLER_ADDRESS: "Street 1, 1000 City", SELLER_CVR: "12 34 56 78", SELLER_EMAIL: "me@example.com", SELLER_PHONE: "+45 00 00 00 00" }
-const LIVE = { ...SELLER, STRIPE_SECRET_KEY: "sk_live_x", STRIPE_WEBHOOK_SECRET: "whsec_x", VERCEL_ENV: "production" }
+const SELLER = { SELLER_NAME: "Test Coaching", SELLER_ADDRESS: "Street 1, 1000 City", SELLER_CVR: "12 34 56 78", SELLER_PHONE: "+45 00 00 00 00" }
+const LIVE = { ...SELLER, STRIPE_SECRET_KEY: "sk_live_x", STRIPE_WEBHOOK_SECRET: "whsec_x", RESEND_API_KEY: "re_x", VERCEL_ENV: "production" }
 const TEST = { STRIPE_SECRET_KEY: "sk_test_x", STRIPE_WEBHOOK_SECRET: "whsec_x" }
 const visitor = { owner: false, termsApproved: true }
 
@@ -13,7 +13,7 @@ describe("real money", () => {
   it("is taken once every setting is in", () => {
     expect(readiness(LIVE, visitor)).toEqual({ open: true, mode: "live", missing: [] })
   })
-  it.each(["SELLER_NAME", "SELLER_ADDRESS", "SELLER_CVR", "SELLER_EMAIL", "SELLER_PHONE", "STRIPE_WEBHOOK_SECRET"])("is refused without %s, which is named", (name) => {
+  it.each(["SELLER_NAME", "SELLER_ADDRESS", "SELLER_CVR", "SELLER_PHONE", "RESEND_API_KEY", "STRIPE_WEBHOOK_SECRET"])("is refused without %s, which is named", (name) => {
     const r = readiness({ ...LIVE, [name]: " " }, visitor)
     expect(r.open).toBe(false)
     expect(r.missing.join()).toContain(name)

@@ -19,14 +19,13 @@ export interface CoachingPayment {
   currency: string
   refunded_cents: number
   status: "pending" | "paid"
-  charity: string | null
   terms_id: string
   terms_accepted_at: string
   paid_at: string | null
 }
 
 const COLUMNS =
-  "id, application_id, user_id, livemode, attempt, stripe_session_id, stripe_payment_intent_id, amount_cents, currency, refunded_cents, status, charity, terms_id, terms_accepted_at, paid_at"
+  "id, application_id, user_id, livemode, attempt, stripe_session_id, stripe_payment_intent_id, amount_cents, currency, refunded_cents, status, terms_id, terms_accepted_at, paid_at"
 
 export async function paymentForApplication(applicationId: string, livemode: boolean): Promise<CoachingPayment | null> {
   const { data, error } = await createAdminSupabaseClient()
@@ -41,7 +40,7 @@ export async function paymentForApplication(applicationId: string, livemode: boo
 
 export type NewCoachingPayment = Pick<
   CoachingPayment,
-  "user_id" | "livemode" | "attempt" | "stripe_session_id" | "amount_cents" | "currency" | "charity" | "terms_id"
+  "user_id" | "livemode" | "attempt" | "stripe_session_id" | "amount_cents" | "currency" | "terms_id"
 > & { application_id: string }
 
 /**

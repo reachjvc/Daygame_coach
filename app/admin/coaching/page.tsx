@@ -4,8 +4,6 @@ import { notFound } from "next/navigation"
 
 import { BackLink } from "@/components/BackLink"
 import { coachingAccess } from "@/src/coaching/access"
-import { sellerFrom } from "@/src/coaching/readiness"
-import { TERMS_TITLE, termsAsText } from "@/src/coaching/terms"
 import { listCoachingApplications, type StoredCoachingApplication } from "@/src/db/coachingApplicationsRepo"
 import { listPaidPayments, type CoachingPayment } from "@/src/db/coachingPaymentsRepo"
 import { ROUTES } from "@/src/shared/routes"
@@ -14,8 +12,8 @@ import { answerApplication } from "./actions"
 
 /**
  * WHO APPLIED, HIS ANSWER, WHO PAID, and what is still missing before real money can come in. Only the accounts in
- * `FULL_SITE_ACCOUNTS` (his); anyone else gets "not found". Nothing is emailed by the site: "Email him" opens his own
- * mail program with the text ready.
+ * `FULL_SITE_ACCOUNTS` (his); anyone else gets "not found". "Email him" opens his own mail program with the
+ * text ready; the receipt and the terms are sent by Stripe and the site.
  */
 export const metadata = { title: "Coaching", robots: { index: false, follow: false } }
 
@@ -52,7 +50,6 @@ export default async function CoachingAdminPage() {
   const paidFor = new Map(shown.map((p) => [p.application_id, p]))
   const known = new Set(applications.map((a) => a.id))
   const alone = shown.filter((p) => !p.application_id || !known.has(p.application_id))
-  const seller = sellerFrom(process.env)
 
   return (
     <main className="mx-auto max-w-2xl px-4 pb-16 pt-4 text-foreground">
@@ -103,10 +100,6 @@ export default async function CoachingAdminPage() {
         </section>
       )}
 
-      <details className="mt-6">
-        <summary className="min-h-11 cursor-pointer text-sm font-semibold">Text of the terms, to paste into the email after someone pays</summary>
-        <textarea readOnly aria-label={TERMS_TITLE} value={termsAsText(seller)} className="mt-2 h-64 w-full rounded-lg border border-border bg-card p-3 text-base" />
-      </details>
     </main>
   )
 }
@@ -131,7 +124,7 @@ function Application({ a, payment, payLink, open, paidBefore }: { a: StoredCoach
           </a>
         )}
         {payment ? (
-          <a className={BUTTON} href={mail(a.email, "We are on", `Hi ${first},\n\nYour payment is in. When can you do our first call?\n\nThe terms, for you to keep:\n\n[paste the text of the terms here]\n`)}>
+          <a className={BUTTON} href={mail(a.email, "We are on", `Hi ${first},\n\nYour payment is in. When can you do our first call?\n`)}>
             Email him
           </a>
         ) : (

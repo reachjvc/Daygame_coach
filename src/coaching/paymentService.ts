@@ -4,11 +4,13 @@ import type Stripe from "stripe"
 import type { StoredCoachingApplication } from "@/src/db/coachingApplicationsRepo"
 import { markPaid, markRefunded, paymentForApplication, savePendingPayment, type CoachingPayment } from "@/src/db/coachingPaymentsRepo"
 import { getOffer } from "@/src/quit/offer"
+import { sendEmail } from "@/src/email/sendEmail"
 import { getStripe } from "@/src/settings/stripe"
+import { BRAND } from "@/src/shared/brand"
 import { ROUTES } from "@/src/shared/routes"
 
-import type { StripeMode } from "./readiness"
-import { TERMS_ID } from "./terms"
+import { sellerFrom, stripeMode, type StripeMode } from "./readiness"
+import { TERMS_ID, termsAsText } from "./terms"
 
 /**
  * PAYING FOR COACHING, once, on Stripe's own page (Checkout).
@@ -20,7 +22,7 @@ import { TERMS_ID } from "./terms"
 const KIND = "coaching"
 const CURRENCY = "usd"
 
-type Payer = Pick<StoredCoachingApplication, "id" | "email"> & { userId: string; charity: string | null }
+type Payer = Pick<StoredCoachingApplication, "id" | "email"> & { userId: string }
 
 export type PayState = "unpaid" | "processing" | "paid" | "refunded"
 
@@ -37,6 +39,22 @@ async function readSession(id: string): Promise<Stripe.Checkout.Session | null> 
 }
 
 const settled = (s: Stripe.Checkout.Session) => s.payment_status === "paid"
+
+/**
+ * The email every buyer gets: his payment is in, and the whole terms to keep. The law wants them in something he can
+ * keep, so this is not optional. The page's id is the email's key, so the webhook and the page together send one.
+ */
+async function sendTerms(s: Stripe.Checkout.Session): Promise<boolean> {
+  if (!s.customer_email) return false
+  const result = await sendEmail({
+    to: s.customer_email,
+    subject: "Your payment is in",
+    key: `coaching-paid-${s.id}`,
+    text: `Your payment is in. I will write to you to set up our first call.\n\nChanged your mind? Withdraw here within 14 days and you get all your money back: https://${BRAND.domain}${ROUTES.withdraw}\n\nThe terms, for you to keep:\n\n${termsAsText(sellerFrom(process.env))}`,
+  })
+  // Without an email key only a rehearsal can get here: real money needs the key (readiness.ts).
+  return result === "sent" || (result === "off" && stripeMode(process.env.STRIPE_SECRET_KEY) !== "live")
+}
 
 /** Write down a page Stripe says is paid. */
 async function recordSession(s: Stripe.Checkout.Session): Promise<boolean> {
@@ -79,14 +97,14 @@ export async function startPayment(payer: Payer, mode: StripeMode, origin: strin
       return null
     }
     if (open?.status === "open") {
-      if (open.url && open.amount_total === amount && before.terms_id === TERMS_ID && before.charity === payer.charity) return open.url
-      // The price, the terms or his charity changed since: close the old page, so it can never be paid as well.
+      if (open.url && open.amount_total === amount && before.terms_id === TERMS_ID) return open.url
+      // The price or the terms changed since: close the old page, so it can never be paid as well.
       await stripe.checkout.sessions.expire(open.id)
     }
   }
 
   const attempt = (before?.attempt ?? 0) + 1
-  const metadata = { kind: KIND, application_id: payer.id, ...(payer.charity ? { charity: payer.charity } : {}) }
+  const metadata = { kind: KIND, application_id: payer.id }
   const session = await stripe.checkout.sessions.create(
     {
       mode: "payment",
@@ -107,7 +125,7 @@ export async function startPayment(payer: Payer, mode: StripeMode, origin: strin
       cancel_url: `${origin}${ROUTES.coaching}`,
     },
     // Two taps at once make one page: Stripe answers the second with the first one's.
-    { idempotencyKey: `coaching-${payer.id}-${attempt}-${amount}-${offer.days}-${TERMS_ID}-${payer.charity ?? "none"}-${origin}` },
+    { idempotencyKey: `coaching-${payer.id}-${attempt}-${amount}-${offer.days}-${TERMS_ID}-${origin}` },
   )
   const saved = await savePendingPayment(
     {
@@ -118,7 +136,6 @@ export async function startPayment(payer: Payer, mode: StripeMode, origin: strin
       stripe_session_id: session.id,
       amount_cents: amount,
       currency: CURRENCY,
-      charity: payer.charity,
       terms_id: TERMS_ID,
     },
     before,
@@ -149,7 +166,10 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<"done" | "
     case "checkout.session.async_payment_succeeded": {
       const session = event.data.object
       if (session.metadata?.kind !== KIND || !settled(session)) return "ignored"
-      return (await recordSession(session)) ? "done" : "unknown"
+      if (!(await recordSession(session))) return "unknown"
+      // Not sent: an error here makes Stripe tell us again, and the email is tried again with it.
+      if (!(await sendTerms(session))) throw new Error("the terms email did not go out")
+      return "done"
     }
     case "charge.refunded": {
       const charge = event.data.object
