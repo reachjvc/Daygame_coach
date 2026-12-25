@@ -61,6 +61,9 @@ async function addOwnLift(page: Page, name: string): Promise<void> {
   await page.getByTestId("add-lift").click()
   await page.getByTestId("add-lift-search").fill(name)
   await page.getByTestId("add-lift-own").click()
+  // Its first box, not just its name: the search shows the name first, and until the card is drawn a test's `.last()`
+  // is the lift above, where the numbers then went (nightly iPhone run 51772851243).
+  await expect(page.getByRole("spinbutton", { name: `weight for set 1 of ${name}` })).toBeVisible({ timeout: 20000 })
   await expect(page.getByText(name, { exact: false }).first()).toBeVisible({ timeout: 20000 })
 }
 

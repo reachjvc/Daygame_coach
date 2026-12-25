@@ -344,8 +344,12 @@ test.describe('time tracker on a phone', () => {
     await startNamed(page, 'what I am doing now')
     await expect.poll(running).toBe('what I am doing now')
 
-    await page.getByRole('button', { name: 'Continue this entry' }).last().click()
-    await expect.poll(running, { message: 'the running timer was not displaced' }).toBe('old work')
+    // ▶ lies where the sheet's Start just was, and a tap there within 350 ms is taken for the second half of a double
+    // tap (`useLeftoverTapGuard`). The robot is that fast, a person is not: a tap that was ignored is tapped again.
+    await expect(async () => {
+      if ((await running()) !== 'old work') await page.getByRole('button', { name: 'Continue this entry' }).last().click()
+      await expect.poll(running, { message: 'the running timer was not displaced', timeout: 2_000 }).toBe('old work')
+    }).toPass({ timeout: 15_000 })
     await expect(page.getByText(/Stopped .* and started /)).toBeVisible()
 
     await page.getByRole('button', { name: /Undo/ }).click()

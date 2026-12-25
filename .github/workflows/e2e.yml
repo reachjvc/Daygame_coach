@@ -299,9 +299,10 @@ jobs:
           - { lane: desktop, shard: 7/8, browser: chromium }
           - { lane: desktop, shard: 8/8, browser: chromium }
           - { lane: timing, shard: 1/1, browser: chromium }
-          - { lane: android, shard: 1/3, browser: chromium }
-          - { lane: android, shard: 2/3, browser: chromium }
-          - { lane: android, shard: 3/3, browser: chromium }
+          - { lane: android, shard: 1/4, browser: chromium }
+          - { lane: android, shard: 2/4, browser: chromium }
+          - { lane: android, shard: 3/4, browser: chromium }
+          - { lane: android, shard: 4/4, browser: chromium }
           - { lane: timing-android, shard: 1/1, browser: chromium }
           - { lane: sweep-android, shard: 1/1, browser: chromium }
     steps: &lane-steps
@@ -389,22 +390,22 @@ jobs:
           PW_REPEAT_EACH: ${{ inputs.repeat_each }}
           # One name per shard, or the merge overwrites one lane's shard 1 with another's.
           PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ matrix.lane }}-${{ strategy.job-index }}.zip
-          # DESKTOP SHARDS BY TIME, NOT BY COUNT. `--shard` cuts the lane's tests,
-          # in file order, into equal counts. The slow plan and life-mastery walks
-          # sit together in that order, so on 2026-11-20 shards 2/8 and 3/8 held
-          # 679 s and 550 s of test time and 4/8 to 7/8 held 123-199 s (E2E
-          # 44795467263; 2/8 took 350-485 s on the same tests, over the duration
-          # ratchet's 390 s). Playwright reads this variable as one weight per
-          # shard (node_modules/playwright/lib/runner/testGroups.js,
-          # filterForShard): each shard takes that share of the tests, still in
-          # file order, every test exactly once. These are the test counts that
-          # give each shard about 334 s of the 2,674 s in that run, with twelve
-          # moved from 1/8 to 2/8 after a measured run (E2E 44802293098: 1/8
-          # 403 s, its 30 s audit waits; 2/8 256 s; the rest 252-308 s). Not in
-          # Playwright's documentation: if an upgrade drops it, the lane falls
-          # back to equal counts, still runs every test, and the nightly ratchet
-          # says which shard got slow. Re-measure when it does.
-          PWTEST_SHARD_WEIGHTS: ${{ matrix.lane == 'desktop' && '84:83:59:47:93:211:248:88' || '' }}
+          # SHARDS BY TIME, NOT BY COUNT. `--shard` cuts a lane's tests, in file
+          # order, into equal counts, and the slow walks sit together in that
+          # order. Playwright reads this variable as one weight per shard
+          # (node_modules/playwright/lib/runner/testGroups.js, filterForShard):
+          # each shard takes that share of the tests, still in file order, every
+          # test exactly once. The numbers are the test counts that give each
+          # shard of a lane about the same test time. Measured 2026-12-25, when
+          # the quit tool's tests had grown to a quarter of the desktop lane and
+          # half of the phone lanes: desktop and android from three green ship
+          # runs (51835967324, 51783644608, 51778035810; desktop 7/8 held 1,338 s
+          # of test time and the others 230-553 s, now about 500 s each), phone
+          # from nightly 51772851243 (its second half took 29 minutes).
+          # Not in Playwright's documentation: if an upgrade drops it, the lanes
+          # fall back to equal counts, still run every test, and the nightly
+          # ratchet says which shard got slow. Re-measure when it does.
+          PWTEST_SHARD_WEIGHTS: ${{ matrix.lane == 'desktop' && '122:116:59:147:157:92:68:122' || matrix.lane == 'android' && '201:169:70:95' || matrix.lane == 'phone' && '131:171:104:26:33:70' || '' }}
 
       # A blob per shard; `report` merges them into one. Traces are off under
       # CI (playwright.config.ts), so a blob carries no credential.
@@ -430,8 +431,12 @@ jobs:
         include:
           - { lane: firefox, shard: 1/1, browser: firefox }
           - { lane: webkit, shard: 1/1, browser: webkit }
-          - { lane: phone, shard: 1/2, browser: webkit }
-          - { lane: phone, shard: 2/2, browser: webkit }
+          - { lane: phone, shard: 1/6, browser: webkit }
+          - { lane: phone, shard: 2/6, browser: webkit }
+          - { lane: phone, shard: 3/6, browser: webkit }
+          - { lane: phone, shard: 4/6, browser: webkit }
+          - { lane: phone, shard: 5/6, browser: webkit }
+          - { lane: phone, shard: 6/6, browser: webkit }
           - { lane: timing-phone, shard: 1/1, browser: webkit }
           - { lane: sweep-phone, shard: 1/1, browser: webkit }
           - { lane: sweep-webkit, shard: 1/1, browser: webkit }

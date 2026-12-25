@@ -1,11 +1,24 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo, useState, useSyncExternalStore } from "react"
 
 import { filterCards, type GalleryCardData } from "../format"
 import { categoryColors, RoleModelCard } from "./RoleModelCard"
 
+/**
+ * How many cards the page's first download draws. Every card is in the page twice, drawn and as data, and with 232
+ * people that passed the 300 KB the phone's first screen is held to. The rest is drawn from the data the moment the
+ * page is live; opened from inside the site (and on Back), all of them are drawn at once.
+ */
+const FIRST_DRAWN = 24
+const never = () => () => {}
+
 type GalleryCategory = { id: string; label: string; description: string; color: string }
+
+/** The first cards in the order the page shows them: category by category. */
+function shownFirst(categories: GalleryCategory[], shown: GalleryCardData[]): GalleryCardData[] {
+  return categories.flatMap((c) => shown.filter((card) => card.category === c.id)).slice(0, FIRST_DRAWN)
+}
 
 /**
  * Search, the category filter, and one section per category with its colour
@@ -24,9 +37,11 @@ export function RoleModelGallery({
   const [query, setQuery] = useState("")
   const [category, setCategory] = useState<string | null>(null)
   const shown = useMemo(() => filterCards(cards, query, category), [cards, query, category])
+  const live = useSyncExternalStore(never, () => true, () => false)
+  const drawn = live ? shown : shownFirst(categories, shown)
   const present = categories.filter((c) => cards.some((card) => card.category === c.id))
   const sections = present
-    .map((c) => ({ cat: c, people: shown.filter((card) => card.category === c.id) }))
+    .map((c) => ({ cat: c, people: drawn.filter((card) => card.category === c.id), total: shown.filter((card) => card.category === c.id).length }))
     .filter((s) => s.people.length > 0)
 
   return (
@@ -58,13 +73,13 @@ export function RoleModelGallery({
       {sections.length === 0 ? (
         <p className="py-8 text-center text-sm text-white/40">Nobody matches that. Try another word.</p>
       ) : (
-        sections.map(({ cat, people }) => (
+        sections.map(({ cat, people, total }) => (
           <section key={cat.id} className="mb-6" style={categoryColors(cat.color)} data-testid={`role-model-section-${cat.id}`}>
             <div className="mb-4">
               <div className="flex items-center gap-3">
                 <div className="h-8 w-1 rounded-full" style={{ backgroundColor: cat.color }} />
                 <h2 className="text-2xl font-bold text-white">{cat.label}</h2>
-                <span className="text-sm text-white/30">({people.length})</span>
+                <span className="text-sm text-white/30">({total})</span>
               </div>
               <p className="ml-4 pl-3 text-sm text-white/50">{cat.description}</p>
             </div>

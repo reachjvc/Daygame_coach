@@ -125,7 +125,8 @@ test("@phone on a short phone, the top bar stays on top of the scene when the pa
   await page.setViewportSize({ width: 390, height: 520 })
   await page.goto("/quit")
   await expect(page.getByRole("heading", { name: "What do you want to quit?" })).toBeVisible()
-  await page.mouse.wheel(0, 400)
+  // not mouse.wheel: the iPhone lane (mobile WebKit) has no mouse wheel
+  await page.evaluate(() => window.scrollTo(0, 400))
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
   const covered = await page.evaluate(() => {
     const bar = document.querySelector(".ahead")!.getBoundingClientRect()

@@ -241,6 +241,7 @@ test("@phone after Start over, the own-words screen still shows its box", async 
 // His note (2026-12-18) on the map of tools: drop the big "Not nicotine? Change what you're quitting" button, "we need
 // to find another solution to changing it". A small "Change" link next to the title takes the user back to the start.
 test("@phone the map's Change link goes back to choosing what to quit", async ({ page }) => {
+  test.setTimeout(90_000) // it walks five screens: 56 s on the nightly's iPhone runner
   await page.route("**/api/quit/answers", (r) => r.abort())
   await page.goto("/quit")
   const app = page.locator("#app")
@@ -264,6 +265,8 @@ test("@phone the map's Change link goes back to choosing what to quit", async ({
     await tools.click({ timeout: 5000 })
     await expect(change).toBeVisible({ timeout: 3000 })
   }).toPass({ timeout: 30000 })
+  // Reaching the map gives level 2, whose moment plays over the whole screen until it ends or is tapped.
+  await page.addLocatorHandler(page.getByRole("dialog", { name: /^Level up/ }), (moment) => moment.click())
   await change.click()
   await expect(app.getByRole("heading", { name: "What do you want to quit?" })).toBeVisible()
 })
@@ -1045,7 +1048,9 @@ test("@phone after the zoom-out the hero crosses the bridge to the next step", a
   await expect(page.locator("#app .mz5-rev")).toHaveCount(1)
   // he starts on the camp, far from the next step on the other island, and ends beside it
   expect(await heroFromNext(page)).toBeGreaterThan(100)
-  await expect.poll(() => heroFromNext(page), { timeout: 15000 }).toBeLessThan(40)
+  // The page waits up to 9 s for the screen to be calm, then builds the bridge and walks him over it: on a slow
+  // iPhone runner that passes 15 s.
+  await expect.poll(() => heroFromNext(page), { timeout: 30000 }).toBeLessThan(40)
 })
 
 test("@phone back on the map the hero stands at the next step, not at the bridge", async ({ page }) => {

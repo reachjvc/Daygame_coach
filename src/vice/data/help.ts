@@ -32,7 +32,7 @@
 import type { HelpLocale } from "../types"
 
 /** When the numbers below were last checked against the providers' own pages. */
-export const VERIFIED = "2026-09-25"
+export const VERIFIED = "2026-12-25"
 
 // ---------------------------------------------------------------- services
 
@@ -81,7 +81,7 @@ export const SERVICES: Record<HelpLocale, { label: string; emergency: string; it
         // night" and FRANK says "around the clock", so silence in this slot
         // reads as "this one too" — and this module's stated design moment is
         // eleven at night, and this entry is the one shown to the drinker.
-        // NHS's own alcohol-support page, checked 2026-09-25: "weekdays 9am to
+        // NHS's own alcohol-support page, checked 2026-12-25: "weekdays 9am to
         // 8pm, weekends 11am to 4pm".
         note: "The national alcohol line, weekdays 9am to 8pm and weekends 11am to 4pm. Free, and you can ring about somebody else's drinking too. Outside those hours, Samaritans above answers at any time.",
         forVice: ["alcohol"],

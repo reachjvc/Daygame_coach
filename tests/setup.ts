@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest'
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { afterAll, vi } from 'vitest'
 
 /**
@@ -23,6 +24,14 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
     disconnect() {}
   } as unknown as typeof ResizeObserver
 }
+
+/**
+ * Next's server puts Node's AsyncLocalStorage on `globalThis` before it loads anything else
+ * (next/dist/server/node-environment-baseline.js); its request storages read it once, when first imported, and throw
+ * for the rest of the worker's life if it was missing. No server starts here, so it is provided the same way.
+ */
+const withStorage = globalThis as { AsyncLocalStorage?: typeof AsyncLocalStorage }
+withStorage.AsyncLocalStorage ??= AsyncLocalStorage
 
 /**
  * jsdom has no `Element.prototype.scrollIntoView` (real browsers all do). Code
