@@ -10,8 +10,7 @@ import { decide, NOT_THE_SITE, siteFiles } from "../../../scripts/ci/go-live.mjs
 const TIP = "a".repeat(40)
 const LIVE = "b".repeat(40)
 const NOW = Date.parse("2026-12-25T12:00:00Z")
-const builtAt = (createdAt: string, sha = LIVE) => ({ sha, createdAt })
-const base = { tip: TIP, liveSha: LIVE, changed: ["src/a.ts"], last: builtAt("2026-12-25T09:00:00Z"), now: NOW }
+const base = { tip: TIP, liveSha: LIVE, changed: ["src/a.ts"], tipState: null, lastBuiltAt: "2026-12-25T09:00:00Z", now: NOW }
 
 describe("decide", () => {
   it("builds a site change when the last build is over 2 hours old", () => {
@@ -23,16 +22,24 @@ describe("decide", () => {
   })
 
   it("waits until 2 hours after the last build", () => {
-    expect(decide({ ...base, last: builtAt("2026-12-25T10:00:01Z") }).build).toBe(false)
-    expect(decide({ ...base, last: builtAt("2026-12-25T10:00:00Z") }).build).toBe(true)
+    expect(decide({ ...base, lastBuiltAt: "2026-12-25T10:00:01Z" }).build).toBe(false)
+    expect(decide({ ...base, lastBuiltAt: "2026-12-25T10:00:00Z" }).build).toBe(true)
   })
 
   it("skips the wait when urgent", () => {
-    expect(decide({ ...base, last: builtAt("2026-12-25T11:59:00Z"), urgent: true }).build).toBe(true)
+    expect(decide({ ...base, lastBuiltAt: "2026-12-25T11:59:00Z", urgent: true }).build).toBe(true)
   })
 
-  it("never sends the same commit twice, so a failed build is not repeated", () => {
-    expect(decide({ ...base, last: builtAt("2026-12-25T09:00:00Z", TIP) }).build).toBe(false)
+  it("never orders a second build while one runs, even when urgent", () => {
+    expect(decide({ ...base, tipState: "pending", urgent: true }).build).toBe(false)
+  })
+
+  it("does not repeat a failed build, and says it is broken", () => {
+    expect(decide({ ...base, tipState: "failure" })).toMatchObject({ build: false, broken: true })
+  })
+
+  it("repeats a failed build when urgent", () => {
+    expect(decide({ ...base, tipState: "failure", urgent: true }).build).toBe(true)
   })
 
   it("builds when it cannot tell what is live", () => {

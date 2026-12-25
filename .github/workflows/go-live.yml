@@ -19,6 +19,7 @@ on:
 permissions:
   contents: read
   deployments: read
+  statuses: read
 
 # One at a time, never cancelled halfway: two runs must not order the same build.
 concurrency:
@@ -29,7 +30,7 @@ jobs:
   go-live:
     if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:

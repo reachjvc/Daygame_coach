@@ -9,13 +9,16 @@
  * .github/workflows/go-live.yml runs this on every push to main and every 20
  * minutes. It asks Vercel for one build of main's tip when all of these hold:
  *   - the site differs from what is live (files in NOT_THE_SITE do not count)
- *   - main's tip was not already sent to Vercel (a failed build is not repeated)
- *   - the last build started 2 hours ago or more; `--now` skips only this rule,
- *     for something broken on the live site
+ *   - main's tip was not already sent to Vercel. A failed build is not repeated:
+ *     every run stays red until a new commit, or `--now`, replaces it
+ *   - the last build finished 2 hours ago or more; `--now` skips this rule, for
+ *     something broken on the live site
  * What waits goes out together in the next build.
  *
- * After asking, it waits until GitHub shows the new deployment. That proves
- * Vercel took the order, and keeps a second run from ordering the same build.
+ * After asking, it waits until the build is finished. Vercel puts a "Vercel"
+ * status on the commit when a build starts, but GitHub gets the deployment only
+ * when it ends (measured 2026-12-25). Leaving earlier would let the next run see
+ * no recent build and order a second one.
  *
  * Env: LIVE_URL, GITHUB_REPOSITORY, GITHUB_TOKEN, VERCEL_DEPLOY_HOOK (a secret:
  * whoever has the address can start builds, so it is never printed).
@@ -65,16 +68,23 @@ export function siteFiles(files) {
 
 /**
  * @param {{ tip: string, liveSha: string | null, changed: string[] | null,
- *   last: { sha: string, createdAt: string } | null, now: number, urgent?: boolean }} o
+ *   tipState: "pending" | "success" | "failure" | "error" | null,
+ *   lastBuiltAt: string | null, now: number, urgent?: boolean }} o
  *   `changed`: files that differ between live and tip; null when that is unknown
- *   `last`: the newest production deployment, whether it worked or not
- * @returns {{ build: boolean, why: string }}
+ *   `tipState`: Vercel's status on main's tip; null when it was never sent
+ *   `lastBuiltAt`: when the newest production deployment reached GitHub
+ * @returns {{ build: boolean, why: string, broken?: boolean }}
  */
-export function decide({ tip, liveSha, changed, last, now, urgent = false }) {
+export function decide({ tip, liveSha, changed, tipState, lastBuiltAt, now, urgent = false }) {
   if (liveSha === tip) return { build: false, why: "main is already live" }
   if (changed && siteFiles(changed).length === 0) return { build: false, why: "nothing on the site changed" }
-  if (last?.sha === tip) return { build: false, why: "main's tip was already sent to Vercel" }
-  const next = last ? Date.parse(last.createdAt) + HOURS_BETWEEN_BUILDS * 3_600_000 : 0
+  if (tipState === "pending") return { build: false, why: "Vercel is building main's tip" }
+  if (tipState && !urgent) {
+    return tipState === "success"
+      ? { build: false, why: "main's tip was already built" }
+      : { build: false, broken: true, why: "Vercel's build of main's tip failed; fix it on main, or run again with --now" }
+  }
+  const next = lastBuiltAt ? Date.parse(lastBuiltAt) + HOURS_BETWEEN_BUILDS * 3_600_000 : 0
   if (!urgent && now < next) {
     return { build: false, why: `waiting: at most one build every ${HOURS_BETWEEN_BUILDS} hours, next from ${new Date(next).toISOString()}` }
   }
@@ -103,6 +113,11 @@ async function main() {
     const [d] = await github("deployments?environment=Production&per_page=1")
     return d ? { id: d.id, sha: d.sha, createdAt: d.created_at } : null
   }
+  /** Vercel's newest status on a commit (GitHub lists the newest first). */
+  const vercelStatus = async (sha) => {
+    const s = (await github(`commits/${sha}/statuses?per_page=100`)).find((x) => x.context === "Vercel")
+    return s ? { id: s.id, state: s.state } : null
+  }
 
   // Main as GitHub has it now, not the commit this run started on: Vercel builds the tip.
   if (git("fetch", "-q", "origin", "main").status !== 0) throw new Error("git fetch origin main failed")
@@ -121,23 +136,33 @@ async function main() {
   const changed = diff?.status === 0 ? diff.stdout.split("\0").filter(Boolean) : null
 
   const last = await newestDeployment()
-  const { build, why } = decide({ tip, liveSha, changed, last, now: Date.now(), urgent })
+  const before = await vercelStatus(tip)
+  const { build, why, broken } = decide({
+    tip, liveSha, changed, tipState: before?.state ?? null, lastBuiltAt: last?.createdAt ?? null, now: Date.now(), urgent,
+  })
   const line = `go-live: ${build ? "build" : "no build"} of ${tip.slice(0, 8)} (live: ${liveSha?.slice(0, 8) ?? "unknown"}): ${why}`
   console.log(line)
   if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, `${line}\n`)
+  if (broken) process.exitCode = 1
   if (!build || dryRun) return
 
   const res = await fetch(VERCEL_DEPLOY_HOOK, { method: "POST", signal: AbortSignal.timeout(30_000) })
   if (!res.ok) throw new Error(`Vercel refused the build: ${res.status}`)
-  for (const until = Date.now() + 5 * 60_000; Date.now() < until; ) {
+  console.log("go-live: Vercel took the order, waiting for the build")
+  for (const until = Date.now() + 12 * 60_000; Date.now() < until; ) {
     await new Promise((r) => setTimeout(r, 10_000))
+    const status = await vercelStatus(tip)
+    if (status && status.id !== before?.id && ["failure", "error"].includes(status.state)) {
+      throw new Error(`Vercel's build of ${tip.slice(0, 8)} failed`)
+    }
+    // Any new deployment ends the wait: main may have moved, and Vercel builds the newest tip.
     const d = await newestDeployment()
     if (d && d.id !== last?.id) {
-      console.log(`go-live: Vercel is building ${d.sha.slice(0, 8)}`)
+      console.log(`go-live: Vercel finished ${d.sha.slice(0, 8)}; the Live check run opens the site`)
       return
     }
   }
-  throw new Error("Vercel accepted the order, but no new deployment appeared within 5 minutes")
+  throw new Error("Vercel took the order, but no build finished within 12 minutes")
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

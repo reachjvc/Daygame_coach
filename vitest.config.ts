@@ -178,7 +178,8 @@ export default defineConfig({
      * should assert one out loud, with a number.
      */
     testTimeout: 20000,
-    setupFiles: [path.resolve(__dirname, './tests/setup.ts')],
+    // setupNext first: it must run before anything loads Next.
+    setupFiles: [path.resolve(__dirname, './tests/setupNext.ts'), path.resolve(__dirname, './tests/setup.ts')],
   },
   resolve: {
     alias: {
