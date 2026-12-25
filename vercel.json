@@ -1,9 +1,5 @@
 {
   "git": {
-    "deploymentEnabled": {
-      "tests-green": false,
-      "tg-*": false,
-      "ship-*": false
-    }
+    "deploymentEnabled": false
   }
 }

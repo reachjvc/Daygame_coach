@@ -3,8 +3,8 @@
 ## The live site
 
 - Vercel, from main: https://10kdaysclub.com (also https://daygame-coach.vercel.app). Database and login: Supabase.
-- Vercel Pro ($20/month), because the site sells coaching: "As it looks now, i will buy vercel pro" (2026-11-28). He buys it himself.
-- What is live: `https://10kdaysclub.com/api/healthz` gives `buildId`. Compare with `git rev-parse origin/main`.
+- Vercel Pro ($20/month, $20 of use included), active since 2026-12-25, because the site sells coaching. When it builds: `shipping.md`.
+- What is live: `https://10kdaysclub.com/api/healthz` gives `buildId`. It may be behind `origin/main` (`shipping.md`, "When main goes live").
 - The site shows visitors only the launch site (quit tools + Time Log; `src/shared/siteScope.ts`). Accounts in the
   Vercel setting `FULL_SITE_ACCOUNTS` (his) see everything, and get a tab on the left edge ("My view" / "Visitor view") that switches to exactly
   what a signed-in visitor sees and back (`SWITCH_COOKIE`; it keeps his own data, so a brand-new account still needs a

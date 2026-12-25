@@ -1,0 +1,46 @@
+name: Go live
+
+# THE ONLY WAY A COMMIT ON MAIN REACHES THE LIVE SITE. Vercel builds nothing by
+# itself (vercel.json), because every build costs money. scripts/ci/go-live.mjs
+# decides: only when the site changed, and at most one build every 2 hours.
+# Broken live site: `gh workflow run go-live.yml -f now=true` skips the wait.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '7,27,47 * * * *'
+  workflow_dispatch:
+    inputs:
+      now:
+        description: Skip the 2-hour wait (something on the live site is broken)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  deployments: read
+
+# One at a time, never cancelled halfway: two runs must not order the same build.
+concurrency:
+  group: go-live
+  cancel-in-progress: false
+
+jobs:
+  go-live:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Build main when it is worth it
+        env:
+          LIVE_URL: https://10kdaysclub.com
+          GITHUB_TOKEN: ${{ github.token }}
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+          NOW: ${{ inputs.now && '--now' || '' }}
+        run: node scripts/ci/go-live.mjs $NOW

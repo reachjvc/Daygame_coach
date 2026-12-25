@@ -2,7 +2,8 @@
 /**
  * SHIP: PUT YOUR COMMITS ON main, ONLY AFTER CI AND E2E PASSED ON THEM.
  *
- *   node scripts/ship.mjs
+ *   node scripts/ship.mjs          the site follows within about 2 hours
+ *   node scripts/ship.mjs --now    something on the live site is broken: no wait
  *
  * The rule (CLAUDE.md): main only ever moves to a commit that already passed
  * "CI passed" and "E2E passed". GitHub's branch protection enforces it: a
@@ -12,8 +13,8 @@
  *   1. Take the commits on your current branch that main does not have yet.
  *   2. In a throwaway worktree, rebase them onto the newest origin/main (your
  *      own checkout and its unsaved files are never touched).
- *   3. Push the result to a ship-* branch. CI and E2E run on it; Vercel does
- *      not deploy ship-* branches (vercel.json).
+ *   3. Push the result to a ship-* branch. CI and E2E run on it; Vercel
+ *      builds no branch by itself (vercel.json).
  *   4. Wait for both checks. Red: stop, print the failing runs, main is
  *      untouched. Fix the cause (whoever caused it) and run this again.
  *   5. Green: fast-forward main to exactly that commit. If main moved in the
@@ -21,6 +22,10 @@
  *      main has not been tested yet, so it is tested again.
  *   6. Move your branch to the new origin/main (git reset --keep, which keeps
  *      unsaved edits and refuses rather than overwrite one).
+ *
+ * The live site follows main through .github/workflows/go-live.yml: only when
+ * the site changed, and at most one build every 2 hours, because builds cost
+ * money (scripts/ci/go-live.mjs).
  *
  * Exit 0: shipped (or nothing to ship). Exit 1: red checks, a rebase
  * conflict, or main kept moving. Takes about 10-15 minutes, mostly waiting.
@@ -48,6 +53,7 @@ function must(args, opts) {
 }
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms))
 
+const urgent = process.argv.includes("--now")
 const start = must(["rev-parse", "HEAD"])
 const branch = git(["symbolic-ref", "--short", "-q", "HEAD"]).out || "detached"
 must(["fetch", "-q", "origin", "main"])
@@ -137,7 +143,11 @@ if (!shipped) {
   process.exit(1)
 }
 git(["push", "-q", "origin", "--delete", shipBranch])
-console.log(`ship: main is now ${shipped.slice(0, 8)}; Vercel deploys it.`)
+console.log(`ship: main is now ${shipped.slice(0, 8)}; it goes live with the next build (at most one every 2 hours, none if the site did not change).`)
+if (urgent) {
+  const r = spawnSync("gh", ["workflow", "run", "go-live.yml", "--ref", "main", "-f", "now=true"], { encoding: "utf8" })
+  console.log(r.status === 0 ? "ship: --now, so the live build starts without the wait." : `ship: --now failed, run it by hand: gh workflow run go-live.yml -f now=true\n${r.stderr}`)
+}
 
 // Move this checkout onto the new main, unless someone committed here meanwhile.
 must(["fetch", "-q", "origin", "main"])

@@ -4,7 +4,7 @@
  *
  *   node scripts/ci/main-status.mjs
  *
- * Prints one line per red workflow (CI, E2E Tests, E2E Tests nightly, Nightly checks, Live check) when the
+ * Prints one line per red workflow (CI, E2E Tests, E2E Tests nightly, Nightly checks, Go live, Live check) when the
  * newest finished run on main failed, for example
  *   main is red since 2026-11-18: CI checks (run 44383715199)
  * and nothing when both are green. Always exits 0, within 5 s, also offline or
@@ -42,6 +42,7 @@ const WORKFLOWS = [
   { name: "E2E Tests", event: "push" },
   { name: "E2E Tests", event: "schedule", label: "E2E Tests nightly", failures: true },
   { name: "Nightly checks", event: "schedule" },
+  { name: "Go live", event: "schedule" },
   { name: "Live check", event: "deployment_status", anyBranch: true, limit: 100 },
 ]
 const WINDOW = 30

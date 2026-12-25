@@ -6,7 +6,7 @@ Linked from `docs/tech.md`. Lines with a date in quotes are his; lines marked (C
 - Prototype work does not ship per change: the quit page has a private preview (Plans/quit-finish.md, "Preview"). Ship
   when he says so or at the end of a session (his ask, 2026-12-21).
 - `node scripts/ship.mjs`, run from your own branch. It puts your commits on top of the newest main, on a `ship-*` branch,
-  and waits for "CI passed" and "E2E passed". Both green: main moves to that commit and Vercel puts it live. Red: main stays.
+  and waits for "CI passed" and "E2E passed". Both green: main moves to that commit. Red: main stays.
 - GitHub refuses every other push to main, his account included.
 - Only a full run is named "E2E passed". A plain branch push is "E2E quick passed" and never stands in for it.
 - The Time Log's browser tests run only when the change reaches the Time Log (`scripts/ci/timelog-affected.mjs`; the job
@@ -17,6 +17,15 @@ Linked from `docs/tech.md`. Lines with a date in quotes are his; lines marked (C
 - Before shipping: `node scripts/typecheck-ratchet.mjs` and `npm run lint:ratchet`. The pre-commit hook runs the related
   unit tests and lints staged files. The pre-push hook runs gitleaks and refuses the push if gitleaks is missing.
 - Commits keep the `Co-Authored-By` line. The old idea of dropping it (originality D11) only mattered for a private repo. (Claude)
+
+## When main goes live: builds cost money (his yes, 2026-12-25)
+- Vercel builds nothing by itself, previews included (`vercel.json`). `.github/workflows/go-live.yml` orders each build:
+  only when the site changed (the list of what does not count: `scripts/ci/go-live.mjs`), at most one every 2 hours.
+  What waits goes out together. So main can be ahead of live; that is normal.
+- One ship per chat, when its work is done, not after each small fix.
+- Something broken on the live site: `node scripts/ship.mjs --now`, or `gh workflow run go-live.yml -f now=true`.
+- A Vercel preview only when he asks for one; show work from his PC. By hand: `vercel deploy`.
+- The order goes through a deploy hook on Vercel, its address in the GitHub secret `VERCEL_DEPLOY_HOOK`. Never print it.
 
 ## Working in the shared folder (Claude)
 - Several sessions share one checkout; its local main can be old. Build on your own branch in a worktree from GitHub's main:
@@ -35,7 +44,7 @@ publish `scripts/content/reel-gate.mjs` (content pages only; a page with clips t
 - Vercel's deploy limit: about 60 pushes a day gave "retry in 24 hours". Batch commits. If it returns, `vercel ls daygame-coach`:
   rows of 20-second "Error" deploys mean a CLI loop runs somewhere.
 - Late deploy: a push without a Vercel status can go live late, over newer code. After "live", check healthz again later;
-  if its buildId is older than main, redeploy main.
+  if site changes on main are still not live after 2.5 hours, read the last "Go live" run.
 - Known flaky test: `tests/e2e/audit-ping.spec.ts` F12 fails between 00:00 and 01:00 UTC and blocks every ship in that hour.
 - Never `pkill -f <pattern>`: it kills your own shell. Kill by PID, wait on a PID.
 - `/security-review` fails here (no `origin/HEAD`). Run the review through a subagent on `<start>..HEAD`.

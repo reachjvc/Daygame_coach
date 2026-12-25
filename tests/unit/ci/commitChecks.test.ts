@@ -68,9 +68,4 @@ describe("commit-checks: main takes a commit only when both gates passed", () =>
     const queued = { name: "E2E passed", status: "queued", conclusion: null } // no started_at yet, as GitHub sends it
     expect(judge([run("CI passed", "completed", "success"), old, queued]).state).toBe("pending")
   })
-
-  test("Vercel does not deploy the ship-* test branches", () => {
-    const vercel = JSON.parse(readFileSync("vercel.json", "utf8"))
-    expect(vercel.git.deploymentEnabled["ship-*"]).toBe(false)
-  })
 })

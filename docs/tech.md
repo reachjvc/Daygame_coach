@@ -11,7 +11,7 @@ RLS, `docs/tech/database-and-backups.md`; AI spend per user is capped by one gua
 
 ## Every session must know
 1. One way to the live site: `node scripts/ship.mjs`, from your own branch. GitHub refuses every other push to main.
-2. "everything should be committed, always" (2026-11-20): commit everything you write in the same turn, plans too, and ship without asking.
+2. "everything should be committed, always" (2026-11-20): commit everything you write in the same turn, plans too. Ship without asking, once, when the chat's work is done; the site follows within about 2 hours (`shipping.md`, "When main goes live").
 3. A red test is fixed, or its change is reverted. Never skipped. Never weaken a gate to get a commit through; ask instead. (Claude)
 4. Several sessions share one checkout: work in your own worktree from GitHub's main. In the shared folder commit with
    `git commit --only <paths>`; never `git add -A`, never `git stash`. (Claude)
@@ -41,7 +41,6 @@ Old code comments: "docs/tech.md section 6" means `timelog.md`; "section 2" in a
 The Time Log guard files are locked, so their comments stay.
 
 ## Questions for him
-1. **Did you buy Vercel Pro?** You said "As it looks now, i will buy vercel pro" (2026-11-28). No record says it happened. Cost if not: the free plan's terms forbid a site that sells.
-2. **Bot protection plan waits for your yes on O1-O3** (private notes). Recommend: read its one-page summary first. Cost if it waits: sign-up spam and AI cost from bots.
-3. **Time Log: your 10 everyday tasks.** The guard tests use Claude's list "until he checks it". Recommend: tick or fix the list once (5 min). Cost if wrong: the tests guard the wrong things.
-4-5. Two more are in the private `weak-spots.md` (they name live weak spots, so they stay out of the repo).
+1. **Bot protection plan waits for your yes on O1-O3** (private notes). Recommend: read its one-page summary first. Cost if it waits: sign-up spam and AI cost from bots.
+2. **Time Log: your 10 everyday tasks.** The guard tests use Claude's list "until he checks it". Recommend: tick or fix the list once (5 min). Cost if wrong: the tests guard the wrong things.
+3-4. Two more are in the private `weak-spots.md` (they name live weak spots, so they stay out of the repo).
