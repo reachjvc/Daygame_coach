@@ -859,8 +859,9 @@ under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no
 
 **Parked by him (21 Dec: "i defer these to later, so just remind me when we get to working on that step").** Raise each
 one, as a question, when work reaches its step; not before.
-- Charity hold: the legal check and the payment service, before any real money moves (step: Give your decision weight's
-  money card goes past "a saved wish").
+- Charity: decided 25 Dec. We never hold or charge money for a charity, and the coaching offer says nothing about donating
+  (a sale that names a cause needs a permit, Indsamlingsloven § 1 stk. 3 and § 3). Who picks "Money to a charity if I slip" gets
+  links to the Red Cross's own Ukraine and Gaza pages on the saved-slip screen (`charity_*` in `weight.json`).
 - Coaching page: drafted 21 Dec on his ask (0y), hidden behind `?coach=1`. 25 Dec, his note: "a 50 min call, and 3 more calls. Price will be 500 usd" (built). The whole path (every way in, each screen, each step after send, what is missing) waits for his taps on https://claude.ai/artifact/6cnGAC6r9C2ZUj2cFxxLV4 (builder: scratchpad, rebuild from `src/quit/page/js/22-coach.js`). 25 Dec, his note there: drop the Questions screen, the rest is fine (no option taps); done, its doctor line moved to the first coach screen. Missing before it opens: the applications table on the live database, an alert to him plus a list page, terms with a 14-day withdrawal form and seller details, a payment link; until then the two popups should hide "Talk to a coach".
 
 Your answer of 2026-11-28, "do all other things you want to recommend", is a yes to B4, B2, 5 and 8 below.

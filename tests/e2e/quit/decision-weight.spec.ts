@@ -5,7 +5,7 @@
  * His asks (19-20 Dec): build the weight step in place of "What will help you", for every addiction; the decision
  * "should come quite late", together with the quit date, after "What you'll feel"; and (his note, 20 Dec) "it seems the
  * decision here is preset?": the decision is the user's own, nothing pre-filled as if they had already decided.
- * Nothing in the page takes or holds money: the charity hold is an idea whose wish is saved (Plans/quit-finish.md, 0s2).
+ * Nothing in the page takes or holds money: someone who slips gives to the charity on its own page (Plans/quit-finish.md, 0s2).
  *
  * The page (`public/quit-tool.html`) keeps its answers under the storage key "qf4"; picking the addiction there opens
  * the page for that user. Its own screen list (part of its hidden review panel) opens any screen directly.
@@ -153,7 +153,7 @@ test("@phone the tell card writes a message with the name typed, and ticks", asy
   await expect(app.locator('.wx-card[data-id="tell"]')).toHaveAttribute("aria-pressed", "true")
 })
 
-test("@phone the charity hold is an idea: tapping it saves a wish, sends nothing and ticks no card", async ({ page }) => {
+test("@phone picking money to a charity ticks the card and sends no payment", async ({ page }) => {
   const app = await openAs(page, { add: "nicotine", prods: ["cigarettes"] })
   const sent: string[] = []
   page.on("request", (r) => {
@@ -161,20 +161,38 @@ test("@phone the charity hold is an idea: tapping it saves a wish, sends nothing
   })
   await openScreen(page, "wcards")
   await app.getByRole("button", { name: /Put money on it/ }).click()
-  const idea = app.getByTestId("charity-idea")
-  await idea.click()
-  await expect(idea).toHaveAttribute("aria-pressed", "true")
+  await app.getByTestId("charity-pick").click()
   await expect(app.locator(".wx-sheet")).toContainText("Nothing is charged or held here")
   await app.getByRole("button", { name: "Done", exact: true }).click()
-  await expect(app.locator('.wx-card[data-id="money"]')).toHaveAttribute("aria-pressed", "false")
+  await expect(app.locator('.wx-card[data-id="money"]')).toHaveAttribute("aria-pressed", "true")
   expect(sent).toEqual([])
 })
 
-test("@phone a gambler is offered no charity hold and no money kept by a friend", async ({ page }) => {
+test("@phone after a slip, someone who picked a charity gets its own pages to give on, without scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  const app = await openAs(page, { add: "nicotine", prods: ["vape"] }, {
+    wt: { charity: true, slip: ["tell"] },
+    slip: { when: "yest", where: "Stressed after a work call", voice: "Just one will not hurt" },
+  })
+  await openScreen(page, "slipdone")
+  const give = app.getByTestId("charity-give")
+  await expect(give.getByRole("link", { name: /Ukraine/ })).toHaveAttribute("href", "https://www.icrc.org/en/donate/ukraine")
+  await expect(give.getByRole("link", { name: /Gaza/ })).toHaveAttribute("href", "https://www.icrc.org/en/donate/israelgaza")
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1)
+})
+
+test("@phone after a slip, someone who picked no charity is not asked for money", async ({ page }) => {
+  const app = await openAs(page, { add: "nicotine", prods: ["vape"] }, { wt: { slip: ["tell"] } })
+  await openScreen(page, "slipdone")
+  await expect(app.locator(".wx-plan")).toBeVisible()
+  await expect(app.getByTestId("charity-give")).toHaveCount(0)
+})
+
+test("@phone a gambler is offered no charity and no money kept by a friend", async ({ page }) => {
   const app = await openAs(page, { add: "gambling", prods: [] })
   await openScreen(page, "wcards")
   await app.getByRole("button", { name: /Put money on it/ }).click()
-  await expect(app.getByTestId("charity-idea")).toHaveCount(0)
+  await expect(app.getByTestId("charity-pick")).toHaveCount(0)
   await expect(app.locator(".wx-sheet .chip", { hasText: "friend" })).toHaveCount(0)
 })
 
@@ -268,14 +286,14 @@ test("@phone Get real help opens with our coaching first, and picking it ticks t
   await expect(app.locator('.wx-card[data-id="book"]')).toHaveAttribute("aria-pressed", "true")
 })
 
-test("@phone Put money on it opens with our coaching and our charity hold side by side", async ({ page }) => {
+test("@phone Put money on it opens with our coaching and giving to a charity", async ({ page }) => {
   await coachingOpen(page)
   const app = await openAs(page, { add: "weed", prods: ["joint"] })
   await openScreen(page, "wcards")
   await app.getByRole("button", { name: /Put money on it/ }).click()
   const sheet = app.locator(".wx-sheet")
   await expect(sheet.getByTestId("our-coach")).toBeVisible()
-  await expect(sheet.getByTestId("charity-idea")).toBeVisible()
+  await expect(sheet.getByTestId("charity-pick")).toBeVisible()
 })
 
 test("@phone a gambler is still offered our coaching under Put money on it", async ({ page }) => {

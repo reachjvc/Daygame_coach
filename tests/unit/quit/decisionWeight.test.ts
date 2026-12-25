@@ -2,8 +2,8 @@
  * THE WORDS OF "GIVE YOUR DECISION WEIGHT" (public/quit-tool.html, data `weight` inside `#qfdata`).
  *
  * His asks (Plans/quit-finish.md, 0s2): every addiction gets the step, in words that fit it; inspiring, never
- * talking down; no "soon" anywhere; and nothing that charges or promises a charge (the charity hold is only an idea
- * until his OK on the legal check and the payment service). The screens themselves are tested in
+ * talking down; no "soon" anywhere; and nothing that charges or promises a charge (his pick, 25 Dec: we never hold
+ * money for a charity, someone who slips gives it on the charity's own page). The screens themselves are tested in
  * tests/e2e/quit/decision-weight.spec.ts.
  */
 import { readFileSync } from "node:fs"
@@ -123,12 +123,14 @@ describe("the money card promises nothing", () => {
     expect(risky).toEqual(["Nothing is charged or held here. Your picks are only saved."])
   })
 
-  it("the charity hold is worded as an idea that saves a wish", () => {
-    expect(W.text.charity_label).toBe("I’d want a charity hold")
-    expect(String(W.text.charity_note)).toContain("This only saves that you’d want it.")
+  it("money to a charity is given by the person, on the charity's own page", () => {
+    expect(String(W.text.charity_note)).toContain("you give it yourself, on the charity’s own page")
+    const links = W.text.charity_links as { label: string; url: string }[]
+    expect(links.map((l) => l.label)).toEqual(["Ukraine", "Gaza"])
+    for (const l of links) expect(l.url).toMatch(/^https:\/\/www\.icrc\.org\/en\/donate\//)
   })
 
-  it("gamblers are offered no money kept by a friend and no charity hold", () => {
+  it("gamblers are offered no money kept by a friend and no charity", () => {
     expect(W.groups.Gambling.noMoney).toBe(true)
     expect(Object.entries(W.groups).filter(([, g]) => g.noMoney).map(([n]) => n)).toEqual(["Gambling"])
   })

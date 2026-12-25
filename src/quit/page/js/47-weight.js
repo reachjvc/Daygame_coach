@@ -112,19 +112,18 @@
     if (id === "money") {
       // Our coach only while coaching is open (coachOn, 22-coach.js): a pick that leads nowhere is worse than none.
       if (coachOn()) s.append($("h4", "wx-oh", T.ours_h), ourCoach2("money"));
-      else if (!group().noMoney) s.append($("h4", "wx-oh", T.ours_h));
       if (!group().noMoney) {
+        if (coachOn()) s.append($("h4", "wx-oh", T.elsewhere_h));
         const hb = $("button", "wx-idea", T.charity_label);
         hb.type = "button";
         hb.setAttribute("aria-pressed", String(S.wt.charity));
-        hb.setAttribute("data-testid", "charity-idea");
+        hb.setAttribute("data-testid", "charity-pick");
         hb.addEventListener("click", () => {
           S.wt.charity = !S.wt.charity;
           save2();
           draw2();
         });
-        s.append(hb, $("p", "wx-safe", T.charity_note));
-        s.append($("h4", "wx-oh", T.elsewhere_h), pickChips2("money", [T.money_friend]));
+        s.append(hb, $("p", "wx-safe", T.charity_note), pickChips2("money", [T.money_friend]));
       }
       s.append($("p", "wx-safe", T.money_note));
     }
@@ -186,7 +185,21 @@
   const listOf = (id) => id === "money" ? [OURS].concat(group().noMoney ? [] : [T.money_friend]) : id === "book" ? [OURS].concat(group().book) : id === "clear" ? envFlat() : [];
   const picks = (id) => S.wt[id].filter((x) => listOf(id).includes(x));
   const CARDS2 = [{ id: "decided", h: T.decided_h, p: () => T.decided_p }, { id: "tell", h: T.tell_h, p: () => T.tell_p }, { id: "money", h: T.money_h, p: () => T.money_p }, { id: "book", h: T.book_h, p: () => T.book_p }, { id: "clear", h: T.clear_h, p: () => T.clear_p }, { id: "new", h: T.new_h, p: () => T.new_p }];
-  const picked = (id) => id === "decided" ? S.wt.decided : id === "tell" ? !!(S.wt.name.trim() || S.wt.copied) : id === "new" ? !!S.wt.newOne.trim() : picks(id).length > 0;
+  /* His pick, 25 Dec: we never hold the money. Someone who slips gives it himself, on the charity's own page. */
+  const charityOn = () => S.wt.charity && !group().noMoney;
+  const charityLinks = () => {
+    const w = $("div", "wx-row2");
+    T.charity_links.forEach((l) => {
+      const a = $("a", "ghost wx-a", l.label);
+      a.href = l.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.setAttribute("aria-label", "Give to the " + T.charity_who + " for " + l.label + ", opens a new page");
+      w.append(a);
+    });
+    return w;
+  };
+  const picked = (id) => id === "money" && charityOn() ? true : id === "decided" ? S.wt.decided : id === "tell" ? !!(S.wt.name.trim() || S.wt.copied) : id === "new" ? !!S.wt.newOne.trim() : picks(id).length > 0;
   const count = () => CARDS2.filter((c) => picked(c.id)).length;
   const tellMsg = () => {
     const q = quitDate2();
@@ -644,12 +657,19 @@
   SCR.slipdone.render = function(b) {
     baseSlipdone.call(this, b);
     const sp = slipPicks();
-    if (!sp.length) return;
-    const p = $("p", "wx-yours wx-plan");
-    p.append($("b", "", T.slip_plan_h + ": "), document.createTextNode(sp.slice(0, 2).join(" · ") + (sp.length > 2 ? " +" + (sp.length - 2) : "")));
     const foot = b.querySelector(".foot");
-    if (foot) foot.before(p);
-    else b.append(p);
+    const put = (el) => foot ? foot.before(el) : b.append(el);
+    if (sp.length) {
+      const p = $("p", "wx-yours wx-plan");
+      p.append($("b", "", T.slip_plan_h + ": "), document.createTextNode(sp.slice(0, 2).join(" · ") + (sp.length > 2 ? " +" + (sp.length - 2) : "")));
+      put(p);
+    }
+    if (charityOn()) {
+      const c = $("div", "wx-give");
+      c.setAttribute("data-testid", "charity-give");
+      c.append($("p", "wx-safe", T.charity_slip), charityLinks());
+      put(c);
+    }
   };
   {
     const app2 = document.getElementById("app");
