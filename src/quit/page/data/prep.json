@@ -90,8 +90,6 @@
       "lead": "{X} gives you something real. Which of these could give you most of it?",
       "forWhen": "For when you want to {y}:",
       "jobs": [],
-      "noGives": "Beliefs finds what {it} gives you. Then you pick what gives you most of it instead.",
-      "noGivesBtn": "Go to Beliefs",
       "then": {
         "h": "When a craving comes, then I will…",
         "opts": [
@@ -112,9 +110,15 @@
       "step": {
         "kick": "Your swaps",
         "h1": "What gives you most of it?",
-        "h2": "When a craving comes",
-        "lead2": "Craving now? will remind you."
-      }
+        "h2": "When a craving comes"
+      },
+      "yourBeliefs": "Your top beliefs",
+      "forSays": "When your head says {says}, what will you do?",
+      "ownOr": "Or write your own",
+      "ownFirst": "What will you do instead?",
+      "more": "Anything else? Write it here",
+      "moreNone": "What could give you what {it} gives you?",
+      "morePlace": "Write it here"
     },
     "clear": {
       "short": "Out of reach",

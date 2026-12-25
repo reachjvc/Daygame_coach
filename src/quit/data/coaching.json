@@ -1,7 +1,8 @@
 {
   "title": "30 days with a coach",
   "steps": [
-    "A 20-minute start call by video.",
-    "Then a daily check-in by text, for {days} days."
+    "A 50-minute first call by video: we build your plan together.",
+    "Then 3 more calls by video, spread over the {days} days.",
+    "A daily check-in by text, every day for {days} days."
   ]
 }

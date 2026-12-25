@@ -18,8 +18,9 @@
     render(b) {
       const T = X().T;
       if (!Array.isArray(S.swaps)) S.swaps = [];
+      b.classList.add("sw-scr");
       b.append($("p", "kick", T.step.kick + " · 1 of 2"), $("h2", "", T.step.h1), $("p", "lead", T.lead.replace("{X}", xWord2())));
-      X().swapPart(b, 2);
+      X().swapPart(b, 3);
     },
     next: () => "Next",
   };
@@ -27,7 +28,8 @@
     title: () => "Your swaps",
     render(b) {
       const T = X().T;
-      b.append($("p", "kick", T.step.kick + " · 2 of 2"), $("h2", "", T.step.h2), $("p", "lead", T.step.lead2));
+      // no line under the heading: "remove the 'craving now? will remind you' line" (his note, 25 Dec)
+      b.append($("p", "kick", T.step.kick + " · 2 of 2"), $("h2", "", T.step.h2));
       const box = $("div", "sw-then");
       X().thenPart(box);
       // the step's own heading says it; the part's heading is only needed on its own
@@ -37,6 +39,34 @@
     },
     next: () => "Done",
   };
+
+  /* A small phone: tighten Your swaps step by step (swf1-swf6, base.css) until Back and Next are on screen. */
+  {
+    const app = document.getElementById("app");
+    const STEPS = ["swf1", "swf2", "swf3", "swf4", "swf5", "swf6"];
+    let busy = false;
+    const fit = () => {
+      if (busy || !app) return;
+      busy = true;
+      try {
+        app.classList.remove(...STEPS);
+        const scr = app.querySelector(".scr.sw-scr");
+        if (!scr || innerWidth >= 720) return;
+        const over = () => {
+          const end = scr.querySelector(":scope > .foot") || scr;
+          return end.getBoundingClientRect().bottom + scrollY + parseFloat(getComputedStyle(scr).paddingBottom) - innerHeight;
+        };
+        for (const s of STEPS) {
+          if (over() <= 0) break;
+          app.classList.add(s);
+        }
+      } finally {
+        busy = false;
+      }
+    };
+    if (app) new MutationObserver(fit).observe(app, { childList: true, subtree: true });
+    addEventListener("resize", fit);
+  }
 
   /* the gate: walked once day 1 has started, and open by itself on his date */
   const gate = () => {

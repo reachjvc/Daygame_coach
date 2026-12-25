@@ -42,9 +42,21 @@ test("@phone a way picked on Your swaps is kept after a reload", async ({ page }
   await expect(app.locator(".pp-gap .chip", { hasText: words! })).toHaveAttribute("aria-pressed", "true")
 })
 
-test("@phone with no belief rated, Your swaps sends him to Beliefs first", async ({ page }) => {
+// His note, 25 Dec: "they should not go to beliefs now ... show the prioritized beliefs + let them write anything additional out".
+test("@phone with no belief rated, Your swaps lets him write his own instead of sending him to Beliefs", async ({ page }) => {
   const app = await openSwaps(page, "swaps", { rate: {} })
-  await expect(app.getByRole("button", { name: "Go to Beliefs" })).toBeVisible()
+  await expect(app.getByRole("button", { name: "Go to Beliefs" })).toHaveCount(0)
+  await app.locator(".sw-more input").fill("Cold shower")
+  await page.reload()
+  await expect(app.locator(".sw-more input")).toHaveValue("Cold shower")
+})
+
+test("@phone Your swaps shows his top beliefs, each with a line of his own that is kept", async ({ page }) => {
+  const app = await openSwaps(page, "swaps", { rate: { relax: 5, focus: 4 } })
+  await expect(app.locator(".sw-sub .pp-subb")).toHaveCount(2)
+  await app.locator(".pp-gap .sw-own").first().fill("Ten push-ups")
+  await page.reload()
+  await expect(app.locator(".pp-gap .sw-own").first()).toHaveValue("Ten push-ups")
 })
 
 // His note, 21 Dec: "the 'then i will' should be part of the 80% exercise".

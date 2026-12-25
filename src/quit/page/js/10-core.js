@@ -12,7 +12,7 @@ let xWord2 = function() {
   SAVED.view = S.view;
   SAVED.deck = clone(S.deck);
   SAVED.wsel = clone(S.wsel || {});
-  ["own", "own8", "useOwn", "whyOwn", "tellMsg", "tellEdited"].forEach((k) => {
+  ["own", "own8", "useOwn", "whyOwn", "tellMsg", "tellEdited", "swapOwn", "swapMore"].forEach((k) => {
     if (S[k] !== void 0) SAVED[k] = clone(S[k]);
   });
   SAVED.story = clone(S.story);

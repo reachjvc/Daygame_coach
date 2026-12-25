@@ -35,7 +35,7 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
 | 12 | How people quit | how | waiting for you since 2026-11-20 |
 | 13 | What it gives you | gives | waiting for you since 2026-11-22 |
 | later | Tell someone, Money on the line, Clear-out list (you: "not sure if useful"), What helps besides apps, Who you are now | tell, stake, clear, besides, identity | not started (grey "Soon" on the menu) |
-| later | Talk to a coach | coach | hidden until you set price and guarantee (B3) |
+| later | Talk to a coach | coach | hidden; his offer of 25 Dec built in ($500: a 50-min first call, 3 more calls, daily texts); his picks on the coach path page (B3) |
 | new | Our own belief tool, for any area of life | – | clickable draft v2; waits for your picks on the decision page (see "Now") |
 | next | Weed, alcohol, gaming, porn and more (your CLAUDE.md list) | – | not started, hidden (weed, alcohol, porn have data files) |
 
@@ -845,7 +845,7 @@ under 2026-11-20 and 2026-11-22. None is ticked, and the quit notes board has no
 one, as a question, when work reaches its step; not before.
 - Charity hold: the legal check and the payment service, before any real money moves (step: Give your decision weight's
   money card goes past "a saved wish").
-- Coaching page: drafted 21 Dec on his ask (0y), hidden behind `?coach=1`; price and guarantee still his call (B3).
+- Coaching page: drafted 21 Dec on his ask (0y), hidden behind `?coach=1`. 25 Dec, his note: "a 50 min call, and 3 more calls. Price will be 500 usd" (built). The whole path (every way in, each screen, each step after send, what is missing) waits for his taps on https://claude.ai/artifact/6cnGAC6r9C2ZUj2cFxxLV4 (builder: scratchpad, rebuild from `src/quit/page/js/22-coach.js`). Missing before it opens: no alert to him on an application, no payment link.
 
 Your answer of 2026-11-28, "do all other things you want to recommend", is a yes to B4, B2, 5 and 8 below.
 
@@ -858,10 +858,8 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
 2. **B4, database fix: yes (2026-11-28), live since 2026-11-28.** The fix stops two phones overwriting each other's
    Black Box rows (`supabase/migrations/20261120090000_vice_rows_newer_wins.sql`, undo file in
    `supabase/migrations/rollback/`). Tests: `tests/integration/db/viceRowsNewerWins.integration.test.ts`.
-3. **B3, coaching.** `src/quit/data/offer.json` holds $200 for 30 days and "If you're not nicotine-free in 30
-   days, I keep working with you free until you are." You said "yes all of these are fine" (2026-11-18), then
-   "not sure about the prices"; you were also weighing a $1.99-2.99/month membership (undecided). Keep, change or
-   clear? Recommendation: decide once the first tools are done; the page stays hidden until then.
+3. **B3, coaching: price set 25 Dec, $500** (his note: "a 50 min call, and 3 more calls. Price will be 500 usd").
+   Still open on the coach path page: the later calls' length and timing, the free call, the guarantee, and when it opens.
 4. **B2, privacy email: yes (2026-11-28), being filled in** with the support@ address (`src/quit/data/contact.json`).
 5. **How people quit: lead with "About 84 in 100": yes (2026-11-28), being done.**
 6. **Next addiction, and when.** Recommendation (Claude's proposal): weed next (Claude's reading of your CLAUDE.md list), once

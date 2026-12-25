@@ -2,14 +2,15 @@ import { readFileSync } from "node:fs"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { addictionFromParam, catchText, formatUsd, priceText, stepsText } from "@/src/quit/coaching"
 import { getAddiction } from "@/src/quit/data"
+import { getOffer } from "@/src/quit/offer"
 import { visibleItems, privacyDoc } from "@/src/quit/privacyText"
 
 afterEach(() => vi.resetModules())
 
 describe("offer and page rules", () => {
   it("formats price from the offer and fills the days", () => {
-    expect(priceText()).toBe("$200")
-    expect(stepsText()[1]).toContain("30 days")
+    expect(priceText()).toBe(formatUsd(getOffer().coachingPriceUsd))
+    expect(stepsText().join(" ")).toContain(`${getOffer().days} days`)
     expect(formatUsd(1234.6)).toBe("$1,235")
   })
   it("uses no countdown or scarcity words", () => {

@@ -6,7 +6,7 @@ const A = () => ADD[S.add] || ADD.nicotine;
 const xHelps = () => xWord2() === "Nicotine pouches" ? " help me " : " helps me ";
 Object.assign(IC, { escape: IC.switchoff, company: IC.lonely, achieve: IC.progress, new: IC.info, coffee: s4('<path d="M7 17h21v8a8 8 0 0 1-8 8h-5a8 8 0 0 1-8-8z"/><path d="M28 19h3a4 4 0 0 1 0 8h-4"/><path d="M13 12c-2-2 2-4 0-6M20 12c-2-2 2-4 0-6" stroke="' + O + '"/><path d="M5 37h26"/>'), buzz: s4('<path d="M23 4L9 23h10l-3 13 15-20H21z" fill="' + O + '" stroke="' + O + '"/>'), confidence: s4('<path d="M20 4l13 5v9c0 9-6 15-13 18C13 33 7 27 7 18V9z"/><path d="M14 20l4 4 8-9" stroke="' + O + '"/>'), pain: s4('<rect x="4" y="14" width="32" height="12" rx="6" transform="rotate(-35 20 20)"/><rect x="14" y="14" width="12" height="12" transform="rotate(-35 20 20)" fill="' + O + '" stroke="' + O + '"/>') });
 if (!IC.bigwin) IC.bigwin = s4('<path d="M12 6h16v8a8 8 0 0 1-16 0z" fill="' + O + '" stroke="' + O + '"/><path d="M12 9H6c0 5 3 7 6 7M28 9h6c0 5-3 7-6 7M20 22v7M13 35h14M15 29h10v6H15z"/>');
-const DEF = { own8: [], add: null, prods: [], amt: {}, hours: null, stake: null, own: "", picks: [], useOwn: false, opicks: [], rate: {}, orate: {}, story: {}, tl: null, tries: {}, goal: null, when: null, dateOwn: "", checks: {}, it: {}, swaps: [], tile: null, moments: [], tried: null, aids: [], aidsBy: null, wt: { decided: true, name: "", copied: false, money: [], book: [], clear: [], newOne: "", charity: false, slip: [], slipOwn: "", dec: "", say: "", sayOwn: "", says: [], sayMine: [], act: [], actOwn: "" }, start: "", crav: 0, pm: { hard: null, used: null }, slip: { when: "", where: "", voice: "" }, slips: [], early: {}, rv: 2, checkin: { promise: "", hard: null }, at: "pick", tool: null, seen: {}, deck: {}, wsel: {}, amtDone: false, view: "phone", loops: 28 };
+const DEF = { own8: [], add: null, prods: [], amt: {}, hours: null, stake: null, own: "", picks: [], useOwn: false, opicks: [], rate: {}, orate: {}, story: {}, tl: null, tries: {}, goal: null, when: null, dateOwn: "", checks: {}, it: {}, swaps: [], swapOwn: {}, swapMore: "", tile: null, moments: [], tried: null, aids: [], aidsBy: null, wt: { decided: true, name: "", copied: false, money: [], book: [], clear: [], newOne: "", charity: false, slip: [], slipOwn: "", dec: "", say: "", sayOwn: "", says: [], sayMine: [], act: [], actOwn: "" }, start: "", crav: 0, pm: { hard: null, used: null }, slip: { when: "", where: "", voice: "" }, slips: [], early: {}, rv: 2, checkin: { promise: "", hard: null }, at: "pick", tool: null, seen: {}, deck: {}, wsel: {}, amtDone: false, view: "phone", loops: 28 };
 const KEY = "qf4";
 const clone = (o) => JSON.parse(JSON.stringify(o));
 let SAVED;
@@ -37,7 +37,7 @@ if (!SAVED) {
 }
 let S = Object.assign(clone(DEF), clone(SAVED));
 if (!S.tl) S.tl = clone(D.timeline);
-["rate", "orate", "amt", "story", "tries", "checks", "it", "wsel", "deck", "seen", "pm", "slip", "checkin", "wt"].forEach((k) => {
+["rate", "orate", "amt", "story", "tries", "checks", "it", "wsel", "deck", "seen", "pm", "slip", "checkin", "wt", "swapOwn"].forEach((k) => {
   if (!S[k] || typeof S[k] !== "object" || Array.isArray(S[k])) S[k] = clone(DEF[k]);
 });
 ["picks", "opicks", "swaps", "moments", "aids", "prods", "slips"].forEach((k) => {
@@ -678,20 +678,33 @@ SCR.tries = { title: () => "Your tries to stop", render(b) {
   b.append(r);
 } };
 SCR.hope = { title: () => "How people quit", render(b) {
-  b.append($("p", "kick", "How people quit"), $("h2", "", D.how.title), $("p", "lead", D.how.lead));
+  // Smoking facts only for someone who smokes (his note, 25 Dec: a vaper saw cigarette facts). No product picked yet
+  // counts as smoking, as before. Rules in data/how.json ("_who").
+  const ps = S.add === "nicotine" ? S.prods || [] : [];
+  const smokes = !ps.length || ps.some((p) => p === "cigarettes" || p === "roll" || p === "cigar");
+  const has = { smoke: smokes, vape: ps.includes("vape") };
+  const fits = (c) => !c.for || c.for.some((k) => has[k]);
+  b.append($("p", "kick", "How people quit"), $("h2", "", smokes ? D.how.title : D.how.titleNoSmoke), $("p", "lead", D.how.lead));
   let w = $("div", "hope");
+  let h = null;
+  const flush = () => {
+    if (!w.childNodes.length) return;
+    if (h) b.append(h);
+    b.append(w);
+  };
   D.how.cards.forEach((c) => {
     if (c.h) {
-      if (w.childNodes.length) b.append(w);
-      b.append($("h3", "", c.h));
+      flush();
+      h = $("h3", "", c.h);
       w = $("div", "hope");
       return;
     }
+    if (!fits(c)) return;
     const d = $("div", "hc");
-    d.append($("span", "hn", c.big), $("p", "", c.head));
+    d.append($("span", "hn", c.big), $("p", "", !smokes && c.noSmoke ? c.noSmoke : c.head));
     w.append(d);
   });
-  b.append(w);
+  flush();
 } };
 const dstr = (d) => d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 // "Your quit date" as its own screen (what do you want, when is day 1) is gone (his ask, 21 Dec: "this page should be
@@ -1114,10 +1127,7 @@ const lessonMine = (k) => {
     return dec ? ["Your decision, in your words", "“" + dec + "”"] : lessonMine("why");
   }
   if (k === "swap") {
-    const L = (S.swaps || []).map((key) => {
-      const i = key.lastIndexOf(":");
-      return ((D.pool[key.slice(0, i)] || [])[+key.slice(i + 1)] || {}).t;
-    }).filter(Boolean).slice(0, 3);
+    const L = (window.QuitSwaps ? QuitSwaps.swapLines() : []).slice(0, 3);
     return L.length ? ["Your better ways", L.join(" · ")] : null;
   }
   if (k === "ifthen") {

@@ -115,63 +115,90 @@
     rated.sort((a, b) => b[1] - a[1]).forEach((x) => add(x[0]));
     return out;
   }
-  /* what it gives him (believed cards that have a pool of other ways), with the first 3 ways that fit him; the n he believes most */
-  function gives(n) {
-    return beliefs()
-      .filter((x) => x.card && (D.pool[x.id] || []).length)
-      .slice(0, n || 1)
-      .map((x) => ({
-        id: x.id,
-        y: x.card.y,
-        ways: (D.pool[x.id] || [])
-          .map((it, i) => ({ it, key: x.id + ":" + i }))
-          .filter((w) => !(w.it.hide || []).includes(S.add) && fitLine2(w.it.t))
-          .slice(0, 3),
-      }))
-      .filter((g) => g.ways.length);
-  }
-
-  /* the first part of the 80% exercise: for what it gives him, the ways he picks (S.swaps). With more than one thing it
-     gives him, one at a time behind a small switch, so the screen fits a small phone. */
+  /* the first part of the 80% exercise. His note (25 Dec): "they should not go to beliefs now, They have already had a
+     step to prioritize the beliefs, so show the prioritized beliefs + let them write anything additional out". So: his
+     top beliefs (beliefs(): his picks first, then the ones he rated highest), one at a time behind a small switch so the
+     screen fits a small phone; for each the ways that fit him (S.swaps) when there are any, and a line of his own
+     (S.swapOwn[id]); under them one line for anything else (S.swapMore). Nothing sends him back to Beliefs. */
   let swapAt = 0;
+  const tabName = (x) => (x.card ? x.card.y : x.q.replace(/[“”]/g, ""));
+  function ownLine(place, value, set) {
+    const own = $("input", "sw-own");
+    own.type = "text";
+    own.maxLength = 120;
+    own.placeholder = place;
+    own.setAttribute("aria-label", place);
+    own.value = value;
+    own.addEventListener("input", () => {
+      set(own.value);
+      save2();
+    });
+    return own;
+  }
   function swapPart(box, n) {
-    const G = gives(n);
-    if (!G.length) gap(box, fill(T.gap.noGives), T.gap.noGivesBtn, () => switchTool2("beliefs"));
-    if (swapAt >= G.length) swapAt = 0;
-    if (G.length > 1) {
+    if (!S.swapOwn || typeof S.swapOwn !== "object" || Array.isArray(S.swapOwn)) S.swapOwn = {};
+    const B = beliefs().slice(0, n || 3);
+    if (swapAt >= B.length) swapAt = 0;
+    if (B.length > 1) {
       const sub = $("div", "pp-sub sw-sub");
       sub.setAttribute("role", "group");
-      sub.setAttribute("aria-label", fill(T.gap.forWhen, { y: "…" }).replace(/:$/, ""));
-      G.forEach((g, i) => {
-        const x = $("button", "pp-subb", g.y);
-        x.type = "button";
-        x.setAttribute("aria-pressed", String(i === swapAt));
-        x.onclick = () => {
+      sub.setAttribute("aria-label", T.gap.yourBeliefs);
+      B.forEach((x, i) => {
+        const t = $("button", "pp-subb", tabName(x));
+        t.type = "button";
+        t.setAttribute("aria-pressed", String(i === swapAt));
+        t.onclick = () => {
           swapAt = i;
           draw2();
         };
-        sub.append(x);
+        sub.append(t);
       });
       box.append(sub);
     }
-    G.filter((g, i) => G.length === 1 || i === swapAt).forEach((g) => {
+    const x = B[swapAt];
+    if (x) {
       const w = $("div", "pp-gap");
-      w.append($("p", "pp-for", fill(T.gap.forWhen, { y: g.y })));
-      const c = $("div", "chips");
-      g.ways.forEach((x) => {
-        const b = $("button", "chip", x.it.t);
-        b.type = "button";
-        b.setAttribute("aria-pressed", String(S.swaps.includes(x.key)));
-        b.onclick = () => {
-          S.swaps = S.swaps.includes(x.key) ? S.swaps.filter((k) => k !== x.key) : S.swaps.concat(x.key);
-          commit2();
-          draw2();
-        };
-        c.append(b);
-      });
-      w.append(c);
+      w.append($("p", "pp-for", x.card ? fill(T.gap.forWhen, { y: x.card.y }) : fill(T.gap.forSays, { says: x.q })));
+      const ways = x.card
+        ? (D.pool[x.id] || []).map((it, i) => ({ it, key: x.id + ":" + i })).filter((v) => !(v.it.hide || []).includes(S.add) && fitLine2(v.it.t)).slice(0, 3)
+        : [];
+      if (ways.length) {
+        const c = $("div", "chips");
+        ways.forEach((v) => {
+          const b = $("button", "chip", v.it.t);
+          b.type = "button";
+          b.setAttribute("aria-pressed", String(S.swaps.includes(v.key)));
+          b.onclick = () => {
+            S.swaps = S.swaps.includes(v.key) ? S.swaps.filter((k) => k !== v.key) : S.swaps.concat(v.key);
+            commit2();
+            draw2();
+          };
+          c.append(b);
+        });
+        w.append(c);
+      }
+      w.append(ownLine(ways.length ? T.gap.ownOr : T.gap.ownFirst, S.swapOwn[x.id] || "", (v) => {
+        if (v.trim()) S.swapOwn[x.id] = v;
+        else delete S.swapOwn[x.id];
+      }));
       box.append(w);
+    }
+    const m = $("div", "pp-gap sw-more");
+    if (!B.length) m.append($("p", "pp-for", fill(T.gap.moreNone)));
+    m.append(ownLine(B.length ? T.gap.more : T.gap.morePlace, S.swapMore || "", (v) => (S.swapMore = v)));
+    box.append(m);
+  }
+  /* every swap he chose, in his words too: the picked ways, his own lines, his extra line */
+  function swapLines() {
+    const L = [];
+    (S.swaps || []).forEach((key) => {
+      const i = key.lastIndexOf(":");
+      const t = ((D.pool[key.slice(0, i)] || [])[+key.slice(i + 1)] || {}).t;
+      if (t) L.push(t);
     });
+    Object.values(S.swapOwn || {}).forEach((t) => typeof t === "string" && t.trim() && L.push(t.trim()));
+    if (typeof S.swapMore === "string" && S.swapMore.trim()) L.push(S.swapMore.trim());
+    return L;
   }
   /* the second part of the 80% exercise: what he does when a craving comes (his ask, 21 Dec: "the 'then i will' should be part of the 80% exercise") */
   function thenPart(box) {
@@ -276,8 +303,7 @@
     },
     gap(box) {
       const R = T.gap.remind;
-      const picked = [];
-      gives(2).forEach((g) => g.ways.forEach((x) => S.swaps.includes(x.key) && picked.push(x.it.t)));
+      const picked = swapLines();
       const acts = T.gap.then.opts.filter((o) => S.wt.act.includes(o)).concat(S.wt.actOwn.trim() ? [S.wt.actOwn.trim()] : []);
       if (!picked.length && !acts.length) return gap(box, R.none, R.noneBtn, () => switchTool2("swaps"));
       box.append($("p", "pp-lead", R.lead));
@@ -330,7 +356,7 @@
   }
   /* what to do today, for Start day 1 while day 1 is still ahead (js/20-screens.js) */
   /* the step "Your swaps" draws its two screens with these (js/23-swaps-gate.js) */
-  window.QuitSwaps = { swapPart, thenPart, T: T.gap };
+  window.QuitSwaps = { swapPart, thenPart, swapLines, T: T.gap };
   window.QuitPrep = {
     today() {
       const q = quitDate2();
