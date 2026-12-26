@@ -12,8 +12,22 @@ import { MobileNav, type MobileNavItem } from "@/components/MobileNav"
  * built from the same list as the tab bar. This header offers what a visitor
  * can actually open: sign in, and sign up. It also offered "Dashboard" and
  * "Articles", but every page behind them asks a visitor to sign in first.
+ *
+ * `plain` is the front page's: no bar, no menu and no second button, only the
+ * name and Log in, so the page has one thing to press.
  */
-export function AppHeader() {
+export function AppHeader({ plain = false }: { plain?: boolean } = {}) {
+  if (plain) {
+    return (
+      <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <AppLogo />
+        <Button asChild variant="ghost" className="min-h-11 text-foreground hover:text-primary">
+          <Link href="/auth/login">Log in</Link>
+        </Button>
+      </header>
+    )
+  }
+
   const navItems: MobileNavItem[] = [
     {
       type: "link",

@@ -78,7 +78,7 @@ feels slow.
 
 His words (2026-12-19): "I only really expect the quit tools and time feature to be there, for now ... the version that
 should go live (of the site too) should be smaller than the current version of the site", without throwing work away.
-In, for everyone, site and app: the front page (one door, Quit), the quit tools (the belief test is inside them), the
+In, for everyone, site and app: the front page (one button, to the quit tools), the quit tools (the belief test is inside them), the
 Time Log, Home, You (Profile only), sign-up and log in, privacy, delete account. No front page in the app: it opens on
 sign-up or Home (Q5). Out: Plan, Training, The Field, the audit, Procrastination, Black Box, All tools, Life, Dating
 and its tools, Prices, Articles, Backstage, the lab, admin. They stay in the code with their tests; a visitor asking
@@ -96,7 +96,7 @@ for one lands on Home (signed in) or the front page (signed out).
 ## Things that don't work the same on a phone (the choices he foresaw)
 
 Found by reading the code on 2026-12-11; each has its fix in the steps.
-- **Selling.** The front page's Life and Dating doors lead to a page with buy buttons. Apple and Google ban buy buttons
+- **Selling.** The Life and Dating pages (off the front page since 2026-12-26) lead to a page with buy buttons. Apple and Google ban buy buttons
   for digital things in an app unless their own payment (and their cut) is used. Fix: inside the app, buy buttons are
   hidden (Q2). Also, a member who paid on the website cannot open a paid or price page inside the app: Prices, Life,
   Dating, Scenarios, Ask Coach and Inner Game show a plain "Not available in the app" screen with a way

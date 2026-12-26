@@ -35,6 +35,9 @@ say… I DID IT."** It comes from the audience's own words (private source:
 - Coaching page rebrand, 2026-11-19: "probably like the one on the left slightly more,
   but this also just needs to look more interactive and cool".
 
+- Front page, 2026-12-26: "i dont want any mention of 10000 days, i want it to look really crisp, even only having
+  the quit tools". So: one screen, one button, to the quit tools; Life and Dating are not on it.
+
 ## The look
 
 One brand with three parts: Life, Quit and Dating. He picked "look C"

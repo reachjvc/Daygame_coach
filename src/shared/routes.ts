@@ -117,7 +117,7 @@ export const ROUTES = {
   /** The role model library (Plans/role-models.md); each person at `/plan/role-models/<id>`. */
   roleModels: "/plan/role-models",
   /**
-   * The front page's three doors and the prices page (Plans/rebrand-10kdaysclub.md,
+   * The two part pages, Life and Dating, and the prices page (Plans/rebrand-10kdaysclub.md,
    * Phase 5). Public, so they are also in `isPublicPage` below. The Quit door is
    * `/quit`, the free quit tools' own front page, which lives with those tools.
    */

@@ -17,11 +17,9 @@ const APP_UA = `Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHT
 test.describe("front page, signed out", { tag: ["@phone"] }, () => {
   test.use({ storageState: SIGNED_OUT })
 
-  test("on the whole website it shows all three doors", async ({ page }) => {
+  test("on the website it opens, with the way into the quit tools", async ({ page }) => {
     await page.goto("/")
-    await expect(page.getByTestId("door-life")).toBeVisible()
-    await expect(page.getByTestId("door-quit")).toBeVisible()
-    await expect(page.getByTestId("door-dating")).toBeVisible()
+    await expect(page.getByTestId("front-start")).toBeVisible()
   })
 
   test.describe("in the app, where an account comes first (his Q5)", () => {

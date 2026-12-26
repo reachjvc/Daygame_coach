@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 /**
- * The front page's three doors and the prices page (Plans/rebrand-10kdaysclub.md, Phase 5).
+ * The front page, the part pages and the prices page (Plans/rebrand-10kdaysclub.md, Phase 5).
  */
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { cleanup, render, screen, within } from "@testing-library/react"
@@ -26,19 +26,22 @@ afterEach(() => {
 })
 
 describe("the front page", () => {
-  it("has three doors, each opening its part and wearing its colour", () => {
+  it("has one thing to do: open the quit tools", () => {
     render(<HomePage />)
-    const doors: [string, string, string][] = [
-      ["life", ROUTES.life, "See the life tools"],
-      ["quit", ROUTES.quit, "Tools for quitting"],
-      ["dating", ROUTES.dating, "See the dating tools"],
-    ]
-    for (const [id, href, label] of doors) {
-      const door = screen.getByTestId(`door-${id}`)
-      expect(door).toHaveAttribute("data-facet", id)
-      expect(within(door).getByRole("link", { name: label })).toHaveAttribute("href", href)
-    }
-    expect(screen.getByText("Where do you want to start?")).toBeInTheDocument()
+    expect(within(screen.getByRole("main")).getByRole("link", { name: "Start now" })).toHaveAttribute("href", ROUTES.quit)
+  })
+
+  it("offers log in to a visitor, not to someone signed in", () => {
+    render(<HomePage />)
+    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/auth/login")
+    cleanup()
+    render(<HomePage isLoggedIn />)
+    expect(screen.queryByRole("link", { name: "Log in" })).toBeNull()
+  })
+
+  it("never speaks of 10,000 days", () => {
+    render(<HomePage />)
+    expect(screen.getByRole("main").textContent).not.toMatch(/10[,. ]?000/)
   })
 
   it("sends an old /#pricing link on to the prices page", () => {
