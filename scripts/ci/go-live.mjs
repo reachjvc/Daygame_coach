@@ -6,14 +6,16 @@
  *
  * Every Vercel build costs money, and 136 of 249 builds in one month changed
  * nothing on the site. So Vercel builds nothing by itself (vercel.json), and
- * .github/workflows/go-live.yml runs this on every push to main and every 20
- * minutes. It asks Vercel for one build of main's tip when all of these hold:
+ * .github/workflows/go-live.yml runs this on every push to main. It asks Vercel for one build of main's tip when all of these hold:
  *   - the site differs from what is live (files in NOT_THE_SITE do not count)
  *   - main's tip was not already sent to Vercel. A failed build is not repeated:
  *     every run stays red until a new commit, or `--now`, replaces it
  *   - the last build finished 2 hours ago or more; `--now` skips this rule, for
  *     something broken on the live site
- * What waits goes out together in the next build.
+ * When only the 2 hours are missing, the run stays and waits for them, then
+ * builds main as it is by then, so what waits goes out together. It does not
+ * leave that to a timer: GitHub's own (`schedule`) never fired in the first 3.5
+ * hours, and finished work sat waiting (2026-12-26).
  *
  * After asking, it waits until the build is finished. Vercel puts a "Vercel"
  * status on the commit when a build starts, but GitHub gets the deployment only
@@ -73,7 +75,7 @@ export function siteFiles(files) {
  *   `changed`: files that differ between live and tip; null when that is unknown
  *   `tipState`: Vercel's status on main's tip; null when it was never sent
  *   `lastBuiltAt`: when the newest production deployment reached GitHub
- * @returns {{ build: boolean, why: string, broken?: boolean }}
+ * @returns {{ build: boolean, why: string, broken?: boolean, waitUntil?: number }}
  */
 export function decide({ tip, liveSha, changed, tipState, lastBuiltAt, now, urgent = false }) {
   if (liveSha === tip) return { build: false, why: "main is already live" }
@@ -86,7 +88,7 @@ export function decide({ tip, liveSha, changed, tipState, lastBuiltAt, now, urge
   }
   const next = lastBuiltAt ? Date.parse(lastBuiltAt) + HOURS_BETWEEN_BUILDS * 3_600_000 : 0
   if (!urgent && now < next) {
-    return { build: false, why: `waiting: at most one build every ${HOURS_BETWEEN_BUILDS} hours, next from ${new Date(next).toISOString()}` }
+    return { build: false, waitUntil: next, why: `waiting: at most one build every ${HOURS_BETWEEN_BUILDS} hours, next from ${new Date(next).toISOString()}` }
   }
   return { build: true, why: changed ? `${siteFiles(changed).length} site file(s) changed` : "what is live is unknown, so main is built" }
 }
@@ -119,29 +121,40 @@ async function main() {
     return s ? { id: s.id, state: s.state } : null
   }
 
-  // Main as GitHub has it now, not the commit this run started on: Vercel builds the tip.
-  if (git("fetch", "-q", "origin", "main").status !== 0) throw new Error("git fetch origin main failed")
-  const tip = git("rev-parse", "origin/main").stdout.trim()
-  if (!SHA.test(tip)) throw new Error("origin/main has no commit")
+  /** Everything the decision needs, read fresh: a run that waited must judge main as it is now. */
+  const look = async () => {
+    // Main as GitHub has it now, not the commit this run started on: Vercel builds the tip.
+    if (git("fetch", "-q", "origin", "main").status !== 0) throw new Error("git fetch origin main failed")
+    const tip = git("rev-parse", "origin/main").stdout.trim()
+    if (!SHA.test(tip)) throw new Error("origin/main has no commit")
 
-  let liveSha = null
-  try {
-    const res = await fetch(`${LIVE_URL}/api/healthz`, { signal: AbortSignal.timeout(20_000) })
-    const id = res.ok ? (await res.json())?.buildId : null
-    if (typeof id === "string" && SHA.test(id)) liveSha = id
-  } catch (err) {
-    console.log(`the live site did not say what it runs: ${err instanceof Error ? err.message : err}`)
+    let liveSha = null
+    try {
+      const res = await fetch(`${LIVE_URL}/api/healthz`, { signal: AbortSignal.timeout(20_000) })
+      const id = res.ok ? (await res.json())?.buildId : null
+      if (typeof id === "string" && SHA.test(id)) liveSha = id
+    } catch (err) {
+      console.log(`the live site did not say what it runs: ${err instanceof Error ? err.message : err}`)
+    }
+    const diff = liveSha ? git("diff", "--name-only", "--no-renames", "-z", liveSha, tip) : null
+    const changed = diff?.status === 0 ? diff.stdout.split("\0").filter(Boolean) : null
+
+    const last = await newestDeployment()
+    const before = await vercelStatus(tip)
+    const answer = decide({
+      tip, liveSha, changed, tipState: before?.state ?? null, lastBuiltAt: last?.createdAt ?? null, now: Date.now(), urgent,
+    })
+    const line = `go-live: ${answer.build ? "build" : "no build"} of ${tip.slice(0, 8)} (live: ${liveSha?.slice(0, 8) ?? "unknown"}): ${answer.why}`
+    console.log(line)
+    return { ...answer, tip, last, before, line }
   }
-  const diff = liveSha ? git("diff", "--name-only", "--no-renames", "-z", liveSha, tip) : null
-  const changed = diff?.status === 0 ? diff.stdout.split("\0").filter(Boolean) : null
 
-  const last = await newestDeployment()
-  const before = await vercelStatus(tip)
-  const { build, why, broken } = decide({
-    tip, liveSha, changed, tipState: before?.state ?? null, lastBuiltAt: last?.createdAt ?? null, now: Date.now(), urgent,
-  })
-  const line = `go-live: ${build ? "build" : "no build"} of ${tip.slice(0, 8)} (live: ${liveSha?.slice(0, 8) ?? "unknown"}): ${why}`
-  console.log(line)
+  let seen = await look()
+  while (seen.waitUntil && !dryRun) {
+    await new Promise((r) => setTimeout(r, Math.max(1000, seen.waitUntil - Date.now() + 1000)))
+    seen = await look()
+  }
+  const { build, broken, tip, last, before, line } = seen
   if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, `${line}\n`)
   if (broken) process.exitCode = 1
   if (!build || dryRun) return

@@ -3,12 +3,15 @@ name: Go live
 # THE ONLY WAY A COMMIT ON MAIN REACHES THE LIVE SITE. Vercel builds nothing by
 # itself (vercel.json), because every build costs money. scripts/ci/go-live.mjs
 # decides: only when the site changed, and at most one build every 2 hours.
+# A run that is too early waits inside the job (free: the repository is public);
+# newer pushes queue behind it and are part of the build it then orders. The
+# schedule is only a safety net: GitHub runs it hours late or not at all.
 # Broken live site: `gh workflow run go-live.yml -f now=true` skips the wait.
 on:
   push:
     branches: [main]
   schedule:
-    - cron: '7,27,47 * * * *'
+    - cron: '37 */6 * * *'
   workflow_dispatch:
     inputs:
       now:
@@ -22,15 +25,16 @@ permissions:
   statuses: read
 
 # One at a time, never cancelled halfway: two runs must not order the same build.
+# An urgent run has its own line, or it would queue behind a run that is waiting.
 concurrency:
-  group: go-live
+  group: go-live${{ inputs.now && '-now' || '' }}
   cancel-in-progress: false
 
 jobs:
   go-live:
     if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v7
         with:

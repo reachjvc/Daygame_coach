@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest"
 import { existsSync, readFileSync } from "node:fs"
 import { parse } from "yaml"
-import { decide, NOT_THE_SITE, siteFiles } from "../../../scripts/ci/go-live.mjs"
+import { decide, HOURS_BETWEEN_BUILDS, NOT_THE_SITE, siteFiles } from "../../../scripts/ci/go-live.mjs"
 
 const TIP = "a".repeat(40)
 const LIVE = "b".repeat(40)
@@ -22,7 +22,7 @@ describe("decide", () => {
   })
 
   it("waits until 2 hours after the last build", () => {
-    expect(decide({ ...base, lastBuiltAt: "2026-12-25T10:00:01Z" }).build).toBe(false)
+    expect(decide({ ...base, lastBuiltAt: "2026-12-25T10:00:01Z" })).toMatchObject({ build: false, waitUntil: NOW + 1000 })
     expect(decide({ ...base, lastBuiltAt: "2026-12-25T10:00:00Z" }).build).toBe(true)
   })
 
@@ -69,6 +69,11 @@ describe("nothing else starts a build", () => {
   it("go-live runs on main only, one run at a time", () => {
     const w = parse(readFileSync(".github/workflows/go-live.yml", "utf8"))
     expect(w.jobs["go-live"].if).toBe("${{ github.ref == 'refs/heads/main' }}")
-    expect(w.concurrency).toEqual({ group: "go-live", "cancel-in-progress": false })
+    expect(w.concurrency).toEqual({ group: "go-live${{ inputs.now && '-now' || '' }}", "cancel-in-progress": false })
+  })
+
+  it("the job may last longer than the wait it does", () => {
+    const w = parse(readFileSync(".github/workflows/go-live.yml", "utf8"))
+    expect(w.jobs["go-live"]["timeout-minutes"]).toBeGreaterThanOrEqual(HOURS_BETWEEN_BUILDS * 60 + 20)
   })
 })

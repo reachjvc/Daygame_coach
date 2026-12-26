@@ -21,11 +21,12 @@ Linked from `docs/tech.md`. Lines with a date in quotes are his; lines marked (C
 ## When main goes live: builds cost money (his yes, 2026-12-25)
 - Vercel builds nothing by itself, previews included (`vercel.json`). `.github/workflows/go-live.yml` orders each build:
   only when the site changed (the list of what does not count: `scripts/ci/go-live.mjs`), at most one every 2 hours.
-  What waits goes out together. So main can be ahead of live; that is normal.
+  The run waits inside its own job, and what waits goes out together. So main can be ahead of live; that is normal.
 - One ship per chat, when its work is done, not after each small fix.
 - Something broken on the live site: `node scripts/ship.mjs --now`, or `gh workflow run go-live.yml -f now=true`.
 - A Vercel preview only when he asks for one; show work from his PC. By hand: `vercel deploy`.
 - The order goes through a deploy hook on Vercel, its address in the GitHub secret `VERCEL_DEPLOY_HOOK`. Never print it.
+- Weekly until 2027-01-25 (promised to him): `vercel billing usage`; tell him only when the month heads above $20.
 
 ## Working in the shared folder (Claude)
 - Several sessions share one checkout; its local main can be old. Build on your own branch in a worktree from GitHub's main:
@@ -41,7 +42,7 @@ publish `scripts/content/reel-gate.mjs` (content pages only; a page with clips t
 `<meta name="not-content">` and names each clip's source in `media-sources.json`). Denied: `.env*`, `git reset --hard`, `git clean`, force push, `supabase db reset`.
 
 ## Traps that cost real time before (Claude)
-- Vercel's deploy limit: about 60 pushes a day gave "retry in 24 hours". Batch commits. If it returns, `vercel ls daygame-coach`:
+- Vercel's deploy limit: about 60 pushes a day gave "retry in 24 hours". Batch commits. If it returns, `vercel ls 10kdaysclub`:
   rows of 20-second "Error" deploys mean a CLI loop runs somewhere.
 - Late deploy: a push without a Vercel status can go live late, over newer code. After "live", check healthz again later;
   if site changes on main are still not live after 2.5 hours, read the last "Go live" run.
