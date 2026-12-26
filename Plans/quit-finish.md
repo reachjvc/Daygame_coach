@@ -57,6 +57,9 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
   a reminder of their reasons, reframes of their beliefs, their 80%". Now one tab per day before day 1, each built from
   the user's own answers (reasons, decision, top beliefs with answers, the 80% swaps, if-then line); words in
   `src/quit/page/data/prep.json`, code `src/quit/page/js/21-prep.js`, test `tests/e2e/quit/until-day1.spec.ts`.
+  26 Dec, on its Why tab: the two ticks "go nowhere, and dont tell them to write it out on paper, because we will help
+  them do it through the website". Now he taps the reason that hits hardest (`S.whyTop`; first in Craving now?, on Day 1
+  and in the lessons) and writes his decision right there. Never send the user to paper for something the tool can hold.
 - Your five-step plan in `src/quit/data/nicotine.json` (`planSteps`) is your own text, with small wording fixes.
   The tools link to its steps.
 - Belief tools (your notes on the look page, 2026-11-21):

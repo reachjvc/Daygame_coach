@@ -1156,7 +1156,8 @@ let xWord2 = function() {
   whyDraft().forEach((o) => {
     shown[o[0]] = o[1];
   });
-  return whyPool().filter((o) => ps.includes(o[0])).map((o) => shown[o[0]] || o[1]);
+  const top = whyTop();
+  return whyPool().filter((o) => ps.includes(o[0])).sort((x, y) => (y[0] === top) - (x[0] === top)).map((o) => shown[o[0]] || o[1]);
 }, reasonsBox2 = function(title) {
   const ls = whyLabels2();
   const own = S.whyOwn.trim();
