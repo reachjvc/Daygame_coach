@@ -59,6 +59,30 @@ test("@phone Your swaps shows his top beliefs, each with a line of his own that 
   await expect(app.locator(".pp-gap .sw-own").first()).toHaveValue("Ten push-ups")
 })
 
+// His note, 26 Dec: "we also dont need 2 times the (input your own + anything else)".
+test("@phone Your swaps has one line to write on, not two", async ({ page }) => {
+  const app = await openSwaps(page, "swaps", { add: "gaming", prods: [], rate: { escape: 5, reward: 5 } })
+  await expect(app.getByRole("textbox")).toHaveCount(1)
+})
+
+test("@phone an extra line he wrote before is still there to change", async ({ page }) => {
+  const app = await openSwaps(page, "swaps", { swapMore: "Call my brother" })
+  await expect(app.locator(".sw-more input")).toHaveValue("Call my brother")
+})
+
+// His note, 26 Dec: "we need more that are not just exercise".
+test("@phone More ideas shows other ways, and a way picked there is in view when he comes back", async ({ page }) => {
+  const app = await openSwaps(page, "swaps", { add: "gaming", prods: [], rate: { escape: 5 } })
+  const ways = app.locator(".pp-gap .chip")
+  const before = await ways.allTextContents()
+  await app.getByRole("button", { name: "More ideas" }).click()
+  const after = await ways.allTextContents()
+  expect(after.filter((w) => before.includes(w))).toEqual([])
+  await ways.first().click()
+  await page.reload()
+  await expect(app.getByRole("button", { name: after[0] })).toHaveAttribute("aria-pressed", "true")
+})
+
 // His note, 21 Dec: "the 'then i will' should be part of the 80% exercise".
 test("@phone Your swaps asks what he will do when a craving comes, and Craving now? shows it", async ({ page }) => {
   const app = await openSwaps(page, "swthen")

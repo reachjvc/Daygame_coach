@@ -119,8 +119,23 @@
      step to prioritize the beliefs, so show the prioritized beliefs + let them write anything additional out". So: his
      top beliefs (beliefs(): his picks first, then the ones he rated highest), one at a time behind a small switch so the
      screen fits a small phone; for each the ways that fit him (S.swaps) when there are any, and a line of his own
-     (S.swapOwn[id]); under them one line for anything else (S.swapMore). Nothing sends him back to Beliefs. */
+     (S.swapOwn[id]). Nothing sends him back to Beliefs. One line to write on per belief (his note, 26 Dec: "we also dont
+     need 2 times the (input your own + anything else)"): the extra line (S.swapMore) shows only when there is no belief to
+     write under, or when he wrote something on it before.
+     The ways come WAYS at a time, in the order of T.gap.best (his note, 26 Dec: "more that are not just exercise"): each
+     handful mixes kinds of things to do, "More ideas" shows the next one. S.swaps keeps a way by its place in data/pool.json,
+     so the order lives in prep.json and the pool itself is never reordered. */
+  const WAYS = 4;
   let swapAt = 0;
+  const waysAt = {};
+  function waysFor(id) {
+    const best = T.gap.best[id] || [];
+    const rank = (v) => (best.includes(v.it.t) ? best.indexOf(v.it.t) : best.length);
+    return (D.pool[id] || [])
+      .map((it, i) => ({ it, key: id + ":" + i }))
+      .filter((v) => !(v.it.hide || []).includes(S.add) && fitLine2(v.it.t))
+      .sort((a, b) => rank(a) - rank(b));
+  }
   const tabName = (x) => (x.card ? x.card.y : x.q.replace(/[“”]/g, ""));
   function ownLine(place, value, set) {
     const own = $("input", "sw-own");
@@ -158,10 +173,25 @@
     const x = B[swapAt];
     if (x) {
       const w = $("div", "pp-gap");
-      w.append($("p", "pp-for", x.card ? fill(T.gap.forWhen, { y: x.card.y }) : fill(T.gap.forSays, { says: x.q })));
-      const ways = x.card
-        ? (D.pool[x.id] || []).map((it, i) => ({ it, key: x.id + ":" + i })).filter((v) => !(v.it.hide || []).includes(S.add) && fitLine2(v.it.t)).slice(0, 3)
-        : [];
+      const head = $("div", "sw-head");
+      head.append($("p", "pp-for", x.card ? fill(T.gap.forWhen, { y: x.card.y }) : fill(T.gap.forSays, { says: x.q })));
+      w.append(head);
+      const all = x.card ? waysFor(x.id) : [];
+      const sets = Math.ceil(all.length / WAYS);
+      // opens on the handful that holds his first pick, so a pick is never out of sight when he comes back
+      if (!(waysAt[x.id] < sets)) waysAt[x.id] = Math.max(0, Math.floor(all.findIndex((v) => S.swaps.includes(v.key)) / WAYS));
+      // the last handful is filled up from the one before it, never one lonely idea
+      const from = Math.max(0, Math.min(waysAt[x.id] * WAYS, all.length - WAYS));
+      const ways = all.slice(from, from + WAYS);
+      if (sets > 1) {
+        const more = $("button", "sw-ideas", T.gap.ideas);
+        more.type = "button";
+        more.onclick = () => {
+          waysAt[x.id] = (waysAt[x.id] + 1) % sets;
+          draw2();
+        };
+        head.append(more);
+      }
       if (ways.length) {
         const c = $("div", "chips");
         ways.forEach((v) => {
@@ -183,9 +213,10 @@
       }));
       box.append(w);
     }
+    if (B.length && !(S.swapMore || "").trim()) return;
     const m = $("div", "pp-gap sw-more");
     if (!B.length) m.append($("p", "pp-for", fill(T.gap.moreNone)));
-    m.append(ownLine(B.length ? T.gap.more : T.gap.morePlace, S.swapMore || "", (v) => (S.swapMore = v)));
+    m.append(ownLine(T.gap.morePlace, S.swapMore || "", (v) => (S.swapMore = v)));
     box.append(m);
   }
   /* every swap he chose, in his words too: the picked ways, his own lines, his extra line. A way picked for another

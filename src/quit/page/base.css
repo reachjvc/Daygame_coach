@@ -2147,6 +2147,8 @@ h2.mhead .mz-allbtn{margin-left:auto;margin-right:-6px}
 .app.lfit7 .scr.lsn{gap:4px;padding-top:4px;padding-bottom:4px}
 .app.lfit7 .scr.lsn .xl,.app.lfit7 .scr.lsn .xt{padding:4px 10px;gap:2px}
 .sw-more{margin-top:4px}
+.sw-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sw-ideas{flex:none;min-height:44px;margin:-8px 0;padding:0 4px;border:0;background:none;color:var(--accent);font:700 14px var(--f);cursor:pointer}
 .sw-sub .pp-subb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .app.swf1 .sw-scr{gap:8px}
 .app.swf1 .sw-scr .lead{font-size:14.5px;line-height:1.35}
@@ -2155,6 +2157,7 @@ h2.mhead .mz-allbtn{margin-left:auto;margin-right:-6px}
 .app.swf3 .sw-scr .lead{display:none}
 .app.swf4 .sw-scr h2{font-size:20px;line-height:1.15}
 .app.swf4 .sw-scr .pp-subb{min-height:34px}
-.app.swf5 .sw-scr .pp-gap .chip:nth-child(3){display:none}
+.app.swf5 .sw-scr .pp-gap .chip{min-height:30px;padding:3px 9px;font-size:13px}
+.app.swf5 .sw-scr .chips{gap:5px}
 .app.swf6 .sw-scr>.kick{display:none}
 .app.swf6 .sw-scr .pp-for{font-size:13px}
