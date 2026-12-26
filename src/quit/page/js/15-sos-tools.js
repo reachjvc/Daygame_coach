@@ -881,17 +881,20 @@ const SosTools = (() => {
     root.append(bar, panel);
   }
 
-  /* The panel gets the room left above the buttons; on a phone a long panel scrolls inside itself, never the page. */
+  /* The panel gets the room left above the buttons; on a phone a long panel scrolls inside itself, never the page.
+     Only a panel with a height limit scrolls by itself (.cap): without one it would swallow the mouse wheel. */
   function fitPanel() {
     const panel = root && root.querySelector(".s2-panel");
     if (!panel) return;
     panel.style.maxHeight = "";
+    panel.classList.remove("cap");
     if (innerWidth >= 720) return;
     const scr = panel.closest(".scr");
     const foot = scr && scr.querySelector(":scope > .foot");
     const below = foot ? foot.getBoundingClientRect().height + 18 : 16;
     const room = Math.floor(innerHeight - panel.getBoundingClientRect().top - below - 8);
     if (room > 200) {
+      panel.classList.add("cap");
       panel.style.maxHeight = room + "px";
       panel.style.setProperty("--room", room + "px");
     }
