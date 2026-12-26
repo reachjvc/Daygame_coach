@@ -954,6 +954,12 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
   in steps ff1 to ff9 (`99-fit.js`), last step folds the other stages to one line. Tests `tests/unit/quit/feelScreen.test.ts`,
   the phone-fit test and the sheet test in `tools-for-quitting.spec.ts`. Words and sources: `src/quit/page/data/feel2.json` (made from the checked
   research in `~/.cache/daygame-research/symptoms/research/`); the screen `SCR.feel` is in `src/quit/page/js/20-screens.js`, its look in `feelgroups.css`.
+  26 Dec, his note: "people will still have an urge a long time ahead. We do not need to mention studies ... There's always a
+  long tail with addictions of it was serving a purpose, and if we cannot serve it later on, then our past thing will return ...
+  Check these for all addictions": every addiction's stages now run from day 1 with no end (weeks, months, then "when it comes
+  back"), the last stage points to Your swaps, no line the user reads talks about studies, and the sources sit folded at the
+  bottom of Details. Basis: long follow-ups plus our own counts of forum posts by days since quitting
+  (`~/.cache/daygame-research/forums/`). Tests: "the long tail" in `feelScreen.test.ts`.
 - Quit tools archive (2026-12-16, his ask before the belief tool takes /quit/nicotine): the live menu and all 13 tools,
   clickable, frozen at 854703fa, https://claude.ai/artifact/2YSQccLoWSTC7Z53hTjVTV. Source and rebuild steps:
   `~/.cache/daygame-research/quit-archive-2026-12-16/build/` (build.mjs, test.cjs).

@@ -756,7 +756,7 @@ const FEEL_KIND = [
   [/cue/i, "cue"], [/stress/i, "stress"], [/shak/i, "shake"], [/sweat/i, "sweat"], [/sick/i, "sick"],
   [/dream/i, "dream"], [/wanting|pull|urge to play/i, "pull"], [/lonel(?!ier)|loneliness/i, "alone"],
   [/winning/i, "dice"], [/money/i, "money"], [/bored/i, "bored"], [/flat/i, "flat"], [/check/i, "phone"],
-  [/missing out/i, "miss"], [/gap/i, "apps"], [/calmer/i, "scale"], [/steady/i, "steady"], [/crav|urge/i, "wave"]
+  [/missing out|nostalg|missing it/i, "miss"], [/just on|friends|old places/i, "alone"], [/gap/i, "apps"], [/calmer/i, "scale"], [/no sex drive/i, "flat"], [/steady/i, "steady"], [/crav|urge/i, "wave"]
 ];
 const feelIcon = (name) => {
   const k = (FEEL_KIND.find((x) => x[0].test(name)) || [0, "wave"])[1];
@@ -785,7 +785,7 @@ SCR.feel = { title: () => "What you'll feel, and when", render(b) {
     b.append(w);
   }
   if (!F || !F.groups.length) {
-    b.append($("p", "lead", F ? F.who : "No study has followed this week by week yet."));
+    b.append($("p", "lead", F ? F.who : ""));
     return;
   }
   const G = F.groups;
@@ -814,7 +814,7 @@ SCR.feel = { title: () => "What you'll feel, and when", render(b) {
     li.append(btn);
     road.append(li);
   });
-  b.append(road, $("p", "small fwho", F.short));
+  b.append(road);
   const openFeel = (i, from) => {
     const g = G[i];
     const scrim = $("div", "fscrim");
@@ -851,7 +851,7 @@ SCR.feel = { title: () => "What you'll feel, and when", render(b) {
     sh.append(chips);
     g.claims.forEach((c) => {
       const d = $("div", "fc");
-      d.append($("p", "", c.text), cites(c.refs));
+      d.append($("p", "", c.text));
       sh.append(d);
     });
     const helps = (g.helps || []).filter((h2) => !h2.prods || h2.prods.some((p) => (S.prods || []).includes(p)));
@@ -861,14 +861,13 @@ SCR.feel = { title: () => "What you'll feel, and when", render(b) {
       helps.forEach((h2) => {
         const d = $("div", "fc");
         d.append($("p", "", h2.text));
-        if (h2.refs) d.append(cites(h2.refs));
         hb.append(d);
       });
       sh.append(hb);
     }
     const ids = [...new Set(g.claims.flatMap((c) => c.refs).concat(helps.flatMap((h2) => h2.refs || [])))];
     const st = $("details", "fmore");
-    st.append($("summary", "", "The studies (" + ids.length + ")"));
+    st.append($("summary", "", "Sources (" + ids.length + ")"));
     ids.forEach((id) => {
       const r = F.refs[id];
       const d = $("div", "fc");
@@ -879,7 +878,7 @@ SCR.feel = { title: () => "What you'll feel, and when", render(b) {
       d.append(a, $("p", "small", r.says));
       st.append(d);
     });
-    st.append($("p", "small", "Who was studied: " + F.who));
+    st.append($("p", "small", "Who this is based on: " + F.who));
     sh.append(st);
     document.body.append(scrim, sh);
     h.focus({ preventScroll: true });
