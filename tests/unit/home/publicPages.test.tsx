@@ -28,7 +28,7 @@ afterEach(() => {
 describe("the front page", () => {
   it("has one thing to do: open the quit tools", () => {
     render(<HomePage />)
-    expect(within(screen.getByRole("main")).getByRole("link", { name: "Start now" })).toHaveAttribute("href", ROUTES.quit)
+    expect(within(screen.getByRole("main")).getByRole("link", { name: "Start free" })).toHaveAttribute("href", ROUTES.quit)
   })
 
   it("offers log in to a visitor, not to someone signed in", () => {

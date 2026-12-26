@@ -19,7 +19,7 @@ import { MobileNav, type MobileNavItem } from "@/components/MobileNav"
 export function AppHeader({ plain = false }: { plain?: boolean } = {}) {
   if (plain) {
     return (
-      <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <header className="relative mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <AppLogo />
         <Button asChild variant="ghost" className="min-h-11 text-foreground hover:text-primary">
           <Link href="/auth/login">Log in</Link>

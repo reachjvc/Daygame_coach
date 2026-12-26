@@ -36,6 +36,13 @@ test.describe("signed out", { tag: ["@phone"] }, () => {
     expect(over).toBeLessThanOrEqual(0)
   })
 
+  test("the front page's film ends on the headline", async ({ page }) => {
+    await page.goto("/")
+    await page.getByTestId("front-break").click()
+    await expect(page.getByRole("button", { name: "Play again" })).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quit for good.")
+  })
+
   test("the front page links only to pages in the launch site", async ({ page }) => {
     await page.goto("/")
     await expect(page.getByTestId("front-start")).toBeVisible()

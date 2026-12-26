@@ -37,6 +37,8 @@ say… I DID IT."** It comes from the audience's own words (private source:
 
 - Front page, 2026-12-26: "i dont want any mention of 10000 days, i want it to look really crisp, even only having
   the quit tools". So: one screen, one button, to the quit tools; Life and Dating are not on it.
+  Same day, on the plain first version: "We need to actually show something nice, sell the product ... hormozi style, a
+  really cool animation, a VSL". So: a 20-second film drawn live behind the words (`src/home/frontFilm.ts`).
 
 ## The look
 

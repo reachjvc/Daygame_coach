@@ -23,10 +23,10 @@ export function PublicShell({ isLoggedIn, plain = false, children }: { isLoggedI
     ? "min-h-[calc(100dvh-4rem-env(safe-area-inset-bottom,0px))] sm:min-h-[calc(100dvh-4rem-1px)] lg:min-h-dvh"
     : "min-h-dvh"
   const page = (
-    <div className={`flex flex-col bg-background ${height}`}>
+    <div className={`relative flex flex-col bg-background ${height}`}>
       {!isLoggedIn && <AppHeader plain={plain} />}
       {children}
-      <footer className={`mt-auto py-3 ${plain ? "" : "border-t border-border bg-card"}`} data-testid="public-footer">
+      <footer className={`relative mt-auto ${plain ? "py-0" : "py-3"} ${plain ? "" : "border-t border-border bg-card"}`} data-testid="public-footer">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-2 px-4 text-sm text-muted-foreground">
           <span>&copy; 2026 {BRAND.name}</span>
           {/* Prices are not in the launch site, and the phone app sells nothing (Plans/app.md, Q2). */}
