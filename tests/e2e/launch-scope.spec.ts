@@ -43,6 +43,17 @@ test.describe("signed out", { tag: ["@phone"] }, () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quit for good.")
   })
 
+  test("every top of the front page fits one small screen and links only to open pages", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 })
+    await page.goto("/")
+    for (const place of ["dating", "life", "quit"]) {
+      await page.getByTestId(`front-tab-${place}`).click()
+      await expect(page.getByTestId(`front-place-${place}`)).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0)
+      for (const href of await visibleOwnLinks(page)) expect(inLaunchScope(href), href).toBe(true)
+    }
+  })
+
   test("the front page links only to pages in the launch site", async ({ page }) => {
     await page.goto("/")
     await expect(page.getByTestId("front-start")).toBeVisible()

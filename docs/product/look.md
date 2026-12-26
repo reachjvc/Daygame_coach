@@ -36,9 +36,12 @@ say… I DID IT."** It comes from the audience's own words (private source:
   but this also just needs to look more interactive and cool".
 
 - Front page, 2026-12-26: "i dont want any mention of 10000 days, i want it to look really crisp, even only having
-  the quit tools". So: one screen, one button, to the quit tools; Life and Dating are not on it.
+  the quit tools". So: one screen, one button, to the quit tools.
   Same day, on the plain first version: "We need to actually show something nice, sell the product ... hormozi style, a
   really cool animation, a VSL". So: a 20-second film drawn live behind the words (`src/home/frontFilm.ts`).
+  Same evening, on the film: "get some overview of whats to come, the dating tools, the life tools, and the quit tools
+  already there", without "taking up too much space". So: three small tabs, Quit (open now), Dating (coming next), Life
+  (coming later); a tap or swipe and he runs to that top (`src/home/frontPlaces.ts`).
 
 ## The look
 

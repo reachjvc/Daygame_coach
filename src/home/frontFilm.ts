@@ -4,28 +4,30 @@
  * A man pushes a stone up a mountain at night. It rolls back. The stone turns
  * out to be a lie he believes. He breaks it (the visitor's tap, or by itself),
  * runs to the top, and the sun comes up. `HomePage` lays the words over it.
+ * From there two more tops can be reached: Dating (evening) and Life (morning),
+ * see `frontPlaces.ts`. How he runs: `frontRunner.ts`.
  *
  * World units are CSS pixels at zoom 1; y grows downwards, x is uphill.
  */
+import { armAt, bodyRise, footAt, PUSH, RUN } from "./frontRunner"
+import { city, clamp, css, ease, lerp, mix, morning, seeded, tree, woman, type Rgb } from "./frontScenery"
 
 export const BEATS = ["push", "lie", "break", "climb", "top"] as const
 export type Beat = (typeof BEATS)[number]
-/** What the page is told: each scene as it starts, and the moment the stone slips. */
-export type Moment = Beat | "slip"
+/** What the page is told: each scene as it starts, the moment the stone slips, and each torch he lights on the way up. */
+export type Moment = Beat | "slip" | "torch0" | "torch1" | "torch2"
 
 /** What men say to themselves; each is carved into the stone in turn. */
 export const LIES = [["It calms", "me down"], ["Just", "this once"], ["I’ll quit", "on Monday"]] as const
-/** What he runs past on the way up: the tools themselves. */
-export const SIGNS = ["Break the lies", "Plan hard moments", "Beat the craving"] as const
-
 export interface Film {
   /** Break the stone now; does nothing unless the stone is waiting for it. */
   strike: () => void
   replay: () => void
+  /** Run to a top (0 Quit, 1 Dating, 2 Life); during the film, skip to it. */
+  go: (place: number) => void
   stop: () => void
 }
 
-type Rgb = readonly [number, number, number]
 type Pt = [number, number]
 
 const PUSH_END = 4.6
@@ -34,33 +36,28 @@ const LIE_EACH = 1.5
 const LIE_END = LIE_EACH * LIES.length + 0.4
 const HIT_AT = 0.42
 const BREAK_END = 3
-const CLIMB_END = 5
 const STONE_R = 74
 const STONE_X = 330
-const SUMMIT = 1900
-const SIGN_X = [760, 1130, 1500]
+/** The three tops, and the torches he lights on the way to the first. */
+export const PEAKS = [1920, 2720, 3520] as const
+const TORCH_X = [640, 1080, 1520] as const
+const CLIMB_SPEED = 265
+const TRAVEL_SPEED = 340
+/** Room the page's own buttons take at the bottom of the screen. */
+const BOTTOM = 222
 
-const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t
-const ease = (t: number) => { const c = clamp(t); return c * c * (3 - 2 * c) }
-const mix = (a: Rgb, b: Rgb, t: number): Rgb => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]
-const css = (c: Rgb, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`
+/** The ground from the first top on: [x, y, slope], joined by smooth curves. */
+const TOPS = [[1700, -680, -0.4], [PEAKS[0], -728, 0], [2320, -625, 0], [PEAKS[1], -765, 0], [3120, -650, 0], [PEAKS[2], -800, 0], [3800, -745, 0.3]] as const
 
-/** The same "random" picture on every visit. */
-function seeded(seed: number) {
-  let s = seed
-  return () => {
-    s = (s * 16807) % 2147483647
-    return (s - 1) / 2147483646
-  }
-}
-
-/** The mountain he climbs: a steady slope that rounds off into the top. */
+/** The mountain he climbs: a steady slope up to the first top, then a valley before each next one. */
 export function groundY(x: number): number {
-  const over = Math.max(0, ((x - SUMMIT + 200) / 200) * 0.9), bend = Math.min(over, 2.2)
-  const rise = Math.min(x, SUMMIT - 200) + 200 * (Math.sin(bend) + Math.cos(bend) * (over - bend))
-  const fade = clamp((SUMMIT - x) / 300)
-  return -0.4 * rise + (Math.sin(x * 0.021) * 5 + Math.sin(x * 0.057) * 2) * fade
+  const first = TOPS[0], end = TOPS[TOPS.length - 1]
+  if (x <= first[0]) return -0.4 * x + (Math.sin(x * 0.021) * 5 + Math.sin(x * 0.057) * 2) * clamp((first[0] - x) / 200)
+  if (x >= end[0]) return end[1] + (x - end[0]) * end[2]
+  let i = 0
+  while (x > TOPS[i + 1][0]) i++
+  const [x0, y0, m0] = TOPS[i], [x1, y1, m1] = TOPS[i + 1], d = x1 - x0, t = (x - x0) / d
+  return (2 * t ** 3 - 3 * t * t + 1) * y0 + (t ** 3 - 2 * t * t + t) * d * m0 + (3 * t * t - 2 * t ** 3) * y1 + (t ** 3 - t * t) * d * m1
 }
 const slope = (x: number) => Math.atan2(groundY(x + 4) - groundY(x - 4), 8)
 
@@ -98,20 +95,27 @@ export function makeShards(): Shard[] {
 
 /** One body position. Hands are measured from the shoulder, in body lengths of about 90. */
 interface Pose { lean: number; hip: number; hx: number; hy: number; gx: number; gy: number; blade: number; stride: number }
-const POSE: Record<"push" | "stand" | "wind" | "hit" | "run" | "win", Pose> = {
+/** How far the camera stands to the side of him on each top, to fit her or the tree. */
+const SIDE = [0, 26, -40]
+const POSE: Record<"push" | "stand" | "wind" | "hit" | "win" | "greet" | "open", Pose> = {
   push: { lean: 0.72, hip: 37, hx: 29, hy: 4, gx: 29, gy: 14, blade: 2.5, stride: 17 },
-  stand: { lean: 0.06, hip: 43, hx: 8, hy: 30, gx: -8, gy: 29, blade: 1.9, stride: 7 },
+  stand: { lean: 0.04, hip: 48, hx: 8, hy: 30, gx: -8, gy: 29, blade: 1.9, stride: 8 },
   wind: { lean: -0.3, hip: 37, hx: -10, hy: -27, gx: -4, gy: -27, blade: -2.5, stride: 19 },
   hit: { lean: 0.62, hip: 33, hx: 31, hy: 8, gx: 27, gy: 13, blade: 0.35, stride: 25 },
-  run: { lean: 0.34, hip: 40, hx: 16, hy: 19, gx: -14, gy: 18, blade: -2.75, stride: 26 },
-  win: { lean: 0, hip: 44, hx: 21, hy: -29, gx: -15, gy: 27, blade: -1.2, stride: 10 },
+  win: { lean: -0.04, hip: 47.5, hx: 17, hy: -32, gx: -15, gy: 24, blade: -1.3, stride: 11 },
+  greet: { lean: 0.04, hip: 48, hx: 21, hy: -17, gx: -7, gy: 30, blade: 0, stride: 8 },
+  open: { lean: -0.1, hip: 47.5, hx: 26, hy: -23, gx: -28, gy: -20, blade: 0, stride: 11 },
 }
+/** What he does on each top. */
+const ON_TOP = [POSE.win, POSE.greet, POSE.open]
 const between = (a: Pose, b: Pose, t: number): Pose => {
   const k = ease(t), o = {} as Pose
   for (const n of Object.keys(a) as (keyof Pose)[]) o[n] = lerp(a[n], b[n], k)
   return o
 }
 
+/** Knees point the way he faces, elbows the other way. */
+const KNEE = 1, ELBOW = -1
 /** Where the knee or elbow goes, for two bones of length `l`. */
 function joint(ax: number, ay: number, bx: number, by: number, l: number, bend: number): Pt {
   const dx = bx - ax, dy = by - ay, d = Math.max(1, Math.hypot(dx, dy)), h = Math.sqrt(Math.max(0, l * l - (d * d) / 4)) * bend
@@ -139,22 +143,24 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
 
   let w = 0, h = 0, S = 1, dpr = 1
   let beat = 0, t = 0, clock = 0, last = 0, raf = 0
-  let hero = 130, step = 0, stone = STONE_X - 90, roll = 0
+  let hero = 130, step = 0, speed = 0, face = 1, place = 0, rest = 0, trail = 0, stone = STONE_X - 90, roll = 0
   let broken = false, shake = 0, flash = 0, ring = -1, slow = 0, dawn = 0
   let cam = { x: 200, y: groundY(200) - 40, z: 1 }
   let bits: Bit[] = []
   let shards = makeShards()
+  /** When each torch caught fire, on the clock; below zero while it is dark. */
+  let torches = TORCH_X.map(() => -1)
   const rnd = seeded(77)
   const stars = Array.from({ length: 130 }, () => ({ x: rnd(), y: rnd() * 0.7, r: 0.4 + rnd() * 1.1, p: rnd() * 6 }))
   const ranges = [0, 1, 2].map((k) => Array.from({ length: 40 }, () => [0.35 + rnd() * 0.65, 0.3 + rnd() * 0.4, k] as const))
-  const pines = Array.from({ length: 34 }, () => ({ x: -500 + rnd() * 2250, s: 0.5 + rnd() * 0.9 }))
+  const pines = Array.from({ length: 62 }, () => ({ x: -500 + rnd() * 4300, s: 0.5 + rnd() * 0.9 }))
 
   function size() {
     const box = canvas.getBoundingClientRect()
     w = box.width; h = box.height
     dpr = Math.min(window.devicePixelRatio || 1, 2)
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr)
-    S = clamp(Math.min(w / 390, h / 740), 0.78, 1.5)
+    S = clamp(Math.min(w / 390, (h - 300) / 440), 0.6, 1.5)
   }
 
   function burst(x: number, y: number, n: number, speed: number, hot: boolean) {
@@ -171,7 +177,7 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
   }
 
   function reset() {
-    hero = 130; step = 0; stone = STONE_X - 90; roll = 0; broken = false; shake = flash = slow = dawn = 0; ring = -1
+    hero = 130; step = 0; speed = 0; face = 1; place = 0; rest = 0; torches = TORCH_X.map(() => -1); stone = STONE_X - 90; roll = 0; broken = false; shake = flash = slow = dawn = 0; ring = -1
     bits = []; shards = makeShards()
     cam = { x: 200, y: groundY(200) - 40, z: 1 }
     enter(0)
@@ -189,6 +195,23 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
     burst(stone, y, 40, 230, false)
   }
 
+  /** Runs towards `goal`, easing off so he stops on it. True once he stands there. */
+  function runTo(goal: number, top: number, dt: number): boolean {
+    const left = goal - hero, way = Math.sign(left)
+    if (Math.abs(left) < 2 && Math.abs(speed) < 60) { hero = goal; speed = 0; face = 1; return true }
+    const want = way * Math.min(top, Math.sqrt(2 * 520 * Math.abs(left)) + 12)
+    speed += clamp(want - speed, -900 * dt, 900 * dt)
+    const was = Math.floor(step * 2), move = speed * dt
+    hero += move
+    step += Math.abs(move) / (RUN.stride * reach())
+    if (Math.abs(speed) > 20) face = Math.sign(speed)
+    // a puff of dust as each foot leaves the ground
+    if (Math.floor(step * 2) !== was && Math.abs(speed) > 120) burst(hero - face * 22, groundY(hero - face * 22), 5, 46, false)
+    return false
+  }
+  /** Short steps while he is slow, full ones at speed. */
+  const reach = () => 0.5 + 0.5 * clamp(Math.abs(speed) / 230)
+
   function advance(real: number) {
     clock += real; t += real
     slow = Math.max(0, slow - real)
@@ -198,10 +221,10 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
       if (t >= SLIP_AT && t - real < SLIP_AT) onBeat("slip")
       if (t < SLIP_AT) {
         const v = 34 * (0.55 + 0.45 * Math.sin(t * 5)) * (1 - 0.65 * clamp((t - 1.6) / 1.1))
-        stone += v * dt; step += v * dt * 0.09
+        stone += v * dt; step += (v * dt) / PUSH.stride
       } else {
         const v = 210 * Math.sin(clamp((t - SLIP_AT) / 1.35) * Math.PI)
-        stone -= v * dt * 0.62; step -= v * dt * 0.05
+        stone -= v * dt * 0.62; step -= (v * dt * 0.36) / PUSH.stride
         if (v > 60 && Math.random() < 0.6) burst(hero - 8, groundY(hero), 1, 60, false)
       }
       hero = stone - STONE_R - 27
@@ -214,14 +237,16 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
       if (!broken && t >= HIT_AT) smash()
       if (t > BREAK_END) enter(3)
     } else if (name === "climb") {
-      const k = clamp(t / CLIMB_END), from = STONE_X - STONE_R - 60
-      const x = lerp(from, SUMMIT + 20, k < 0.12 ? (k * k) / 0.2256 : (k - 0.06) / 0.94)
-      step += Math.max(0, x - hero) * 0.052
-      hero = Math.max(hero, x)
-      if (Math.random() < 0.35) burst(hero - 6, groundY(hero), 1, 45, false)
-      if (t > CLIMB_END) { enter(4); burst(hero, groundY(hero) - 60, 50, 300, true) }
-    }
-    const day = name === "climb" ? 0.62 * ease(t / CLIMB_END) : name === "top" ? 0.62 + 0.38 * ease(t / 2.2) : 0
+      const there = runTo(PEAKS[0], CLIMB_SPEED, dt)
+      TORCH_X.forEach((x, i) => {
+        if (torches[i] >= 0 || hero < x - 16) return
+        torches[i] = clock; burst(x, groundY(x) - 78, 26, 150, true); onBeat((["torch0", "torch1", "torch2"] as const)[i])
+      })
+      if (there) { enter(4); burst(hero, groundY(hero) - 60, 50, 300, true) }
+    } else if (runTo(PEAKS[place], TRAVEL_SPEED, dt)) rest += dt
+    else rest = 0
+    trail = lerp(trail, clamp(Math.abs(speed) / CLIMB_SPEED), 1 - Math.exp(-5 * dt))
+    const day = name === "climb" ? 0.55 * ease((hero - 300) / 1500) : name === "top" ? 0.55 + 0.45 * ease(t / 2.2) : 0
     dawn = Math.max(dawn, day)
 
     for (const b of bits) {
@@ -238,38 +263,46 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
     if (ring >= 0) ring += dt * 2.2
 
     const mid = (hero + stone) / 2
-    const aim = name === "push" ? { x: mid + 20, y: groundY(mid) - 50, z: 1 }
-      : name === "lie" ? { x: stone - 26, y: groundY(stone) - 58, z: 1.24 }
-      : name === "break" ? { x: stone - 30, y: groundY(stone) - 58, z: broken ? 1.08 : 1.34 }
-      : name === "climb" ? { x: hero + 46, y: groundY(hero + 30) - 58, z: 0.92 }
-      : { x: hero, y: groundY(hero) - 66, z: 1.22 }
-    const follow = 1 - Math.exp(-(name === "climb" ? 5 : 2.6) * real)
+    const aim = name === "push" ? { x: mid + 20, y: groundY(mid) - 36, z: 1 }
+      : name === "lie" ? { x: stone - 40, y: groundY(stone) - 26, z: 1.12 }
+      : name === "break" ? { x: stone - 42, y: groundY(stone) - 26, z: broken ? 1.04 : 1.2 }
+      : name === "climb" ? { x: hero + 40, y: groundY(hero + 30) - 58, z: 0.98 }
+      : { x: PEAKS[place] === hero ? hero + SIDE[place] : hero + face * 46, y: groundY(hero) - 62, z: PEAKS[place] === hero ? 1.08 : 0.92 }
+    const follow = 1 - Math.exp(-(name === "climb" || speed !== 0 ? 5 : 2.6) * real)
     cam = { x: lerp(cam.x, aim.x, follow), y: lerp(cam.y, aim.y, follow), z: lerp(cam.z, aim.z, follow) }
   }
 
-  const anchorY = () => h * 0.57
+  /** Where the camera looks, on the screen: he stands just above the page's buttons on every phone. */
+  const anchorY = () => h - BOTTOM - 34 - 62 * S
+  /** Which top we are at: 0 Quit, 1 Dating, 2 Life, and everything between while he runs. */
+  const mood = () => clamp((cam.x - PEAKS[0]) / (PEAKS[1] - PEAKS[0]), 0, 2)
+  /** A colour for each top, blended by where we are. */
+  const byPlace = (a: Rgb, b: Rgb, d: Rgb): Rgb => { const m = mood(); return m < 1 ? mix(a, b, ease(m)) : mix(b, d, ease(m - 1)) }
+  const near = (i: number) => ease(1 - Math.abs(mood() - i) * 1.25)
 
   function sky() {
     const g = c.createLinearGradient(0, 0, 0, h * 0.8)
-    g.addColorStop(0, css(mix(BASE, mix(NIGHT, FIRE, 0.14), dawn)))
-    g.addColorStop(0.5, css(mix(NIGHT, mix(NIGHT, FIRE, 0.52), dawn)))
-    g.addColorStop(1, css(mix(mix(NIGHT, SLATE, 0.7), GOLD, dawn)))
+    g.addColorStop(0, css(byPlace(mix(BASE, mix(NIGHT, FIRE, 0.14), dawn), [17, 12, 34], [10, 40, 62])))
+    g.addColorStop(0.5, css(byPlace(mix(NIGHT, mix(NIGHT, FIRE, 0.52), dawn), [82, 34, 88], [44, 122, 146])))
+    g.addColorStop(1, css(byPlace(mix(mix(NIGHT, SLATE, 0.7), GOLD, dawn), [236, 118, 96], [250, 214, 150])))
     c.fillStyle = g; c.fillRect(0, 0, w, h)
     for (const s of stars) {
-      const a = (0.35 + 0.45 * Math.sin(clock * 1.4 + s.p)) * (1 - dawn)
+      const a = (0.35 + 0.45 * Math.sin(clock * 1.4 + s.p)) * Math.max(1 - dawn, near(1) * 0.8)
       if (a <= 0) continue
       c.fillStyle = css(PALE, a); c.beginPath(); c.arc(s.x * w, s.y * h, s.r, 0, 7); c.fill()
     }
-    const mx = w * 0.82, my = h * (0.34 + dawn * 0.4), mr = 24 * S
-    if (dawn < 0.6) {
-      const a = 1 - dawn / 0.6
+    const evening = near(1), mx = w * 0.82, my = h * (0.34 + (evening ? 0.1 : dawn * 0.4)), mr = 24 * S
+    if (dawn < 0.6 || evening > 0) {
+      const a = Math.max(1 - dawn / 0.6, evening)
       const glow = c.createRadialGradient(mx, my, mr * 0.6, mx, my, mr * 5)
       glow.addColorStop(0, css(PALE, 0.22 * a)); glow.addColorStop(1, css(PALE, 0))
       c.fillStyle = glow; c.fillRect(0, 0, w, h)
       c.fillStyle = css(PALE, 0.9 * a); c.beginPath(); c.arc(mx, my, mr, 0, 7); c.fill()
     }
-    if (dawn > 0.35) {
-      const k = clamp((dawn - 0.35) / 0.65), sx = w / 2, sy = h * lerp(0.86, 0.53, ease(k)), sr = 84 * S
+    const sunny = Math.max(near(0), near(2))
+    if (dawn > 0.35 && sunny > 0) {
+      const life = mood() > 1, k = clamp((dawn - 0.35) / 0.65) * sunny, stand = anchorY()
+      const sx = life ? w * 0.8 : w / 2, sy = life ? stand - 74 * S : lerp(h * 0.86, stand - 22 * S, ease(k)), sr = (life ? 34 : 84) * S
       c.save(); c.globalCompositeOperation = "lighter"; c.translate(sx, sy); c.rotate(clock * 0.03)
       for (let i = 0; i < 14; i++) {
         c.rotate((Math.PI * 2) / 14)
@@ -291,9 +324,9 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
   function mountains() {
     ranges.forEach((peaks, k) => {
       const wide = (150 + k * 35) * S, high = (190 - k * 38) * S
-      const base = h * (0.66 + k * 0.06) + (cam.y * -0.03 * (k + 1)) * S
+      const base = anchorY() + (52 + k * 34 - (cam.y + 700) * 0.03 * (k + 1)) * S
       const off = (cam.x + 700) * (0.05 + k * 0.07) * S
-      const far = mix(mix(NIGHT, SLATE, 0.85 - k * 0.32), mix(FIRE, NIGHT, 0.48 + k * 0.15), dawn * 0.85)
+      const far = byPlace(mix(mix(NIGHT, SLATE, 0.85 - k * 0.32), mix(FIRE, NIGHT, 0.48 + k * 0.15), dawn * 0.85), mix([122, 62, 104], [48, 26, 66], k / 2), mix([98, 160, 168], [38, 92, 98], k / 2))
       const first = Math.floor(off / wide) - 1
       for (let i = first; i * wide - off < w + wide; i++) {
         const [tall, bend] = peaks[((i % 40) + 40) % 40]
@@ -308,9 +341,10 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
         }
       }
       c.fillStyle = css(far); c.fillRect(0, base + 13 * S, w, h)
-      const mist = c.createLinearGradient(0, base - 60 * S, 0, base + 30 * S), m = mix(mix(NIGHT, SLATE, 0.9), GOLD, dawn * 0.6)
+      const mist = c.createLinearGradient(0, base - 60 * S, 0, base + 30 * S), m = byPlace(mix(mix(NIGHT, SLATE, 0.9), GOLD, dawn * 0.6), [236, 118, 96], [236, 226, 196])
       mist.addColorStop(0, css(m, 0)); mist.addColorStop(1, css(m, 0.4))
       c.fillStyle = mist; c.fillRect(0, base - 60 * S, w, h)
+      if (k === 1 && near(1) > 0) city(c, w, base + 16 * S, S, (cam.x - PEAKS[1]) * 0.24 * S, clock, near(1), [38, 22, 54], [255, 196, 128])
     })
   }
 
@@ -336,19 +370,31 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
     c.beginPath()
     for (let x = from; x <= to; x += 8) c.lineTo(x, groundY(x))
     c.strokeStyle = css(mix(mix(SLATE, PALE, 0.35), GOLD, dawn), 0.9); c.lineWidth = 2; c.stroke()
-    SIGN_X.forEach((x, i) => { if ((beat === 2 || beat === 3) && Math.abs(x - cam.x) < half + 120) sign(x, SIGNS[i]) })
+    TORCH_X.forEach((x, i) => { if (Math.abs(x - cam.x) < half + 60) torch(x, torches[i]) })
+    if (Math.abs(PEAKS[1] - cam.x) < half + 100) {
+      c.save(); c.translate(PEAKS[1] + 62, groundY(PEAKS[1] + 62)); woman(c, clock, place === 1 && beat === 4 ? ease(rest / 0.5) : 0, mix(BLACK, NIGHT, 0.35), GOLD, FIRE); c.restore()
+    }
+    if (Math.abs(PEAKS[2] - cam.x) < half + 160) {
+      c.save(); c.translate(PEAKS[2] - 98, groundY(PEAKS[2] - 98)); tree(c, clock, mix(BLACK, NIGHT, 0.3), [24, 74, 62], GOLD); c.restore()
+    }
   }
 
-  function sign(x: number, words: string) {
-    const y = groundY(x), up = ease((hero - x + 330) / 150)
-    if (up <= 0) return
-    c.save(); c.translate(x, y); c.scale(up, up)
-    c.fillStyle = css(mix(SLATE, BLACK, 0.4)); c.fillRect(-3, -128, 6, 132)
-    c.font = `700 17px ${font}`; c.textAlign = "center"; c.textBaseline = "middle"
-    const wide = c.measureText(words).width / 2 + 15
-    c.fillStyle = css(FIRE); c.beginPath(); c.moveTo(-wide, -151); c.lineTo(wide, -151); c.lineTo(wide + 17, -132); c.lineTo(wide, -113); c.lineTo(-wide, -113); c.fill()
-    c.fillStyle = css(BLACK); c.fillText(words, 2, -131)
-    c.restore()
+  function torch(x: number, since: number) {
+    const y = groundY(x), top = y - 74
+    c.lineCap = "round"; c.strokeStyle = css(mix(BLACK, NIGHT, 0.4)); c.lineWidth = 5
+    c.beginPath(); c.moveTo(x, y + 4); c.lineTo(x, top); c.stroke()
+    c.fillStyle = css(mix(SLATE, PALE, 0.12)); c.beginPath(); c.moveTo(x - 10, top - 7); c.lineTo(x + 10, top - 7); c.lineTo(x + 5, top + 5); c.lineTo(x - 5, top + 5); c.fill()
+    if (since < 0) return
+    const on = ease((clock - since) / 0.35), flick = 1 + Math.sin(clock * 13 + x) * 0.07 + Math.sin(clock * 21) * 0.05
+    const glow = c.createRadialGradient(x, top - 18, 4, x, top - 18, 120)
+    glow.addColorStop(0, css(FIRE, 0.5 * on)); glow.addColorStop(1, css(FIRE, 0))
+    c.fillStyle = glow; c.fillRect(x - 120, top - 138, 240, 240)
+    for (const [size, tone] of [[1, FIRE], [0.62, GOLD], [0.32, [255, 246, 220]]] as const) {
+      const tall = 40 * size * on * flick, wide = 11 * size * on, bend = Math.sin(clock * 7 + x) * 4 * size
+      c.fillStyle = css(tone); c.beginPath(); c.moveTo(x - wide, top - 9)
+      c.bezierCurveTo(x - wide * 1.2, top - 9 - tall * 0.5, x + bend - 2, top - 9 - tall * 0.6, x + bend, top - 9 - tall)
+      c.bezierCurveTo(x + bend + 4, top - 9 - tall * 0.55, x + wide * 1.2, top - 9 - tall * 0.45, x + wide, top - 9); c.closePath(); c.fill()
+    }
   }
 
   function shard(s: Shard, crack: number) {
@@ -395,70 +441,99 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
     if (name === "push") return POSE.push
     if (name === "lie") return t > LIE_END - 0.35 ? between(POSE.stand, POSE.wind, (t - LIE_END + 0.35) / 0.35) : between(POSE.push, POSE.stand, t / 0.6)
     if (name === "break") return t < HIT_AT - 0.1 ? between(POSE.stand, POSE.wind, t / 0.25) : t < 1.9 ? between(POSE.wind, POSE.hit, (t - HIT_AT + 0.1) / 0.1) : between(POSE.hit, POSE.stand, (t - 1.9) / 0.6)
-    if (name === "climb") return between(POSE.stand, POSE.run, t / 0.4)
-    return between(POSE.run, POSE.win, t / 0.7)
+    if (name === "climb") return POSE.stand
+    return between(POSE.stand, ON_TOP[place], rest / 0.5)
   }
 
   function man() {
-    const p = pose(), y = groundY(hero), tilt = slope(hero), moving = BEATS[beat] === "climb" || BEATS[beat] === "push"
-    const bob = BEATS[beat] === "climb" ? Math.abs(Math.sin(step)) * 5 : Math.sin(clock * 2) * 0.8
-    const hipX = hero, hipY = y - p.hip - bob
-    const sx = hipX + Math.sin(p.lean) * 32, sy = hipY - Math.cos(p.lean) * 32
-    const armed = beat > 0
+    const p = pose(), name = BEATS[beat], tilt = slope(hero) * face
+    /** How much he is running, 0 to 1; between the two his standing pose takes over. */
+    const run = beat >= 3 ? ease(Math.abs(speed) / 170) : 0, push = beat === 0
+    const long = reach(), gait = push ? PUSH : RUN
+    const lean = lerp(p.lean, 0.24 - tilt * 0.3, run)
+    // Everything below is drawn facing right; `ground` reads the hill the way he faces.
+    const ground = (x: number) => groundY(hero + (x - hero) * face)
+    const rise = push ? bodyRise(PUSH, step) : run * bodyRise(RUN, step) * long + (1 - run) * Math.sin(clock * 2) * 0.8
+    const hipX = hero, hipY = ground(hero) - lerp(p.hip, 41.5, run) - rise
+    const sx = hipX + Math.sin(lean) * 32, sy = hipY - Math.cos(lean) * 32
+    // The sword is out for the fight and on the first top; else it hangs on his back.
+    const armed = beat === 1 || beat === 2 || (beat === 4 && place === 0 && rest > 0.12)
+    const hot = beat >= 2
     const skin = mix(BLACK, NIGHT, 0.35), edge = mix(mix(SLATE, PALE, 0.55), GOLD, Math.max(dawn, beat === 1 || beat === 2 ? 0.55 : 0))
-    const foot = (o: number): Pt => {
-      if (!moving) return [hero + o * p.stride, groundY(hero + o * p.stride)]
-      const a = step + (o > 0 ? 0 : Math.PI), fx = hero + Math.cos(a) * p.stride - (beat === 0 ? 15 : 0)
-      return [fx, groundY(fx) - Math.max(0, -Math.sin(a)) * (beat === 0 ? 7 : 17)]
+    /** One foot: where the ankle is, and which way the toes point. `near` is the leg on our side. */
+    const foot = (near: boolean): [number, number, number] => {
+      const f = footAt(gait, step + (near ? 0 : 0.5)), k = push ? 1 : long, w = push ? 1 : run
+      const x = lerp(hero + (near ? 1 : -1) * p.stride, hero + f.x * k - (push ? 12 : 0), w)
+      return [x, ground(x) - 4 - f.lift * k * w, tilt * (f.down ? 1 : 0.4) + f.toe * w]
     }
-    const swing = BEATS[beat] === "climb" ? Math.sin(step) * 13 : 0
-    const limb = (ax: number, ay: number, bx: number, by: number, l: number, bend: number, thick: number) => {
+    const hand = (near: boolean): Pt => {
+      const still: Pt = near ? [sx + p.hx, sy + p.hy] : [sx + p.gx, sy + p.gy]
+      if (name === "top" && place === 1 && near && rest > 0) still[0] += Math.sin(clock * 8) * 3 * ease(rest / 0.6)
+      if (run === 0) return still
+      // Each arm swings with the leg on the other side.
+      const a = armAt(step + (near ? 0 : 0.5)), up = a.shoulder * lerp(0.6, 1, long) + lean * 0.4, low = up + a.elbow
+      return [lerp(still[0], sx + (Math.sin(up) + Math.sin(low)) * 18, run), lerp(still[1], sy + 3 + (Math.cos(up) + Math.cos(low)) * 18, run)]
+    }
+    const limb = (ax: number, ay: number, bx: number, by: number, l: number, bend: number, thick: number, thin: number) => {
       const [kx, ky] = joint(ax, ay, bx, by, l, bend)
-      c.lineWidth = thick; c.beginPath(); c.moveTo(ax, ay); c.lineTo(kx, ky); c.lineTo(bx, by); c.stroke()
+      c.lineWidth = thick; c.beginPath(); c.moveTo(ax, ay); c.lineTo(kx, ky); c.stroke()
+      c.lineWidth = thin; c.beginPath(); c.moveTo(kx, ky); c.lineTo(bx, by); c.stroke()
     }
-    const hand: Pt = [sx + p.hx + swing, sy + p.hy], other: Pt = [sx + p.gx - swing, sy + p.gy]
-    const blade = p.blade + (moving ? 0 : tilt * 0.3)
+    const leg = (near: boolean, grow: number) => {
+      const [x, y, toe] = foot(near)
+      limb(hipX + (near ? 1 : -1), hipY, x, y, 25, KNEE, 13 + grow, 9.5 + grow)
+      c.lineWidth = 6.5 + grow; c.beginPath(); c.moveTo(x - 1, y + 0.5); c.lineTo(x + Math.cos(toe) * 10, y + 0.5 + Math.sin(toe) * 10); c.stroke()
+    }
+    const arm = (near: boolean, grow: number) => {
+      const [x, y] = hand(near)
+      limb(sx + (near ? 0 : 2), sy + 3, x, y, 18.5, ELBOW, 9.5 + grow, 7.5 + grow)
+    }
+    const blade = p.blade + tilt * 0.3
+    c.save(); c.translate(hero, 0); c.scale(face, 1); c.translate(-hero, 0)
     c.lineCap = "round"; c.lineJoin = "round"
 
-    // the scarf: his one bright thing, always blowing back
-    const wind = BEATS[beat] === "climb" ? 1.5 : 1, tail = 42 * (BEATS[beat] === "climb" ? 1.25 : 1)
-    for (const lag of [0, 0.7]) {
+    // the scarf: his one bright thing, always blowing back, longer the faster he goes
+    const tail = 38 + trail * 24, droop = 1.5 - trail * 1.1
+    for (const lag of [0.7, 0]) {
       c.beginPath(); c.moveTo(sx, sy - 4)
-      for (let i = 1; i <= 9; i++) c.lineTo(sx - (i / 9) * tail, sy - 4 + Math.sin(clock * 7 * wind - i * 0.75 - lag) * i * 0.95 + i * (1.1 + lag) / wind)
-      c.strokeStyle = css(mix(FIRE, BLACK, lag * 0.35)); c.lineWidth = 6 - lag * 2; c.stroke()
+      for (let i = 1; i <= 12; i++) c.lineTo(sx - (i / 12) * tail, sy - 4 + Math.sin(clock * (7 + trail * 5) - i * 0.6 - lag) * i * 0.62 + i * (droop + lag * 0.5))
+      c.strokeStyle = css(mix(FIRE, BLACK, lag * 0.45)); c.lineWidth = 6.5 - lag * 2; c.stroke()
+    }
+    // the far arm and leg, darker, so the two sides read apart
+    const dim = css(mix(skin, edge, 0.45))
+    c.strokeStyle = dim; arm(false, 2.4); leg(false, 2.4)
+    c.strokeStyle = css(skin); arm(false, 0); leg(false, 0)
+
+    const px = Math.cos(lean), py = Math.sin(lean), back = !armed
+    if (back) {
+      const lineOnBack = (thick: number, colour: string, from: number, to: number) => {
+        const ax = -px * 11 + Math.sin(lean) * from, ay = -py * 11 - Math.cos(lean) * from
+        const bx = -px * 1 + Math.sin(lean) * to, by = -py * 1 - Math.cos(lean) * to
+        c.strokeStyle = colour; c.lineWidth = thick; c.beginPath(); c.moveTo(hipX + ax - px * 5, hipY + ay); c.lineTo(hipX + bx - px * 12, hipY + by); c.stroke()
+      }
+      lineOnBack(5.5, css(mix(BLACK, edge, 0.6)), -4, 34); lineOnBack(4, css(FIRE), 36, 46)
     }
     const body = (grow: number, colour: string) => {
       c.strokeStyle = colour; c.fillStyle = colour
-      const a = foot(1), b = foot(-1)
-      limb(sx - 4, sy + 4, other[0], other[1], 19, 1, 9 + grow)
-      c.lineWidth = 6 + grow; c.beginPath(); c.arc(other[0], other[1], 1.5, 0, 7); c.stroke()
-      const px = Math.cos(p.lean), py = Math.sin(p.lean)
-      for (const f of [b, a]) {
-        limb(hipX, hipY, f[0], f[1] - 4, 25, -1, 12 + grow)
-        c.lineWidth = 8 + grow; c.beginPath(); c.moveTo(f[0] - 2, f[1] - 4); c.lineTo(f[0] + 8, f[1] - 4 + tilt * 8); c.stroke()
-      }
+      leg(true, grow)
       c.lineWidth = 7 + grow; c.beginPath()
-      c.moveTo(sx - px * 11, sy - py * 11 + 3); c.lineTo(sx + px * 10, sy + py * 10 + 3)
-      c.lineTo(hipX + px * 5, hipY + py * 5); c.lineTo(hipX - px * 6, hipY - py * 6); c.closePath(); c.stroke(); c.fill()
-      const nx = sx + Math.sin(p.lean) * 15 + 2, ny = sy - Math.cos(p.lean) * 15
+      c.moveTo(sx - px * 10, sy - py * 10 + 3); c.lineTo(sx + px * 9, sy + py * 9 + 3)
+      c.lineTo(hipX + px * 4.5, hipY + py * 4.5); c.lineTo(hipX - px * 5, hipY - py * 5); c.closePath(); c.stroke(); c.fill()
+      const nod = lean * 0.75, nx = sx + Math.sin(nod) * 15 + 2, ny = sy - Math.cos(nod) * 15
       c.lineWidth = 8 + grow; c.beginPath(); c.moveTo(sx, sy); c.lineTo(nx, ny); c.stroke()
-      c.beginPath(); c.ellipse(nx, ny - 1, 8.5 + grow / 2, 10 + grow / 2, p.lean * 0.6, 0, 7); c.fill()
+      c.beginPath(); c.ellipse(nx, ny - 1, 8.5 + grow / 2, 10 + grow / 2, nod * 0.7, 0, 7); c.fill()
     }
-    const sword = () => {
-      const ux = Math.cos(blade), uy = Math.sin(blade), [x0, y0] = armed ? hand : [sx - 10, sy + 2]
-      const dirX = armed ? ux : -0.45, dirY = armed ? uy : -0.89
-      if (!armed) { c.strokeStyle = css(edge); c.lineWidth = 4; c.beginPath(); c.moveTo(x0 + 20, y0 + 38); c.lineTo(x0 + dirX * 24, y0 + dirY * 24); c.stroke(); return }
-      c.save(); c.shadowColor = css(beat >= 2 ? FIRE : edge); c.shadowBlur = (beat >= 2 ? 18 : 6) * dpr
-      c.strokeStyle = css(beat >= 2 ? mix(GOLD, [255, 255, 255], 0.55) : edge); c.lineWidth = 4.5
-      c.beginPath(); c.moveTo(x0 + dirX * 8, y0 + dirY * 8); c.lineTo(x0 + dirX * 58, y0 + dirY * 58); c.stroke(); c.restore()
+    body(3, css(edge)); body(0, css(skin))
+    if (armed) {
+      const dirX = Math.cos(blade), dirY = Math.sin(blade), [x0, y0] = hand(true)
+      c.save(); c.shadowColor = css(hot ? FIRE : edge); c.shadowBlur = (hot ? 18 : 6) * dpr
+      c.strokeStyle = css(hot ? mix(GOLD, [255, 255, 255], 0.55) : edge); c.lineWidth = 4.5
+      c.beginPath(); c.moveTo(x0 + dirX * 8, y0 + dirY * 8); c.lineTo(x0 + dirX * 54, y0 + dirY * 54); c.stroke(); c.restore()
       c.strokeStyle = css(FIRE); c.lineWidth = 4
       c.beginPath(); c.moveTo(x0 + dirX * 8 - dirY * 8, y0 + dirY * 8 + dirX * 8); c.lineTo(x0 + dirX * 8 + dirY * 8, y0 + dirY * 8 - dirX * 8); c.stroke()
     }
-    if (!armed) sword()
-    body(3, css(edge)); body(0, css(skin))
-    if (armed) sword()
-    c.strokeStyle = css(edge); limb(sx, sy + 3, hand[0], hand[1], 19, 1, 11.5)
-    c.strokeStyle = css(skin); limb(sx, sy + 3, hand[0], hand[1], 19, 1, 9)
+    c.strokeStyle = css(edge); arm(true, 2.6)
+    c.strokeStyle = css(skin); arm(true, 0)
     c.strokeStyle = css(FIRE); c.lineWidth = 7; c.beginPath(); c.moveTo(sx - 6, sy - 4); c.lineTo(sx + 7, sy - 3); c.stroke()
 
     if (BEATS[beat] === "break" && t > HIT_AT - 0.1 && t < HIT_AT + 0.45) {
@@ -466,11 +541,12 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
       c.save(); c.globalCompositeOperation = "lighter"; c.strokeStyle = css(GOLD, 0.8 * k); c.lineWidth = 15 * k
       c.beginPath(); c.arc(sx, sy, 78, -2.3, 0.4); c.stroke(); c.restore()
     }
+    c.restore()
   }
 
   function draw() {
     c.setTransform(dpr, 0, 0, dpr, 0, 0)
-    sky(); mountains()
+    sky(); if (near(2) > 0) morning(c, w, h, S, clock, near(2), PALE, [12, 40, 52]); mountains()
     c.save()
     const q = shake * shake * 13
     c.translate(w / 2 + Math.sin(clock * 71) * q, anchorY() + Math.cos(clock * 83) * q)
@@ -487,12 +563,12 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
     }
     c.restore()
     // the words sit on the top part and the button on the bottom part: keep both readable
-    const top = c.createLinearGradient(0, 0, 0, h * 0.46)
-    top.addColorStop(0, css(BASE, 0.72)); top.addColorStop(0.55, css(BASE, 0.42)); top.addColorStop(1, css(BASE, 0))
-    c.fillStyle = top; c.fillRect(0, 0, w, h * 0.46)
-    const low = c.createLinearGradient(0, h * 0.7, 0, h)
-    low.addColorStop(0, css(BASE, 0)); low.addColorStop(0.6, css(BASE, 0.94)); low.addColorStop(1, css(BASE))
-    c.fillStyle = low; c.fillRect(0, h * 0.7, w, h * 0.3)
+    const deep = Math.min(h * 0.56, 380), top = c.createLinearGradient(0, 0, 0, deep)
+    top.addColorStop(0, css(BASE, 0.86)); top.addColorStop(0.62, css(BASE, 0.66)); top.addColorStop(1, css(BASE, 0))
+    c.fillStyle = top; c.fillRect(0, 0, w, deep)
+    const from = h - BOTTOM - 46, low = c.createLinearGradient(0, from, 0, from + 62)
+    low.addColorStop(0, css(BASE, 0)); low.addColorStop(1, css(BASE, 0.96))
+    c.fillStyle = low; c.fillRect(0, from, w, h)
     if (flash > 0) { c.fillStyle = css(mix(GOLD, [255, 255, 255], 0.6), flash * 0.5); c.fillRect(0, 0, w, h) }
   }
 
@@ -503,20 +579,27 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
     raf = requestAnimationFrame(frame)
   }
 
-  function finalPicture() {
-    broken = true; hero = SUMMIT + 20; dawn = 1; beat = 4; t = 9
-    cam = { x: hero, y: groundY(hero) - 66, z: 1.22 }
-    draw()
+  /** He stands on a top, straight away: for a skip, and for someone who asked for less motion. */
+  function jump(to: number, runUp: number) {
+    broken = true; beat = 4; place = to; t = 9; dawn = 1; shake = slow = 0; ring = -1; bits = []
+    hero = PEAKS[to] - runUp; speed = runUp ? TRAVEL_SPEED : 0; face = 1; rest = runUp ? 0 : 9
+    torches = TORCH_X.map(() => 0)
+    cam = { x: runUp ? hero + 46 : hero + SIDE[to], y: groundY(hero) - 62, z: runUp ? 0.92 : 1.08 }
   }
 
-  const watch = new ResizeObserver(() => { size(); if (still) finalPicture() })
+  const watch = new ResizeObserver(() => { size(); if (still) draw() })
   watch.observe(canvas)
   size()
-  if (still) { onBeat("top"); finalPicture() } else { reset(); raf = requestAnimationFrame((n) => { last = n; frame(n) }) }
+  if (still) { onBeat("top"); jump(0, 0); draw() } else { reset(); raf = requestAnimationFrame((n) => { last = n; frame(n) }) }
 
   return {
     strike: () => { if (BEATS[beat] === "lie") enter(2) },
     replay: () => { if (!still) reset() },
+    go: (to) => {
+      if (still) { jump(to, 0); draw(); return }
+      if (beat === 4) { place = to; rest = 0; return }
+      jump(to, 300); flash = 0.7; onBeat("top")
+    },
     stop: () => { cancelAnimationFrame(raf); watch.disconnect() },
   }
 }

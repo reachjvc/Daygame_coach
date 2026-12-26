@@ -4,7 +4,7 @@
  * The front page, the part pages and the prices page (Plans/rebrand-10kdaysclub.md, Phase 5).
  */
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { cleanup, render, screen, within } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
 
 const replace = vi.fn()
 const path = "/"
@@ -37,6 +37,15 @@ describe("the front page", () => {
     cleanup()
     render(<HomePage isLoggedIn />)
     expect(screen.queryByRole("link", { name: "Log in" })).toBeNull()
+  })
+
+  it("shows Dating and Life as coming, and still leads to the quit tools from there", () => {
+    render(<HomePage />)
+    for (const [tab, title] of [["Dating Coming next", "Meet her for real."], ["Life Coming later", "Build the life you want."]]) {
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(tab.replace(" ", "\\s*")) }))
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(title)
+      expect(screen.getByRole("link", { name: "Start with quitting, free" })).toHaveAttribute("href", ROUTES.quit)
+    }
   })
 
   it("never speaks of 10,000 days", () => {
