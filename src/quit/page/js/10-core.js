@@ -899,7 +899,7 @@ let xWord2 = function() {
     gb.setAttribute("data-testid", "back");
     gb.disabled = i === 0;
     gb.onclick = () => step2(-1);
-    const lastOne = !!S.tool && i === L.length - 1 && !sc.inner;
+    const lastOne = !!S.tool && i === L.length - 1 && (sc.last ? sc.last() : !sc.inner);
     const nb = $("button", "btn", sc.next ? sc.next(arg) : "Next");
     nb.type = "button";
     nb.setAttribute("data-testid", "next");
