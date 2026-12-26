@@ -11,12 +11,13 @@ import { AGE_LINE, SITE_WORDING } from "@/src/shared/consentWordings"
 
 const script = createRequire(import.meta.url)(path.join(process.cwd(), "public", "quit-save.js")) as {
   decide: (meta: object, hasLocal: boolean, server: object) => string
+  fingerprint: (answers: object | null) => string | null
   owned: (key: string) => boolean
   journalReached: (stored: string) => boolean
   QUIT_WORDING: string
   AGE_LINE: string
 }
-const { decide, owned, journalReached } = script
+const { decide, fingerprint, owned, journalReached } = script
 
 const A = "account-a"
 const B = "account-b"
@@ -27,7 +28,7 @@ const out = { account: null, email: null, consent: false, answers: null, savedAt
 const noYes = (account: string) => ({ account, email: MAIL, consent: false, answers: null, savedAt: null })
 const none = (account: string) => ({ account, email: MAIL, consent: true, answers: null, savedAt: null })
 const some = (account: string, savedAt = T1, email = MAIL) => ({ account, email, consent: true, answers: { qf4: "{}" }, savedAt })
-const signedUp = (dirty: boolean, pendingEmail = MAIL) => ({ pending: true, pendingEmail, savedAt: null, dirty })
+const signedUp = (dirty: boolean, pendingEmail = MAIL) => ({ pending: true, pendingEmail, sent: fingerprint({ qf4: "{}" }), savedAt: null, dirty })
 
 describe("decide: no saving without an account and its yes", () => {
   it("signed out, answers never saved: nothing is sent", () => {
@@ -72,6 +73,11 @@ describe("decide: an account with its yes", () => {
     expect(decide(signedUp(false), true, some(A))).toBe("pull")
   })
 
+  it("the sign-up's email already had an account: its older saved answers are not overwritten", () => {
+    const older = { ...some(A), answers: { qf4: '{"at":"menu"}' } }
+    expect(decide(signedUp(true), true, older)).toBe("pull")
+  })
+
   it("logged in to a different account after a sign-up: that account's saved answers win", () => {
     expect(decide(signedUp(true, "other@example.com"), true, some(A))).toBe("pull")
   })
@@ -91,6 +97,16 @@ describe("decide: an account with its yes", () => {
   it("another account's answers in this browser are never sent for this one", () => {
     expect(decide({ owner: B, savedAt: T1, dirty: true }, true, none(A))).toBe("clear")
     expect(decide({ owner: B, savedAt: T1, dirty: true }, true, some(A))).toBe("pull")
+  })
+})
+
+describe("the fingerprint of the answers a sign-up carried", () => {
+  it("does not depend on the order the database gives the keys back in", () => {
+    expect(fingerprint({ a: "1", b: "2" })).toBe(fingerprint({ b: "2", a: "1" }))
+  })
+
+  it("changes when an answer changes", () => {
+    expect(fingerprint({ a: "1" })).not.toBe(fingerprint({ a: "2" }))
   })
 })
 

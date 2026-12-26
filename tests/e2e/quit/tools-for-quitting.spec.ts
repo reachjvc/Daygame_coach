@@ -140,6 +140,91 @@ test("@phone a sign-up from the sheet keeps the answers; the email link works in
   await expect(mailApp.getByTestId("save-button")).toHaveText("Saved")
 })
 
+/** Sign up from the save sheet, up to "One tap left". */
+async function signUpFromSheet(page: Page, email: string) {
+  const sheet = await openSaveSheet(page)
+  await sheet.getByRole("button", { name: /Make a free account/ }).click()
+  await sheet.getByLabel("Email").fill(email)
+  await fillSecret(sheet.getByLabel("Password"), strongPassword())
+  await sheet.getByTestId("save-agree").check()
+  await sheet.getByRole("button", { name: "Create free account and save" }).click()
+  await expect(sheet.getByRole("heading", { name: "One tap left" })).toBeVisible({ timeout: 15000 })
+  return sheet
+}
+
+// His report (2026-12-26): after confirming a new account he was "taken back to a step behind where i was already".
+// The email link opens a new tab; what was answered between the sign-up and the tap lived in the first tab only.
+test("@phone answers given after the sign-up are there when the email link opens in a new tab", async ({ page }) => {
+  test.slow() // a sign-up, an email and a log-in
+  const email = freshAddress("quit-later")
+  await page.goto("/quit")
+  await answer(page, "at-sign-up")
+  const sheet = await signUpFromSheet(page, email)
+  await sheet.getByRole("button", { name: "Keep going" }).click()
+  await answer(page, "after-sign-up")
+
+  const linkTab = await page.context().newPage()
+  expect(await openEmailedLink(linkTab, await emailedAuthLink(email, "signup"))).toBe("/quit")
+  await expect(linkTab.getByTestId("save-button")).toHaveText("Saved", { timeout: 15000 })
+  await expect.poll(() => answerOn(linkTab)).toBe("after-sign-up")
+  await expect.poll(() => answerOn(page)).toBe("after-sign-up")
+})
+
+test("@phone an answer given after the sign-up survives a slow save in the tab the email link opened", async ({ page }) => {
+  test.slow() // a sign-up, an email and a log-in
+  const email = freshAddress("quit-slow")
+  await page.goto("/quit")
+  await answer(page, "at-sign-up")
+  const sheet = await signUpFromSheet(page, email)
+  await sheet.getByRole("button", { name: "Keep going" }).click()
+  await answer(page, "after-sign-up")
+
+  // The link tab's save is held until the first tab has read the account's older copy.
+  const linkTab = await page.context().newPage()
+  const firstTabRead = page.waitForResponse((r) => r.url().endsWith("/api/quit/answers") && r.request().method() === "GET" && r.ok())
+  await linkTab.route("**/api/quit/answers", async (route) => {
+    if (route.request().method() === "PUT") await firstTabRead
+    await route.continue()
+  })
+  await openEmailedLink(linkTab, await emailedAuthLink(email, "signup"))
+  await firstTabRead
+  await expect(page.getByTestId("save-button")).toHaveText("Saved", { timeout: 15000 })
+  await expect(linkTab.getByTestId("save-button")).toHaveText("Saved", { timeout: 15000 })
+  await expect.poll(() => answerOn(page)).toBe("after-sign-up")
+  await expect.poll(() => answerOn(linkTab)).toBe("after-sign-up")
+})
+
+test("@phone 'Start again' on a waiting sign-up leaves no answers on the phone", async ({ page }) => {
+  await page.goto("/quit")
+  await answer(page, "not-for-this-phone")
+  const sheet = await signUpFromSheet(page, freshAddress("quit-again"))
+  await sheet.getByRole("button", { name: /Start again/ }).click()
+  await expect(sheet.getByRole("button", { name: /Make a free account/ })).toBeVisible()
+  expect(await answerOn(page)).toBe("not-for-this-phone")
+
+  const newTab = await page.context().newPage()
+  await newTab.goto("/quit")
+  expect(await answerOn(newTab)).toBeNull()
+})
+
+for (const { days, kept } of [
+  { days: 6, kept: "waiting" },
+  { days: 8, kept: null },
+]) {
+  test(`@phone a sign-up unconfirmed for ${days} days ${kept ? "still keeps" : "no longer keeps"} its answers on the phone`, async ({ page }) => {
+    await page.goto("/auth/login") // a page without the save script, so its keys can be set and read as they are
+    await page.evaluate((age) => {
+      localStorage.setItem("qfmode", "account")
+      localStorage.setItem("qfsync", JSON.stringify({ pending: true, pendingEmail: "sam@example.com", pendingAt: Date.now() - age, dirty: false }))
+      localStorage.setItem("qfe2e", "waiting")
+    }, days * 86_400_000)
+    await page.goto("/quit")
+    await expect(page.getByTestId("save-button")).toHaveText(kept ? "Check email" : "Save")
+    await page.goto("/auth/login")
+    expect(await answerOn(page)).toBe(kept)
+  })
+}
+
 test("@phone a sign-up from the sheet with an email that has an account: same screen, and the owner gets a log-in link", async ({ page, browser, throwawayAccount }) => {
   test.slow() // a sign-up, an email and a log-in
   // The sheet never says the email has an account (that would tell a stranger who is quitting);

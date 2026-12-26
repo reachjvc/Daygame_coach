@@ -12,8 +12,9 @@
  *     Reloading keeps them; closing the tab ends them. Nothing reaches us.
  *   - "phone": they asked to keep them on this phone (localStorage). Nothing
  *     reaches us.
- *   - "account": they made an account and ticked the box. A copy stays on the
- *     phone, and the server keeps the account's copy (/api/quit/answers), which
+ *   - "account": they made an account and ticked the box, from the sign-up on
+ *     (the email link opens a new tab, which must find what was answered since).
+ *     A copy stays on the phone, and the server keeps the account's copy (/api/quit/answers), which
  *     comes back on any device.
  * It adds a small "Save" button to the page's header, and shows the same sheet
  * once when the belief tool hands over the journal ("the book"). The sheet
@@ -45,6 +46,7 @@
   var WANTS = "quit-want"
   var RELOAD_GUARD = "quit-reloaded"
   var WAIT_MS = 800
+  var PENDING_MS = 7 * 24 * 60 * 60 * 1000
   var RETRY_MS = [3000, 10000, 30000, 60000]
 
   /** The words next to the box. Same text as SITE_WORDING in src/shared/consentWordings.ts (a test checks). */
@@ -66,7 +68,8 @@
    * What to do once the server has answered.
    *   meta:     this browser's bookkeeping: owner (the account the answers were
    *             last saved for; absent when never saved), pending + pendingEmail
-   *             (a sign-up sent from this page, email not confirmed yet), savedAt, dirty.
+   *             (a sign-up sent from this page, email not confirmed yet), sent (the
+   *             fingerprint of the answers that sign-up carried) + pendingAt (when), savedAt, dirty.
    *   hasLocal: this browser holds answers.
    *   server:   { account, email, consent, answers, savedAt } from GET /api/quit/answers.
    * Returns "push" (send ours), "pull" (take the server's), "clear" (drop
@@ -78,8 +81,9 @@
     if (!server.account || !server.consent) return synced ? "clear" : "off"
     if (synced && meta.owner !== server.account) return server.answers ? "pull" : hasLocal ? "clear" : "none"
     if (!synced) {
-      // Signed up from this page: what this tab added since the tap is newer than the copy the sign-up kept.
-      if (signedUpHere(meta, server) && meta.dirty && hasLocal) return "push"
+      // Signed up from this page: what was added here since is newer than the copy the sign-up kept. Only over that
+      // very copy: an email that already had an account comes back to its own, older answers, which must stay.
+      if (signedUpHere(meta, server) && meta.dirty && hasLocal && meta.sent === fingerprint(server.answers)) return "push"
       // Answers made here before this account had them: the account's saved copy wins if it has one.
       return holds(server.answers) ? "pull" : hasLocal ? "push" : "none"
     }
@@ -93,6 +97,21 @@
   /** True when a saved copy holds at least one answer (an emptied copy does not wipe a phone's answers). */
   function holds(answers) {
     return !!answers && typeof answers === "object" && Object.keys(answers).length > 0
+  }
+
+  /** A short mark of a set of answers, the same for the same answers in any order; null for none. */
+  function fingerprint(answers) {
+    if (!holds(answers)) return null
+    var text = JSON.stringify(
+      Object.keys(answers)
+        .sort()
+        .map(function (k) {
+          return [k, answers[k]]
+        }),
+    )
+    var h = 5381
+    for (var i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0
+    return text.length + "-" + h
   }
 
   /** True when this page sent the sign-up for the account now logged in (same email). */
@@ -116,7 +135,7 @@
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = { decide: decide, signedUpHere: signedUpHere, owned: owned, journalReached: journalReached, QUIT_WORDING: QUIT_WORDING, AGE_LINE: AGE_LINE }
+    module.exports = { decide: decide, fingerprint: fingerprint, signedUpHere: signedUpHere, owned: owned, journalReached: journalReached, QUIT_WORDING: QUIT_WORDING, AGE_LINE: AGE_LINE }
     return
   }
 
@@ -283,6 +302,20 @@
     return true
   }
 
+  // A sign-up whose email was never confirmed ends after 7 days, as its copy on the server does: the answers go back
+  // to this tab only, so they do not stay on a phone somebody else may use.
+  ;(function () {
+    var m = readMeta()
+    if (mode !== "account" || !m.pending || Date.now() - m.pendingAt < PENDING_MS) return
+    dropPending()
+  })()
+
+  /** Forget the sign-up that waits for its email; the answers live in this tab only again. */
+  function dropPending() {
+    sRem(here(), SYNC)
+    setMode("tab")
+  }
+
   var metaAtLoad = readMeta()
   var server = { account: null, consent: false } // what the server last said
   var syncing = false // the account's yes stands and the server's copy has been read
@@ -390,11 +423,23 @@
   })
   // Another tab of this site chose where the answers live: show that copy here too.
   window.addEventListener("storage", function (e) {
-    if (e.storageArea !== real || e.key !== MODE) return
+    if (e.storageArea !== real) return
+    // The email link was tapped in another tab, which now saves to the account: join it, with its answers.
+    if (e.key === SYNC && mode === "account" && confirmedElsewhere(e.oldValue, e.newValue)) return reload()
+    if (e.key !== MODE) return
     var next = e.newValue === "phone" || e.newValue === "account" ? e.newValue : "tab"
     if (next !== mode) reload()
   })
   window.addEventListener("pagehide", flush)
+
+  /** The bookkeeping went from "waiting for the email" to "saved for an account". */
+  function confirmedElsewhere(before, after) {
+    try {
+      return JSON.parse(before || "{}").pending === true && typeof JSON.parse(after || "{}").owner === "string"
+    } catch {
+      return false
+    }
+  }
 
   function apply(answers) {
     var s = here()
@@ -465,7 +510,9 @@
           writeMeta({ owner: s.account, savedAt: s.savedAt, dirty: false })
         } else {
           var m = readMeta()
-          if (m.pending) writeMeta({ owner: s.account, savedAt: m.savedAt || null, dirty: true })
+          // The copy just read is the one being replaced. Without its time, another tab that reads before this save
+          // lands would take that older copy over the newer answers.
+          if (m.pending) writeMeta({ owner: s.account, savedAt: s.savedAt, dirty: true })
         }
         // What was read is now the starting point: only edits made from here on still need sending.
         if (todo === "pull" || todo === "none") edits = 0
@@ -757,11 +804,14 @@
       } catch {
         tz = null
       }
+      var address = email.value.trim()
+      var answers = snapshot()
+      var sentAt = edits
       fetch("/api/quit/signup", {
         method: "POST",
         headers: { "content-type": "application/json" },
         credentials: "same-origin",
-        body: JSON.stringify({ email: email.value.trim(), password: pass.value, answers: snapshot(), timezone: tz, consent: QUIT_WORDING_ID }),
+        body: JSON.stringify({ email: address, password: pass.value, answers: answers, timezone: tz, consent: QUIT_WORDING_ID }),
       })
         .then(function (res) {
           return res.json().then(
@@ -776,8 +826,9 @@
         .then(function (x) {
           if (x.ok && x.r.pending) {
             counted("save:signup")
-            writeMeta({ pending: true, pendingEmail: email.value.trim(), savedAt: null, dirty: false })
-            paint()
+            writeMeta({ pending: true, pendingEmail: address, pendingAt: Date.now(), sent: fingerprint(answers), savedAt: null, dirty: edits !== sentAt })
+            // The email link opens a new tab: it can only carry on from here if the answers are not in this tab alone.
+            setMode("account")
             return renderPending()
           }
           err.textContent = x.r.error || "Could not make your account. Try again."
@@ -852,7 +903,14 @@
     login.addEventListener("click", function () {
       sSet(tab, WANTS, "1")
     })
-    box.append(ok, login)
+    // The wait outlives this tab, so there is a way out: for a mistyped address, or to leave nothing on this phone.
+    var again = el("button", "qs-quiet", "Wrong email? Start again")
+    again.type = "button"
+    again.addEventListener("click", function () {
+      dropPending()
+      render()
+    })
+    box.append(ok, login, again)
     ok.focus()
   }
 

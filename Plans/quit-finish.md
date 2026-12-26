@@ -142,6 +142,9 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
   (db `notes/`, `thumbs/`, `picks/`). His marks: look 1 (outline pill, cloud, "Save"); XP in the sheet title; and
   "perhaps after the first belief tool, when you get the book, there should be a popup asking users to sign in, to
   save, or continue. It should be obvious that it is free either way". His go: "You can go ahead and do these things".
+- 2026-12-26, his report (after confirming he was "taken back to a step behind"): from the sign-up on, the answers live on
+  the phone, so the email link's new tab carries on where he was; unconfirmed after 7 days, or "Start again", they go
+  back to the tab only. Still open: the link opened in another browser shows the answers as they were at the sign-up.
 - 2026-12-18, built: answers live in the open tab until a choice;
   "Keep on this phone only"; or a free account with an unticked box, recorded in `consents`.
   The sheet also opens once when the journal is handed over. Delete erases for good and takes back the yes. Visitor
