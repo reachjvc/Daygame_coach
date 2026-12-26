@@ -1,9 +1,10 @@
 import Link from "next/link"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import type { ReactNode } from "react"
 
 import { BackLink } from "@/components/BackLink"
 import { coachingAccess } from "@/src/coaching/access"
+import { bookingOpen } from "@/src/coaching/calls/callService"
 import { PayButton } from "@/src/coaching/PayButton"
 import { payState } from "@/src/coaching/paymentService"
 import { coachingSteps, guaranteeFor, TERMS_ID, TERMS_TICK } from "@/src/coaching/terms"
@@ -56,6 +57,8 @@ export default async function CoachingPage({ searchParams }: { searchParams: Sea
   const offer = getOffer()
   const state = await payState(application.id, ready.mode)
   if (state === "paid") {
+    // Straight on to booking his first call; the words below are only for when booking is closed.
+    if (await bookingOpen()) redirect(ROUTES.coachingCall)
     return (
       <Screen test={test} title="Paid. We are on.">
         <p>I will write to {application.email} to set up our first call. Your receipt and the terms are in the same inbox.</p>

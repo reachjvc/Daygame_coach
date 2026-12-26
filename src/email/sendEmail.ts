@@ -16,7 +16,8 @@ export const SITE_EMAIL = `support@${BRAND.domain}`
 const RESEND = "https://api.resend.com/emails"
 const WAIT_MS = 8000
 
-export type Email = { to: string; subject: string; text: string; key: string }
+/** `files`: small text files sent along (a calendar event). */
+export type Email = { to: string; subject: string; text: string; key: string; files?: { name: string; type: string; text: string }[] }
 
 export async function sendEmail(email: Email): Promise<"sent" | "off" | "failed"> {
   const secret = process.env.RESEND_API_KEY
@@ -31,6 +32,7 @@ export async function sendEmail(email: Email): Promise<"sent" | "off" | "failed"
         reply_to: SITE_EMAIL,
         subject: email.subject,
         text: email.text,
+        ...(email.files && { attachments: email.files.map((f) => ({ filename: f.name, content_type: f.type, content: Buffer.from(f.text).toString("base64") })) }),
       }),
       signal: AbortSignal.timeout(WAIT_MS),
     })

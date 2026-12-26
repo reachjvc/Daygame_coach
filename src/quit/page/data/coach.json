@@ -19,7 +19,7 @@
       "Apply for a free 15-minute call.",
       "We talk. I tell you honestly if I can help.",
       "If we both say yes, you pay and we start.",
-      "Then 3 more calls and a daily WhatsApp, for {days} days."
+      "Then 4 calls and a daily WhatsApp, for {days} days."
     ],
     "guaranteeTitle": "My guarantee",
     "freeOf": "free of {it}",
@@ -59,6 +59,7 @@
     "sending": "Sending...",
     "errorTooMany": "Too many tries from here. Please try again in an hour.",
     "errorOther": "That did not go through. Check your connection and try again.",
+    "sentBook": "Now pick a time...",
     "sentKick": "Sent",
     "sentTitle": "Got it, {name}.",
     "sentLead": "I will email you at {email} to book your free call. Check your spam folder if you do not see it.",

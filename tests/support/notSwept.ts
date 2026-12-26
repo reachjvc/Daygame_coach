@@ -34,6 +34,8 @@ export const NOT_SWEPT: Record<string, string> = {
   "/admin/feedback": "only for the accounts in FULL_SITE_ACCOUNTS (the owner); every test account gets 404 by design (tests/integration/db/feedback.integration.test.ts checks what it reads and writes)",
   [PAGES.coachingAdmin]: "only for the accounts in FULL_SITE_ACCOUNTS (the owner); every test account gets 404 by design (tests/unit/coaching checks its buttons)",
   [PAGES.coaching]: "404 by design until the Stripe settings are filled in (src/coaching/readiness.ts); tests/unit/coaching covers it",
+  [PAGES.coachingCalendar]: "only for the accounts in FULL_SITE_ACCOUNTS (the owner); every test account gets 404 by design (tests/unit/coaching/callActions.test.ts checks its buttons)",
+  [PAGES.coachingCall]: "404 only to someone signed out; coaching-calls.spec.ts walks it with an application",
   [PAGES.terms]: "404 by design until the owner approves the terms (src/coaching/terms.json); tests/unit/coaching covers it",
   "/admin/visitors": "only for the accounts in FULL_SITE_ACCOUNTS (the owner); every test account gets 404 by design (tests/unit/visits/report.test.ts checks its numbers)",
   [PAGES.liveWorkout]:

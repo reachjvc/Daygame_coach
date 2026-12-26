@@ -4,6 +4,7 @@ import { getOffer } from "@/src/quit/offer"
 import { BRAND } from "@/src/shared/brand"
 import { ROUTES } from "@/src/shared/routes"
 
+import { GRACE_DAYS, LATE_HOURS } from "./calls/rules"
 import type { Seller } from "./readiness"
 import terms from "./terms.json"
 
@@ -65,6 +66,8 @@ function filler(seller: Seller): Fill {
     withdraw: `${BRAND.domain}${ROUTES.withdraw}`,
     phone: seller.phone ?? "[your phone number]",
     days: String(offer.days),
+    late: String(LATE_HOURS),
+    callDays: String(offer.days + GRACE_DAYS),
     price: String(offer.coachingPriceUsd),
     guarantee: guaranteeFor(null),
   }

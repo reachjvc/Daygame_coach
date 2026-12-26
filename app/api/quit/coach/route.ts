@@ -3,10 +3,12 @@ import type { NextRequest } from "next/server"
 import { checkSignIn } from "@/src/db/authResilience"
 import { addCoachingApplication } from "@/src/db/coachingApplicationsRepo"
 import { createServerSupabaseClient } from "@/src/db/supabase"
+import { bookingOpen } from "@/src/coaching/calls/callService"
 import { sendEmail } from "@/src/email/sendEmail"
 import { COACH_BODY_MAX_BYTES, parseCoachApplication } from "@/src/quit/coachApply"
 import { alertEmail } from "@/src/quit/coachMail"
 import { addressOf, fromThisSite, json, readJson } from "@/src/quit/requestRules"
+import { ROUTES } from "@/src/shared/routes"
 import { checkRateLimit } from "@/src/timetrack/rateLimitService"
 
 /**
@@ -20,7 +22,7 @@ import { checkRateLimit } from "@/src/timetrack/rateLimitService"
  *                                    email is not confirmed): the page then offers a free account first
  *
  * POST { name, quitting, why, adult: true, consent: "coach-v1", hp: "" }
- *   -> { sent: true }   for a new application, for an account that already has an open one, and for a script that
+ *   -> { sent: true, book: address | null }   for a new application, for an account that already has an open one, and for a script that
  *                       filled the trap field, so a script learns nothing
  *   -> 401 { error }    nobody signed in with a confirmed email
  *   -> 400 { error }    a body that is not an application (a box not ticked included)
@@ -34,7 +36,8 @@ import { checkRateLimit } from "@/src/timetrack/rateLimitService"
 /** Applications per network address per hour (people behind one router share it). */
 const APPLICATIONS_PER_ADDRESS_PER_HOUR = 5
 
-const SENT = { sent: true } as const
+/** `book`: where he picks a time for the call, or null while booking is closed (then he is emailed). */
+const sent = async () => json({ sent: true, book: (await bookingOpen()) ? ROUTES.coachingCall : null })
 const TRY_LATER = "Could not take your application right now. Try again later."
 
 type Who = { kind: "applicant"; userId: string; email: string } | { kind: "nobody" } | { kind: "unknown" }
@@ -66,7 +69,7 @@ export async function POST(request: NextRequest) {
   if ("refused" in read) return read.refused
   const parsed = parseCoachApplication(read.body)
   if (!parsed) return json({ error: "Check your name and answers, and tick the boxes." }, 400)
-  if (parsed.kind === "bot") return json(SENT)
+  if (parsed.kind === "bot") return sent()
 
   try {
     const who = await applicant()
@@ -76,7 +79,7 @@ export async function POST(request: NextRequest) {
     if (result === "full") return json({ error: TRY_LATER }, 503)
     // The row is saved first: an alert that fails never costs him the application (sendEmail does not throw).
     if (result === "saved") await sendEmail(alertEmail(`${who.userId}-${Date.now()}`))
-    return json(SENT)
+    return sent()
   } catch (error) {
     console.error("Coaching application failed:", error instanceof Error ? error.message : "unknown")
     return json({ error: TRY_LATER }, 503)
