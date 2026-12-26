@@ -36,7 +36,7 @@ describe("every addiction the page knows has its words", () => {
   it("each group has real-help buttons and slip buttons", () => {
     for (const [name, g] of Object.entries(W.groups)) {
       expect(g.book.length, `${name} help buttons`).toBeGreaterThanOrEqual(3)
-      expect(g.slipBase.length, `${name} slip buttons`).toBeGreaterThanOrEqual(4)
+      expect(g.slipBase.length + g.slipX.length, `${name} slip buttons`).toBeGreaterThanOrEqual(4)
       expect(g.thing && g.verb, `${name} says what is quit`).toBeTruthy()
     }
   })
@@ -95,6 +95,11 @@ describe("real help is not gum, patches or lozenges (his note, 21 Dec: \"that is
     expect(W.groups.Gambling.book.join(" ")).toMatch(/Gamblers Anonymous/)
     expect(W.groups.Nicotine.book.join(" ")).toMatch(/quitline/)
     expect(W.groups.Nicotine.slipX).toEqual(["Call a quitline"])
+  })
+
+  it("no slip button takes for granted something he may not have: a card, a console, a blocker (his note, 26 Dec)", () => {
+    const slips = Object.values(W.groups).flatMap((g) => [...g.slipBase, ...g.slipX])
+    expect(slips.filter((x) => /one more|console|stricter/i.test(x))).toEqual([])
   })
 
   it("no slip button says meetings twice a week for three months, whatever the addiction", () => {

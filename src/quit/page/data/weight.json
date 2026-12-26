@@ -26,7 +26,6 @@
       "Write down what led to it",
       "Throw out what’s left",
       "Start again right away",
-      "Add one more card",
       "Book a coach or therapist",
       "Meetings twice a week, 3 months"
     ],
@@ -118,7 +117,6 @@
         "Write down what led to it",
         "Throw out what’s left",
         "Start again right away",
-        "Add one more card",
         "Book a coach or therapist"
       ],
       "slipX": [
@@ -138,7 +136,6 @@
         "Write down what led to it",
         "Throw out what’s left",
         "Start again right away",
-        "Add one more card",
         "Book a coach or therapist"
       ],
       "slipX": [
@@ -158,7 +155,6 @@
         "Write down what led to it",
         "Throw out what’s left",
         "Start again right away",
-        "Add one more card",
         "Book a coach or therapist"
       ],
       "slipX": [
@@ -176,11 +172,10 @@
       "slipBase": [
         "Write down what led to it",
         "Start again right away",
-        "Add one more card",
         "Book a coach or therapist"
       ],
       "slipX": [
-        "Make the blocker stricter"
+        "Block it on all my devices"
       ]
     },
     "Gambling": {
@@ -194,12 +189,11 @@
       "slipBase": [
         "Write down what led to it",
         "Start again right away",
-        "Add one more card",
         "Book a coach or therapist"
       ],
       "slipX": [
-        "Block one more site",
-        "Hand my cards to someone",
+        "Block the site or app I used",
+        "Give my bank cards to someone",
         "Go to a Gamblers Anonymous meeting"
       ],
       "noMoney": true
@@ -215,11 +209,10 @@
       "slipBase": [
         "Write down what led to it",
         "Start again right away",
-        "Add one more card",
         "Book a coach or therapist"
       ],
       "slipX": [
-        "Hand the console to someone"
+        "Uninstall the game"
       ]
     },
     "Phone": {
@@ -233,11 +226,10 @@
       "slipBase": [
         "Write down what led to it",
         "Start again right away",
-        "Add one more card",
         "Book a coach or therapist"
       ],
       "slipX": [
-        "Delete one more app"
+        "Delete the app I slipped on"
       ]
     },
     "Something else": {
@@ -250,12 +242,12 @@
       "verb": "give in to this habit",
       "slipBase": [
         "Write down what led to it",
-        "Throw out what’s left",
         "Start again right away",
-        "Add one more card",
         "Book a coach or therapist"
       ],
-      "slipX": []
+      "slipX": [
+        "Make it harder to get to"
+      ]
     }
   },
   "groupOf": {
@@ -469,7 +461,7 @@
     "Gaming": {
       "out": [
         "The games, uninstalled and logged out",
-        "The console at a friend’s for 30 days"
+        "Console at a friend’s, or launchers off the PC"
       ],
       "hard": [
         "Someone else changes the password",

@@ -391,7 +391,7 @@ test("@phone the slip plan offers a quitline to a smoker and not to a porn user"
   app = await openAs(page, { add: "porn", prods: [] })
   await openScreen(page, "wslip")
   await expect(app.getByRole("button", { name: "Call a quitline" })).toHaveCount(0)
-  await expect(app.getByRole("button", { name: "Make the blocker stricter" })).toBeVisible()
+  await expect(app.getByRole("button", { name: "Block it on all my devices" })).toBeVisible()
 })
 
 test("@phone the slip plan offers no gum or patches, and a drinker is offered a meeting", async ({ page }) => {
