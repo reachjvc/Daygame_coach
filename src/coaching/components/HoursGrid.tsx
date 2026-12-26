@@ -145,7 +145,7 @@ export function HoursGrid({ start, calls, today, save }: { start: Hours; calls: 
           </div>
         ))}
       </div>
-      <p role={note?.bad ? "alert" : "status"} className={cn("min-h-10 text-sm", note?.bad ? "text-destructive" : "text-muted-foreground")}>
+      <p role={note?.bad ? "alert" : "status"} className={cn("min-h-10 text-sm [@media(max-height:680px)]:min-h-0", note?.bad ? "text-destructive" : "text-muted-foreground")}>
         {note?.text ?? "Orange is open. Tap to block or open it. Copenhagen time."}
       </p>
     </div>
