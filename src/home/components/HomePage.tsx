@@ -18,12 +18,12 @@ interface HomePageProps {
 /** The words over each part of the film; the last part is the page's own headline. */
 const LINES: Record<Exclude<Moment, "top" | "slip">, readonly [string, string]> = {
   push: ["You tried willpower.", "It rolled right back."],
-  lie: ["You’re not weak.", "You’re pushing a lie."],
-  break: ["Break the lie.", "Not yourself."],
+  lie: ["What keeps", "you going back?"],
+  break: ["Break the lie.", ""],
   climb: ["Now quitting", "feels lighter."],
-  torch0: ["Break the lies", "that hook you."],
-  torch1: ["Plan", "the hard moments."],
-  torch2: ["Beat the craving", "when it hits."],
+  torch0: ["Plan", "the hard moments."],
+  torch1: ["Beat the craving", "when it hits."],
+  torch2: ["Check in", "every day."],
 }
 /** A thumb must move this far sideways to count as a swipe. */
 const SWIPE = 45
@@ -63,7 +63,7 @@ export function HomePage({ isLoggedIn = false }: HomePageProps) {
   const done = beat === "top"
   /* The second line of the first scene comes when the stone rolls back, not before. */
   const scene = beat === "slip" || beat === null ? "push" : beat
-  const both = scene === "climb" || scene.startsWith("torch")
+  const both = scene === "lie" || scene === "climb" || scene.startsWith("torch")
 
   const go = (to: number) => {
     if (!PLACES[to] || (done && to === at)) return
@@ -118,7 +118,7 @@ export function HomePage({ isLoggedIn = false }: HomePageProps) {
           {scene !== "top" && (
             <p key={scene} data-front-line aria-hidden="true" className="absolute inset-x-0 top-1 text-[min(9.8vw,2.25rem)] font-bold leading-tight tracking-tight text-foreground sm:top-6 sm:text-6xl">
               <span className="block animate-in fade-in slide-in-from-bottom-4 fill-mode-both duration-300">{LINES[scene][0]}</span>
-              {beat !== null && beat !== "push" && <span style={{ animationDelay: beat === "slip" ? "0s" : both ? "0.1s" : "0.7s" }} className="block text-primary animate-in fade-in slide-in-from-bottom-4 fill-mode-both duration-300">{LINES[scene][1]}</span>}
+              {beat !== null && beat !== "push" && LINES[scene][1] && <span style={{ animationDelay: beat === "slip" ? "0s" : both ? "0.1s" : "0.7s" }} className="block text-primary animate-in fade-in slide-in-from-bottom-4 fill-mode-both duration-300">{LINES[scene][1]}</span>}
             </p>
           )}
           {beat === "lie" && (

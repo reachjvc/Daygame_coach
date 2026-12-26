@@ -44,6 +44,7 @@ say… I DID IT."** It comes from the audience's own words (private source:
   (coming later); a tap or swipe and he runs to that top (`src/home/frontPlaces.ts`).
   Later that evening: "make the animation on the front page a little smoother, but i like the look", the start "more
   realistic". So: keep the look; everything moves with weight and nothing jumps between scenes.
+  On its words: "break a lie twice, and youre not weak is AI speak". So: "Break the lie" is said once, and no "not this, but that" lines.
 
 ## The look
 

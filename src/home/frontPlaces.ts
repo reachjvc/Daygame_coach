@@ -22,7 +22,7 @@ export const PLACES: readonly Place[] = [
   {
     id: "quit", name: "Quit", when: "Open now", title: ["Quit", "for good."],
     text: "Nicotine, alcohol, weed, porn, gambling, gaming or your phone.",
-    tools: [{ name: "Break the lies" }, { name: "If-then plan" }, { name: "Craving help" }, { name: "Daily check-in" }],
+    tools: [{ name: "Beliefs" }, { name: "If-then plan" }, { name: "Craving help" }, { name: "Daily check-in" }],
   },
   {
     id: "dating", name: "Dating", when: "Coming next", title: ["Meet her", "for real."],
