@@ -141,7 +141,38 @@ test("@phone picking two things ticks the line that 2-5 alternatives is great", 
   await expect(sheet(page).getByText("Having 2-5 alternatives is great. ✓")).toBeVisible()
   await sheet(page).getByRole("button", { name: "Done" }).click()
   await expect(picks(app)).toHaveCount(2)
-  await expect(tab(app, /^Bored/)).toContainText("2")
+})
+
+test("@phone Next walks through his moments one by one, then the small world shows", async ({ page }) => {
+  const app = await openPlan(page, "Weed")
+  const next = app.locator(".foot").getByRole("button", { name: /^Next: / })
+  const current = app.getByRole("group", { name: "Risky moments" }).getByRole("button", { pressed: true })
+  const names = await app.locator(".iv-tab:not(.iv-edit)").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")!))
+  await expect(current).toHaveAccessibleName(names[0])
+  for (const name of names.slice(1)) {
+    await expect(next).toHaveText("Next: " + name)
+    await next.click()
+    await expect(current).toHaveAccessibleName(name)
+  }
+  await expect(app.getByRole("button", { name: "Tap the world to go on" })).toBeVisible()
+})
+
+test("@phone a moment with a pick is marked done and counted", async ({ page }) => {
+  const app = await openPlan(page, "Weed")
+  await expect(app.getByText("0 of 3 done")).toBeVisible()
+  await tile(app, "Move").click()
+  await sheet(page).locator(".iv-c").first().click()
+  await sheet(page).getByRole("button", { name: "Done" }).click()
+  await expect(app.getByText("1 of 3 done")).toBeVisible()
+  await expect(tab(app, "Bored, done")).toBeVisible()
+})
+
+test("@phone Back goes to the moment before", async ({ page }) => {
+  const app = await openPlan(page, "Weed")
+  await app.locator(".foot").getByRole("button", { name: /^Next: / }).click()
+  await expect(tab(app, "Bored")).toHaveAttribute("aria-pressed", "false")
+  await app.locator(".foot").getByRole("button", { name: "Back" }).click()
+  await expect(tab(app, "Bored")).toHaveAttribute("aria-pressed", "true")
 })
 
 test("@phone more than five picks says 2-5 is easier to remember", async ({ page }) => {

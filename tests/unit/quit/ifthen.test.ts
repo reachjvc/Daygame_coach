@@ -25,6 +25,7 @@ import {
   usingWord,
   meter,
   momentsFor,
+  nextMoment,
   picksOf,
   pulledLine,
   removeOwn,
@@ -605,5 +606,22 @@ describe("a line he types for his plan", () => {
   it("still cuts a line at the most", () => {
     expect(cleanText("x".repeat(500), MAX_TEXT)).toHaveLength(MAX_TEXT)
     expect(addOwn(fresh(), "social", "y".repeat(500))).toHaveLength(MAX_TEXT)
+  })
+})
+
+describe("the moment Next goes to", () => {
+  const ms = [{ id: "a" }, { id: "b" }, { id: "c" }]
+  const none = new Set<string>()
+
+  it("is the next one without picks", () => {
+    expect(nextMoment({ ...fresh(), picks: { b: ["Walk"] } }, ms, 0, none)?.id).toBe("c")
+  })
+
+  it("comes back to an earlier one he has not seen", () => {
+    expect(nextMoment(fresh(), ms, 2, new Set(["c"]))?.id).toBe("a")
+  })
+
+  it("is nothing once the others were shown, even when he left them empty", () => {
+    expect(nextMoment(fresh(), ms, 2, new Set(["a", "b", "c"]))).toBeNull()
   })
 })
