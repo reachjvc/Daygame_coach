@@ -915,6 +915,9 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
   table `feedback`; he reads them at `/admin/feedback` (Home tile "Feedback"). Off in automated browsers unless a test sets
   `__feedbackAnywhere` (keeps the Time Log's approved photos). Tests: `tests/e2e/feedback-flag.spec.ts`, `tests/unit/feedback/`.
   Since his note of 25 Dec ("too weird or big"): smaller, it hangs from the top of the screen inside the top bar, left of Save, the same spot on every screen; "Give feedback" shows under it.
+- Your swaps (his note, 26 Dec: "more that are not just exercise", one box to write on): 4 mixed ideas at a time, "More ideas" shows
+  the next 4. Order: `tabs.gap.best` in `data/prep.json`; never reorder `data/pool.json` (saved picks point at places in it). The 3 moments:
+  his first 3 taps on "Order the most important beliefs", then his highest ratings.
 - Code: `src/quit/` (the live page's source in `src/quit/page/`, data in `src/quit/data/`; the old React tools were deleted 21 Dec), Black Box in
   `src/vice/blackbox/`, tests in `tests/unit/quit/` and `tests/e2e/quit/`.
 - Content rules: `docs/research/addiction-one-pagers/RULEBOOK.md`; private appendix
