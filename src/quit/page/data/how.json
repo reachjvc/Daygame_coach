@@ -1,97 +1,1702 @@
 {
-  "title": "More people have quit than still smoke",
-  "lead": "All of these numbers are about people who were hooked on nicotine.",
-  "cards": [
-    {
-      "big": "About 84 in 100",
-      "head": "people hooked on nicotine get free of it at some point in life, a survey model projects.",
-      "counted": "6,937 US adults who were ever hooked on nicotine"
-    },
-    {
-      "big": "1 in 3",
-      "head": "adults who only vaped had quit vaping two years later.",
-      "counted": "912 US adults who only vape, 2018-2021 (daily vapers alone: 1 in 5)",
+  "_who": "One page per addiction (his ask, 26 Dec). Each section's first fitting card is the row on the screen; 'row' is its short line there; a tap opens all of them with who was counted and the studies. 'for' = only for someone who picked that product (such a card comes first in its section, or last with 'last'), 'noSmoke' = the wording for someone who doesn't smoke nicotine. SCR.hope in js/20-screens.js.",
+  "nicotine": {
+    "title": "Most people hooked on nicotine get free of it",
+    "titleFor": {
       "for": [
-        "vape"
-      ]
+        "cigarettes",
+        "roll"
+      ],
+      "title": "More Americans have quit than still smoke"
     },
-    {
-      "h": "It gets easier"
-    },
-    {
-      "big": "First week",
-      "head": "is the hardest. Most withdrawal (bad mood, restlessness, poor sleep) fades within 2 to 4 weeks.",
-      "counted": "review of 120 studies (hunger and weight stay up longer)"
-    },
-    {
-      "big": "1 in 200",
-      "head": "quitters still had strong cravings after a year off. Before quitting it was 1 in 6.",
-      "counted": "572 smokers in a quit trial, phone diary 4 times a day; all had quit medicine"
-    },
-    {
-      "h": "A slip doesn't end it"
-    },
-    {
-      "big": "7 in 10",
-      "head": "ex-smokers who slipped back to smoking later quit again.",
-      "counted": "3,603 US adults followed 25 years",
-      "noSmoke": "people who had quit and went back to nicotine later quit again."
-    },
-    {
-      "h": "What helps"
-    },
-    {
-      "big": "Don't taper",
-      "head": "Cutting down first didn't help people quit. Across 22 trials, stopping on the day did as well or better.",
-      "counted": "22 trials, 9,219 smokers; the best single trial (697 smokers) favoured stopping on the day"
-    },
-    {
-      "big": "About 1.5 times",
-      "head": "as many quit with a person or program behind them: counselling, a quitline or quit texts.",
-      "counted": "Cochrane: 105 trials, 66,000+ people"
-    },
-    {
-      "big": "About 1.3 times",
-      "head": "as many young vapers quit vaping with a free quit-text program as without it.",
-      "counted": "2,588 US vapers aged 18-24, 7 months later (JAMA Internal Medicine 2021)",
-      "for": [
-        "vape"
-      ]
-    },
-    {
-      "big": "Places, not moods",
-      "head": "Slips came most from places, people and cigarettes in sight. Bad moods were not clearly linked.",
-      "counted": "61 phone-diary studies of smokers trying to quit; observational",
-      "noSmoke": "Slips came most from places, people and nicotine in sight. Bad moods were not clearly linked."
-    },
-    {
-      "big": "Move",
-      "head": "A short bout of exercise cut cravings for up to 50 minutes in lab studies of smokers.",
-      "counted": "14 lab studies; short tests, not real quit tries",
-      "noSmoke": "A short bout of exercise cut nicotine cravings for up to 50 minutes in lab studies."
-    },
-    {
-      "h": "What you get back"
-    },
-    {
-      "big": "Less anxious",
-      "head": "In 102 studies, quitters ended up less anxious and down.",
-      "counted": "Cochrane 2021: 102 studies, 169,500 people; observational"
-    },
-    {
-      "big": "About 10 years",
-      "head": "of life gained by quitting at 25 to 34, compared with smoking on.",
-      "counted": "200,000+ US adults (NEJM 2013)",
-      "for": [
-        "smoke"
-      ]
-    },
-    {
-      "big": "About 90 in 100",
-      "head": "people who stayed off a full year were still off a year later.",
-      "counted": "smokers off a year in 8 nicotine patch, gum or spray trials"
+    "lead": "Most of these numbers are about people who were hooked on nicotine.",
+    "sections": [
+      {
+        "id": "free",
+        "h": "Who gets free",
+        "cards": [
+          {
+            "big": "1 in 3",
+            "head": "adults who only vaped had quit vaping two years later.",
+            "counted": "912 US adults who only vape, 2018-2021 (daily vapers alone: 1 in 5)",
+            "for": [
+              "vape"
+            ],
+            "row": "adults who only vaped had quit two years later.",
+            "refs": [
+              "40147929"
+            ]
+          },
+          {
+            "big": "Same odds",
+            "head": "Roll-up smokers who try to quit make it as often as people who smoke packs.",
+            "counted": "38,590 adults in England who smoked or had just stopped",
+            "for": [
+              "roll"
+            ],
+            "row": "Roll-up smokers quit as often as pack smokers do.",
+            "refs": [
+              "30514823"
+            ]
+          },
+          {
+            "big": "About 84 in 100",
+            "head": "people hooked on nicotine get free of it at some point in life, a survey model projects.",
+            "counted": "6,937 US adults who were ever hooked on nicotine",
+            "row": "get free of nicotine at some point in life, a model projects.",
+            "refs": [
+              "21077975"
+            ]
+          },
+          {
+            "big": "About 2 in 3",
+            "head": "Americans who ever smoked have quit. Ex-smokers have outnumbered smokers since 2002.",
+            "counted": "US national health survey, 2021",
+            "for": [
+              "cigarettes",
+              "roll"
+            ],
+            "last": true,
+            "refs": [
+              "cdc"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "easier",
+        "h": "It gets easier",
+        "cards": [
+          {
+            "big": "A bit milder",
+            "head": "Vapers get withdrawal too, somewhat milder than smokers: it climbs for some days, then drops.",
+            "counted": "109 daily vapers who used to smoke, 6 days off",
+            "for": [
+              "vape"
+            ],
+            "row": "than for smokers: it climbs for days, then drops.",
+            "refs": [
+              "31352486"
+            ]
+          },
+          {
+            "big": "First week",
+            "head": "is the hardest. Most withdrawal (bad mood, restlessness, poor sleep) fades within 2 to 4 weeks.",
+            "counted": "review of 120 studies of smokers",
+            "row": "is the hardest. Most of it fades in 2 to 4 weeks.",
+            "refs": [
+              "17365764"
+            ]
+          },
+          {
+            "big": "1 in 200",
+            "head": "quitters still had strong cravings after a year off. Before quitting it was 1 in 6.",
+            "counted": "215 who quit, of 572 smokers in a trial; all got counselling, most got quit medicine",
+            "refs": [
+              "22865499"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "slip",
+        "h": "A slip doesn't end it",
+        "cards": [
+          {
+            "big": "6 in 10",
+            "head": "young adults who tried to quit vaping made it at least once. Many slipped back, so expect more than one try.",
+            "counted": "young adults in California who had vaped regularly; about half of those who made it were vaping again when asked",
+            "for": [
+              "vape"
+            ],
+            "row": "young adults who tried to quit vaping made it at least once.",
+            "refs": [
+              "40684797"
+            ]
+          },
+          {
+            "big": "7 in 10",
+            "head": "ex-smokers who slipped back to smoking later quit again.",
+            "counted": "about 200 young US adults who had quit smoking and slipped back, followed up to 25 years",
+            "row": "ex-smokers who slipped back later quit again.",
+            "refs": [
+              "24172753"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "helps",
+        "h": "What helps",
+        "cards": [
+          {
+            "big": "About 1.3 times",
+            "head": "as many young vapers quit vaping with a free quit-text program as without it.",
+            "counted": "2,588 US vapers aged 18-24, 7 months later",
+            "for": [
+              "vape"
+            ],
+            "row": "as many young vapers quit with free quit texts.",
+            "refs": [
+              "33999133"
+            ]
+          },
+          {
+            "big": "About 1.4 times",
+            "head": "as many adults quit snus, dip or chew with a support program behind them. Snus is the closest thing to pouches that has been studied.",
+            "counted": "trials in richer countries, part of a review of 19 studies and 24,498 people",
+            "for": [
+              "pouches"
+            ],
+            "row": "as many quit snus or dip with support behind them.",
+            "refs": [
+              "31251347",
+              "25914872"
+            ]
+          },
+          {
+            "big": "Don't taper",
+            "head": "Cutting down first was no better in 22 trials. In the best single one, stopping on the day won.",
+            "counted": "22 trials, 9,219 smokers; the best single trial (697 smokers) favoured stopping on the day",
+            "row": "Cutting down first was no better, in 22 trials.",
+            "refs": [
+              "31565800",
+              "26975007"
+            ]
+          },
+          {
+            "big": "1.3 to 1.6 times",
+            "head": "as many quit with a person or program behind them: counselling, a quitline or quit texts.",
+            "counted": "105 trials, 66,000+ smokers",
+            "refs": [
+              "28361496",
+              "31045250",
+              "31638271"
+            ]
+          },
+          {
+            "big": "Places, not moods",
+            "head": "Slips came most from places, people and cigarettes in sight. Bad moods were not clearly linked.",
+            "counted": "61 phone-diary studies of smokers trying to quit; observational",
+            "noSmoke": "Slips came most from places, people and nicotine in sight. Bad moods were not clearly linked.",
+            "refs": [
+              "36807443"
+            ]
+          },
+          {
+            "big": "Move",
+            "head": "A short bout of exercise cut cravings for up to 50 minutes in lab studies of smokers.",
+            "counted": "14 lab studies of smokers; short tests, not real quit tries",
+            "refs": [
+              "17286639"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "back",
+        "h": "What you get back",
+        "cards": [
+          {
+            "big": "Better mood",
+            "head": "Adults who quit vaping felt better, in mood and in daily life, than those who kept vaping.",
+            "counted": "912 US adults who only vape, two years apart",
+            "for": [
+              "vape"
+            ],
+            "row": "and better days than people who kept vaping.",
+            "refs": [
+              "40147929"
+            ]
+          },
+          {
+            "big": "Feeling better",
+            "head": "is what 68 in 100 people noticed in themselves after they quit snus, the closest thing to pouches studied.",
+            "counted": "ex-smokers in Sweden who had used snus and then quit it; a small group",
+            "for": [
+              "pouches"
+            ],
+            "row": "68 in 100 noticed it after they quit snus.",
+            "refs": [
+              "32912217"
+            ]
+          },
+          {
+            "big": "Back to normal",
+            "head": "Men who had quit cigars were no more likely to die of heart disease than men who never smoked.",
+            "counted": "121,278 US men who never smoked cigarettes, followed 9 years",
+            "for": [
+              "cigar"
+            ],
+            "row": "Ex-cigar smokers' risk of dying of heart disease.",
+            "refs": [
+              "10665889"
+            ]
+          },
+          {
+            "big": "About 10 years",
+            "head": "of life gained by quitting at 25 to 34, compared with smoking on.",
+            "counted": "200,000+ US adults; a study of 34,439 British doctors agrees",
+            "for": [
+              "cigarettes",
+              "roll"
+            ],
+            "row": "of life gained by quitting at 25 to 34.",
+            "refs": [
+              "23343063",
+              "15213107"
+            ]
+          },
+          {
+            "big": "Less anxious",
+            "head": "In 102 studies, quitters ended up less anxious and down.",
+            "counted": "102 studies of smokers, 169,500 people; observational",
+            "row": "and less down after quitting, in 102 studies.",
+            "refs": [
+              "33687070",
+              "24524926"
+            ]
+          },
+          {
+            "big": "About 90 in 100",
+            "head": "people who stayed off a full year were still off a year later.",
+            "counted": "smokers off a year in 8 nicotine patch, gum or spray trials",
+            "refs": [
+              "18706769",
+              "9106646"
+            ]
+          }
+        ]
+      }
+    ],
+    "refs": {
+      "10665889": {
+        "short": "Jacobs 1999",
+        "title": "Cigar smoking and death from coronary heart disease in a prospective study of US men",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/10665889/"
+      },
+      "15213107": {
+        "short": "Doll 2004",
+        "title": "Mortality in relation to smoking: 50 years' observations on male British doctors",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/15213107/"
+      },
+      "17286639": {
+        "short": "Taylor 2007",
+        "title": "The acute effects of exercise on cigarette cravings, withdrawal symptoms, affect and smoking behaviour: a systematic review",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/17286639/"
+      },
+      "17365764": {
+        "short": "Hughes 2007",
+        "title": "Effects of abstinence from tobacco: valid symptoms and time course",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/17365764/"
+      },
+      "18706769": {
+        "short": "Hughes 2008",
+        "title": "Relapse to smoking after 1 year of abstinence: a meta-analysis",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/18706769/"
+      },
+      "21077975": {
+        "short": "Lopez-Quintero 2011",
+        "title": "Probability and predictors of remission from life-time nicotine, alcohol, cannabis or cocaine dependence: results from the National Epidemiologic Survey on Alcohol and Related Conditions",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/21077975/"
+      },
+      "22865499": {
+        "short": "Schlam 2012",
+        "title": "Life 1 year after a quit attempt: real-time reports of quitters and continuing smokers",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/22865499/"
+      },
+      "23343063": {
+        "short": "Jha 2013",
+        "title": "21st-century hazards of smoking and benefits of cessation in the United States",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/23343063/"
+      },
+      "24172753": {
+        "short": "Caraballo 2014",
+        "title": "Relapse among cigarette smokers: the CARDIA longitudinal study - 1985-2011",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/24172753/"
+      },
+      "24524926": {
+        "short": "Taylor 2014",
+        "title": "Change in mental health after smoking cessation: systematic review and meta-analysis",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/24524926/"
+      },
+      "25914872": {
+        "short": "Danaher 2015",
+        "title": "Randomized Controlled Trial of the Combined Effects of Web and Quitline Interventions for Smokeless Tobacco Cessation",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/25914872/"
+      },
+      "26975007": {
+        "short": "Lindson-Hawley 2016",
+        "title": "Gradual Versus Abrupt Smoking Cessation: A Randomized, Controlled Noninferiority Trial",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/26975007/"
+      },
+      "28361496": {
+        "short": "Lancaster 2017",
+        "title": "Individual behavioural counselling for smoking cessation",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/28361496/"
+      },
+      "30514823": {
+        "short": "Jackson 2018",
+        "title": "Roll-your-own cigarette use and smoking cessation behaviour: a cross-sectional population study in England",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/30514823/"
+      },
+      "31045250": {
+        "short": "Matkin 2019",
+        "title": "Telephone counselling for smoking cessation",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/31045250/"
+      },
+      "31251347": {
+        "short": "Nethan 2020",
+        "title": "Behavioral Interventions for Smokeless Tobacco Cessation",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/31251347/"
+      },
+      "31352486": {
+        "short": "Hughes 2020",
+        "title": "Withdrawal Symptoms From E-Cigarette Abstinence Among Former Smokers: A Pre-Post Clinical Trial",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/31352486/"
+      },
+      "31565800": {
+        "short": "Lindson 2019",
+        "title": "Smoking reduction interventions for smoking cessation",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/31565800/"
+      },
+      "31638271": {
+        "short": "Whittaker 2019",
+        "title": "Mobile phone text messaging and app-based interventions for smoking cessation",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/31638271/"
+      },
+      "32912217": {
+        "short": "Sohlberg 2020",
+        "title": "Snus cessation patterns - a long-term follow-up of snus users in Sweden",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/32912217/"
+      },
+      "33687070": {
+        "short": "Taylor 2021",
+        "title": "Smoking cessation for improving mental health",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/33687070/"
+      },
+      "33999133": {
+        "short": "Graham 2021",
+        "title": "Effectiveness of a Vaping Cessation Text Message Program Among Young Adult e-Cigarette Users: A Randomized Clinical Trial",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/33999133/"
+      },
+      "36807443": {
+        "short": "Perski 2023",
+        "title": "Within-person associations between psychological and contextual factors and lapse incidence in smokers attempting to quit: A systematic review and meta-analysis of ecological momentary assessment studies",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/36807443/"
+      },
+      "40147929": {
+        "short": "Dai 2025",
+        "title": "Changes in quality of life and mental health outcomes related to vaping cessation among US adults",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/40147929/"
+      },
+      "40684797": {
+        "short": "Whaley 2025",
+        "title": "Methods for Vaping Cessation Among Young Adults in Southern California",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/40684797/"
+      },
+      "9106646": {
+        "short": "Gilpin 1997",
+        "title": "Duration of smoking abstinence and success in quitting",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/9106646/"
+      },
+      "cdc": {
+        "short": "CDC 2024",
+        "title": "Smoking Cessation: Fast Facts",
+        "link": "https://www.cdc.gov/tobacco/data_statistics/fact_sheets/cessation/smoking-cessation-fast-facts/"
+      }
     }
-  ],
-  "_who": "His note (25 Dec): a vaper saw cigarette facts. Smoking facts show only to someone who smokes (cigarettes, roll-ups, cigars); 'for' limits a card, 'noSmoke' is its wording for someone who only vapes or uses pouches. SCR.hope in js/20-screens.js.",
-  "titleNoSmoke": "Most people hooked on nicotine get free of it"
+  },
+  "alcohol": {
+    "title": "Most people hooked on alcohol get free of it",
+    "lead": "All of these numbers are about people who had a drinking problem.",
+    "sections": [
+      {
+        "id": "free",
+        "h": "Who gets free",
+        "cards": [
+          {
+            "big": "About 91 in 100",
+            "head": "people hooked on alcohol get free of it at some point in life, a survey model projects.",
+            "counted": "4,781 US adults who were ever hooked on alcohol",
+            "row": "get free of alcohol at some point in life, a model projects.",
+            "refs": [
+              "21077975"
+            ]
+          },
+          {
+            "big": "75 in 100",
+            "head": "people once hooked on alcohol were no longer hooked in the past year.",
+            "counted": "4,422 US adults hooked before the past year",
+            "refs": [
+              "15733237"
+            ]
+          },
+          {
+            "big": "44 in 100",
+            "head": "people who beat a drinking problem used no help at all: no groups, treatment or medicine.",
+            "counted": "about 1,000 US adults who say they beat a drinking problem",
+            "refs": [
+              "PMC6076174"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "easier",
+        "h": "It gets easier",
+        "cards": [
+          {
+            "big": "2 to 7 days",
+            "head": "and most mild withdrawal has passed. Heavy daily drinkers: see a doctor before you stop.",
+            "counted": "doctors' reviews of alcohol withdrawal",
+            "row": "for most mild withdrawal. Heavy daily drinkers: see a doctor first.",
+            "refs": [
+              "PMC4978420",
+              "PMC6084325"
+            ]
+          },
+          {
+            "big": "6 in 100",
+            "head": "had the problem come back within 5 years, once they had been free of it for a year.",
+            "counted": "506 Dutch adults who had been free of a drinking problem for at least a year",
+            "refs": [
+              "24793368"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "slip",
+        "h": "A slip doesn't end it",
+        "cards": [
+          {
+            "big": "2 tries or fewer",
+            "head": "is what half of the people who beat a drinking problem needed. 3 in 4 needed 4 or fewer.",
+            "counted": "about 1,000 US adults who say they beat a drinking problem",
+            "row": "was enough for half of the people who got free.",
+            "refs": [
+              "PMC6602820"
+            ]
+          },
+          {
+            "big": "1 in 4",
+            "head": "did not drink at all in the year after treatment. So most people slip, and many still get free later.",
+            "counted": "adults treated for a drinking problem, 7 large US studies",
+            "refs": [
+              "11327187",
+              "15733237"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "helps",
+        "h": "What helps",
+        "cards": [
+          {
+            "big": "Stop, not less",
+            "head": "Signs of the problem came back for 7 in 100 who didn't drink, and 27 in 100 who drank lightly.",
+            "counted": "1,772 US adults who had got free, asked again 3 years later; the gap was less clear in younger people",
+            "row": "Problems came back for 7 in 100 who stopped, 27 in 100 light drinkers.",
+            "refs": [
+              "18034696"
+            ]
+          },
+          {
+            "big": "62 vs 43 in 100",
+            "head": "were free 3 years on: people who got treatment or went to AA in the first year, against people who didn't.",
+            "counted": "461 people seeking help for the first time; not a trial",
+            "refs": [
+              "PMC1976118"
+            ]
+          },
+          {
+            "big": "New company",
+            "head": "People coached to build friendships that back not drinking had up to 20% more days without a drink, 2 years on.",
+            "counted": "210 US adults hooked on alcohol, in a trial",
+            "refs": [
+              "19309183"
+            ]
+          },
+          {
+            "big": "AA",
+            "head": "People steered into AA by a therapist were about 1.2 times as likely to stay fully off drink for a year.",
+            "counted": "2 large trials, 1,936 people; AA was compared with other therapy, not with nothing",
+            "refs": [
+              "32159228"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "back",
+        "h": "What you get back",
+        "cards": [
+          {
+            "big": "42 to 6 in 100",
+            "head": "is how far low mood fell: men who were clearly depressed on arrival in hospital, and after a month off drink.",
+            "counted": "191 men in hospital treatment for drinking, with no other major mental illness before it",
+            "row": "men clearly depressed, before and after a month off.",
+            "refs": [
+              "3216643"
+            ]
+          },
+          {
+            "big": "88 in 100",
+            "head": "men with erection trouble had better erections after 3 months off drink.",
+            "counted": "104 men in treatment for a drinking problem in India; no comparison group",
+            "refs": [
+              "35236641"
+            ]
+          },
+          {
+            "big": "One week",
+            "head": "off, and 45 in 100 heavy drinkers showed a real drop on a liver scan.",
+            "counted": "137 heavy drinkers in hospital to stop",
+            "refs": [
+              "22404692"
+            ]
+          }
+        ]
+      }
+    ],
+    "refs": {
+      "11327187": {
+        "short": "Miller 2001",
+        "title": "How effective is alcoholism treatment in the United States?",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/11327187/"
+      },
+      "15733237": {
+        "short": "Dawson 2005",
+        "title": "Recovery from DSM-IV alcohol dependence: United States, 2001-2002",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/15733237/"
+      },
+      "18034696": {
+        "short": "Dawson 2007",
+        "title": "Rates and correlates of relapse among individuals in remission from DSM-IV alcohol dependence: a 3-year follow-up",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/18034696/"
+      },
+      "19309183": {
+        "short": "Litt 2009",
+        "title": "Changing network support for drinking: network support project 2-year follow-up",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/19309183/"
+      },
+      "21077975": {
+        "short": "Lopez-Quintero 2011",
+        "title": "Probability and predictors of remission from life-time nicotine, alcohol, cannabis or cocaine dependence: results from the National Epidemiologic Survey on Alcohol and Related Conditions",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/21077975/"
+      },
+      "22404692": {
+        "short": "Trabut 2012",
+        "title": "Rapid decline of liver stiffness following alcohol withdrawal in heavy drinkers",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/22404692/"
+      },
+      "24793368": {
+        "short": "Tuithof 2014",
+        "title": "Alcohol consumption and symptoms as predictors for relapse of DSM-5 alcohol use disorder",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/24793368/"
+      },
+      "32159228": {
+        "short": "Kelly 2020",
+        "title": "Alcoholics Anonymous and other 12-step programs for alcohol use disorder",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/32159228/"
+      },
+      "3216643": {
+        "short": "Brown 1988",
+        "title": "Changes in depression among abstinent alcoholics",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/3216643/"
+      },
+      "35236641": {
+        "short": "Karunakaran 2022",
+        "title": "The Impact of Abstinence From Alcohol on Erectile Dysfunction: A Prospective Follow up in Patients With Alcohol Use Disorder",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/35236641/"
+      },
+      "PMC1976118": {
+        "short": "Moos 2006",
+        "title": "Rates and predictors of relapse after natural and treated remission from alcohol use disorders",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1976118/"
+      },
+      "PMC4978420": {
+        "short": "Mirijello 2015",
+        "title": "Identification and management of alcohol withdrawal syndrome",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4978420/"
+      },
+      "PMC6076174": {
+        "short": "Kelly 2017",
+        "title": "Prevalence and pathways of recovery from drug and alcohol problems in the United States population: Implications for practice, research, and policy",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6076174/"
+      },
+      "PMC6084325": {
+        "short": "Jesse 2017",
+        "title": "Alcohol withdrawal syndrome: mechanisms, manifestations, and management",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6084325/"
+      },
+      "PMC6602820": {
+        "short": "Kelly 2019",
+        "title": "How Many Recovery Attempts Does it Take to Successfully Resolve an Alcohol or Drug Problem? Estimates and Correlates From a National Study of Recovering U.S. Adults",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6602820/"
+      }
+    }
+  },
+  "weed": {
+    "title": "Almost everyone hooked on weed gets free of it",
+    "lead": "These numbers are about people who used weed regularly or were hooked on it.",
+    "sections": [
+      {
+        "id": "free",
+        "h": "Who gets free",
+        "cards": [
+          {
+            "big": "About 97 in 100",
+            "head": "people hooked on weed get free of it at some point in life, a survey model projects.",
+            "counted": "530 US adults who were ever hooked on weed",
+            "row": "get free of weed at some point in life, a model projects.",
+            "refs": [
+              "21077975"
+            ]
+          },
+          {
+            "big": "82 in 100",
+            "head": "young people who got hooked on weed got free of it at least once by age 30.",
+            "counted": "816 young people in Oregon followed from 16 to 30; 1 in 5 got hooked",
+            "refs": [
+              "25066537"
+            ]
+          },
+          {
+            "big": "54 in 100",
+            "head": "people who beat a weed problem used no help at all: no groups, treatment or medicine.",
+            "counted": "about 220 US adults who say they beat a weed problem",
+            "refs": [
+              "PMC6076174"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "easier",
+        "h": "It gets easier",
+        "cards": [
+          {
+            "big": "Eaten THC too",
+            "head": "When people stopped taking THC by mouth they felt anxious, low and irritable, and slept worse. That is withdrawal, not you.",
+            "counted": "12 weed users given THC capsules in a 20-day lab stay",
+            "for": [
+              "edible"
+            ],
+            "row": "Stopping brings nerves and bad sleep. That's withdrawal, not you.",
+            "refs": [
+              "10090646"
+            ]
+          },
+          {
+            "big": "Days 2 to 6",
+            "head": "are the worst. Most of it (temper, nerves, bad sleep) eases within 2 to 3 weeks.",
+            "counted": "a 50-day study of heavy users, and a review",
+            "row": "are the worst. Most of it eases in 2 to 3 weeks.",
+            "refs": [
+              "12943018",
+              "28490916"
+            ]
+          },
+          {
+            "big": "7 in 100",
+            "head": "had the problem come back over the next 3 to 4 years, once they were free of it.",
+            "counted": "2,350 US adults who had been free of a weed problem",
+            "refs": [
+              "PMC4338368"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "slip",
+        "h": "A slip doesn't end it",
+        "cards": [
+          {
+            "big": "2 tries or fewer",
+            "head": "is what half of the people who beat a weed problem needed. 3 in 4 needed 4 or fewer.",
+            "counted": "about 220 US adults who say they beat a weed problem",
+            "row": "was enough for half of the people who got free.",
+            "refs": [
+              "PMC6602820"
+            ]
+          },
+          {
+            "big": "6 in 10",
+            "head": "daily users whose first try failed soon tried again, and failing didn't shorten that next try.",
+            "counted": "193 US daily users quitting on their own, asked every day for 3 months",
+            "refs": [
+              "PMC4877269"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "helps",
+        "h": "What helps",
+        "cards": [
+          {
+            "big": "Money and people",
+            "head": "are what young adults who vape said push them to quit: what it costs, worry about their health, and protecting the people they love.",
+            "counted": "interviews with 20 young adults in California who vape weed or nicotine",
+            "for": [
+              "pen"
+            ],
+            "row": "push young adults who vape to quit.",
+            "refs": [
+              "41325641"
+            ]
+          },
+          {
+            "big": "Tell someone",
+            "head": "When daily users told people, their try to quit or cut down held 15 days. When they told no one, 6.",
+            "counted": "193 US daily users quitting on their own; the middle try, not a trial",
+            "row": "Tries held 15 days for those who did, 6 for those who didn't.",
+            "refs": [
+              "PMC4877269"
+            ]
+          },
+          {
+            "big": "About 2.5 times",
+            "head": "as many were off weed about 4 months later with counselling, against little or no help.",
+            "counted": "6 trials, 1,166 adults with a weed problem",
+            "refs": [
+              "27149547"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "back",
+        "h": "What you get back",
+        "cards": [
+          {
+            "big": "The cough goes",
+            "head": "Cough, phlegm and wheeze fell back to the level of people who don't smoke weed.",
+            "counted": "1,037 New Zealanders followed to age 38, and 299 heavy smokers in Los Angeles",
+            "for": [
+              "joint"
+            ],
+            "row": "and the phlegm and wheeze, back to normal levels.",
+            "refs": [
+              "25837035",
+              "22497563"
+            ]
+          },
+          {
+            "big": "Week 1",
+            "head": "is when learning and remembering words got better, in young regular users who stopped.",
+            "counted": "88 regular users aged 16 to 25, in a one-month trial",
+            "row": "is when learning and remembering words got better.",
+            "refs": [
+              "30408351"
+            ]
+          },
+          {
+            "big": "12 points higher",
+            "head": "is how people who had stopped rated their life, out of 100, against people still using.",
+            "counted": "52 daily users hooked on weed, in one treatment trial; stopped = none in the last 2 weeks",
+            "refs": [
+              "PMC5846101"
+            ]
+          }
+        ]
+      }
+    ],
+    "refs": {
+      "10090646": {
+        "short": "Haney 1999",
+        "title": "Abstinence symptoms following oral THC administration to humans",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/10090646/"
+      },
+      "12943018": {
+        "short": "Budney 2003",
+        "title": "The time course and significance of cannabis withdrawal",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/12943018/"
+      },
+      "21077975": {
+        "short": "Lopez-Quintero 2011",
+        "title": "Probability and predictors of remission from life-time nicotine, alcohol, cannabis or cocaine dependence: results from the National Epidemiologic Survey on Alcohol and Related Conditions",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/21077975/"
+      },
+      "22497563": {
+        "short": "Tashkin 2012",
+        "title": "Impact of changes in regular use of marijuana and/or tobacco on chronic bronchitis",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/22497563/"
+      },
+      "25066537": {
+        "short": "Farmer 2015",
+        "title": "Natural course of cannabis use disorders",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/25066537/"
+      },
+      "25837035": {
+        "short": "Hancox 2015",
+        "title": "Effects of quitting cannabis on respiratory symptoms",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/25837035/"
+      },
+      "27149547": {
+        "short": "Gates 2016",
+        "title": "Psychosocial interventions for cannabis use disorder",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/27149547/"
+      },
+      "28490916": {
+        "short": "Bonnet 2017",
+        "title": "The cannabis withdrawal syndrome: current insights",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/28490916/"
+      },
+      "30408351": {
+        "short": "Schuster 2018",
+        "title": "One Month of Cannabis Abstinence in Adolescents and Young Adults Is Associated With Improved Memory",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/30408351/"
+      },
+      "41325641": {
+        "short": "Nguyen 2025",
+        "title": "Barriers and facilitators to nicotine and cannabis vaping cessation among young adults: a qualitative study using Capability, Opportunity, Motivation, and Behavior (COM-B) model and Theoretical Domains Framework (TDF)",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/41325641/"
+      },
+      "PMC4338368": {
+        "short": "Flórez-Salamanca 2013",
+        "title": "Probability and predictors of cannabis use disorders relapse: results of the National Epidemiologic Survey on Alcohol and Related Conditions (NESARC)",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4338368/"
+      },
+      "PMC4877269": {
+        "short": "Hughes 2016",
+        "title": "Attempts to stop or reduce daily cannabis use: An intensive natural history study",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4877269/"
+      },
+      "PMC5846101": {
+        "short": "Brezing 2018",
+        "title": "Abstinence and reduced frequency of use are associated with improvements in quality of life among treatment-seekers with cannabis use disorder",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5846101/"
+      },
+      "PMC6076174": {
+        "short": "Kelly 2017",
+        "title": "Prevalence and pathways of recovery from drug and alcohol problems in the United States population: Implications for practice, research, and policy",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6076174/"
+      },
+      "PMC6602820": {
+        "short": "Kelly 2019",
+        "title": "How Many Recovery Attempts Does it Take to Successfully Resolve an Alcohol or Drug Problem? Estimates and Correlates From a National Study of Recovering U.S. Adults",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6602820/"
+      }
+    }
+  },
+  "porn": {
+    "title": "People do get free of porn",
+    "lead": "Most of these numbers are about people with a porn problem. The studies are small.",
+    "sections": [
+      {
+        "id": "free",
+        "h": "Who gets free",
+        "cards": [
+          {
+            "big": "27 in 100",
+            "head": "people with a porn problem no longer had one when they were asked again, with no treatment.",
+            "counted": "about 250 of 1,182 Polish adults, men and women",
+            "row": "with a porn problem no longer had one when asked again.",
+            "refs": [
+              "43199752"
+            ]
+          },
+          {
+            "big": "54 in 100",
+            "head": "men had stopped completely after 12 sessions of talk therapy. Three months later it was 35 in 100.",
+            "counted": "26 US men in a therapy trial, nearly all from one church",
+            "refs": [
+              "27157029"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "easier",
+        "h": "It gets easier",
+        "cards": [
+          {
+            "big": "No big wave",
+            "head": "Two short tests found no wave of withdrawal when people stopped for 7 to 10 days. Daily users with a bigger problem may crave more.",
+            "counted": "176 students and 30 other adults, some with a porn or sex problem",
+            "row": "of withdrawal in 7 to 10 days off, in two short tests.",
+            "refs": [
+              "36652136",
+              "PMC11502338"
+            ]
+          },
+          {
+            "big": "1 in 3",
+            "head": "men on a quit-porn forum wrote about a flat stretch with low sex drive. Knowing it can come helps you sit it out.",
+            "counted": "104 men writing a journal while quitting",
+            "refs": [
+              "33403533"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "slip",
+        "h": "A slip doesn't end it",
+        "cards": [
+          {
+            "big": "53 in 100",
+            "head": "men who kept a journal while quitting wrote about at least one slip. You're not the only one.",
+            "counted": "104 men on a quit-porn forum",
+            "row": "men writing a quit journal slipped at least once.",
+            "refs": [
+              "33403533"
+            ]
+          },
+          {
+            "big": "40 in 100",
+            "head": "men who wanted help had already tried to quit completely four times or more.",
+            "counted": "186 US men who wanted help with their porn use",
+            "refs": [
+              "PMC5387768"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "helps",
+        "h": "What helps",
+        "cards": [
+          {
+            "big": "Other people",
+            "head": "Men who stayed off credited support from others, and tricks for riding out a craving.",
+            "counted": "104 men on a quit-porn forum",
+            "row": "and tricks for cravings kept men off, they said.",
+            "refs": [
+              "33403533"
+            ]
+          },
+          {
+            "big": "Talk therapy",
+            "head": "cut problem porn use clearly more than no treatment, and the gain held later on.",
+            "counted": "20 studies, 2,021 people with a porn problem",
+            "refs": [
+              "40126561"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "back",
+        "h": "What you get back",
+        "cards": [
+          {
+            "big": "Less lonely",
+            "head": "and less down: how people felt once their porn problem had faded.",
+            "counted": "about 250 of 1,182 Polish adults, asked twice",
+            "row": "and less down, once the porn problem had faded.",
+            "refs": [
+              "43199752"
+            ]
+          },
+          {
+            "big": "50 in 100",
+            "head": "men with erection trouble wrote that it got at least somewhat better while they were off porn.",
+            "counted": "42 men on a quit-porn forum; their own words, no comparison group",
+            "refs": [
+              "33403533"
+            ]
+          },
+          {
+            "big": "Your sex life",
+            "head": "Men who watched more porn were less happy with their sex life and relationship.",
+            "counted": "50 studies, 50,000+ people; a link, not proof of cause",
+            "refs": [
+              "doi:10.1111/hcre.12108"
+            ]
+          }
+        ]
+      }
+    ],
+    "refs": {
+      "27157029": {
+        "short": "Crosby 2016",
+        "title": "Acceptance and Commitment Therapy for Problematic Internet Pornography Use: A Randomized Trial",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/27157029/"
+      },
+      "33403533": {
+        "short": "Fernandez 2021",
+        "title": "The Pornography \"Rebooting\" Experience: A Qualitative Analysis of Abstinence Journals on an Online Pornography Abstinence Forum",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/33403533/"
+      },
+      "36652136": {
+        "short": "Fernandez 2023",
+        "title": "Effects of a 7-Day Pornography Abstinence Period on Withdrawal-Related Symptoms in Regular Pornography Users: A Randomized Controlled Study",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/36652136/"
+      },
+      "40126561": {
+        "short": "López-Pinar 2025",
+        "title": "Psychotherapy for problematic pornography use: A comprehensive meta-analysis",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/40126561/"
+      },
+      "43199752": {
+        "short": "Holas 2026",
+        "title": "Problematic Pornography Use in a Representative Sample of Polish Adults: Predictors, Spontaneous Remission, and Gender Differences",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/43199752/"
+      },
+      "PMC11502338": {
+        "short": "Sassover 2024",
+        "title": "Investigating mood-modification, withdrawal, and sensitization in compulsive sexual behaviour",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11502338/"
+      },
+      "PMC5387768": {
+        "short": "Kraus 2016",
+        "title": "Clinical Characteristics of Men Interested in Seeking Treatment for Use of Pornography",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5387768/"
+      },
+      "doi:10.1111/hcre.12108": {
+        "short": "Wright 2017",
+        "title": "Pornography Consumption and Satisfaction: A Meta-Analysis",
+        "link": "https://doi.org/10.1111/hcre.12108"
+      }
+    }
+  },
+  "gambling": {
+    "title": "People hooked on gambling do get free",
+    "lead": "All of these numbers are about people who had a gambling problem.",
+    "sections": [
+      {
+        "id": "free",
+        "h": "Who gets free",
+        "cards": [
+          {
+            "big": "36 to 39 in 100",
+            "head": "people once hooked on gambling had no gambling problems in the past year. Most never got treatment.",
+            "counted": "206 US adults who were ever hooked on gambling, in two national surveys",
+            "row": "once hooked had no gambling problems in the past year.",
+            "refs": [
+              "16449485"
+            ]
+          },
+          {
+            "big": "72 in 100",
+            "head": "people who ever had a gambling problem had it at only one of their check-ups between 18 and 45.",
+            "counted": "180 people in New Zealand followed from birth",
+            "refs": [
+              "PMC10482703"
+            ]
+          },
+          {
+            "big": "82 in 100",
+            "head": "people who got free of gambling did it without treatment.",
+            "counted": "104 Australians who were ever hooked on gambling",
+            "refs": [
+              "19803770"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "easier",
+        "h": "It gets easier",
+        "cards": [
+          {
+            "big": "The urge drops",
+            "head": "Over the 2 years after people banned themselves from casinos, the urge fell and control grew.",
+            "counted": "161 people in Quebec, most of them hooked on gambling",
+            "row": "over the 2 years after a casino ban.",
+            "refs": [
+              "17165137"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "slip",
+        "h": "A slip doesn't end it",
+        "cards": [
+          {
+            "big": "8 in 100",
+            "head": "who had just quit made it through the first year without one bet. Nearly everyone slips.",
+            "counted": "101 people in Canada who had just quit",
+            "row": "got through year one without one bet. Nearly everyone slips.",
+            "refs": [
+              "14756616"
+            ]
+          },
+          {
+            "big": "Evening, alone",
+            "head": "thinking about money: that is when slips came most. The big ones came with thoughts of winning.",
+            "counted": "101 people in Canada who had just quit",
+            "refs": [
+              "14756616"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "helps",
+        "h": "What helps",
+        "cards": [
+          {
+            "big": "Ban yourself",
+            "head": "Before a casino ban 61 to 95 in 100 were hooked. After it, 13 to 26 in 100.",
+            "counted": "19 studies of people who banned themselves from casinos",
+            "row": "61 to 95 in 100 were hooked before a casino ban, 13 to 26 after.",
+            "refs": [
+              "29721719"
+            ]
+          },
+          {
+            "big": "Close every door",
+            "head": "68 in 100 who had banned themselves still gambled, mostly on sites the ban didn't cover. Block those too.",
+            "counted": "60 people in gambling treatment in Sweden",
+            "refs": [
+              "35984678"
+            ]
+          },
+          {
+            "big": "A real person",
+            "head": "Help from a real person worked clearly better than a workbook or website alone.",
+            "counted": "27 trials, 3,879 people with a gambling problem",
+            "refs": [
+              "28662618"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "back",
+        "h": "What you get back",
+        "cards": [
+          {
+            "big": "Calmer",
+            "head": "A year after treatment, people who were fully off gambling had the least anxiety and low mood.",
+            "counted": "270 people in Germany after hospital treatment",
+            "row": "Least anxious and down a year on: those fully off.",
+            "refs": [
+              "28365465"
+            ]
+          },
+          {
+            "big": "Work and friends",
+            "head": "Gambling did less harm to daily life, social life, work and mood, all through the 2 years after a casino ban.",
+            "counted": "161 people in Quebec who banned themselves",
+            "refs": [
+              "17165137"
+            ]
+          }
+        ]
+      }
+    ],
+    "refs": {
+      "14756616": {
+        "short": "Hodgins 2004",
+        "title": "Retrospective and prospective reports of precipitants to relapse in pathological gambling",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/14756616/"
+      },
+      "16449485": {
+        "short": "Slutske 2006",
+        "title": "Natural recovery and treatment-seeking in pathological gambling: results of two U.S. national surveys",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/16449485/"
+      },
+      "17165137": {
+        "short": "Ladouceur 2007",
+        "title": "Self-exclusion program: a longitudinal evaluation study",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/17165137/"
+      },
+      "19803770": {
+        "short": "Slutske 2009",
+        "title": "Sex differences in the rates of recovery, treatment-seeking, and natural recovery in pathological gambling: results from an Australian community-based twin survey",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/19803770/"
+      },
+      "28365465": {
+        "short": "Müller 2017",
+        "title": "Recovery, relapse, or else? Treatment outcomes in gambling disorder from a multicenter follow-up study",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/28365465/"
+      },
+      "28662618": {
+        "short": "Goslar 2017",
+        "title": "Efficacy of face-to-face versus self-guided treatments for disordered gambling: A meta-analysis",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/28662618/"
+      },
+      "29721719": {
+        "short": "Kotter 2019",
+        "title": "A Systematic Review of Land-Based Self-Exclusion Programs: Demographics, Gambling Behavior, Gambling Problems, Mental Symptoms, and Mental Health",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/29721719/"
+      },
+      "35984678": {
+        "short": "Håkansson 2022",
+        "title": "Multi-operator Self-exclusion as a Harm Reduction Measure in Problem Gambling: Retrospective Clinical Study on Gambling Relapse Despite Self-exclusion",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/35984678/"
+      },
+      "PMC10482703": {
+        "short": "Slutske 2023",
+        "title": "Disordered gambling in a longitudinal birth cohort: from childhood precursors to adult life outcomes",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10482703/"
+      }
+    }
+  },
+  "gaming": {
+    "title": "Most gamers with a problem get out of it",
+    "lead": "These numbers are about gamers with a gaming problem. Many of them are teenagers.",
+    "sections": [
+      {
+        "id": "free",
+        "h": "Who gets free",
+        "cards": [
+          {
+            "big": "About 2 in 3",
+            "head": "gamers with a problem no longer had one 2 years later.",
+            "counted": "the 2-year studies in a review of studies that followed gamers, mostly teenagers",
+            "row": "gamers with a problem no longer had it 2 years later.",
+            "refs": [
+              "PMC11928845"
+            ]
+          },
+          {
+            "big": "93 in 100",
+            "head": "treated gamers with no other diagnosis were free of it 3 years later. With ADHD it was 60 in 100.",
+            "counted": "255 gamers aged 11 to 42, treated in Korea",
+            "refs": [
+              "33751554"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "easier",
+        "h": "It gets easier",
+        "cards": [
+          {
+            "big": "First 24 hours",
+            "head": "is when the urge to play and the bad mood dropped the most.",
+            "counted": "24 gamers off for 3.5 days, and 69 gamers with a problem; small studies",
+            "row": "is when the urge and the bad mood dropped most.",
+            "refs": [
+              "29511720",
+              "35338772"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "slip",
+        "h": "A slip doesn't end it",
+        "cards": [
+          {
+            "big": "4 in 10",
+            "head": "teens with a gaming problem at one of two yearly checks had it at both. It comes and goes, so a bad week isn't the end.",
+            "counted": "357 German teens with a gaming problem at one or both checks",
+            "row": "teens with a problem had it a year apart. It comes and goes.",
+            "refs": [
+              "29622057"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "helps",
+        "h": "What helps",
+        "cards": [
+          {
+            "big": "69 vs 24 in 100",
+            "head": "were free of it after 15 weeks of group talk therapy, against people still on the waiting list.",
+            "counted": "143 men hooked on games or the internet, 4 clinics",
+            "row": "got free: 15 weeks of group talk therapy, or a waiting list.",
+            "refs": [
+              "31290948"
+            ]
+          },
+          {
+            "big": "Track your play",
+            "head": "Programs that teach new habits worked best when people also kept track of their own gaming.",
+            "counted": "11 trials, 1,208 people; talk-therapy programs did best",
+            "refs": [
+              "41281510"
+            ]
+          },
+          {
+            "big": "7 signs to 4",
+            "head": "is how far mindfulness classes cut the signs of a gaming problem in 4 weeks. Relaxation classes: 7 to 6.",
+            "counted": "64 young adults with a gaming problem, in one trial",
+            "refs": [
+              "38888924"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "back",
+        "h": "What you get back",
+        "cards": [
+          {
+            "big": "Mood and life",
+            "head": "A gaming problem went with more low mood and a less happy life later on.",
+            "counted": "30 studies, 28,782 people; small effects, a link and not proof of cause",
+            "row": "A gaming problem went with both getting worse.",
+            "refs": [
+              "40288452"
+            ]
+          }
+        ]
+      }
+    ],
+    "refs": {
+      "29511720": {
+        "short": "Kaptsis 2016",
+        "title": "Trajectories of abstinence-induced Internet gaming withdrawal symptoms: A prospective pilot study",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/29511720/"
+      },
+      "29622057": {
+        "short": "Wartberg 2019",
+        "title": "A longitudinal study on psychosocial causes and consequences of Internet gaming disorder in adolescence",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/29622057/"
+      },
+      "31290948": {
+        "short": "Wölfling 2019",
+        "title": "Efficacy of Short-term Treatment of Internet and Computer Game Addiction: A Randomized Clinical Trial",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/31290948/"
+      },
+      "33751554": {
+        "short": "Lee 2021",
+        "title": "Impact of attention-deficit/hyperactivity disorder comorbidity on longitudinal course in Internet gaming disorder: a 3-year clinical cohort study",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/33751554/"
+      },
+      "35338772": {
+        "short": "Yen 2022",
+        "title": "The withdrawal-related affective, gaming urge, and anhedonia symptoms of internet gaming disorder during abstinence",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/35338772/"
+      },
+      "38888924": {
+        "short": "Ni 2024",
+        "title": "Efficacy and Neural Mechanisms of Mindfulness Meditation Among Adults With Internet Gaming Disorder: A Randomized Clinical Trial",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/38888924/"
+      },
+      "40288452": {
+        "short": "Amendola 2025",
+        "title": "Bidirectional relationship between gaming disorder, internalizing psychopathology, psychological distress, and well-being: A systematic review with meta-analysis of longitudinal studies",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/40288452/"
+      },
+      "41281510": {
+        "short": "Byeon 2025",
+        "title": "Effectiveness of non-invasive interventions for internet gaming disorder: A meta-analysis of randomized controlled trials",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/41281510/"
+      },
+      "PMC11928845": {
+        "short": "Sun 2025",
+        "title": "The temporal stability of problematic gaming and gaming disorder: A systematic review and meta-analysis",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11928845/"
+      }
+    }
+  },
+  "phone": {
+    "title": "People do get their phone under control",
+    "lead": "These numbers are about people cutting back on their phone, social media or the internet.",
+    "sections": [
+      {
+        "id": "free",
+        "h": "Who gets free",
+        "cards": [
+          {
+            "big": "About half",
+            "head": "of people with an internet habit out of control no longer had it a year later.",
+            "counted": "9 studies that followed people for a year or more",
+            "row": "with a problem internet habit were out of it a year later.",
+            "refs": [
+              "33869438"
+            ]
+          },
+          {
+            "big": "55 in 100",
+            "head": "teens hooked on their phone were no longer hooked a year later.",
+            "counted": "467 Chinese schoolchildren who scored as hooked",
+            "refs": [
+              "PMC12482391"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "easier",
+        "h": "It gets easier",
+        "cards": [
+          {
+            "big": "1 week off",
+            "head": "social media, and people were less anxious and less down than those who kept scrolling.",
+            "counted": "154 adults, average age 30, in a trial; other studies found no change",
+            "row": "social media: less anxious, less down.",
+            "refs": [
+              "35512731",
+              "doi:10.1038/s41598-025-90984-3"
+            ]
+          },
+          {
+            "big": "Week by week",
+            "head": "mood rose a little through 2 weeks with no internet on the phone.",
+            "counted": "467 adults in the US and Canada, in a trial",
+            "refs": [
+              "39967678"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "slip",
+        "h": "A slip doesn't end it",
+        "cards": [
+          {
+            "big": "Only 1 in 4",
+            "head": "kept the internet off their phone on most days, and the group still felt better. It doesn't have to be perfect.",
+            "counted": "467 adults, 2 weeks",
+            "row": "kept their phone offline most days. The group still felt better.",
+            "refs": [
+              "39967678"
+            ]
+          },
+          {
+            "big": "22% less",
+            "head": "is how much people still used Facebook weeks after a 4-week break, though nearly all had gone back.",
+            "counted": "1,661 US Facebook users, app use on the phone by their own count, against people who took no break",
+            "refs": [
+              "doi:10.1257/aer.20190658"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "helps",
+        "h": "What helps",
+        "cards": [
+          {
+            "big": "75 vs 47 in 100",
+            "head": "felt better after 2 weeks: people asked to block the internet on their phone, against people who weren't.",
+            "counted": "467 adults, in a trial; 313 answered every time",
+            "row": "felt better: asked to block phone internet for 2 weeks, or not.",
+            "refs": [
+              "39967678"
+            ]
+          },
+          {
+            "big": "Ten small changes",
+            "head": "to pick from, like no notifications, a grey screen and the phone out of reach: about an hour less a day.",
+            "counted": "121 students in two studies",
+            "refs": [
+              "PMC9112639"
+            ]
+          },
+          {
+            "big": "1 hour less",
+            "head": "a day, for one week, eased low mood and anxiety. Most of it held 4 months later, better than after a full week off.",
+            "counted": "619 phone users in Germany",
+            "refs": [
+              "35389685"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "back",
+        "h": "What you get back",
+        "cards": [
+          {
+            "big": "60 minutes a day",
+            "head": "is what people got back when they left Facebook. Part of it went to friends and family.",
+            "counted": "1,661 US Facebook users, about a third of them off for 4 weeks",
+            "row": "is what people got back when they left Facebook.",
+            "refs": [
+              "doi:10.1257/aer.20190658"
+            ]
+          },
+          {
+            "big": "80 in 100",
+            "head": "said 4 weeks off Facebook had been good for them.",
+            "counted": "1,661 US Facebook users, about a third of them off for 4 weeks",
+            "refs": [
+              "doi:10.1257/aer.20190658"
+            ]
+          },
+          {
+            "big": "Out more",
+            "head": "With no internet on the phone, people spent more time with others, moving, and outdoors.",
+            "counted": "467 adults, 2 weeks",
+            "refs": [
+              "39967678"
+            ]
+          }
+        ]
+      }
+    ],
+    "refs": {
+      "33869438": {
+        "short": "Dahl 2020",
+        "title": "Persistence in Problematic Internet Use-A Systematic Review and Meta-Analysis",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/33869438/"
+      },
+      "35389685": {
+        "short": "Brailovskaia 2023",
+        "title": "Finding the \"sweet spot\" of smartphone use: Reduction or abstinence to increase well-being and healthy lifestyle?! An experimental intervention study",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/35389685/"
+      },
+      "35512731": {
+        "short": "Lambert 2022",
+        "title": "Taking a One-Week Break from Social Media Improves Well-Being, Depression, and Anxiety: A Randomized Controlled Trial",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/35512731/"
+      },
+      "39967678": {
+        "short": "Castelo 2025",
+        "title": "Blocking mobile internet on smartphones improves sustained attention, mental health, and subjective well-being",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/39967678/"
+      },
+      "PMC12482391": {
+        "short": "Li 2025",
+        "title": "Changes in smartphone dependence and depressive and anxiety symptoms among Chinese adolescents",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12482391/"
+      },
+      "PMC9112639": {
+        "short": "Olson 2022",
+        "title": "A Nudge-Based Intervention to Reduce Problematic Smartphone Use: Randomised Controlled Trial",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9112639/"
+      },
+      "doi:10.1038/s41598-025-90984-3": {
+        "short": "Lemahieu 2025",
+        "title": "The effects of social media abstinence on affective well-being and life satisfaction: a systematic review and meta-analysis",
+        "link": "https://doi.org/10.1038/s41598-025-90984-3"
+      },
+      "doi:10.1257/aer.20190658": {
+        "short": "Allcott 2020",
+        "title": "The Welfare Effects of Social Media",
+        "link": "https://doi.org/10.1257/aer.20190658"
+      }
+    }
+  },
+  "other": {
+    "title": "Most people get free of what hooks them",
+    "lead": "Most of these numbers are about people who were hooked on alcohol, drugs or nicotine.",
+    "sections": [
+      {
+        "id": "free",
+        "h": "Who gets free",
+        "cards": [
+          {
+            "big": "84 to 99 in 100",
+            "head": "people hooked on nicotine, alcohol, weed or cocaine get free at some point in life, a survey model projects.",
+            "counted": "12,656 cases of being hooked, in a survey of 43,093 US adults",
+            "row": "hooked on a drug get free at some point, a model projects.",
+            "refs": [
+              "21077975"
+            ]
+          },
+          {
+            "big": "46 in 100",
+            "head": "people who beat an alcohol or drug problem used no help at all: no groups, treatment or medicine.",
+            "counted": "2,002 US adults who say they beat a problem",
+            "refs": [
+              "29055821"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "easier",
+        "h": "It gets easier",
+        "cards": [
+          {
+            "big": "6 to 7 in 100",
+            "head": "had it come back in the years after, once they were free of an alcohol or weed problem.",
+            "counted": "506 Dutch and 2,350 US adults who had got free",
+            "row": "had it come back in the years after getting free.",
+            "refs": [
+              "24793368",
+              "PMC4338368"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "slip",
+        "h": "A slip doesn't end it",
+        "cards": [
+          {
+            "big": "2 tries or fewer",
+            "head": "is what half of the people who beat an alcohol or drug problem needed. 3 in 4 needed 4 or fewer.",
+            "counted": "2,002 US adults who say they beat a problem",
+            "row": "was enough for half of the people who got free.",
+            "refs": [
+              "PMC6602820"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "helps",
+        "h": "What helps",
+        "cards": [
+          {
+            "big": "If this, then that",
+            "head": "People who wrote an if-then plan for the hard moments drank a little less each week.",
+            "counted": "16 studies of drinkers, not people hooked; no effect on binges",
+            "row": "A written plan cut weekly drinking a little.",
+            "refs": [
+              "36173203"
+            ]
+          },
+          {
+            "big": "Get people in",
+            "head": "Nearly half of those who beat an alcohol or drug problem used a support group on the way.",
+            "counted": "2,002 US adults who say they beat a problem",
+            "refs": [
+              "29055821"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "back",
+        "h": "What you get back",
+        "cards": [
+          {
+            "big": "6 good years",
+            "head": "Life got better fast for about 6 years after people beat a problem. The first year can be bumpy.",
+            "counted": "2,002 US adults who say they beat an alcohol or drug problem, asked once",
+            "row": "Life got better fast after people beat a problem.",
+            "refs": [
+              "29473966"
+            ]
+          }
+        ]
+      }
+    ],
+    "refs": {
+      "21077975": {
+        "short": "Lopez-Quintero 2011",
+        "title": "Probability and predictors of remission from life-time nicotine, alcohol, cannabis or cocaine dependence: results from the National Epidemiologic Survey on Alcohol and Related Conditions",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/21077975/"
+      },
+      "24793368": {
+        "short": "Tuithof 2014",
+        "title": "Alcohol consumption and symptoms as predictors for relapse of DSM-5 alcohol use disorder",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/24793368/"
+      },
+      "29055821": {
+        "short": "Kelly 2017",
+        "title": "Prevalence and pathways of recovery from drug and alcohol problems in the United States population: Implications for practice, research, and policy",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/29055821/"
+      },
+      "29473966": {
+        "short": "Kelly 2018",
+        "title": "Beyond Abstinence: Changes in Indices of Quality of Life with Time in Recovery in a Nationally Representative Sample of U.S. Adults",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/29473966/"
+      },
+      "36173203": {
+        "short": "Cooke 2023",
+        "title": "The effect of forming implementation intentions on alcohol consumption: A systematic review and meta-analysis",
+        "link": "https://pubmed.ncbi.nlm.nih.gov/36173203/"
+      },
+      "PMC4338368": {
+        "short": "Flórez-Salamanca 2013",
+        "title": "Probability and predictors of cannabis use disorders relapse: results of the National Epidemiologic Survey on Alcohol and Related Conditions (NESARC)",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4338368/"
+      },
+      "PMC6602820": {
+        "short": "Kelly 2019",
+        "title": "How Many Recovery Attempts Does it Take to Successfully Resolve an Alcohol or Drug Problem? Estimates and Correlates From a National Study of Recovering U.S. Adults",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6602820/"
+      }
+    }
+  }
 }

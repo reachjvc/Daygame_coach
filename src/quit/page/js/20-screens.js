@@ -677,35 +677,90 @@ SCR.tries = { title: () => "Your tries to stop", render(b) {
   r.append($("h3", "", "Many tries are common"), $("p", "", D.live.many), $("p", "small", "An average across many people, not a forecast for you."));
   b.append(r);
 } };
+// How people quit: one page per addiction, and per kind (vape, pouches, joints, ...). His ask, 26 Dec: "it needs to be
+// tailored to each addiction / sub addiction chosen". Words and studies in data/how.json (its "_who" has the rules).
+// Five rows, one per question; a tap opens every fact of that question with who was counted and the studies.
 SCR.hope = { title: () => "How people quit", render(b) {
-  // Smoking facts only for someone who smokes (his note, 25 Dec: a vaper saw cigarette facts). No product picked yet
-  // counts as smoking, as before. Rules in data/how.json ("_who").
-  const ps = S.add === "nicotine" ? S.prods || [] : [];
-  const smokes = !ps.length || ps.some((p) => p === "cigarettes" || p === "roll" || p === "cigar");
-  const has = { smoke: smokes, vape: ps.includes("vape") };
-  const fits = (c) => !c.for || c.for.some((k) => has[k]);
-  b.append($("p", "kick", "How people quit"), $("h2", "", smokes ? D.how.title : D.how.titleNoSmoke), $("p", "lead", D.how.lead));
-  let w = $("div", "hope");
-  let h = null;
-  const flush = () => {
-    if (!w.childNodes.length) return;
-    if (h) b.append(h);
-    b.append(w);
-  };
-  D.how.cards.forEach((c) => {
-    if (c.h) {
-      flush();
-      h = $("h3", "", c.h);
-      w = $("div", "hope");
-      return;
-    }
-    if (!fits(c)) return;
-    const d = $("div", "hc");
-    d.append($("span", "hn", c.big), $("p", "", !smokes && c.noSmoke ? c.noSmoke : c.head));
-    w.append(d);
+  const P = D.how[S.add] || D.how.other;
+  // No nicotine product picked yet counts as smoking, as before.
+  const ps = (S.prods || []).length ? S.prods : S.add === "nicotine" ? ["cigarettes"] : [];
+  const has = (l) => l.some((k) => ps.includes(k));
+  const smokes = has(["cigarettes", "roll", "cigar"]);
+  const say = (c) => S.add === "nicotine" && !smokes && c.noSmoke ? c.noSmoke : c.head;
+  b.append($("p", "kick", "How people quit"), $("h2", "", P.titleFor && has(P.titleFor.for) ? P.titleFor.title : P.title), $("p", "lead hlead", P.lead));
+  // Facts about the picked kind come first; one marked `last` comes after the general ones.
+  const rank = (c) => c.last ? 2 : c.for ? 0 : 1;
+  const list = $("div", "hq");
+  P.sections.forEach((s) => {
+    const mine = s.cards.filter((c) => !c.for || has(c.for)).sort((x, y) => rank(x) - rank(y));
+    const btn = $("button", "hrow");
+    btn.type = "button";
+    btn.setAttribute("aria-haspopup", "dialog");
+    btn.dataset.s = s.id;
+    const top = $("span", "fwhen", s.h);
+    top.append($("span", "hmore", mine.length > 1 ? mine.length + " facts ›" : "Details ›"));
+    const t = $("span", "htext");
+    t.append($("b", "hn", mine[0].big), " ", mine[0].row);
+    btn.append(top, t);
+    btn.onclick = () => openSheet({ title: s.h, from: btn, fill(sh) {
+      mine.forEach((c) => {
+        const d = $("div", "fc hfact");
+        d.append($("b", "hn", c.big), $("p", "", say(c)), $("p", "small", "Counted: " + c.counted), citeLine(P.refs, c.refs));
+        sh.append(d);
+      });
+    } });
+    list.append(btn);
   });
-  flush();
+  b.append(list);
 } };
+// A panel from the bottom of the screen: closes on Close, Escape or a tap beside it, and gives the focus back.
+const openSheet = ({ title, when, from, fill }) => {
+  const scrim = $("div", "fscrim");
+  const sh = $("div", "fsheet");
+  sh.setAttribute("role", "dialog");
+  sh.setAttribute("aria-modal", "true");
+  sh.setAttribute("aria-label", title);
+  const close = () => {
+    scrim.remove();
+    sh.remove();
+    document.removeEventListener("keydown", esc);
+    from.focus({ preventScroll: true });
+  };
+  const esc = (e) => {
+    if (e.key === "Escape") close();
+  };
+  document.addEventListener("keydown", esc);
+  scrim.onclick = close;
+  const x = $("button", "fclose", "Close");
+  x.type = "button";
+  x.onclick = close;
+  const h = $("h3", "", title);
+  h.tabIndex = -1;
+  const head = $("div", "fshead");
+  if (when) {
+    head.append($("span", "fwhen", when), x);
+    sh.append(head, h);
+  } else {
+    head.append(h, x);
+    sh.append(head);
+  }
+  fill(sh);
+  document.body.append(scrim, sh);
+  h.focus({ preventScroll: true });
+};
+// The studies behind a claim, as links: shared by How people quit and What you'll feel.
+const citeLine = (refs, ids) => {
+  const p = $("p", "fcite", ids.length > 1 ? "Sources: " : "Source: ");
+  ids.forEach((id, i) => {
+    const a = $("a", "fr", refs[id].short);
+    a.href = refs[id].link;
+    a.target = "_blank";
+    a.rel = "noopener";
+    if (i) p.append(" · ");
+    p.append(a);
+  });
+  return p;
+};
 const dstr = (d) => d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 // "Your quit date" as its own screen (what do you want, when is day 1) is gone (his ask, 21 Dec: "this page should be
 // removed"). Day 1 is picked on the decision screen (47-weight.js, dayRow); quitDate2() reads it as before, so Until day 1,
@@ -756,19 +811,7 @@ SCR.feel = { title: () => "What you'll feel, and when", render(b) {
   const F = (D.feel2 || {})[S.add];
   const dn = dayNo();
   b.append($("p", "kick", "Your plan"), $("h2", "", "What you'll feel, and when"));
-  const cites = (ids) => {
-    const p = $("p", "fcite", "Sources: ");
-    ids.forEach((id, i) => {
-      const r = F.refs[id];
-      const a = $("a", "fr", r.short);
-      a.href = r.link;
-      a.target = "_blank";
-      a.rel = "noopener";
-      if (i) p.append(" · ");
-      p.append(a);
-    });
-    return p;
-  };
+  const cites = (ids) => citeLine(F.refs, ids);
   if (FIT_TOP.withdrawal[S.add] && F && F.safety) {
     const w = $("div", "xl");
     w.append($("b", "", FIT_TOP.withdrawal[S.add]), cites(F.safety.refs));
@@ -805,32 +848,8 @@ SCR.feel = { title: () => "What you'll feel, and when", render(b) {
     road.append(li);
   });
   b.append(road, $("p", "small fwho", F.short));
-  const openFeel = (i, from) => {
+  const openFeel = (i, from) => openSheet({ title: G[i].title, when: G[i].when, from, fill(sh) {
     const g = G[i];
-    const scrim = $("div", "fscrim");
-    const sh = $("div", "fsheet");
-    sh.setAttribute("role", "dialog");
-    sh.setAttribute("aria-modal", "true");
-    sh.setAttribute("aria-label", g.title);
-    const close = () => {
-      scrim.remove();
-      sh.remove();
-      document.removeEventListener("keydown", esc);
-      from.focus({ preventScroll: true });
-    };
-    const esc = (e) => {
-      if (e.key === "Escape") close();
-    };
-    document.addEventListener("keydown", esc);
-    scrim.onclick = close;
-    const x = $("button", "fclose", "Close");
-    x.type = "button";
-    x.onclick = close;
-    const head = $("div", "fshead");
-    const h = $("h3", "", g.title);
-    h.tabIndex = -1;
-    head.append($("span", "fwhen", g.when), x);
-    sh.append(head, h);
     const chips = $("p", "fchips");
     g.feelings.forEach((f) => {
       const c = $("span", "fchip");
@@ -871,9 +890,7 @@ SCR.feel = { title: () => "What you'll feel, and when", render(b) {
     });
     st.append($("p", "small", "Who was studied: " + F.who));
     sh.append(st);
-    document.body.append(scrim, sh);
-    h.focus({ preventScroll: true });
-  };
+  } });
 } };
 SCR.hub = { title: () => "Every day: your home screen", render(b) {
   b.classList.add("hubs");

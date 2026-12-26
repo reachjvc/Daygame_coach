@@ -32,7 +32,7 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
 | 9 | What it costs you | cost | waiting for you since 2026-11-22 |
 | 10 | Your story (was Your past attempts) | past | live since 2026-12-21 |
 | 11 | Today's lesson | lesson | waiting for you since 2026-11-20 |
-| 12 | How people quit | how | waiting for you since 2026-11-20 |
+| 12 | How people quit | how | 26 Dec, his note "it needs to be tailored to each addiction / sub addiction chosen": one page per addiction, own facts per kind; waiting for his look |
 | 13 | What it gives you | gives | waiting for you since 2026-11-22 |
 | later | Tell someone, Money on the line, Clear-out list (you: "not sure if useful"), What helps besides apps, Who you are now | tell, stake, clear, besides, identity | not started (grey "Soon" on the menu) |
 | later | Talk to a coach | coach | hidden; his offer of 25 Dec built in ($500: a 50-min first call, 3 more calls, daily texts); his picks on the coach path page (B3) |
@@ -937,6 +937,10 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
   and `fit13.js` in the prototype tighten each screen in up to 6 steps until Back and Next are on screen. Hard check: the
   test "every belief rating screen fits on one phone screen" (14 user types x 10 phone sizes). Any new rating screen or
   belief wording must pass it.
+- How people quit (26 Dec): one page per addiction in `src/quit/page/data/how.json` (its `_who` holds the rules), own facts per kind
+  of nicotine and weed (`for`). Five rows on one phone screen; a tap opens all facts with who was counted and the studies. No
+  "Don't taper" for drinkers (stopping heavy drinking at once can be dangerous); they get the doctor line. Pouches lean on snus
+  studies: no quit study of pouches found. Research: `~/research/quit-how-2026-12-21/`. Tests: `howPages.test.ts`, `how-people-quit.spec.ts`.
 - What you'll feel, and when (21 Dec, his notes: bunch them up, less red, never one study; then "I dont like the different tabs,
   the things to expect are not highlighted in a very visual way"): one timeline, no tabs. Each stage (feelings that peak together,
   2 to 3 per addiction) shows its feelings as icon chips and a one-line "how long" (`fade`); the stage of the user's day (`span`)
