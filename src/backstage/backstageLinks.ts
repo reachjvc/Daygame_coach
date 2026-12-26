@@ -38,8 +38,6 @@ export function backstageSections(): BackstageSection[] {
       id: "other",
       title: "Other",
       links: [
-        { id: "life", label: "Life", note: "The life tools' own page. Off the front page since 26 December.", href: ROUTES.life },
-        { id: "dating", label: "Dating", note: "The dating tools' own page. Off the front page since 26 December.", href: ROUTES.dating },
         { id: "ai-usage", label: "AI usage and cost", note: "Needs the admin key to show numbers.", href: "/admin/ai-usage" },
         { id: "articles", label: "Articles", note: "Empty for now; taken off the menus.", href: ROUTES.articles },
       ],

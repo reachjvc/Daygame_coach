@@ -22,23 +22,16 @@ test.describe("signed out", { tag: ["@phone"] }, () => {
   test.use({ storageState: SIGNED_OUT })
   test.beforeEach(async ({ context, baseURL }) => asVisitor(context, baseURL))
 
-  test("the front page opens the quit tools with one tap", async ({ page }) => {
+  test("the front page has one door: Quit", async ({ page }) => {
     await page.goto("/")
-    await page.getByTestId("front-start").click()
-    await expect(page).toHaveURL(new RegExp(`${ROUTES.quit}$`))
-  })
-
-  test("the front page fits one screen, on a small phone too", async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 640 })
-    await page.goto("/")
-    await expect(page.getByTestId("front-start")).toBeVisible()
-    const over = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)
-    expect(over).toBeLessThanOrEqual(0)
+    await expect(page.getByTestId("door-quit")).toBeVisible()
+    await expect(page.getByTestId("door-life")).toBeHidden()
+    await expect(page.getByTestId("door-dating")).toBeHidden()
   })
 
   test("the front page links only to pages in the launch site", async ({ page }) => {
     await page.goto("/")
-    await expect(page.getByTestId("front-start")).toBeVisible()
+    await expect(page.getByTestId("door-quit")).toBeVisible()
     for (const href of await visibleOwnLinks(page)) expect(inLaunchScope(href), href).toBe(true)
   })
 

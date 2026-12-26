@@ -2,6 +2,17 @@
 
 Linked from `docs/tech.md`. Lines with a date in quotes are his; lines marked (Claude) are Claude's engineering safety rules.
 
+## He looks first (his ask, 2026-12-26)
+"i look at stuff, then agree with it, and then it goes live, not just some random build hours."
+1. A change a visitor or he can see (look, words, what a tap does) is committed on your own branch and NOT shipped.
+   Main holds only what he agreed to, because any build takes all of main with it.
+2. Give him a link that opens the change itself: that branch on his PC, on a free port and the test database
+   (`.claude/rules/testing.md`), started with `systemd-run --user --unit=look-<topic>` so it outlives the chat.
+   The quit page has its own preview, with a phone link (`Plans/quit-finish.md`, "Preview").
+3. His yes in chat: `node scripts/ship.mjs --now`, wait until healthz shows it, tell him it is live, stop the look server.
+4. Not seen by anyone (docs, tests, tools, safety and bug fixes that change no look or words): ship without asking.
+   Something broken on the live site: fix it at once, tell him after.
+
 ## The one way
 - Prototype work does not ship per change: the quit page has a private preview (Plans/quit-finish.md, "Preview"). Ship
   when he says so or at the end of a session (his ask, 2026-12-21).
@@ -22,9 +33,9 @@ Linked from `docs/tech.md`. Lines with a date in quotes are his; lines marked (C
 - Vercel builds nothing by itself, previews included (`vercel.json`). `.github/workflows/go-live.yml` orders each build:
   only when the site changed (the list of what does not count: `scripts/ci/go-live.mjs`), at most one every 2 hours.
   The run waits inside its own job, and what waits goes out together. So main can be ahead of live; that is normal.
-- One ship per chat, when its work is done, not after each small fix.
+- One ship per chat, not one per small fix. What he said yes to goes with `--now`: he does not wait for the 2 hours.
 - Something broken on the live site: `node scripts/ship.mjs --now`, or `gh workflow run go-live.yml -f now=true`.
-- A Vercel preview only when he asks for one; show work from his PC. By hand: `vercel deploy`.
+- A Vercel preview costs a build: only when he asks for one; show work from his PC ("He looks first"). By hand: `vercel deploy`.
 - The order goes through a deploy hook on Vercel, its address in the GitHub secret `VERCEL_DEPLOY_HOOK`. Never print it.
 - Weekly until 2027-01-25 (promised to him): `vercel billing usage`; tell him only when the month heads above $20.
 
