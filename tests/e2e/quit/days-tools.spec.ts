@@ -7,7 +7,7 @@
  *
  * The page keeps its answers under the storage key "qf4". The clock is frozen at 21 Dec 2026 so "today" is known.
  */
-import type { Page } from "@playwright/test"
+import type { Locator, Page } from "@playwright/test"
 import { test, expect, SIGNED_OUT } from "../fixtures/test"
 
 test.use({ storageState: SIGNED_OUT, viewport: { width: 360, height: 640 } })
@@ -141,6 +141,38 @@ test("@phone Your record shows the check-in of the day: promise made, then the r
   await page.evaluate(() => localStorage.setItem("qf4", JSON.stringify({ ...JSON.parse(localStorage.getItem("qf4")!), pm: { hard: 2, used: "no", on: "2026-12-21" } })))
   await page.reload()
   await expect(page.locator("#app").getByRole("button", { name: /^Check in/ })).toContainText("Today: no use")
+})
+
+test("after 5 pm Your record asks how today went, also when the morning promise was made", async ({ page }) => {
+  const app = await openAt(page, "hub", "record", { checkin: { promise: "x", hard: 3, on: TODAY } }, 19)
+  await expect(app.getByRole("button", { name: /^Check in/ })).toContainText("How did today go?")
+})
+
+const loops = (app: Locator) => app.locator(".xp .n")
+
+test("a new visitor's Your record starts at 0 habit loops", async ({ page }) => {
+  const app = await openAt(page, "hub", "record")
+  await expect(loops(app)).toHaveText("0")
+})
+
+test("an older visit keeps the loops he earned, without the 28 it once started with, also after a second visit", async ({ page }) => {
+  const app = await openAt(page, "hub", "record", { loops: 33 })
+  await expect(loops(app)).toHaveText("5")
+  await app.getByRole("button", { name: /^Craving now/ }).click()
+  await page.evaluate(() => localStorage.setItem("qf4", JSON.stringify({ ...JSON.parse(localStorage.getItem("qf4")!), at: "hub", tool: "record" })))
+  await page.reload()
+  await expect(loops(page.locator("#app"))).toHaveText("5")
+})
+
+test("Today's lesson shows as read on Your record once he finished it", async ({ page }) => {
+  const app = await openAt(page, "hub", "record")
+  await expect(app.getByRole("button", { name: /^Today's lesson/ })).toContainText("2 min")
+  await app.getByRole("button", { name: /^Today's lesson/ }).click()
+  await page.getByTestId("next").click()
+  await expect(app.locator(".mrow").first()).toBeAttached()
+  await page.evaluate(() => localStorage.setItem("qf4", JSON.stringify({ ...JSON.parse(localStorage.getItem("qf4")!), at: "hub", tool: "record" })))
+  await page.reload()
+  await expect(page.locator("#app").getByRole("button", { name: /^Today's lesson/ })).toContainText("Read today")
 })
 
 const SCREENS: { name: string; at: string; tool: string; extra: Record<string, unknown>; hour: number }[] = [
