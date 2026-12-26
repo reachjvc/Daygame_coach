@@ -22,8 +22,9 @@
     return c;
   }, ourCoach2 = function(id) {
     // Our own coaching, on top of the card's popup (his ask, 21 Dec: "our coaching should be popped up when they click
-    // get real help, and put money on it should open our charity or coaching option"). The tap picks it; the link opens
-    // the Talk to a coach tool once that tool has its screens.
+    // get real help, and put money on it should open our charity or coaching option"), sold as a really good option (his
+    // ask, 26 Dec): what you get, the guarantee, one big button. The top row picks it; the button picks it and opens
+    // the Talk to a coach tool.
     const w = $("div", "wx-ours");
     const on = S.wt[id].includes(OURS);
     const pk = $("button", "wx-our", "");
@@ -31,7 +32,7 @@
     pk.setAttribute("aria-pressed", String(on));
     pk.setAttribute("data-testid", "our-coach");
     const tx = $("span");
-    tx.append($("b", "", T.coach_h), $("small", "", T.coach_p));
+    tx.append($("b", "", T.coach_h), $("small", "", T.coach_p.replace("{days}", D.coach.offer.days)));
     pk.append($("span", "wx-tick", on ? "✓" : ""), tx);
     pk.addEventListener("click", () => {
       const a = S.wt[id];
@@ -40,15 +41,23 @@
       draw2();
     });
     w.append(pk);
+    // The full offer under "Get real help"; "Put money on it" also holds the charity, so there the row and the button.
+    if (id === "book") {
+      const pts = $("ul", "wx-pts");
+      T.coach_points.concat(coachGuarantee()).forEach((p) => pts.append($("li", "", p)));
+      w.append(pts);
+    }
     const t = toolById("coach");
     if (t && t.keys && t.keys.length) {
-      const o = $("button", "ghost wx-open", T.coach_open);
+      const o = $("button", "btn wx-open", T.coach_open);
       o.type = "button";
       o.setAttribute("data-testid", "open-coach");
       o.addEventListener("click", () => {
+        if (!S.wt[id].includes(OURS)) S.wt[id] = S.wt[id].concat(OURS);
         WS.sheet = null;
         commit2();
         switchTool2("coach");
+        coachFromWeight = true;
       });
       w.append(o);
     }
@@ -149,7 +158,8 @@
       });
       s.append(t);
     }
-    const d = $("button", "btn", "Done");
+    // One main button per popup: where our coach is offered, that one is it.
+    const d = $("button", s.querySelector(".wx-open") ? "ghost" : "btn", "Done");
     d.type = "button";
     d.addEventListener("click", closeSheet2);
     s.append(d);
@@ -184,7 +194,7 @@
   };
   const listOf = (id) => id === "money" ? [OURS].concat(group().noMoney ? [] : [T.money_friend]) : id === "book" ? [OURS].concat(group().book) : id === "clear" ? envFlat() : [];
   const picks = (id) => S.wt[id].filter((x) => listOf(id).includes(x));
-  const CARDS2 = [{ id: "decided", h: T.decided_h, p: () => T.decided_p }, { id: "tell", h: T.tell_h, p: () => T.tell_p }, { id: "money", h: T.money_h, p: () => T.money_p }, { id: "book", h: T.book_h, p: () => T.book_p }, { id: "clear", h: T.clear_h, p: () => T.clear_p }, { id: "new", h: T.new_h, p: () => T.new_p }];
+  const CARDS2 = [{ id: "decided", h: T.decided_h, p: () => T.decided_p }, { id: "tell", h: T.tell_h, p: () => T.tell_p }, { id: "money", h: T.money_h, p: () => T.money_p }, { id: "book", h: T.book_h, p: () => coachOn() ? T.book_p_coach : T.book_p }, { id: "clear", h: T.clear_h, p: () => T.clear_p }, { id: "new", h: T.new_h, p: () => T.new_p }];
   /* His pick, 25 Dec: we never hold the money. Someone who slips gives it himself, on the charity's own page. */
   const charityOn = () => S.wt.charity && !group().noMoney;
   const charityLinks = () => {

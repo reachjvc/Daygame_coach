@@ -286,6 +286,42 @@ test("@phone Get real help opens with our coaching first, and picking it ticks t
   await expect(app.locator('.wx-card[data-id="book"]')).toHaveAttribute("aria-pressed", "true")
 })
 
+// His ask, 26 Dec: "coaching needs to be sold here, as a really good option".
+test("@phone Get real help sells our coaching: the guarantee, and a button that opens the coach and picks it", async ({ page }) => {
+  await coachingOpen(page)
+  const app = await openAs(page, { add: "gaming", prods: [] })
+  await openScreen(page, "wcards")
+  await app.getByRole("button", { name: /Get real help/ }).click()
+  await expect(app.locator(".wx-sheet")).toContainText("If you're not free of gaming in 30 days")
+  await app.getByTestId("open-coach").click()
+  await expect(app.getByRole("heading", { name: "30 days, one to one" })).toBeVisible()
+  await app.locator(".foot").getByTestId("back").click()
+  await expect(app.locator('.wx-card[data-id="book"]')).toHaveAttribute("aria-pressed", "true")
+})
+
+test("@phone with coaching open, both popups that offer it fit the smallest phone for every user type", async ({ page }) => {
+  test.setTimeout(240_000)
+  await coachingOpen(page)
+  const types = await userTypes(page)
+  await page.setViewportSize({ width: 320, height: 568 })
+  const tooTall: string[] = []
+  for (const t of types) {
+    const app = await openAs(page, t)
+    await openScreen(page, "wcards")
+    for (const card of ["book", "money"]) {
+      await app.locator(`.wx-card[data-id="${card}"]`).click()
+      const sheet = app.locator(".wx-sheet")
+      await expect(sheet.getByTestId("our-coach")).toBeVisible()
+      const measure = () => sheet.evaluate((s) => s.scrollHeight - s.clientHeight)
+      await expect.poll(measure, { timeout: 1000 }).toBeLessThanOrEqual(1).catch(() => {})
+      const hidden = await measure()
+      if (hidden > 1) tooTall.push(`${card} ${t.add}/${t.prods.join("+") || "-"}: ${hidden}px hidden`)
+      await sheet.getByRole("button", { name: "Done", exact: true }).click()
+    }
+  }
+  expect(tooTall, "popups that need scrolling on a phone").toEqual([])
+})
+
 test("@phone Put money on it opens with our coaching and giving to a charity", async ({ page }) => {
   await coachingOpen(page)
   const app = await openAs(page, { add: "weed", prods: ["joint"] })

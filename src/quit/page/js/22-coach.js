@@ -36,6 +36,14 @@ const coachOn = () => {
     return /[?&]coach=1(&|$)/.test(location.search);
   }
 };
+/** His guarantee line, with "nicotine-free" turned into what this person is quitting (also shown in js/47-weight.js). */
+const coachGuarantee = () => {
+  const C = D.coach, line = C.offer.guaranteeLine;
+  if (S.add === "nicotine") return line;
+  return line.replace("nicotine-free", S.add === "other" ? C.how.freeOfOther : C.how.freeOf.replace("{it}", A().it));
+};
+/** Set while the coach was opened from the weight step's popup: Back on the first screen then returns there. */
+let coachFromWeight = false;
 (() => {
   const C = D.coach;
   const KEYS = ["coach", "coachget", "coachhow", "coachapply", "coachabout"];
@@ -108,12 +116,6 @@ const coachOn = () => {
     d.append(...kids);
     return d;
   };
-  /** His guarantee line, with "nicotine-free" turned into what this person is quitting. */
-  const guarantee = () => {
-    const line = O.guaranteeLine;
-    if (S.add === "nicotine" || !line.includes("nicotine-free")) return line;
-    return line.replace("nicotine-free", fill(S.add === "other" ? C.how.freeOfOther : C.how.freeOf));
-  };
   const head = (b, o) => {
     b.classList.add("ch-scr");
     b.append($("p", "kick", o.kick), $("h2", "", fill(o.title)));
@@ -123,6 +125,11 @@ const coachOn = () => {
     const I = C.intro;
     head(b, I);
     b.append($("p", "lead", I.lead), box("", $("h3", "", I.forTitle), list("ch-list", I.for)), $("p", "small", I.medical));
+  }, inner(arg, dir) {
+    const back = dir < 0 && coachFromWeight;
+    coachFromWeight = false;
+    if (back) switchTool2("weight");
+    return back;
   }, next: () => "What you get" };
 
   SCR.coachget = { title: () => fill(C.get.title), render(b) {
@@ -137,7 +144,7 @@ const coachOn = () => {
   SCR.coachhow = { title: () => fill(C.how.title), render(b) {
     const H = C.how;
     head(b, H);
-    b.append(list("ch-steps", H.steps), box("ch-guar", $("h3", "", H.guaranteeTitle), $("p", "", guarantee())));
+    b.append(list("ch-steps", H.steps), box("ch-guar", $("h3", "", H.guaranteeTitle), $("p", "", coachGuarantee())));
   }, next: () => "Apply for a free call" };
 
   // What he types lives here only: never in S, so it never reaches the save script's answers.

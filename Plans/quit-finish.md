@@ -758,6 +758,8 @@ in `src/quit/page/js/46-map-zoom-r9.js`; tests: "after the move to the next isla
   25 Dec: a new application emails support@ (never who or what; `src/quit/coachMail.ts`, sender `src/email/sendEmail.ts`, needs
   `RESEND_API_KEY` on Vercel). `/withdraw` is the online withdrawal the law asks for (forbrugeraftaleloven § 20 a). The two
   popups offer our coach only when `coachOn()`.
+  26 Dec, his note ("coaching needs to be sold here, as a really good option"): "Get real help" shows the full offer (what you
+  get, the guarantee, "Start with a free 15-minute call", which picks it and opens the coach; Back returns to the cards).
 Pages: "Quit world, round 2" https://claude.ai/artifact/X4f6zG4QopzB1CbYpXK5zG (order of the journey: 3 proposals, db
 `picks/qw2-order`; looks `picks/qw2-look`; source `~/.cache/daygame-research/quit-world-proto/r7/`). His marks (21 Dec): 👍
 order 1, "this is a clean overview that i can understand"; look "Glide": "lets do this one, but ... the planet youre currently

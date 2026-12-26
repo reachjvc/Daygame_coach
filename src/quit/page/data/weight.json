@@ -86,9 +86,14 @@
     ],
     "ours_h": "From us",
     "elsewhere_h": "Elsewhere",
+    "book_p_coach": "A coach in your corner, one to one. The first call is free.",
     "coach_h": "Talk to a coach",
-    "coach_p": "One to one, for 30 days.",
-    "coach_open": "See how it works",
+    "coach_p": "{days} days, one to one, with a person who knows your plan.",
+    "coach_points": [
+      "A 50-minute call to build your plan, then 3 more",
+      "A check-in on WhatsApp every day"
+    ],
+    "coach_open": "Start with a free 15-minute call",
     "coach_pick": "A coach from us",
     "env_heads": [
       "Take it out",
