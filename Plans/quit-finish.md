@@ -865,6 +865,7 @@ one, as a question, when work reaches its step; not before.
 - Charity: decided 25 Dec. We never hold or charge money for a charity, and the coaching offer says nothing about donating
   (a sale that names a cause needs a permit, Indsamlingsloven § 1 stk. 3 and § 3). Who picks "Money to a charity if I slip" gets
   links to the Red Cross's own Ukraine and Gaza pages on the saved-slip screen (`charity_*` in `weight.json`).
+  The pick is saved as `wt.give`; the older `wt.charity` was only a wish and is ignored (his note, 26 Dec).
 - Coaching page: drafted 21 Dec on his ask (0y), hidden behind `?coach=1`. 25 Dec, his note: "a 50 min call, and 3 more calls. Price will be 500 usd" (built). The whole path (every way in, each screen, each step after send, what is missing) waits for his taps on https://claude.ai/artifact/6cnGAC6r9C2ZUj2cFxxLV4 (builder: scratchpad, rebuild from `src/quit/page/js/22-coach.js`). 25 Dec, his note there: drop the Questions screen, the rest is fine (no option taps); done, its doctor line moved to the first coach screen. Missing before it opens: the applications table on the live database, an alert to him plus a list page, terms with a 14-day withdrawal form and seller details, a payment link; until then the two popups should hide "Talk to a coach".
 
 Your answer of 2026-11-28, "do all other things you want to recommend", is a yes to B4, B2, 5 and 8 below.
