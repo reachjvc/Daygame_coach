@@ -20,6 +20,8 @@
  *   - With QUIT_WAITING=1 (his ask, 2026-12-26: look first, then it goes live) it shows main plus every change that waits
  *     for his yes, and /changes lists them with Show me, Yes and Not yet (scripts/quit/waiting.mjs). Run it from the
  *     worktree waiting/repo, which it makes again whenever main or a waiting branch moves.
+ *   - Before / After (his ask, 2026-12-26): with the cookie "pvb" on 1 it serves main's page, without the waiting
+ *     changes. The switch is on the page's left edge (preview-notes.js).
  * The phone link comes from a tunnel (ngrok) to this port, started next to this server: docs/tech/shipping.md.
  */
 import { execFile } from "node:child_process"
@@ -116,6 +118,22 @@ async function followWaiting() {
   }
 }
 
+/** A file as main has it, without the waiting changes: what "Before" shows. Null when main has no such file. */
+const olds = new Map()
+let oldSha = ""
+async function before(file) {
+  const sha = await git("rev-parse", process.env.WAITING_BASE || "origin/main")
+  if (sha !== oldSha) {
+    olds.clear()
+    oldSha = sha
+  }
+  if (!olds.has(file)) {
+    const r = run("git", ["show", `${sha}:${file}`], { cwd: ROOT, encoding: "buffer", maxBuffer: 64 * 1024 * 1024 })
+    olds.set(file, r.then((x) => x.stdout, () => null))
+  }
+  return olds.get(file)
+}
+
 /** Moves this checkout onto GitHub's main when that is safe; otherwise only says how far apart they are. */
 async function followLive() {
   try {
@@ -186,6 +204,7 @@ createServer(async (req, res) => {
     return res.end()
   }
   if (!cookieOk) return send(res, 404, "Not found")
+  const showOld = WAITING && /(?:^|;\s*)pvb=1/.test(req.headers.cookie || "")
 
   try {
     if (url.pathname === "/__preview/state") return send(res, 200, JSON.stringify(state), "application/json")
@@ -243,12 +262,16 @@ createServer(async (req, res) => {
       if (building) await building
       // the built page has no </body>; a script at its very end runs last, after the page's own
       // "Talk to a coach" is hidden on the live page until he says go (src/quit/page/js/22-coach.js); his preview shows it.
+      const old = showOld ? await before("public/quit-tool.html") : null
       const page =
-        readFileSync(PAGE, "utf8").replace("<head>", "<head><script>try{sessionStorage.setItem('quit-coach','1')}catch(e){}</script>") +
+        (old ? old.toString("utf8") : readFileSync(PAGE, "utf8")).replace("<head>", "<head><script>try{sessionStorage.setItem('quit-coach','1')}catch(e){}</script>") +
         '\n<script src="/__preview/notes.js" defer></script>\n'
       return send(res, 200, page, "text/html; charset=utf-8")
     }
     const file = path.join(ROOT, "public", path.normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, ""))
+    // the page's own scripts belong to its version too
+    const old = showOld && /\.(js|css|json)$/.test(file) ? await before(path.relative(ROOT, file)) : null
+    if (old) return send(res, 200, old, TYPES[path.extname(file)])
     if (file.startsWith(path.join(ROOT, "public")) && existsSync(file) && statSync(file).isFile())
       return send(res, 200, readFileSync(file), TYPES[path.extname(file)] || "application/octet-stream")
     return send(res, 404, "Not found")

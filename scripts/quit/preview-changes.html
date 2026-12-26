@@ -32,6 +32,7 @@
 <main>
   <h1>Waiting for your yes</h1>
   <p class="sum" id="sum" role="status">Loading</p>
+  <p>On each screen, tap <b>Before</b> or <b>After</b> on the left edge to compare.</p>
   <div id="list"></div>
   <button class="mine" id="mine" type="button">Open the quit tool with your own answers</button>
 </main>
@@ -51,7 +52,12 @@
     : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dated(x)])) : v
 
   // His own visit is put aside before the first example opens, and put back by the last button.
+  const after = () => {
+    document.cookie = "pvb=0; Path=/; Max-Age=86400; SameSite=Lax"
+    sessionStorage.removeItem("preview-before")
+  }
   function show(w) {
+    after()
     if (localStorage.getItem(MINE) === null) localStorage.setItem(MINE, localStorage.getItem(KEY) || "")
     const { popup, ...answers } = w.show
     if (popup) sessionStorage.removeItem("quit-offer")
@@ -60,6 +66,7 @@
     location.href = "/quit"
   }
   $("mine").onclick = () => {
+    after()
     const mine = localStorage.getItem(MINE)
     if (mine !== null) {
       if (mine) localStorage.setItem(KEY, mine)

@@ -6,7 +6,7 @@ Linked from `docs/tech.md`. Lines with a date in quotes are his; lines marked (C
 Commit, he looks, merge on his yes, live when he says "go live". Main holds only what he accepted.
 1. Anything he or a visitor can see is committed on your own branch and not shipped. Do not touch `go-live.yml`.
 2. Show it. Quit tool: `node scripts/quit/waiting.mjs add <branch> "<title>" "<what to look at>" '<answers>'` puts it on
-   the preview's list (/changes), where he taps Yes or Not yet. Other pages: a link to that branch on his PC (a free port,
+   the preview's list (/changes), where he taps Yes or Not yet. The Before / After switch on the left edge compares a screen with main's. Other pages: a link to that branch on his PC (a free port,
    the test database, `.claude/rules/testing.md`).
 3. Quit tool, after his answers: `waiting.mjs list`, then `waiting.mjs accepted` makes one branch of every yes; ship that
    one, then `waiting.mjs remove` each. A "Not yet" with a note is work for that branch. Never ship quit branches one by one:

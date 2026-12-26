@@ -62,7 +62,7 @@
   let tapped = null // the last thing tapped on the page: { text, at }
   let aim = null // what this note points at: { kind: "words" | "tap" | "pointed", text, el }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])
-  const ours = (el) => el && el.closest && el.closest("#pvn, #pvn-btn, #pvs-btn, #pvc-btn, #pvv, #pvn-toast")
+  const ours = (el) => el && el.closest && el.closest("#pvn, #pvn-btn, #pvs-btn, #pvc-btn, #pvv, #pvb, #pvn-toast")
   const saved = () => {
     try {
       return JSON.parse(localStorage.getItem("qf4") || "null") || {}
@@ -235,7 +235,9 @@
         note,
         like,
         phone: `${innerWidth}x${innerHeight}`,
-        view: window !== window.top ? "phone view" : innerWidth < 700 ? "phone" : "browser",
+        view:
+          (window !== window.top ? "phone view" : innerWidth < 700 ? "phone" : "browser") +
+          (/(?:^|;\s*)pvb=1/.test(document.cookie) ? ", before" : ""),
         snap: app.outerHTML.slice(0, 1500000),
       }
       ta.disabled = true
@@ -409,4 +411,95 @@
   a.style.cssText = `position:fixed;top:calc(62% + 52px);right:0;z-index:2147483000;width:24px;height:44px;border-radius:10px 0 0 10px;
     border:1px solid #fff8;border-right:0;background:#2b8a3e;color:#fff;font:700 14px/44px system-ui;text-align:center;text-decoration:none;opacity:.85`
   document.body.append(a)
+})()
+
+/*
+ * Before / After, preview only (his ask, 2026-12-26: "where do i see specifically the changes made"): a switch on the
+ * left edge, in the page's margin so it covers no button. Before = the page without the waiting changes. Both open on
+ * the same screen with the same answers. Back on After he is where he was, unless he moved on in Before.
+ */
+;(async () => {
+  if (!(await fetch("/__preview/changes", { cache: "no-store" })).ok) return
+  const KEY = "qf4", FROM = "preview-before", TAB = "preview-tab"
+  const OPEN_TAB = ".app [role=tab][aria-selected=true]"
+  const old = /(?:^|;\s*)pvb=1/.test(document.cookie)
+  const at = (json) => {
+    try {
+      const s = JSON.parse(json) || {}
+      return (s.tool || "") + " " + (s.at || "")
+    } catch {
+      return ""
+    }
+  }
+  const bar = document.createElement("div")
+  bar.id = "pvb"
+  bar.setAttribute("role", "group")
+  bar.setAttribute("aria-label", "Before or after the waiting changes (preview only)")
+  bar.innerHTML = `<button type="button" aria-pressed="${old}">Before</button><button type="button" aria-pressed="${!old}">After</button>`
+  const st = document.createElement("style")
+  st.textContent = `#pvb{position:fixed;left:0;top:calc(62% - 52px);z-index:2147483000;display:flex;flex-direction:column;border:1px solid #fff8;
+    border-left:0;border-radius:0 10px 10px 0;overflow:hidden;box-shadow:0 1px 4px #0005}
+    #pvb button{writing-mode:vertical-rl;transform:rotate(180deg);width:17px;height:74px;padding:0;border:0;background:#1d1d1d;color:#ddd;
+    font:700 11px/17px system-ui;text-align:center;cursor:pointer}
+    #pvb button[aria-pressed=true]{background:#fff;color:#111}
+    #pvb-new{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:2147483002;width:max-content;max-width:92vw;background:#fff;
+    color:#111;font:600 14px/1.3 system-ui;padding:8px 14px;border-radius:12px;box-shadow:0 2px 10px #0008}`
+  document.head.append(st)
+  document.body.append(bar)
+
+  const read = () => {
+    try {
+      return JSON.parse(sessionStorage.getItem(FROM) || "null")
+    } catch {
+      return null
+    }
+  }
+  const flip = (toOld) => {
+    if (toOld === old) return
+    const now = localStorage.getItem(KEY)
+    const from = read()
+    if (toOld) sessionStorage.setItem(FROM, JSON.stringify({ answers: now }))
+    else {
+      if (from && from.answers && at(now) === from.landed) localStorage.setItem(KEY, from.answers)
+      sessionStorage.removeItem(FROM)
+    }
+    const tab = document.querySelector(OPEN_TAB)
+    if (tab) sessionStorage.setItem(TAB, tab.textContent)
+    document.cookie = `pvb=${toOld ? 1 : 0}; Path=/; Max-Age=86400; SameSite=Lax`
+    location.reload()
+  }
+  const [b, a] = bar.querySelectorAll("button")
+  b.onclick = () => flip(true)
+  a.onclick = () => flip(false)
+
+  // The page does not save which tab was open (Until day 1): open it again.
+  const tab = sessionStorage.getItem(TAB)
+  sessionStorage.removeItem(TAB)
+  if (tab) [...document.querySelectorAll(".app [role=tab]")].find((x) => x.textContent === tab)?.click()
+
+  // Just switched to Before: remember where it opened. A tool main does not have yet opens the old page on its first
+  // question (no "Menu > tool" line on top); then show the old map instead, and say why.
+  const from = old && read()
+  if (from && from.landed === undefined) {
+    setTimeout(() => {
+      const now = localStorage.getItem(KEY)
+      const s = JSON.parse(now || "{}")
+      const keep = () => sessionStorage.setItem(FROM, JSON.stringify(from))
+      if (s.tool && !/menu/i.test((document.querySelector(".app .phname") || {}).textContent || "")) {
+        localStorage.setItem(KEY, JSON.stringify({ ...s, tool: null, at: "menu" }))
+        from.isNew = true
+        keep()
+        return location.reload()
+      }
+      from.landed = at(now)
+      keep()
+      if (!from.isNew) return
+      const d = document.createElement("div")
+      d.id = "pvb-new"
+      d.setAttribute("role", "status")
+      d.textContent = "This tool is new, so Before shows the old map."
+      document.body.append(d)
+      setTimeout(() => d.remove(), 6000)
+    }, 600)
+  }
 })()
