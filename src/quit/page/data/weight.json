@@ -34,7 +34,7 @@
     "next2": "Next: What you’ll feel",
     "charity_label": "Money to a charity if I slip",
     "charity_note": "If you slip, you give it yourself, on the charity’s own page.",
-    "charity_slip": "Your money to the Red Cross, for people in:",
+    "charity_slip": "You chose to give. Red Cross, for people in:",
     "charity_who": "Red Cross",
     "charity_links": [
       { "label": "Ukraine", "url": "https://www.icrc.org/en/donate/ukraine" },
