@@ -878,6 +878,14 @@ export function meter(n: number): { text: string; good: boolean } {
   return { text: n >= GOOD_MIN ? "Having 2-5 alternatives is great. \u2713" : "Having 2-5 alternatives is great.", good: n >= GOOD_MIN }
 }
 
+/**
+ * The moment Next goes to: the first one after this one that has no picks yet, then the ones before it. A moment he has
+ * already been shown is not pushed on him again, so he can leave one empty. Null when there is none: the plan is done.
+ */
+export function nextMoment<T extends { id: string }>(box: PlanBox, ms: T[], at: number, shown: ReadonlySet<string>): T | null {
+  return [...ms.slice(at + 1), ...ms.slice(0, at)].find((m) => !picksOf(box, m.id).length && !shown.has(m.id)) ?? null
+}
+
 /* ---------- his story, in one glance ---------- */
 
 export interface StoryGlance {

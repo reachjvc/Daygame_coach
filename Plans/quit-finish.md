@@ -732,6 +732,9 @@ in `src/quit/page/js/46-map-zoom-r9.js`; tests: "after the move to the next isla
   one-off starters (a trip, clearing the house) stay in the story strip, never in a moment; "Worked before" shows only what fits;
   every moment, every addiction gets "For this moment" lines (party: "Tell the people there that I'm not vaping tonight"); own
   line 140 letters. `src/quit/ifthen/core.ts` (`forward`, `sameKey`, `helpedFor`, `momentLines`), fit steps `ifit1`-`ifit8`.
+- If-then, 26 Dec (his note: "not obvious enough" that each moment must be tapped in turn): the moments are numbered, a filled one
+  gets a tick, the top line counts them ("1 of 3 done"), and the bottom button is "Next: Lonely" until every moment was shown.
+  The small world sits under it from the first moment on, so he can go on with nothing filled in (his ask, 26 Dec; `canLeave`). `nextMoment` in `src/quit/ifthen/core.ts`.
 - Decision weight: no prescriptive lines; "Get real help" and "Put money on it" open with "From us" (coaching, charity wish); no
   gum/patches/lozenges anywhere (also Craving now); "Clear it out" is now "Change your surroundings" (take it out, make it harder
   to get, change your path; per user type, sourced, `env` in `weight.json`); slip plan support per addiction (AA/SMART, MA,
