@@ -62,7 +62,7 @@
   let tapped = null // the last thing tapped on the page: { text, at }
   let aim = null // what this note points at: { kind: "words" | "tap" | "pointed", text, el }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])
-  const ours = (el) => el && el.closest && el.closest("#pvn, #pvn-btn, #pvs-btn, #pvv, #pvn-toast")
+  const ours = (el) => el && el.closest && el.closest("#pvn, #pvn-btn, #pvs-btn, #pvc-btn, #pvv, #pvn-toast")
   const saved = () => {
     try {
       return JSON.parse(localStorage.getItem("qf4") || "null") || {}
@@ -392,4 +392,21 @@
     }
   })
   document.body.append(bar)
+})()
+
+/*
+ * Back to the list of changes, preview only: a green tab under the notes tab, shown when the preview holds changes that
+ * wait for his yes (/changes). Inside the phone frame it leaves the frame.
+ */
+;(async () => {
+  if (!(await fetch("/__preview/changes", { cache: "no-store" })).ok) return
+  const a = document.createElement("a")
+  a.id = "pvc-btn"
+  a.href = "/changes"
+  a.target = "_top"
+  a.textContent = "✓"
+  a.setAttribute("aria-label", "Back to the changes that wait for your yes (preview only)")
+  a.style.cssText = `position:fixed;top:calc(62% + 52px);right:0;z-index:2147483000;width:24px;height:44px;border-radius:10px 0 0 10px;
+    border:1px solid #fff8;border-right:0;background:#2b8a3e;color:#fff;font:700 14px/44px system-ui;text-align:center;text-decoration:none;opacity:.85`
+  document.body.append(a)
 })()

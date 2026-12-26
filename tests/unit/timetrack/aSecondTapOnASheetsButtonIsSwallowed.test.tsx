@@ -24,7 +24,9 @@ const ELSEWHERE = { clientX: 40, clientY: 120, detail: 1 }
 
 // the page's own clock for taps (`performance.now`), held by the test. The row's play button also keeps a
 // 400 ms memory of its last tap in the page, so every test starts 10 s after the one before.
-let tapClock = 0
+// It starts from the real clock: in a full run an earlier file can leave a tap in that memory, stamped with real time,
+// and from 0 the tap below came "before" it and was ignored.
+let tapClock = performance.now()
 
 async function closeTheSheetWithATapOnDone() {
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("max-width"), media: query, addEventListener: () => {}, removeEventListener: () => {} }))

@@ -11,7 +11,7 @@ RLS, `docs/tech/database-and-backups.md`; AI spend per user is capped by one gua
 
 ## Every session must know
 1. One way to the live site: `node scripts/ship.mjs`, from your own branch. GitHub refuses every other push to main.
-2. "everything should be committed, always" (2026-11-20): commit everything you write in the same turn, plans too. Ship without asking, once, when the chat's work is done; the site follows within about 2 hours (`shipping.md`, "When main goes live").
+2. "everything should be committed, always" (2026-11-20): commit everything you write in the same turn, plans too. What he can see ships only after his yes, and goes live only when he says "go live" (`shipping.md`, "He says yes first"). The rest ships without asking.
 3. A red test is fixed, or its change is reverted. Never skipped. Never weaken a gate to get a commit through; ask instead. (Claude)
 4. Several sessions share one checkout: work in your own worktree from GitHub's main. In the shared folder commit with
    `git commit --only <paths>`; never `git add -A`, never `git stash`. (Claude)

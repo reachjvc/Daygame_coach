@@ -2,8 +2,13 @@
 /**
  * SHIP: PUT YOUR COMMITS ON main, ONLY AFTER CI AND E2E PASSED ON THEM.
  *
- *   node scripts/ship.mjs          the site follows within about 2 hours
- *   node scripts/ship.mjs --now    something on the live site is broken: no wait
+ *   node scripts/ship.mjs                         notes, tests and tools only
+ *   node scripts/ship.mjs --yes "<his words>"     the site changes and he accepted it
+ *   node scripts/ship.mjs --unseen "<why>"        site code changes, but nothing he or a visitor can see
+ *   ... --now                                     the live site is broken: go live at once, tell him after
+ *
+ * WHAT HE CAN SEE NEEDS HIS YES (his ask, 2026-12-26). When the commits touch the site, this refuses to start without
+ * --yes or --unseen. Shipping puts nothing live: main waits until he says "go live" (.github/workflows/go-live.yml).
  *
  * The rule (CLAUDE.md): main only ever moves to a commit that already passed
  * "CI passed" and "E2E passed". GitHub's branch protection enforces it: a
@@ -23,10 +28,6 @@
  *   6. Move your branch to the new origin/main (git reset --keep, which keeps
  *      unsaved edits and refuses rather than overwrite one).
  *
- * The live site follows main through .github/workflows/go-live.yml: only when
- * the site changed, and at most one build every 2 hours, because builds cost
- * money (scripts/ci/go-live.mjs).
- *
  * Exit 0: shipped (or nothing to ship). Exit 1: red checks, a rebase
  * conflict, or main kept moving. Takes about 10-15 minutes, mostly waiting.
  * Env: SHIP_TIMEOUT_MINUTES (60), SHIP_POLL_SECONDS (30), SHIP_ATTEMPTS (5).
@@ -37,6 +38,7 @@ import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs"
 import { homedir } from "node:os"
 import { dirname, join } from "node:path"
 import { fetchRuns, judge } from "./ci/commit-checks.mjs"
+import { siteFiles } from "./ci/go-live.mjs"
 
 const TIMEOUT_MS = Number(process.env.SHIP_TIMEOUT_MINUTES ?? 60) * 60_000
 const POLL_MS = Number(process.env.SHIP_POLL_SECONDS ?? 30) * 1000
@@ -63,6 +65,19 @@ if (ahead === "0") {
   process.exit(0)
 }
 console.log(`ship: ${ahead} commit(s) from ${branch} (${start.slice(0, 8)})`)
+
+/** The words after a flag, or "" when the flag or its words are missing. */
+const words = (flag) => {
+  const next = process.argv[process.argv.indexOf(flag) + 1]
+  return process.argv.includes(flag) && next && !next.startsWith("--") ? next : ""
+}
+const site = siteFiles(must(["diff", "--name-only", "--no-renames", "origin/main...HEAD"]).split("\n").filter(Boolean))
+if (site.length && !words("--yes") && !words("--unseen")) {
+  console.error(`ship: stopped, nothing was sent. These commits change the site (${site.slice(0, 3).join(", ")}${site.length > 3 ? ", ..." : ""}).
+Show him first (docs/tech/shipping.md, "He says yes first"). After his yes: --yes "<his words>".
+Nothing he or a visitor can see: --unseen "<why>".`)
+  process.exit(1)
+}
 
 const tag = `${branch.replace(/[^A-Za-z0-9._-]/g, "-")}-${start.slice(0, 8)}`
 const shipBranch = `ship-${tag}`
@@ -143,10 +158,10 @@ if (!shipped) {
   process.exit(1)
 }
 git(["push", "-q", "origin", "--delete", shipBranch])
-console.log(`ship: main is now ${shipped.slice(0, 8)}; it goes live with the next build (at most one every 2 hours, none if the site did not change).`)
+console.log(`ship: main is now ${shipped.slice(0, 8)}; it goes live when he says "go live" (gh workflow run go-live.yml).`)
 if (urgent) {
-  const r = spawnSync("gh", ["workflow", "run", "go-live.yml", "--ref", "main", "-f", "now=true"], { encoding: "utf8" })
-  console.log(r.status === 0 ? "ship: --now, so the live build starts without the wait." : `ship: --now failed, run it by hand: gh workflow run go-live.yml -f now=true\n${r.stderr}`)
+  const r = spawnSync("gh", ["workflow", "run", "go-live.yml", "--ref", "main"], { encoding: "utf8" })
+  console.log(r.status === 0 ? "ship: --now, so the live build starts." : `ship: --now failed, run it by hand: gh workflow run go-live.yml\n${r.stderr}`)
 }
 
 // Move this checkout onto the new main, unless someone committed here meanwhile.

@@ -900,16 +900,19 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
 ## Where things are
 
 - Live: https://10kdaysclub.com/quit (Tools for quitting).
+- Waiting changes (2026-12-26, his ask: he accepts each change before it merges): the preview shows main plus every branch on
+  the list, and /changes has Show me / Yes / Not yet per change (`scripts/quit/waiting.mjs`; rules: `docs/tech/shipping.md`,
+  "He says yes first"). It runs as `quit-waiting` (`systemctl --user status quit-waiting`) from `~/.cache/daygame-research/waiting/repo`
+  on port 4310, which it makes again itself: never work in there. Your own work goes on your own branch, then on the list.
 - Preview (2026-12-21, his ask: no ship per small change; "always like the live version"; notes not on live): work on the
   quit page in the worktree `~/.cache/daygame-research/quit-preview/repo` (branch `quit-preview`). `npm run quit:preview`
   there serves it on port 4310, rebuilds on each save (the phone reloads), follows GitHub's main every minute, never
   writes to the database. Phone link: `ngrok http 4310` gives https://uncalcined-tribadic-carma.ngrok-free.dev, opened
   once with `/quit?k=<key>` (key: `~/.cache/daygame-research/quit-preview/key`). His notes (orange tab, right edge):
   `~/research/quit-preview/notes.jsonl` (each note says where: `place`, `tool`, `stage`, `aim` = what he tapped or pointed at, `words`; a copy of the screen in `shots/<id>.html`); read them before each change. Blue tab: skip (a tool, the next tool on the map, or one screen before the map). On a computer: Phone / Small phone / Browser switch (bottom left; cookie `pvv`). After a reboot both must be started again.
-  Ship when he says "ship" or at the end of a session, not per change.
 - His notes (21 Dec: "From now on, ill be using the preview tool to gather all my notes"): no new review pages for the quit
-  tool. He leaves notes on the preview; a chat reads `~/research/quit-preview/notes.jsonl`, changes the tool, ships, and
-  ends its report with the preview link, checked byte for byte against live (the preview adds only its notes tab).
+  tool. He leaves notes on the preview; a chat reads `~/research/quit-preview/notes.jsonl`, changes the tool on its own branch, puts it on the list, and
+  ends its report with the preview link.
 - Feedback flag (his picks 25 Dec, review page https://claude.ai/artifact/2d7zQyDh5P2s7X9bn5UW4d): `public/feedback.js`, loaded by
   `app/layout.tsx` and `src/quit/page/shell.html`, so every page but the front page has it by itself. Notes: `/api/feedback` into
   table `feedback`; he reads them at `/admin/feedback` (Home tile "Feedback"). Off in automated browsers unless a test sets

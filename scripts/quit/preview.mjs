@@ -17,6 +17,9 @@
  *   - Phone view (his ask, 2026-12-21): on a computer, a switch at the bottom left shows the page in a phone-sized
  *     frame (390x844 or a small 360x640) or full width. The choice is the "pvv" cookie; the frame is preview-view.html.
  *   - Needs a key: open /quit?k=<key> once (the key is in ~/.cache/daygame-research/quit-preview/key); without it, 404.
+ *   - With QUIT_WAITING=1 (his ask, 2026-12-26: look first, then it goes live) it shows main plus every change that waits
+ *     for his yes, and /changes lists them with Show me, Yes and Not yet (scripts/quit/waiting.mjs). Run it from the
+ *     worktree waiting/repo, which it makes again whenever main or a waiting branch moves.
  * The phone link comes from a tunnel (ngrok) to this port, started next to this server: docs/tech/shipping.md.
  */
 import { execFile } from "node:child_process"
@@ -27,6 +30,7 @@ import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { promisify } from "node:util"
+import { combine, say, waiting } from "./waiting.mjs"
 
 const run = promisify(execFile)
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
@@ -38,6 +42,8 @@ const NOTES = path.join(NOTES_DIR, "notes.jsonl")
 const SHOTS = path.join(NOTES_DIR, "shots")
 const PAGE = path.join(ROOT, "public/quit-tool.html")
 const NOTES_JS = path.join(ROOT, "scripts/quit/preview-notes.js")
+const WAITING = process.env.QUIT_WAITING === "1"
+const CHANGES_HTML = path.join(path.dirname(fileURLToPath(import.meta.url)), "preview-changes.html")
 const VIEW_HTML = path.join(ROOT, "scripts/quit/preview-view.html")
 /** Phone sizes for the phone view: a common phone, and a small one (every screen must fit both). */
 const VIEWS = { phone: [390, 844], small: [360, 640] }
@@ -90,6 +96,25 @@ watch(NOTES_JS, () => {
 })
 
 const git = (...args) => run("git", args, { cwd: ROOT }).then((r) => r.stdout.trim())
+
+/** Main plus every waiting change, made again when main or one of the branches moved. */
+let made = ""
+let off = {}
+async function followWaiting() {
+  try {
+    await git("fetch", "-q", "origin", "main")
+    const list = waiting()
+    const now = [await git("rev-parse", process.env.WAITING_BASE || "origin/main"), ...list.map((w) => w.branch + w.print)].join(" ")
+    if (now === made) return
+    off = combine(ROOT, "waiting", list.map((w) => w.branch))
+    made = now
+    state.live = `live + ${list.length - Object.keys(off).length} waiting`
+    log("made again:", state.live, Object.keys(off).length ? `left off ${JSON.stringify(off)}` : "")
+  } catch (e) {
+    state.live = "could not add the waiting changes"
+    log("waiting:", String(e.stderr || e.message).split("\n")[0])
+  }
+}
 
 /** Moves this checkout onto GitHub's main when that is safe; otherwise only says how far apart they are. */
 async function followLive() {
@@ -197,6 +222,13 @@ createServer(async (req, res) => {
       appendFileSync(NOTES, JSON.stringify(note) + "\n")
       return send(res, 200, JSON.stringify(note), "application/json")
     }
+    if (WAITING && url.pathname === "/changes") return send(res, 200, readFileSync(CHANGES_HTML), "text/html; charset=utf-8")
+    if (WAITING && url.pathname === "/__preview/changes" && req.method === "GET")
+      return send(res, 200, JSON.stringify(waiting().map((w) => ({ ...w, off: !!off[w.branch] }))), "application/json")
+    if (WAITING && url.pathname === "/__preview/changes" && req.method === "POST") {
+      say(JSON.parse(await body(req)))
+      return send(res, 200, "{}", "application/json")
+    }
     // The coach page's form: the preview answers "sent" so he can see the last screen, and stores nothing.
     if (url.pathname === "/api/quit/coach" && req.method === "POST") return send(res, 200, '{"sent":true}', "application/json")
     if (url.pathname.startsWith("/api/")) return send(res, 401, '{"error":"preview: nothing is saved online"}', "application/json")
@@ -226,6 +258,7 @@ createServer(async (req, res) => {
   }
 }).listen(PORT, "127.0.0.1", () => log(`quit preview on http://localhost:${PORT}/quit?k=${KEY}`))
 
+const follow = WAITING ? followWaiting : followLive
 await build()
-await followLive()
-setInterval(followLive, 60_000)
+await follow()
+setInterval(follow, 60_000)

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Waiting for your yes</title>
+<!-- The list of changes on the private preview (scripts/quit/preview.mjs, /changes). Never on the live site. -->
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#121317;color:#f1f1f1;font:16px/1.4 system-ui}
+  main{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+  h1{font-size:23px;margin:0 0 2px}
+  .sum{color:#a9adb8;margin:0 0 14px;font-size:15px}
+  article{background:#1d2027;border:1px solid #2e323c;border-radius:14px;padding:13px;margin-bottom:10px}
+  article.yes{border-color:#37b36b}
+  article.no{border-color:#e8704a}
+  h2{font-size:17px;margin:0 0 3px}
+  p{margin:0 0 10px;color:#c6c9d1;font-size:15px}
+  .warn{color:#ffb38f}
+  .row{display:flex;gap:8px}
+  button{font:600 15px system-ui;min-height:46px;border-radius:10px;border:1px solid #4a4f5c;background:transparent;color:#f1f1f1;cursor:pointer;flex:1;padding:6px 8px}
+  button:focus-visible,textarea:focus-visible{outline:2px solid #ff8a4c;outline-offset:2px}
+  .show{background:#ff7a3d;border-color:#ff7a3d;color:#16110e}
+  .yes .y{background:#37b36b;border-color:#37b36b;color:#0c1a11}
+  .no .n{background:#e8704a;border-color:#e8704a;color:#1b0e08}
+  textarea{width:100%;margin-top:8px;min-height:46px;font:16px/1.35 system-ui;padding:10px;border-radius:10px;border:1px solid #3a3f4b;background:#14161b;color:#f1f1f1}
+  .mine{width:100%;margin-top:4px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Waiting for your yes</h1>
+  <p class="sum" id="sum" role="status">Loading</p>
+  <div id="list"></div>
+  <button class="mine" id="mine" type="button">Open the quit tool with your own answers</button>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id)
+  const KEY = "qf4", MINE = "preview-mine"
+  let list = []
+
+  const day = (n) => {
+    const d = new Date()
+    d.setDate(d.getDate() + n)
+    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-")
+  }
+  // "@+5" in the ready-made answers is the date 5 days from today
+  const dated = (v) => typeof v === "string" && /^@[+-]\d+$/.test(v) ? day(Number(v.slice(1)))
+    : Array.isArray(v) ? v.map(dated)
+    : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dated(x)])) : v
+
+  // His own visit is put aside before the first example opens, and put back by the last button.
+  function show(w) {
+    if (localStorage.getItem(MINE) === null) localStorage.setItem(MINE, localStorage.getItem(KEY) || "")
+    const { popup, ...answers } = w.show
+    if (popup) sessionStorage.removeItem("quit-offer")
+    else sessionStorage.setItem("quit-offer", "1")
+    localStorage.setItem(KEY, JSON.stringify(dated({ add: "nicotine", prods: ["vape"], amtDone: true, rv: 2, ...answers })))
+    location.href = "/quit"
+  }
+  $("mine").onclick = () => {
+    const mine = localStorage.getItem(MINE)
+    if (mine !== null) {
+      if (mine) localStorage.setItem(KEY, mine)
+      else localStorage.removeItem(KEY)
+      localStorage.removeItem(MINE)
+    }
+    location.href = "/quit"
+  }
+
+  function sum() {
+    const yes = list.filter((w) => w.answer === "yes").length, no = list.filter((w) => w.answer === "no").length
+    $("sum").textContent = list.length ? `${yes} yes, ${no} not yet, ${list.length - yes - no} left. Nothing is live until you say "go live".` : "Nothing waits for you."
+  }
+  async function send(w, el) {
+    try {
+      const r = await fetch("/__preview/changes", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ branch: w.branch, answer: w.answer, note: w.note, print: w.print }) })
+      if (!r.ok) throw new Error()
+      paint(w, el)
+      sum()
+    } catch {
+      $("sum").textContent = "Not saved. Try again."
+      $("sum").scrollIntoView()
+    }
+  }
+  function paint(w, el) {
+    el.className = w.answer || ""
+    el.querySelector(".y").setAttribute("aria-pressed", String(w.answer === "yes"))
+    el.querySelector(".n").setAttribute("aria-pressed", String(w.answer === "no"))
+  }
+  function card(w) {
+    const el = document.createElement("article")
+    el.innerHTML = `<h2></h2><p class="look"></p><p class="warn" hidden></p>
+      <div class="row"><button class="show" type="button">Show me</button><button class="y" type="button">Yes</button><button class="n" type="button">Not yet</button></div>
+      <textarea rows="1" placeholder="Note (optional)"></textarea>`
+    el.querySelector("h2").textContent = w.title
+    el.querySelector(".look").textContent = w.look
+    const warn = el.querySelector(".warn")
+    const why = w.off ? "Not on this preview yet: it clashes with another change." : w.changed ? "Changed since you answered." : ""
+    warn.hidden = !why
+    warn.textContent = why
+    const s = el.querySelector(".show")
+    if (!w.show || w.off) s.remove()
+    else s.onclick = () => show(w)
+    const set = (a) => { w.answer = w.answer === a ? null : a; send(w, el) }
+    el.querySelector(".y").onclick = () => set("yes")
+    el.querySelector(".n").onclick = () => set("no")
+    if (w.off) el.querySelector(".y").disabled = true
+    const t = el.querySelector("textarea")
+    t.value = w.note
+    t.setAttribute("aria-label", "Note on " + w.title)
+    t.onchange = () => { w.note = t.value.trim(); send(w, el) }
+    paint(w, el)
+    return el
+  }
+  fetch("/__preview/changes", { cache: "no-store" }).then((r) => r.json()).then((l) => {
+    list = l
+    $("list").append(...l.map(card))
+    sum()
+  }).catch(() => { $("sum").textContent = "The preview does not answer. Reload in a minute." })
+</script>
+</body>
+</html>

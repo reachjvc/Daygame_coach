@@ -1,23 +1,12 @@
 name: Go live
 
-# THE ONLY WAY A COMMIT ON MAIN REACHES THE LIVE SITE. Vercel builds nothing by
-# itself (vercel.json), because every build costs money. scripts/ci/go-live.mjs
-# decides: only when the site changed, and at most one build every 2 hours.
-# A run that is too early waits inside the job (free: the repository is public);
-# newer pushes queue behind it and are part of the build it then orders. The
-# schedule is only a safety net: GitHub runs it hours late or not at all.
-# Broken live site: `gh workflow run go-live.yml -f now=true` skips the wait.
+# THE ONLY WAY A COMMIT ON MAIN REACHES THE LIVE SITE, and only when the owner
+# says "go live" (his ask, 2026-12-26): no push and no timer starts it.
+#   gh workflow run go-live.yml
+# Vercel builds nothing by itself (vercel.json). scripts/ci/go-live.mjs orders
+# one build of main, unless the site has not changed.
 on:
-  push:
-    branches: [main]
-  schedule:
-    - cron: '37 */6 * * *'
   workflow_dispatch:
-    inputs:
-      now:
-        description: Skip the 2-hour wait (something on the live site is broken)
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -25,16 +14,15 @@ permissions:
   statuses: read
 
 # One at a time, never cancelled halfway: two runs must not order the same build.
-# An urgent run has its own line, or it would queue behind a run that is waiting.
 concurrency:
-  group: go-live${{ inputs.now && '-now' || '' }}
+  group: go-live
   cancel-in-progress: false
 
 jobs:
   go-live:
     if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
@@ -42,10 +30,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-      - name: Build main when it is worth it
+      - name: Build main
         env:
           LIVE_URL: https://10kdaysclub.com
           GITHUB_TOKEN: ${{ github.token }}
           VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
-          NOW: ${{ inputs.now && '--now' || '' }}
-        run: node scripts/ci/go-live.mjs $NOW
+        run: node scripts/ci/go-live.mjs
