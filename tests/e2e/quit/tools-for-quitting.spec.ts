@@ -483,7 +483,7 @@ const skipSaveOffer = (page: Page) => page.addInitScript(() => sessionStorage.se
 // The page ignores a tap in the first moment a screen shows (so a double tap cannot skip it): tap until the map is there.
 const backToMap = async (page: Page) =>
   expect(async () => {
-    const bag = page.getByRole("button", { name: "Open your bag" })
+    const bag = page.getByRole("button", { name: "Open your book" })
     if (await bag.isVisible()) return
     // A screen inside a tool says Next; every tool's last screen ends with a small picture of the world, and
     // tapping it goes on (his note, 21 Dec).
@@ -492,8 +492,8 @@ const backToMap = async (page: Page) =>
   }).toPass({ timeout: 30000 })
 
 // His 👍 (2026-12-18, round 5 page) on the chest and the bag: after the last belief screen he is back on the map and
-// the book is in his bag, top right, where the journal icon was.
-test("@phone after the last belief screen the book is in the bag", async ({ page }) => {
+// his book is top right, where the journal icon was.
+test("@phone after the last belief screen the book is at the top", async ({ page }) => {
   await still(page)
   await page.route("**/api/quit/answers", (r) => r.abort())
   await skipSaveOffer(page)
@@ -503,13 +503,12 @@ test("@phone after the last belief screen the book is in the bag", async ({ page
   await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="own8"]')?.click())
   await expect(page.getByTestId("own8-input")).toBeVisible()
   await backToMap(page)
-  await page.getByRole("button", { name: "Open your bag" }).click()
-  await expect(page.getByRole("dialog", { name: "Your bag" })).toBeVisible()
-  await expect(page.getByTestId("read-book")).toBeVisible()
+  await expect(page.getByRole("button", { name: "Open your book" })).toBeVisible()
 })
 
 // His 👍 (2026-12-18, round 5 page) on the book's tabs: Answers, Why beliefs matter, Thinking traps.
-test("@phone the book opens from the bag with three tabs", async ({ page }) => {
+// His note (2026-12-26): "when theres only one thing, there ... just immediately ope nthe book when clicked".
+test("@phone one tap on the book opens it, with three tabs", async ({ page }) => {
   await still(page)
   await page.route("**/api/quit/answers", (r) => r.abort())
   await skipSaveOffer(page)
@@ -518,8 +517,7 @@ test("@phone the book opens from the bag with three tabs", async ({ page }) => {
   await app.locator(".tile", { hasText: "Nicotine" }).click()
   await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="own8"]')?.click())
   await backToMap(page)
-  await page.getByRole("button", { name: "Open your bag" }).click()
-  await page.getByTestId("read-book").click()
+  await page.getByRole("button", { name: "Open your book" }).click()
   const book = page.getByRole("dialog", { name: "Your book" })
   await expect(book.getByRole("tab")).toHaveText(["Answers", "Why beliefs matter", "Thinking traps"])
   await book.getByRole("tab", { name: "Thinking traps" }).click()
@@ -667,8 +665,7 @@ for (const [product, startsWith, notThis] of [
     for (let i = 0; i < (await rows.count()); i++) await rows.nth(i).locator("button", { hasText: /^5$/ }).click()
     await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="own8"]')?.click())
     await backToMap(page)
-    await page.getByRole("button", { name: "Open your bag" }).click()
-    await page.getByTestId("read-book").click()
+    await page.getByRole("button", { name: "Open your book" }).click()
     const book = page.getByRole("dialog", { name: "Your book" })
     await expect(book.getByText(startsWith, { exact: false }).first()).toBeAttached()
     await expect(book.getByText(notThis, { exact: false })).toHaveCount(0)
@@ -875,7 +872,7 @@ test("@phone a tool's last screen ends with the small world, and tapping it goes
   await expect(app.locator(".foot").getByRole("button")).toHaveCount(1)
   await expect(app.getByRole("button", { name: "Tap the world to go on" })).toBeVisible()
   await backToMap(page) // taps the small world until the map shows
-  await expect(page.getByRole("button", { name: "Open your bag" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Open your book" })).toBeVisible()
 })
 
 // "the book says a next step, but it should not do so, it should just go back to the map with the actual next step"
@@ -884,13 +881,12 @@ test("@phone the book ends with Back to the map and names no next step", async (
   await startAs(page, "Nicotine", "Cigarettes")
   await openScreen(page, "own8")
   await backToMap(page)
-  await page.getByRole("button", { name: "Open your bag" }).click()
-  await page.getByTestId("read-book").click()
+  await page.getByRole("button", { name: "Open your book" }).click()
   const book = page.getByRole("dialog", { name: "Your book" })
   await expect(book.getByRole("button", { name: /^Next/ })).toHaveCount(0)
   await book.getByRole("button", { name: "Back to the map" }).click()
   await expect(book).toHaveCount(0)
-  await expect(page.getByRole("button", { name: "Open your bag" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Open your book" })).toBeVisible()
 })
 
 // His round 8 note: "after reading the book, and going back to the map, it should go straight to the understand it steps,
@@ -900,8 +896,7 @@ test("@phone back from the book the map shows the Understand it camp with the ne
   await startAs(page, "Nicotine", "Cigarettes")
   await openScreen(page, "own8")
   await backToMap(page)
-  await page.getByRole("button", { name: "Open your bag" }).click()
-  await page.getByTestId("read-book").click()
+  await page.getByRole("button", { name: "Open your book" }).click()
   await page.getByRole("dialog", { name: "Your book" }).getByRole("button", { name: "Back to the map" }).click()
   const map = page.locator("#app .w-map")
   await expect(map.locator(".mz5-title")).toHaveText(/Understand it/)
@@ -951,8 +946,7 @@ async function bookWithEveryAnswer(page: Page, add: string, product?: string) {
   }
   await openScreen(page, "own8")
   await backToMap(page)
-  await page.getByRole("button", { name: "Open your bag" }).click()
-  await page.getByTestId("read-book").click()
+  await page.getByRole("button", { name: "Open your book" }).click()
   const book = page.getByRole("dialog", { name: "Your book" })
   await expect(book.getByRole("heading").first()).toBeAttached()
   return book
@@ -1019,8 +1013,7 @@ for (const [add, screen, label] of [
     await row.locator("button", { hasText: /^5$/ }).click()
     await openScreen(page, "own8")
     await backToMap(page)
-    await page.getByRole("button", { name: "Open your bag" }).click()
-    await page.getByTestId("read-book").click()
+    await page.getByRole("button", { name: "Open your book" }).click()
     const book = page.getByRole("dialog", { name: "Your book" })
     const answer = book.locator("article", { hasText: label })
     await expect(answer).toBeAttached()
@@ -1076,8 +1069,7 @@ test("@phone belief step 5 rates four beliefs, with feel awful and willpower as 
 // Someone who rated the two old beliefs before the merge keeps the higher rating on the merged line, so its answer is in his book.
 test("@phone a rating saved on an old belief carries over to the merged line in the book", async ({ page }) => {
   await mapAs(page, "alcohol", { orate: { safer: 2, onlywhen: 5 }, bookReady: true })
-  await page.getByRole("button", { name: "Open your bag" }).click()
-  await page.getByTestId("read-book").click()
+  await page.getByRole("button", { name: "Open your book" }).click()
   const answer = page.getByRole("dialog", { name: "Your book" }).locator("article", { hasText: "It is not that bad. I don’t do it that much." })
   await expect(answer).toBeAttached()
   await expect(answer.getByLabel(/You said 5 of 5/)).toBeAttached()
@@ -1379,7 +1371,7 @@ test("@phone after picking he goes straight on to the map with the book, no ques
   await toPickScreen(page)
   await rowWith(page, "helps me relax").click()
   await backToMap(page)
-  await expect(page.getByRole("button", { name: "Open your bag" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Open your book" })).toBeVisible()
 })
 
 test("@phone the picked beliefs come first in the book, in the order picked", async ({ page }) => {
@@ -1388,24 +1380,37 @@ test("@phone the picked beliefs come first in the book, in the order picked", as
   await rowWith(page, "helps me reward myself").click()
   await rowWith(page, "helps me relax").click()
   await backToMap(page)
-  await page.getByRole("button", { name: "Open your bag" }).click()
-  await page.getByTestId("read-book").click()
+  await page.getByRole("button", { name: "Open your book" }).click()
   const book = page.getByRole("dialog", { name: "Your book" })
   await expect(book.locator("h3.b7-cht").first()).toHaveText("The ones you believe most")
   await expect(book.locator(".b7-ch").first().locator("article h4")).toHaveText(["Smoking helps me reward myself", "Smoking helps me relax"])
 })
 
-test("@phone the bars that open the book also start with his picks, in the order picked", async ({ page }) => {
+// His notes of 2026-12-26: "i dont like this part of the book. We need a different way of showing it" (a health bar per
+// belief) and "these chapters can also look better". Both became one list of chapter cards.
+test("@phone the first chapter card names his picks, in the order picked", async ({ page }) => {
   await onLastRating(page, (id) => (id === "relax" ? 4 : 5))
   await toPickScreen(page)
   await rowWith(page, "helps me relax").click()
   await rowWith(page, "helps me feel good").click()
   await backToMap(page)
-  await page.getByRole("button", { name: "Open your bag" }).click()
-  await page.getByTestId("read-book").click()
-  const bars = page.getByRole("dialog", { name: "Your book" }).locator(".s9-hr .s9-hn")
-  await expect(bars.nth(0)).toHaveText("Relax")
-  await expect(bars.nth(1)).toHaveText("Feel good")
+  await page.getByRole("button", { name: "Open your book" }).click()
+  const first = page.getByRole("dialog", { name: "Your book" }).getByTestId("book-chapter").first()
+  await expect(first).toContainText("The ones you believe most")
+  await expect(first.locator(".bc-pick")).toHaveText(["Relax", "Feel good"])
+})
+
+test("@phone a tap on a chapter card opens that chapter", async ({ page }) => {
+  await onLastRating(page, () => 5)
+  await toPickScreen(page)
+  await rowWith(page, "helps me relax").click()
+  await backToMap(page)
+  await page.getByRole("button", { name: "Open your book" }).click()
+  const book = page.getByRole("dialog", { name: "Your book" })
+  const third = book.locator("h3.b7-cht").nth(2)
+  await expect(third).not.toBeInViewport()
+  await book.getByTestId("book-chapter").nth(2).click()
+  await expect(third).toBeInViewport()
 })
 
 test("@phone a belief he picked shows once in the book, not again in its old chapter", async ({ page }) => {
@@ -1413,8 +1418,7 @@ test("@phone a belief he picked shows once in the book, not again in its old cha
   await toPickScreen(page)
   await rowWith(page, "helps me relax").click()
   await backToMap(page)
-  await page.getByRole("button", { name: "Open your bag" }).click()
-  await page.getByTestId("read-book").click()
+  await page.getByRole("button", { name: "Open your book" }).click()
   await expect(page.getByRole("dialog", { name: "Your book" }).locator("article h4", { hasText: /^Smoking helps me relax$/ })).toHaveCount(1)
 })
 
@@ -1422,8 +1426,7 @@ test("@phone with no picks the book is as it was, with no picks chapter", async 
   await onLastRating(page, () => 5)
   await toPickScreen(page)
   await backToMap(page)
-  await page.getByRole("button", { name: "Open your bag" }).click()
-  await page.getByTestId("read-book").click()
+  await page.getByRole("button", { name: "Open your book" }).click()
   await expect(page.getByRole("dialog", { name: "Your book" }).locator("h3.b7-cht", { hasText: "The ones you believe most" })).toHaveCount(0)
 })
 
@@ -1470,8 +1473,7 @@ test("@phone his own words with a line break in them can be picked and lead the 
   await toPickScreen(page)
   await rows(page).first().click()
   await backToMap(page)
-  await page.getByRole("button", { name: "Open your bag" }).click()
-  await page.getByTestId("read-book").click()
+  await page.getByRole("button", { name: "Open your book" }).click()
   const book = page.getByRole("dialog", { name: "Your book" })
   await expect(book.locator("h3.b7-cht").first()).toHaveText("The ones you believe most")
   await expect(book.locator(".b7-ch").first().locator("article h4")).toContainText(["First line"])

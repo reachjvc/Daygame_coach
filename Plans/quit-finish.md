@@ -520,7 +520,10 @@ them apart"; "The pick apart step should come later". Live 21 Dec: after the rat
 screen lists the beliefs rated 4 or 5, strongest first, his own words included and marked; he picks up to 5 and goes straight on
 to the map. The picks open the book as a chapter "The ones you believe most", in the order picked; the rest as before. No
 rated 4 or 5 = no screen. Saved as `pick7` in the answers (checked on load). The four questions are not live (draft:
-`quit-beliefs9/step7.js`). Not done: the "Your answers at a glance" box at the top of the book still lists every belief by rating.
+`quit-beliefs9/step7.js`). His notes (26 Dec): "i dont like this part of the book" (the belief bars) and "these chapters can
+also look better": both are now one list of chapter cards, his picks named on the first; it tightens itself to fit the
+phone. "when theres only one thing, there ... just immediately ope nthe book": the bag button is a glowing "Book" button
+that opens the book; the bag comes back once `bagItems` (`42-snapshots.js`) holds a second thing.
 Code: `quit-beliefs9/pick7.js`, `pick7.css`; the rules in `public/quit-picks.js` (tests `tests/unit/quit/quitPicks.test.ts`).
 
 **0u. Map: start close, then zoom out (19 Dec).** His ask: "start by only showing the start here area, and be more zoomed

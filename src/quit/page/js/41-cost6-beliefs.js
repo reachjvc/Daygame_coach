@@ -486,6 +486,8 @@ const devTop = () => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && jov) closeJournal2();
 });
+addEventListener("resize", () => fitContents2());
+if (document.fonts) document.fonts.ready.then(() => fitContents2());
 SCR.bgot = { title: () => "Your book", render(b) {
   S.bookReady = true;
   const ch = bookParts2();
@@ -897,22 +899,6 @@ const noList7 = noList2;
 noList2 = function() {
   return noList7().concat(S.own8.filter((it) => it.n && it.n <= 2).map((it) => ({ q: "“" + it.t + "”", n: it.n, t: "You don't believe this, and you're right." })));
 };
-const SNAP8 = [{ k: "wall", name: "The wall" }, { k: "bars", name: "Every belief, strongest first" }, { k: "web", name: "The web" }, { k: "bubbles", name: "Bubbles" }, { k: "piles", name: "Three piles" }];
-const lvl8 = (n) => n >= 4 ? "hi" : n === 3 ? "mid" : "lo";
-const NS8 = "http://www.w3.org/2000/svg";
-const sv8 = (t, a, txt) => {
-  const e = document.createElementNS(NS8, t);
-  Object.keys(a || {}).forEach((k) => e.setAttribute(k, a[k]));
-  if (txt != null) e.textContent = txt;
-  return e;
-};
-const renderBook7 = renderBook2;
-renderBook2 = function(body) {
-  renderBook7(body);
-  const cover = body.querySelector(".b7-cover");
-  const k = S.snap8 || "b9-hp";
-  if (cover) cover.after(snapshot82(k));
-};
 (() => {
   const row = document.querySelector(".b7-skiprow");
   if (!row) return;
@@ -921,38 +907,8 @@ renderBook2 = function(body) {
     sel.replaceChildren(new Option("Go to a rating screen…", ""));
     rateScreens2().forEach((k, i) => sel.append(new Option(i + 1 + " · " + (k === "own8" ? "In your own words" : shortName2(k)), k)));
   }
-  const ps = $("select", "b7-skipsel");
-  ps.id = "s8-snapsel";
-  ps.setAttribute("aria-label", "Look of the book's opening picture");
-  SNAP8.forEach((o, i) => ps.append(new Option("Book opening " + (i + 1) + ": " + o.name, o.k)));
-  ps.value = S.snap8 || SNAP8[0].k;
-  ps.onchange = () => {
-    S.snap8 = ps.value;
-    save2();
-    if (jov) openJournal2();
-  };
-  row.append(ps);
 })();
 const shortName7 = shortName2;
 shortName2 = function(k) {
   return k === "own8" ? "Own words" : k === "bgot" ? "Your book" : shortName7(k);
-};
-const SNAP9 = [{ k: "b9-groups", name: "Bars by screen" }, { k: "b9-fill", name: "Long bars" }, { k: "b9-diverge", name: "Believe or not, from the middle" }, { k: "b9-hp", name: "Enemy health bars" }, { k: "b9-dots", name: "Five dots" }, { k: "b9-columns", name: "Columns" }, { k: "b9-top3", name: "Top 3, then the rest" }, { k: "b9-tiles", name: "Tiles by screen" }, { k: "b9-roster", name: "Strong, weak, beaten" }, { k: "b9-lolli", name: "Lollipops" }];
-const by9 = (d) => d.slice().sort((a, b) => b.n - a.n);
-const lab9 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const groups9 = (d) => {
-  const gs = [];
-  d.forEach((x) => {
-    let g = gs.find((y) => y.gi === x.gi);
-    if (!g) {
-      g = { gi: x.gi, name: x.g, xs: [] };
-      gs.push(g);
-    }
-    g.xs.push(x);
-  });
-  return gs;
-};
-const head9 = (box, h, sub) => {
-  box.append($("h3", "", h));
-  if (sub) box.append($("p", "s8-sub", sub));
 };
