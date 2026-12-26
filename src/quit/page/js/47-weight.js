@@ -125,10 +125,10 @@
         if (coachOn()) s.append($("h4", "wx-oh", T.elsewhere_h));
         const hb = $("button", "wx-idea", T.charity_label);
         hb.type = "button";
-        hb.setAttribute("aria-pressed", String(S.wt.charity));
+        hb.setAttribute("aria-pressed", String(S.wt.give));
         hb.setAttribute("data-testid", "charity-pick");
         hb.addEventListener("click", () => {
-          S.wt.charity = !S.wt.charity;
+          S.wt.give = !S.wt.give;
           save2();
           draw2();
         });
@@ -196,7 +196,7 @@
   const picks = (id) => S.wt[id].filter((x) => listOf(id).includes(x));
   const CARDS2 = [{ id: "decided", h: T.decided_h, p: () => T.decided_p }, { id: "tell", h: T.tell_h, p: () => T.tell_p }, { id: "money", h: T.money_h, p: () => T.money_p }, { id: "book", h: T.book_h, p: () => coachOn() ? T.book_p_coach : T.book_p }, { id: "clear", h: T.clear_h, p: () => T.clear_p }, { id: "new", h: T.new_h, p: () => T.new_p }];
   /* His pick, 25 Dec: we never hold the money. Someone who slips gives it himself, on the charity's own page. */
-  const charityOn = () => S.wt.charity && !group().noMoney;
+  const charityOn = () => S.wt.give && !group().noMoney;
   const charityLinks = () => {
     const w = $("div", "wx-row2");
     T.charity_links.forEach((l) => {
