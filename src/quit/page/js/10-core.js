@@ -19,6 +19,7 @@ let xWord2 = function() {
   SAVED.wt = Object.assign({}, SAVED.wt || DEF.wt, { name: S.wt.name, newOne: S.wt.newOne, slipOwn: S.wt.slipOwn, dec: S.wt.dec, say: "", sayOwn: "", says: clone(S.wt.says), sayMine: clone(S.wt.sayMine), act: clone(S.wt.act), actOwn: S.wt.actOwn });
   SAVED.checkin = Object.assign({}, SAVED.checkin || DEF.checkin, { promise: S.checkin.promise });
   SAVED.slip = clone(S.slip);
+  SAVED.who = clone(S.who || DEF.who);
   SAVED.tries = SAVED.tries || {};
   Object.keys(S.tries).forEach((id) => {
     SAVED.tries[id] = Object.assign({ len: "", why: "", ends: [], helped: [] }, SAVED.tries[id], { why: S.tries[id].why });
