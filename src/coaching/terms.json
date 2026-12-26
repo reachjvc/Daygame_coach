@@ -3,6 +3,19 @@
   "approvedOn": null,
   "title": "Coaching terms",
   "tick": "I agree to the terms, and I want us to start right away. I can cancel within 14 days and get all my money back.",
+  "summary": [
+    { "id": "get", "heading": "What you get", "lead": "{days} days with me, one to one", "items": ["{steps}"] },
+    { "id": "cost", "heading": "What it costs", "lead": "${price}, paid once", "items": ["It never renews by itself."] },
+    {
+      "id": "back",
+      "heading": "Your money back",
+      "lead": "14 days to change your mind",
+      "items": ["Cancel within 14 days of paying and you get all of it back, also if we have started. No reason needed."]
+    }
+  ],
+  "safety": "This is coaching, not medical care. Talk to a doctor before you stop heavy drinking or any medicine.",
+  "fullHeading": "The full terms",
+  "formNote": "You don't need this form: you can cancel online. The law asks me to show it.",
   "sections": [
     {
       "id": "seller",
@@ -24,8 +37,8 @@
       "heading": "Price and payment",
       "items": [
         "${price}, paid once, by card, through Stripe. It never renews by itself.",
-        "That is the whole price. We add nothing. Your bank may add its own fee for changing money.",
-        "Your card details go to Stripe only. We never see them."
+        "That is the whole price. I add nothing. Your bank may add its own fee for changing money.",
+        "Your card details go to Stripe only. I never see them."
       ]
     },
     {
@@ -39,7 +52,7 @@
       "items": [
         "Cancel within 14 days of the day you paid and you get all your money back, also if we have already started. You do not have to give a reason.",
         "To cancel, use the page \"Withdraw from contract\" at {withdraw}, or send a clear message to {email}, before the 14 days are over. You can use the form at the bottom, but you do not have to.",
-        "We send the money back within 14 days of your message, to the card you paid with, at no cost to you."
+        "I send the money back within 14 days of your message, to the card you paid with, at no cost to you."
       ]
     },
     {

@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest"
 
 import { sellerFrom } from "@/src/coaching/readiness"
-import { guaranteeFor, termsAsText, TERMS_TICK } from "@/src/coaching/terms"
+import { guaranteeFor, termsAsText, termsSummary, TERMS_TICK } from "@/src/coaching/terms"
 import offer from "@/src/quit/data/offer.json"
 
 const seller = { name: "Test Coaching", address: "Street 1", cvr: "12345678", email: "me@example.com", phone: "+45 00 00 00 00" }
@@ -16,6 +16,11 @@ describe("the terms", () => {
   })
   it("name the seller, the price and the 14 days", () => {
     for (const part of [...Object.values(seller), `$${offer.coachingPriceUsd}`, "within 14 days", "/withdraw"]) expect(text).toContain(part)
+  })
+  it("open with a short version that has no blanks and the real price", () => {
+    const short = JSON.stringify(termsSummary(seller))
+    expect(short).not.toMatch(/\{\w+\}/)
+    expect(short).toContain(`$${offer.coachingPriceUsd}`)
   })
   it("show what is still missing as [your ...]", () => {
     expect(termsAsText(sellerFrom({}))).toContain("[your CVR]")

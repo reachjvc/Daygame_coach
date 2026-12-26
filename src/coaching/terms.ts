@@ -18,6 +18,9 @@ import terms from "./terms.json"
 export const TERMS_ID: string = terms.id
 export const TERMS_TITLE: string = terms.title
 export const TERMS_TICK: string = terms.tick
+export const TERMS_SAFETY: string = terms.safety
+export const TERMS_FULL_HEADING: string = terms.fullHeading
+export const TERMS_FORM_NOTE: string = terms.formNote
 export const termsApproved = (): boolean => (terms.approvedOn as string | null) !== null
 
 export interface TermsSection {
@@ -45,7 +48,14 @@ export function guaranteeFor(quitting: string | null): string {
 
 export const coachingSteps = (): string[] => coaching.steps.map((s) => s.replaceAll("{days}", String(getOffer().days)))
 
-export function termsSections(seller: Seller): TermsSection[] {
+/** The short version that opens /terms. The email leaves it out: it holds the whole text. */
+export interface TermsSummary extends TermsSection {
+  lead: string
+}
+
+type Fill = (text: string) => string
+
+function filler(seller: Seller): Fill {
   const offer = getOffer()
   const values: Record<string, string> = {
     name: seller.name ?? "[your business name]",
@@ -58,12 +68,19 @@ export function termsSections(seller: Seller): TermsSection[] {
     price: String(offer.coachingPriceUsd),
     guarantee: guaranteeFor(null),
   }
-  const fill = (t: string) => t.replace(/\{(\w+)\}/g, (whole, key: string) => values[key] ?? whole)
-  return terms.sections.map((s) => ({
-    id: s.id,
-    heading: s.heading,
-    items: s.items.flatMap((i) => (i === "{steps}" ? coachingSteps() : [fill(i)])),
-  }))
+  return (t) => t.replace(/\{(\w+)\}/g, (whole, key: string) => values[key] ?? whole)
+}
+
+const fillItems = (items: string[], fill: Fill): string[] => items.flatMap((i) => (i === "{steps}" ? coachingSteps() : [fill(i)]))
+
+export function termsSummary(seller: Seller): TermsSummary[] {
+  const fill = filler(seller)
+  return terms.summary.map((s) => ({ id: s.id, heading: s.heading, lead: fill(s.lead), items: fillItems(s.items, fill) }))
+}
+
+export function termsSections(seller: Seller): TermsSection[] {
+  const fill = filler(seller)
+  return terms.sections.map((s) => ({ id: s.id, heading: s.heading, items: fillItems(s.items, fill) }))
 }
 
 /** The whole text, to paste into the email a buyer gets. */
