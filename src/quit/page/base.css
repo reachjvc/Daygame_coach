@@ -2028,7 +2028,8 @@ h2.mhead .mz-allbtn{margin-left:auto;margin-right:-6px}
 .s2-back{background:none;border:0;color:var(--accent);font:600 15px var(--f);min-height:44px;padding:0 4px 0 0;cursor:pointer}
 .s2-mini{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}
 .s2-mini b{color:var(--ink);font:800 18px var(--f)}
-.s2-panel{display:grid;gap:10px;align-content:start;grid-auto-rows:max-content;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;overflow:auto;overscroll-behavior:contain;min-width:0}
+.s2-panel{display:grid;gap:10px;align-content:start;grid-auto-rows:max-content;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
+.s2-panel.cap{overflow:auto;overscroll-behavior:contain}
 .s2-panel h3{margin:0}
 .s2-line{margin-top:-6px}
 .s2-c{text-align:center}
