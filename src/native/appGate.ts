@@ -51,8 +51,8 @@ export const APP_PAID_PAGES: readonly string[] = [
   ROUTES.terms,
 ]
 
-/** Free pages that sit below a paid page's address: "Your dating answers" asks for no plan. */
-export const APP_FREE_UNDER_PAID: readonly string[] = [ROUTES.scenarioPreferences]
+/** Pages below a paid page's address that sell nothing: "Your dating answers", and booking a call (no price, no way to pay). */
+export const APP_FREE_UNDER_PAID: readonly string[] = [ROUTES.scenarioPreferences, ROUTES.coachingCall]
 
 /** True when the app must not show `pathname`: it sells, shows prices, or needs a paid plan. */
 export function isPaidPage(pathname: string): boolean {

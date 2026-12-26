@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 
 import { coachingAccess } from "@/src/coaching/access"
+import { closeCalls } from "@/src/coaching/calls/callService"
 import { closeOpenPayment } from "@/src/coaching/paymentService"
 import { setCoachingStatus } from "@/src/db/coachingApplicationsRepo"
 import { ROUTES } from "@/src/shared/routes"
@@ -19,5 +20,7 @@ export async function answerApplication(form: FormData) {
   if (!UUID.test(id) || !status) throw new Error("Not an answer to an application")
   await setCoachingStatus(id, status)
   if (status !== "accepted" && ready.mode) await closeOpenPayment(id, ready.mode)
+  // A no: a call still ahead comes off his calendar and the man is told.
+  if (status === "declined") await closeCalls(id)
   revalidatePath(ROUTES.coachingAdmin)
 }

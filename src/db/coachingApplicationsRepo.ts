@@ -6,6 +6,7 @@
  * above it (this site only, a signed-in account with a confirmed email, a rate limit, the ticked boxes). Nothing a person typed is ever put in an error message.
  */
 import { COACH_WORDING, COACH_WORDING_ID, type CoachApplication } from "@/src/quit/coachApply"
+import { readAllRows } from "./paging"
 import { createAdminSupabaseClient } from "./supabase"
 
 /** Postgres: a second open application for one account. */
@@ -79,4 +80,55 @@ export async function acceptedApplication(userId: string): Promise<Pick<StoredCo
     .maybeSingle()
   if (error) throw new Error(`coaching application read failed: ${error.code ?? "unknown"}`)
   return data
+}
+
+/** What booking a call needs to know about an application (src/coaching/calls/callService.ts). */
+export type CallApplication = Pick<StoredCoachingApplication, "id" | "user_id" | "name" | "email" | "status" | "created_at"> & {
+  extra_calls: number
+  calls_until: string | null
+  nudged_at: string | null
+}
+const CALL_COLUMNS = "id, user_id, name, email, status, created_at, extra_calls, calls_until, nudged_at"
+
+/** This account's applications, newest first. */
+export async function applicationsOf(userId: string): Promise<CallApplication[]> {
+  const { data, error } = await createAdminSupabaseClient()
+    .from("coaching_applications")
+    .select(CALL_COLUMNS)
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .order("id")
+    .limit(50)
+  if (error) throw new Error(`coaching applications read failed: ${error.code ?? "unknown"}`)
+  return data as CallApplication[]
+}
+
+export async function applicationsByIds(ids: readonly string[]): Promise<CallApplication[]> {
+  if (ids.length === 0) return []
+  const { data, error } = await createAdminSupabaseClient().from("coaching_applications").select(CALL_COLUMNS).in("id", [...new Set(ids)])
+  if (error) throw new Error(`coaching applications read failed: ${error.code ?? "unknown"}`)
+  return data as CallApplication[]
+}
+
+/** Everyone the owner accepted, for the hourly look at who has calls left. */
+export async function acceptedApplications(): Promise<CallApplication[]> {
+  const db = createAdminSupabaseClient()
+  return readAllRows<CallApplication>("coaching_applications", (from, to) =>
+    db.from("coaching_applications").select(CALL_COLUMNS).eq("status", "accepted").order("created_at", { ascending: false }).order("id").range(from, to),
+  )
+}
+
+export async function markNudged(id: string, at: Date): Promise<void> {
+  const { error } = await createAdminSupabaseClient().from("coaching_applications").update({ nudged_at: at.toISOString() }).eq("id", id)
+  if (error) throw new Error(`coaching nudge save failed: ${error.code ?? "unknown"}`)
+}
+
+/** One more call from the owner. His whole bank then stays open for at least 30 days. */
+export const giveCall = (id: string): Promise<void> => extendCalls(id, 1)
+/** A call that came back to him: no extra one, but at least 30 days to use it. */
+export const keepOpen = (id: string): Promise<void> => extendCalls(id, 0)
+
+async function extendCalls(id: string, extra: 0 | 1): Promise<void> {
+  const { error } = await createAdminSupabaseClient().rpc("coaching_give_call", { p_application: id, p_calls: extra })
+  if (error) throw new Error(`coaching give call failed: ${error.code ?? "unknown"}`)
 }

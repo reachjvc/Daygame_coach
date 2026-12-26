@@ -50,7 +50,7 @@ async function sendTerms(s: Stripe.Checkout.Session): Promise<boolean> {
     to: s.customer_email,
     subject: "Your payment is in",
     key: `coaching-paid-${s.id}`,
-    text: `Your payment is in. I will write to you to set up our first call.\n\nChanged your mind? Withdraw here within 14 days and you get all your money back: https://${BRAND.domain}${ROUTES.withdraw}\n\nThe terms, for you to keep:\n\n${termsAsText(sellerFrom(process.env))}`,
+    text: `Your payment is in. Book your first call here: https://${BRAND.domain}${ROUTES.coachingCall}\n\nChanged your mind? Withdraw here within 14 days and you get all your money back: https://${BRAND.domain}${ROUTES.withdraw}\n\nThe terms, for you to keep:\n\n${termsAsText(sellerFrom(process.env))}`,
   })
   // Without an email key only a rehearsal can get here: real money needs the key (readiness.ts).
   return result === "sent" || (result === "off" && stripeMode(process.env.STRIPE_SECRET_KEY) !== "live")

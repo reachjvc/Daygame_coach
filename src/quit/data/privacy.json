@@ -53,6 +53,10 @@
           "factRef": "coaching_applications is service-role only (RLS on, no policies); admin read route app/api/admin/coaching/route.ts needs the admin key; cron coaching-applications-forget-old deletes rows not 'accepted' after 90 days and 'accepted' rows after 365 days; user_id references auth.users on delete cascade"
         },
         {
+          "text": "When you book a call, we keep its time and your time zone, and email you about it. They are deleted with your application. The call itself is a video call on Google Meet, which belongs to Google. We do not record it.",
+          "factRef": "table coaching_calls (application_id on delete cascade, starts_at, time_zone; 20261227100000_coaching_calls.sql); src/coaching/calls/callMail.ts; the link is the owner's own (coaching_settings.meet_link)"
+        },
+        {
           "text": "If we start together, we write to each other on WhatsApp, which belongs to Meta. Those messages stay on your phone and ours, not on this site.",
           "factRef": "src/quit/data/coaching.json step 3 (his pick, 2026-12-25); nothing in the code stores a phone number or a message"
         },

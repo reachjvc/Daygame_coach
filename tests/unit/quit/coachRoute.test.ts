@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 const add = vi.fn()
 const signIn = vi.fn()
 const email = vi.fn()
+const open = vi.fn()
+vi.mock("@/src/coaching/calls/callService", () => ({ bookingOpen: () => open() }))
 vi.mock("@/src/db/coachingApplicationsRepo", () => ({ addCoachingApplication: (...a: unknown[]) => add(...a) }))
 vi.mock("@/src/db/supabase", () => ({ createServerSupabaseClient: async () => ({}) }))
 vi.mock("@/src/db/authResilience", () => ({ checkSignIn: () => signIn() }))
@@ -29,6 +31,7 @@ const call = (body: unknown, headers: Record<string, string> = {}, address = `10
 
 beforeEach(() => {
   email.mockReset().mockResolvedValue("sent")
+  open.mockReset().mockResolvedValue(false)
   add.mockReset().mockResolvedValue("saved")
   signIn.mockReset().mockResolvedValue({ state: "signed-in", user: ME })
 })
@@ -37,7 +40,7 @@ describe("POST /api/quit/coach", () => {
   it("stores a good application under the signed-in account's id and email, and answers sent", async () => {
     const r = await call({ ...good, email: "someone.else@example.com" })
     expect(r.status).toBe(200)
-    expect(await r.json()).toEqual({ sent: true })
+    expect(await r.json()).toEqual({ sent: true, book: null })
     expect(add).toHaveBeenCalledWith({ userId: "user-1", email: "alex@example.com" }, { name: "Alex", quitting: "nicotine", why: "Tomorrow." })
   })
 
@@ -48,6 +51,11 @@ describe("POST /api/quit/coach", () => {
     expect(JSON.stringify(email.mock.calls)).not.toMatch(/a very private reason|Alex|alex@|nicotine/)
   })
 
+  it("says where to pick a time once booking is open", async () => {
+    open.mockResolvedValue(true)
+    expect(await (await call(good)).json()).toEqual({ sent: true, book: "/coaching/call" })
+  })
+
   it("emails nothing for a second try from the same account", async () => {
     add.mockResolvedValue("duplicate")
     await call(good)
@@ -56,7 +64,7 @@ describe("POST /api/quit/coach", () => {
 
   it("answers sent when the application is saved but the alert fails", async () => {
     email.mockResolvedValue("failed")
-    expect(await (await call(good)).json()).toEqual({ sent: true })
+    expect(await (await call(good)).json()).toEqual({ sent: true, book: null })
   })
 
   it("answers 401 and stores nothing when nobody is signed in", async () => {
@@ -79,7 +87,7 @@ describe("POST /api/quit/coach", () => {
 
   it("answers sent, not an error, for an account that already applied", async () => {
     add.mockResolvedValue("duplicate")
-    expect(await (await call(good)).json()).toEqual({ sent: true })
+    expect(await (await call(good)).json()).toEqual({ sent: true, book: null })
   })
 
   it("answers 400 and stores nothing when a box was not ticked", async () => {
@@ -90,7 +98,7 @@ describe("POST /api/quit/coach", () => {
 
   it("answers sent and stores nothing for a script that filled the trap field", async () => {
     const r = await call({ ...good, hp: "spam" })
-    expect(await r.json()).toEqual({ sent: true })
+    expect(await r.json()).toEqual({ sent: true, book: null })
     expect(add).not.toHaveBeenCalled()
   })
 

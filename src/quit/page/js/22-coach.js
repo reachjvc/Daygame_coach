@@ -349,6 +349,13 @@ let coachFromWeight = false;
         if (r.ok) {
           CH.state = "sent";
           Count.act("coach:sent");
+          // Straight on to picking a time. Only an address of this site's own; none while booking is closed.
+          const j = await r.json().catch(() => ({}));
+          if (typeof j.book === "string" && /^\/[a-z/-]+$/.test(j.book)) {
+            send.textContent = P.sentBook;
+            location.assign(j.book);
+            return;
+          }
           draw2();
           return;
         }

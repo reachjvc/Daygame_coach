@@ -1,4 +1,5 @@
 import { createAdminSupabaseClient } from "@/src/db/supabase"
+import { closeCallsOf } from "@/src/coaching/calls/callService"
 import { getAllSubscriptionIds } from "@/src/db/settingsRepo"
 import { cancelSubscriptionNow } from "@/src/settings/settingsService"
 
@@ -21,11 +22,14 @@ export { DELETE_CONFIRM_WORD } from "./confirmWord"
  * Stripe already ended, or a test-mode one, is skipped). If that fails, the
  * account is not deleted: a deleted person must never go on being charged.
  * A retry is safe, since a subscription already ended is skipped.
+ * A coaching call still ahead is called off first, so the coach is not left waiting; if that fails, the account is
+ * deleted all the same.
  */
 export async function deleteAccount(userId: string): Promise<void> {
   for (const subscriptionId of await getAllSubscriptionIds(userId)) {
     await cancelSubscriptionNow(subscriptionId)
   }
+  await closeCallsOf(userId).catch((e: unknown) => console.error("Calls not called off:", e instanceof Error ? e.message : "unknown"))
   const { error } = await createAdminSupabaseClient().auth.admin.deleteUser(userId)
   if (error) throw new Error(`Could not delete the account: ${error.message}`)
 }

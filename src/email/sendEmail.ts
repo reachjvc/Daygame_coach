@@ -23,6 +23,8 @@ export type Email = {
   text: string
   key: string
   html?: string
+  /** Small text files sent along (a calendar event). */
+  files?: { name: string; type: string; text: string }[]
   /** Another sender on this site's domain; replies go there too. */
   from?: { name: string; address: `${string}@${typeof BRAND.domain}` }
 }
@@ -45,6 +47,7 @@ export async function sendEmail(email: Email): Promise<"sent" | "off" | "failed"
         subject: email.subject,
         text: email.text,
         ...(email.html ? { html: email.html } : {}),
+        ...(email.files && { attachments: email.files.map((f) => ({ filename: f.name, content_type: f.type, content: Buffer.from(f.text).toString("base64") })) }),
       }),
       signal: AbortSignal.timeout(WAIT_MS),
     })

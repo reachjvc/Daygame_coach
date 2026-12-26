@@ -51,6 +51,11 @@ const SERVER_ONLY: Record<string, string> = {
   waitlist_emails: "sign-ups for the waitlist, written by the server",
   coaching_applications:
     "free-call applications from Talk to a coach (an email and what he quits): written by /api/quit/coach and read by /api/admin/coaching, both with the service role (20261224120000_coaching_applications.sql)",
+  coaching_calls:
+    "booked coaching calls: the server decides which time and how many, so a client-written row would book for free or over someone else (20261227100000_coaching_calls.sql)",
+  coaching_settings: "the coach's video link, given only to someone with a booked call (20261227100000_coaching_calls.sql)",
+  coaching_weekly_off: "hours the coach is never free, written on /admin/coaching/calendar with the service role (20261227100000_coaching_calls.sql)",
+  coaching_day_hours: "one date's hours that differ from his week, written on /admin/coaching/calendar with the service role (20261227100000_coaching_calls.sql)",
   coaching_payments:
     "who paid for coaching, written only from Stripe's own answer with the service role; a client-written row would let anyone mark himself paid (20261225180000_coaching_payments.sql)",
   instagram_replies:

@@ -1,0 +1,63 @@
+/* The movement of the booking screens. Every one ends where it starts for someone who asked for less motion. */
+.rise {
+  animation: rise 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 22ms);
+}
+.unfold {
+  animation: unfold 0.36s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  transform-origin: top;
+}
+.slideIn {
+  animation: slide-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.leaf {
+  animation: leaf 0.7s cubic-bezier(0.2, 1.2, 0.35, 1) both;
+  transform-origin: top center;
+}
+.ring {
+  stroke-dasharray: 1;
+  animation: draw 0.7s 0.35s cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+.tick {
+  stroke-dasharray: 1;
+  animation: draw 0.35s 0.95s ease-out both;
+}
+.burst {
+  animation: burst 0.8s 0.95s ease-out both;
+}
+.after {
+  animation: rise 0.5s 1.05s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.blocked {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 5px,
+    color-mix(in srgb, var(--muted-foreground) 28%, transparent) 5px 7px
+  );
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+}
+@keyframes unfold {
+  from { opacity: 0; transform: translateY(-10px) scaleY(0.92); }
+}
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(28px); }
+}
+@keyframes leaf {
+  from { opacity: 0; transform: perspective(700px) rotateX(-70deg) translateY(-14px); }
+}
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes burst {
+  from { opacity: 0.7; transform: scale(0.7); }
+  to { opacity: 0; transform: scale(1.7); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .unfold, .slideIn, .leaf, .ring, .tick, .after { animation: none; }
+  .burst { display: none; }
+}

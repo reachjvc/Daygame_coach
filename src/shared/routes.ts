@@ -53,6 +53,10 @@ export const ROUTES = {
   coachingAdmin: "/admin/coaching",
   /** Where a man he accepted pays for the 30 days (app/coaching). Signed in only; 404 while payments are not set up. */
   coaching: "/coaching",
+  /** Where he books, moves and joins his calls (app/coaching/call): the free one, then the ones he paid for. Signed in only. */
+  coachingCall: "/coaching/call",
+  /** The owner's booked calls, blocked hours and video link (app/admin/coaching/calendar): only accounts in FULL_SITE_ACCOUNTS. */
+  coachingCalendar: "/admin/coaching/calendar",
   /** The coaching terms (app/terms). Public; 404 to visitors until the owner has approved them. */
   terms: "/terms",
   /** All tools, Dating only: where the Dating tile on Home leads (Plans/rebrand-10kdaysclub.md, Phase 6). */

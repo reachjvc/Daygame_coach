@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server"
 import type Stripe from "stripe"
 
+import { closeCalls } from "@/src/coaching/calls/callService"
 import { handleStripeEvent } from "@/src/coaching/paymentService"
 import { json, readCapped } from "@/src/quit/requestRules"
 import { getStripe } from "@/src/settings/stripe"
@@ -31,6 +32,11 @@ export async function POST(request: NextRequest) {
 
   try {
     const result = await handleStripeEvent(event)
+    // All his money is on its way back: a call still booked comes off.
+    if (result === "done" && event.type === "charge.refunded") {
+      const { amount, amount_refunded: back, metadata } = event.data.object
+      if (back >= amount && metadata?.application_id) await closeCalls(metadata.application_id)
+    }
     if (result !== "unknown") return json({ received: true })
     console.error(`Stripe webhook: ${event.type} ${event.id} names a payment we do not know`)
   } catch (error) {
