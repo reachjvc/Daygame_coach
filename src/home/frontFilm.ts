@@ -5,11 +5,14 @@
  * out to be a lie he believes. He breaks it (the visitor's tap, or by itself),
  * runs to the top, and the sun comes up. `HomePage` lays the words over it.
  * From there two more tops can be reached: Dating (evening) and Life (morning),
- * see `frontPlaces.ts`. How he runs: `frontRunner.ts`.
+ * see `frontPlaces.ts`. How he runs: `frontRunner.ts`; how he steps and stands:
+ * `frontFeet.ts`; the hill and the stone's weight: `frontHill.ts`.
  *
  * World units are CSS pixels at zoom 1; y grows downwards, x is uphill.
  */
-import { armAt, bodyRise, footAt, PUSH, RUN } from "./frontRunner"
+import { moveFeet, plant } from "./frontFeet"
+import { groundY, moveStone, PEAKS, SLIP_AT, slope, STONE_R, STONE_START, stoneSide, stoneY, type Stone } from "./frontHill"
+import { armAt, bodyRise, footAt, RUN } from "./frontRunner"
 import { city, clamp, css, ease, lerp, mix, morning, seeded, tree, woman, type Rgb } from "./frontScenery"
 
 export const BEATS = ["push", "lie", "break", "climb", "top"] as const
@@ -30,36 +33,17 @@ export interface Film {
 
 type Pt = [number, number]
 
-const PUSH_END = 4.6
-const SLIP_AT = 2.7
+const PUSH_END = 4.9
 const LIE_EACH = 1.5
 const LIE_END = LIE_EACH * LIES.length + 0.4
-const HIT_AT = 0.42
+const HIT_AT = 0.5
 const BREAK_END = 3
-const STONE_R = 74
-const STONE_X = 330
-/** The three tops, and the torches he lights on the way to the first. */
-export const PEAKS = [1920, 2720, 3520] as const
+/** The torches he lights on the way to the first top. */
 const TORCH_X = [640, 1080, 1520] as const
 const CLIMB_SPEED = 265
 const TRAVEL_SPEED = 340
 /** Room the page's own buttons take at the bottom of the screen. */
 const BOTTOM = 222
-
-/** The ground from the first top on: [x, y, slope], joined by smooth curves. */
-const TOPS = [[1700, -680, -0.4], [PEAKS[0], -728, 0], [2320, -625, 0], [PEAKS[1], -765, 0], [3120, -650, 0], [PEAKS[2], -800, 0], [3800, -745, 0.3]] as const
-
-/** The mountain he climbs: a steady slope up to the first top, then a valley before each next one. */
-export function groundY(x: number): number {
-  const first = TOPS[0], end = TOPS[TOPS.length - 1]
-  if (x <= first[0]) return -0.4 * x + (Math.sin(x * 0.021) * 5 + Math.sin(x * 0.057) * 2) * clamp((first[0] - x) / 200)
-  if (x >= end[0]) return end[1] + (x - end[0]) * end[2]
-  let i = 0
-  while (x > TOPS[i + 1][0]) i++
-  const [x0, y0, m0] = TOPS[i], [x1, y1, m1] = TOPS[i + 1], d = x1 - x0, t = (x - x0) / d
-  return (2 * t ** 3 - 3 * t * t + 1) * y0 + (t ** 3 - 2 * t * t + t) * d * m0 + (3 * t * t - 2 * t ** 3) * y1 + (t ** 3 - t * t) * d * m1
-}
-const slope = (x: number) => Math.atan2(groundY(x + 4) - groundY(x - 4), 8)
 
 /** Cuts a polygon down to the side of the line that is nearer to `a` than to `b`. */
 function nearer(poly: Pt[], a: Pt, b: Pt): Pt[] {
@@ -95,23 +79,29 @@ export function makeShards(): Shard[] {
 
 /** One body position. Hands are measured from the shoulder, in body lengths of about 90. */
 interface Pose { lean: number; hip: number; hx: number; hy: number; gx: number; gy: number; blade: number; stride: number }
+/** The sword hangs down his back; drawing it swings the point behind him, up and over. */
+const ON_BACK = 1.6, TURN = Math.PI * 2
 /** How far the camera stands to the side of him on each top, to fit her or the tree. */
 const SIDE = [0, 26, -40]
-const POSE: Record<"push" | "stand" | "wind" | "hit" | "win" | "greet" | "open", Pose> = {
-  push: { lean: 0.72, hip: 37, hx: 29, hy: 4, gx: 29, gy: 14, blade: 2.5, stride: 17 },
-  stand: { lean: 0.04, hip: 48, hx: 8, hy: 30, gx: -8, gy: 29, blade: 1.9, stride: 8 },
-  wind: { lean: -0.3, hip: 37, hx: -10, hy: -27, gx: -4, gy: -27, blade: -2.5, stride: 19 },
-  hit: { lean: 0.62, hip: 33, hx: 31, hy: 8, gx: 27, gy: 13, blade: 0.35, stride: 25 },
-  win: { lean: -0.04, hip: 47.5, hx: 17, hy: -32, gx: -15, gy: 24, blade: -1.3, stride: 11 },
-  greet: { lean: 0.04, hip: 48, hx: 21, hy: -17, gx: -7, gy: 30, blade: 0, stride: 8 },
-  open: { lean: -0.1, hip: 47.5, hx: 26, hy: -23, gx: -28, gy: -20, blade: 0, stride: 11 },
+const POSE: Record<"push" | "shoved" | "stand" | "reach" | "over" | "wind" | "hit" | "win" | "greet" | "open", Pose> = {
+  push: { lean: 0.72, hip: 38, hx: 29, hy: 4, gx: 29, gy: 14, blade: ON_BACK, stride: 17 },
+  shoved: { lean: 0.42, hip: 39, hx: 25, hy: 2, gx: 25, gy: 13, blade: ON_BACK, stride: 17 },
+  stand: { lean: 0.04, hip: 48.5, hx: 8, hy: 30, gx: -8, gy: 29, blade: TURN + 1.9, stride: 9 },
+  reach: { lean: 0.06, hip: 48, hx: -13, hy: -11, gx: -5, gy: 29, blade: ON_BACK, stride: 11 },
+  over: { lean: 0, hip: 46, hx: 12, hy: -29, gx: -8, gy: 27, blade: TURN - 1.5, stride: 11 },
+  wind: { lean: -0.24, hip: 38, hx: -10, hy: -27, gx: -4, gy: -27, blade: TURN - 2.5, stride: 19 },
+  hit: { lean: 0.62, hip: 36, hx: 31, hy: 8, gx: 27, gy: 13, blade: TURN + 0.35, stride: 25 },
+  win: { lean: -0.04, hip: 47.5, hx: 17, hy: -32, gx: -15, gy: 24, blade: TURN - 1.3, stride: 11 },
+  greet: { lean: 0.04, hip: 48, hx: 21, hy: -17, gx: -7, gy: 30, blade: ON_BACK, stride: 8 },
+  open: { lean: -0.1, hip: 47.5, hx: 26, hy: -23, gx: -28, gy: -20, blade: ON_BACK, stride: 11 },
 }
+const still0 = (): Pose => ({ lean: 0, hip: 0, hx: 0, hy: 0, gx: 0, gy: 0, blade: 0, stride: 0 })
 /** What he does on each top. */
 const ON_TOP = [POSE.win, POSE.greet, POSE.open]
-const between = (a: Pose, b: Pose, t: number): Pose => {
-  const k = ease(t), o = {} as Pose
-  for (const n of Object.keys(a) as (keyof Pose)[]) o[n] = lerp(a[n], b[n], k)
-  return o
+/** Moves a value towards `to` like a well-damped spring: it starts softly, stops softly and never jumps. */
+function spring(now: number, v: number, to: number, pace: number, dt: number): [number, number] {
+  const d = now - to, k = (v + pace * d) * dt, e = Math.exp(-pace * dt)
+  return [to + (d + k) * e, (v - pace * k) * e]
 }
 
 /** Knees point the way he faces, elbows the other way. */
@@ -143,9 +133,19 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
 
   let w = 0, h = 0, S = 1, dpr = 1
   let beat = 0, t = 0, clock = 0, last = 0, raf = 0
-  let hero = 130, step = 0, speed = 0, face = 1, place = 0, rest = 0, trail = 0, stone = STONE_X - 90, roll = 0
+  let hero = 130, step = 0, speed = 0, face = 1, place = 0, rest = 0, trail = 0, roll = 0
   let broken = false, shake = 0, flash = 0, ring = -1, slow = 0, dawn = 0
-  let cam = { x: 200, y: groundY(200) - 40, z: 1 }
+  const rock: Stone = { x: STONE_START, v: 0 }
+  /** Where the stone was when it broke, or is now. */
+  let stone = rock.x
+  let cam = { x: 0, y: 0, z: 1 }, camV = { x: 0, y: 0, z: 0 }
+  /** The way he holds himself right now, always on its way to the pose the scene asks for. */
+  let body: Pose = { ...POSE.push }, bodyV = still0()
+  /** How fast he moves when he is not running, how far his legs pull his hips down, how he tips when he speeds up or brakes. */
+  let drift = 0, sink = 0, tip = 0
+  /** Hands on the stone, 0 to 1. The sword: in his hand or on his back, and how far it is between the two. */
+  let grip = 1, armed = false, drawn = 0
+  let feet = plant(0, 0)
   let bits: Bit[] = []
   let shards = makeShards()
   /** When each torch caught fire, on the clock; below zero while it is dark. */
@@ -177,15 +177,25 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
   }
 
   function reset() {
-    hero = 130; step = 0; speed = 0; face = 1; place = 0; rest = 0; torches = TORCH_X.map(() => -1); stone = STONE_X - 90; roll = 0; broken = false; shake = flash = slow = dawn = 0; ring = -1
+    hero = 130; step = 0; speed = 0; face = 1; place = 0; rest = 0; torches = TORCH_X.map(() => -1); rock.x = stone = STONE_START; rock.v = 0; roll = 0; broken = false; shake = flash = slow = dawn = 0; ring = -1
     bits = []; shards = makeShards()
-    cam = { x: 200, y: groundY(200) - 40, z: 1 }
+    settle(POSE.push); grip = 1; armed = false; drawn = 0
+    hero = stone - 100
+    for (let i = 0; i < 8; i++) hero = behindStone()
+    feet = plant(hero - 2, hero - 28)
+    const mid = (hero + stone) / 2
+    cam = { x: mid + 20, y: groundY(mid) - 36, z: 1 }
     enter(0)
+  }
+
+  /** Puts him in a pose at once, everything at rest. */
+  function settle(p: Pose) {
+    body = { ...p }; bodyV = still0(); camV = { x: 0, y: 0, z: 0 }; drift = sink = tip = 0
   }
 
   function smash() {
     broken = true; shake = 1; flash = 1; ring = 0; slow = 0.55
-    const y = groundY(stone) - STONE_R * 0.93
+    const y = stoneY(stone)
     shards.forEach((s) => {
       s.x = stone + s.cx; s.y = y + s.cy
       const f = 5 + Math.random() * 4
@@ -200,7 +210,9 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
     const left = goal - hero, way = Math.sign(left)
     if (Math.abs(left) < 2 && Math.abs(speed) < 60) { hero = goal; speed = 0; face = 1; return true }
     const want = way * Math.min(top, Math.sqrt(2 * 520 * Math.abs(left)) + 12)
-    speed += clamp(want - speed, -900 * dt, 900 * dt)
+    const more = clamp(want - speed, -900 * dt, 620 * dt)
+    speed += more
+    tip = lerp(tip, dt > 0 ? clamp((more * way) / dt / 620, -1, 1) * 0.17 : 0, 1 - Math.exp(-9 * dt))
     const was = Math.floor(step * 2), move = speed * dt
     hero += move
     step += Math.abs(move) / (RUN.stride * reach())
@@ -219,19 +231,14 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
     const name = BEATS[beat]
     if (name === "push") {
       if (t >= SLIP_AT && t - real < SLIP_AT) onBeat("slip")
-      if (t < SLIP_AT) {
-        const v = 34 * (0.55 + 0.45 * Math.sin(t * 5)) * (1 - 0.65 * clamp((t - 1.6) / 1.1))
-        stone += v * dt; step += (v * dt) / PUSH.stride
-      } else {
-        const v = 210 * Math.sin(clamp((t - SLIP_AT) / 1.35) * Math.PI)
-        stone -= v * dt * 0.62; step -= (v * dt * 0.36) / PUSH.stride
-        if (v > 60 && Math.random() < 0.6) burst(hero - 8, groundY(hero), 1, 60, false)
-      }
-      hero = stone - STONE_R - 27
+      moveStone(rock, t, dt)
+      // the last bit of strength: everything trembles before it goes
+      const strain = ease((t - 1.7) / 0.7) * (1 - ease((t - SLIP_AT) / 0.12))
+      stone = rock.x + Math.sin(t * 47) * 0.5 * strain
       roll = stone / STONE_R
+      if (rock.v < -70 && Math.random() < 0.5) burst(hero - 14, groundY(hero - 14), 1, 60, false)
       if (t > PUSH_END) enter(1)
     } else if (name === "lie") {
-      hero = lerp(hero, stone - STONE_R - 46, 1 - Math.exp(-3 * dt))
       if (t > LIE_END) enter(2)
     } else if (name === "break") {
       if (!broken && t >= HIT_AT) smash()
@@ -245,6 +252,8 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
       if (there) { enter(4); burst(hero, groundY(hero) - 60, 50, 300, true) }
     } else if (runTo(PEAKS[place], TRAVEL_SPEED, dt)) rest += dt
     else rest = 0
+    if (beat < 4) rest = 0
+    hold(dt)
     trail = lerp(trail, clamp(Math.abs(speed) / CLIMB_SPEED), 1 - Math.exp(-5 * dt))
     const day = name === "climb" ? 0.55 * ease((hero - 300) / 1500) : name === "top" ? 0.55 + 0.45 * ease(t / 2.2) : 0
     dawn = Math.max(dawn, day)
@@ -257,19 +266,73 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
     if (broken) for (const s of shards) {
       s.vy += 900 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.a += s.va * dt
       const g = groundY(s.x) - 7
-      if (s.y > g) { s.y = g; s.vy *= -0.32; s.vx = s.vx * 0.6 - 26; s.va *= 0.5 }
+      if (s.y > g) { s.y = g; s.vy *= -0.32; s.vx = s.vx * 0.6 + 65 * slope(s.x); s.va *= 0.5 }
     }
     shake = Math.max(0, shake - real * 1.7); flash = Math.max(0, flash - real * 2.8)
     if (ring >= 0) ring += dt * 2.2
 
     const mid = (hero + stone) / 2
     const aim = name === "push" ? { x: mid + 20, y: groundY(mid) - 36, z: 1 }
-      : name === "lie" ? { x: stone - 40, y: groundY(stone) - 26, z: 1.12 }
-      : name === "break" ? { x: stone - 42, y: groundY(stone) - 26, z: broken ? 1.04 : 1.2 }
+      : name === "lie" ? { x: stone - 40, y: groundY(stone) - 36, z: 1.1 }
+      : name === "break" ? { x: stone - 42, y: groundY(stone) - 36, z: broken ? 1.04 : 1.16 }
       : name === "climb" ? { x: hero + 40, y: groundY(hero + 30) - 58, z: 0.98 }
       : { x: PEAKS[place] === hero ? hero + SIDE[place] : hero + face * 46, y: groundY(hero) - 62, z: PEAKS[place] === hero ? 1.08 : 0.92 }
-    const follow = 1 - Math.exp(-(name === "climb" || speed !== 0 ? 5 : 2.6) * real)
-    cam = { x: lerp(cam.x, aim.x, follow), y: lerp(cam.y, aim.y, follow), z: lerp(cam.z, aim.z, follow) }
+    const pace = beat >= 3 ? 9 : 4.5
+    for (const n of ["x", "y", "z"] as const) [cam[n], camV[n]] = spring(cam[n], camV[n], aim[n], n === "z" ? 4 : pace, real)
+  }
+
+  /** The pose the scene asks for, and how quickly he takes it. */
+  function wanted(): [Pose, number] {
+    const name = BEATS[beat]
+    if (name === "push") return t < SLIP_AT ? [POSE.push, 9] : [POSE.shoved, 8]
+    if (name === "lie") return t < 0.55 ? [POSE.stand, 6] : t < 0.95 ? [POSE.reach, 13] : t < 1.25 ? [POSE.over, 13] : [POSE.stand, 8]
+    if (name === "break") return t < HIT_AT - 0.1 ? [POSE.wind, 15] : t < 1.7 ? [POSE.hit, 42] : t < 2.1 ? [POSE.over, 9] : t < 2.6 ? [POSE.reach, 12] : [POSE.stand, 9]
+    if (name === "climb") return [POSE.stand, 9]
+    if (place > 0 || rest === 0) return [rest > 0 ? ON_TOP[place] : POSE.stand, 9]
+    return rest < 0.35 ? [POSE.reach, 14] : [POSE.win, 10]
+  }
+
+  /** How much he is running, 0 to 1; between the two his standing pose takes over. */
+  const running = () => (beat >= 3 ? ease(Math.abs(speed) / 170) : 0)
+  const hips = () => {
+    const run = running()
+    return groundY(hero) - lerp(body.hip, 41.5, run) + sink - run * bodyRise(RUN, step) * reach() - (1 - run) * Math.sin(clock * 2.4) * 0.8
+  }
+  /** Where he must be for his hands to rest on the stone. */
+  const behindStone = () => stoneSide(stone, hips() - Math.cos(body.lean) * 32 + body.hy)[0] - body.hx - Math.sin(body.lean) * 32
+
+  /** Moves his body, his feet and the sword on by `dt`. */
+  function hold(dt: number) {
+    if (dt <= 0) return
+    const name = BEATS[beat], [to, pace] = wanted(), was = hero
+    for (const n of Object.keys(body) as (keyof Pose)[]) {
+      // On his back the sword has one angle; it turns only in his hand.
+      if (n === "blade" && !armed) { body.blade = ON_BACK; bodyV.blade = 0; continue }
+      [body[n], bodyV[n]] = spring(body[n], bodyV[n], to[n], pace, dt)
+    }
+    if (name === "push") { hero = behindStone(); drift = lerp(drift, (hero - was) / dt, 1 - Math.exp(-18 * dt)) }
+    else if (beat < 3) {
+      const lunge = name === "break" ? (t < HIT_AT - 0.1 ? -5 : t < 1.7 ? 17 : 0) : 0
+      ;[hero, drift] = spring(hero, drift, stone - STONE_R - 48 + lunge, lunge > 0 ? 22 : 6, dt)
+    } else drift = speed
+    grip = lerp(grip, name === "push" ? 1 : 0, 1 - Math.exp(-11 * dt))
+
+    const inHand = name === "lie" ? t > 0.82 : name === "break" ? t < 2.4 : name === "top" && place === 0 && rest > 0.26
+    if (inHand !== armed) { armed = inHand; if (armed) body.blade = ON_BACK }
+    drawn = clamp(drawn + (armed ? dt : -dt) / 0.16)
+
+    const run = running()
+    if (run > 0) {
+      // Running has its own feet; the standing ones follow, so he stops on the foot he landed on.
+      feet = plant(...([0, 0.5].map((half, i) => lerp(feet[i].x, hero + face * footAt(RUN, step + half).x * reach(), run)) as Pt))
+    } else {
+      const walk = name === "push" ? { middle: hero - (drift < 0 ? 7 : 13), half: 17 } : undefined
+      moveFeet(feet, { home: name === "push" ? [hero + 5, hero - 25] : [hero + face * body.stride, hero - face * body.stride], walk, speed: drift }, dt)
+    }
+    // Legs have one length: a foot far behind or below pulls his hips down.
+    const free = groundY(hero) - body.hip
+    const low = run > 0 ? 0 : Math.max(0, ...feet.map((f) => groundY(f.x) - 4 - f.lift - Math.sqrt(49 ** 2 - Math.min(40, Math.abs(f.x - hero)) ** 2) - free))
+    sink = lerp(sink, low, 1 - Math.exp(-16 * dt))
   }
 
   /** Where the camera looks, on the screen: he stands just above the page's buttons on every phone. */
@@ -413,7 +476,7 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
       return
     }
     const name = BEATS[beat], heat = name === "lie" ? ease(t / 0.8) : name === "break" ? 1 : 0
-    const x = stone, y = groundY(stone) - STONE_R * 0.93
+    const x = stone, y = stoneY(stone)
     c.save(); c.translate(x, y)
     if (heat > 0) {
       const glow = c.createRadialGradient(0, 0, STONE_R * 0.7, 0, 0, STONE_R * 2)
@@ -436,38 +499,31 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
     c.restore()
   }
 
-  function pose(): Pose {
-    const name = BEATS[beat]
-    if (name === "push") return POSE.push
-    if (name === "lie") return t > LIE_END - 0.35 ? between(POSE.stand, POSE.wind, (t - LIE_END + 0.35) / 0.35) : between(POSE.push, POSE.stand, t / 0.6)
-    if (name === "break") return t < HIT_AT - 0.1 ? between(POSE.stand, POSE.wind, t / 0.25) : t < 1.9 ? between(POSE.wind, POSE.hit, (t - HIT_AT + 0.1) / 0.1) : between(POSE.hit, POSE.stand, (t - 1.9) / 0.6)
-    if (name === "climb") return POSE.stand
-    return between(POSE.stand, ON_TOP[place], rest / 0.5)
-  }
-
   function man() {
-    const p = pose(), name = BEATS[beat], tilt = slope(hero) * face
-    /** How much he is running, 0 to 1; between the two his standing pose takes over. */
-    const run = beat >= 3 ? ease(Math.abs(speed) / 170) : 0, push = beat === 0
-    const long = reach(), gait = push ? PUSH : RUN
-    const lean = lerp(p.lean, 0.24 - tilt * 0.3, run)
+    const p = body, name = BEATS[beat], tilt = slope(hero) * face
+    const run = running(), long = reach()
+    const lean = lerp(p.lean, 0.24 - tilt * 0.3, run) + tip * run
     // Everything below is drawn facing right; `ground` reads the hill the way he faces.
     const ground = (x: number) => groundY(hero + (x - hero) * face)
-    const rise = push ? bodyRise(PUSH, step) : run * bodyRise(RUN, step) * long + (1 - run) * Math.sin(clock * 2) * 0.8
-    const hipX = hero, hipY = ground(hero) - lerp(p.hip, 41.5, run) - rise
+    const hipX = hero, hipY = hips()
     const sx = hipX + Math.sin(lean) * 32, sy = hipY - Math.cos(lean) * 32
-    // The sword is out for the fight and on the first top; else it hangs on his back.
-    const armed = beat === 1 || beat === 2 || (beat === 4 && place === 0 && rest > 0.12)
     const hot = beat >= 2
     const skin = mix(BLACK, NIGHT, 0.35), edge = mix(mix(SLATE, PALE, 0.55), GOLD, Math.max(dawn, beat === 1 || beat === 2 ? 0.55 : 0))
     /** One foot: where the ankle is, and which way the toes point. `near` is the leg on our side. */
     const foot = (near: boolean): [number, number, number] => {
-      const f = footAt(gait, step + (near ? 0 : 0.5)), k = push ? 1 : long, w = push ? 1 : run
-      const x = lerp(hero + (near ? 1 : -1) * p.stride, hero + f.x * k - (push ? 12 : 0), w)
-      return [x, ground(x) - 4 - f.lift * k * w, tilt * (f.down ? 1 : 0.4) + f.toe * w]
+      const f = footAt(RUN, step + (near ? 0 : 0.5)), own = feet[near ? 0 : 1], back = (hero - own.x) * face
+      const x = lerp(hero + (own.x - hero) * face, hero + f.x * long, run)
+      // Standing, the heel comes up when the foot is far behind him or on its way.
+      const heel = own.u < 1 ? Math.sin(own.u * Math.PI) * 0.5 : clamp((back - 16) / 18) * 0.6
+      const lift = lerp(own.lift + (own.u < 1 ? 0 : heel * 5), f.lift * long, run)
+      return [x, ground(x) - 4 - lift, tilt * (f.down || run === 0 ? 1 : 0.4) + lerp(heel, f.toe, run)]
     }
     const hand = (near: boolean): Pt => {
       const still: Pt = near ? [sx + p.hx, sy + p.hy] : [sx + p.gx, sy + p.gy]
+      if (grip > 0.01) {
+        const [x, y] = stoneSide(stone, still[1])
+        still[0] = lerp(still[0], Math.min(x, sx + 36), grip); still[1] = lerp(still[1], y, grip)
+      }
       if (name === "top" && place === 1 && near && rest > 0) still[0] += Math.sin(clock * 8) * 3 * ease(rest / 0.6)
       if (run === 0) return still
       // Each arm swings with the leg on the other side.
@@ -504,16 +560,25 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
     c.strokeStyle = dim; arm(false, 2.4); leg(false, 2.4)
     c.strokeStyle = css(skin); arm(false, 0); leg(false, 0)
 
-    const px = Math.cos(lean), py = Math.sin(lean), back = !armed
-    if (back) {
-      const lineOnBack = (thick: number, colour: string, from: number, to: number) => {
-        const ax = -px * 11 + Math.sin(lean) * from, ay = -py * 11 - Math.cos(lean) * from
-        const bx = -px * 1 + Math.sin(lean) * to, by = -py * 1 - Math.cos(lean) * to
-        c.strokeStyle = colour; c.lineWidth = thick; c.beginPath(); c.moveTo(hipX + ax - px * 5, hipY + ay); c.lineTo(hipX + bx - px * 12, hipY + by); c.stroke()
-      }
-      lineOnBack(5.5, css(mix(BLACK, edge, 0.6)), -4, 34); lineOnBack(4, css(FIRE), 36, 46)
+    const px = Math.cos(lean), py = Math.sin(lean)
+    /** The sword from hilt to point: on his back, in his hand, or on its way from one to the other. */
+    const sword = (from: number, to: number, side: number): Pt => {
+      const onBack: Pt = [hipX - px * (16 - side * 0.05) + py * (44 - to), hipY - py * 11 - px * (44 - to)]
+      const [x0, y0] = hand(true), dx = Math.cos(blade), dy = Math.sin(blade)
+      const held: Pt = [x0 + dx * from - dy * side, y0 + dy * from + dx * side], k = ease(drawn)
+      return [lerp(onBack[0] + px * side, held[0], k), lerp(onBack[1] + py * side, held[1], k)]
     }
-    const body = (grow: number, colour: string) => {
+    const line = (a: Pt, b: Pt, colour: string, thick: number) => {
+      c.strokeStyle = colour; c.lineWidth = thick; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke()
+    }
+    const drawSword = () => {
+      c.save(); c.shadowColor = css(hot ? FIRE : edge); c.shadowBlur = (hot ? 18 : 6) * dpr * drawn
+      line(sword(8, 6, 0), sword(54, 48, 0), css(mix(mix(BLACK, edge, 0.6), hot ? mix(GOLD, [255, 255, 255], 0.55) : edge, drawn)), lerp(5.5, 4.5, drawn)); c.restore()
+      line(sword(-3, -4, 0), sword(6, 5, 0), css(FIRE), 4)
+      line(sword(8, 6, -8 * drawn), sword(8, 6, 8 * drawn), css(FIRE), 4)
+    }
+    if (!armed) drawSword()
+    const torso = (grow: number, colour: string) => {
       c.strokeStyle = colour; c.fillStyle = colour
       leg(true, grow)
       c.lineWidth = 7 + grow; c.beginPath()
@@ -523,15 +588,8 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
       c.lineWidth = 8 + grow; c.beginPath(); c.moveTo(sx, sy); c.lineTo(nx, ny); c.stroke()
       c.beginPath(); c.ellipse(nx, ny - 1, 8.5 + grow / 2, 10 + grow / 2, nod * 0.7, 0, 7); c.fill()
     }
-    body(3, css(edge)); body(0, css(skin))
-    if (armed) {
-      const dirX = Math.cos(blade), dirY = Math.sin(blade), [x0, y0] = hand(true)
-      c.save(); c.shadowColor = css(hot ? FIRE : edge); c.shadowBlur = (hot ? 18 : 6) * dpr
-      c.strokeStyle = css(hot ? mix(GOLD, [255, 255, 255], 0.55) : edge); c.lineWidth = 4.5
-      c.beginPath(); c.moveTo(x0 + dirX * 8, y0 + dirY * 8); c.lineTo(x0 + dirX * 54, y0 + dirY * 54); c.stroke(); c.restore()
-      c.strokeStyle = css(FIRE); c.lineWidth = 4
-      c.beginPath(); c.moveTo(x0 + dirX * 8 - dirY * 8, y0 + dirY * 8 + dirX * 8); c.lineTo(x0 + dirX * 8 + dirY * 8, y0 + dirY * 8 - dirX * 8); c.stroke()
-    }
+    torso(3, css(edge)); torso(0, css(skin))
+    if (armed) drawSword()
     c.strokeStyle = css(edge); arm(true, 2.6)
     c.strokeStyle = css(skin); arm(true, 0)
     c.strokeStyle = css(FIRE); c.lineWidth = 7; c.beginPath(); c.moveTo(sx - 6, sy - 4); c.lineTo(sx + 7, sy - 3); c.stroke()
@@ -559,7 +617,7 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
     }
     if (ring >= 0 && ring < 1) {
       c.strokeStyle = css(GOLD, (1 - ring) * 0.8); c.lineWidth = 9 * (1 - ring)
-      c.beginPath(); c.arc(stone, groundY(stone) - STONE_R, 40 + ring * 330, 0, 7); c.stroke()
+      c.beginPath(); c.arc(stone, stoneY(stone), 40 + ring * 330, 0, 7); c.stroke()
     }
     c.restore()
     // the words sit on the top part and the button on the bottom part: keep both readable
@@ -584,6 +642,8 @@ export function startFilm(canvas: HTMLCanvasElement, onBeat: (m: Moment) => void
     broken = true; beat = 4; place = to; t = 9; dawn = 1; shake = slow = 0; ring = -1; bits = []
     hero = PEAKS[to] - runUp; speed = runUp ? TRAVEL_SPEED : 0; face = 1; rest = runUp ? 0 : 9
     torches = TORCH_X.map(() => 0)
+    settle(runUp ? POSE.stand : ON_TOP[to]); grip = 0; armed = !runUp && to === 0; drawn = armed ? 1 : 0
+    feet = plant(hero + body.stride, hero - body.stride)
     cam = { x: runUp ? hero + 46 : hero + SIDE[to], y: groundY(hero) - 62, z: runUp ? 0.92 : 1.08 }
   }
 

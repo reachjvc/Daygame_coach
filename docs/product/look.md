@@ -42,6 +42,8 @@ say… I DID IT."** It comes from the audience's own words (private source:
   Same evening, on the film: "get some overview of whats to come, the dating tools, the life tools, and the quit tools
   already there", without "taking up too much space". So: three small tabs, Quit (open now), Dating (coming next), Life
   (coming later); a tap or swipe and he runs to that top (`src/home/frontPlaces.ts`).
+  Later that evening: "make the animation on the front page a little smoother, but i like the look", the start "more
+  realistic". So: keep the look; everything moves with weight and nothing jumps between scenes.
 
 ## The look
 

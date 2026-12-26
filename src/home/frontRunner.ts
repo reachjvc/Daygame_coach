@@ -1,5 +1,5 @@
 /**
- * HOW THE MAN ON THE FRONT PAGE WALKS AND RUNS (`frontFilm.ts` draws him).
+ * HOW THE MAN ON THE FRONT PAGE RUNS (`frontFilm.ts` draws him).
  *
  * A step has two halves. While a foot is down it stays on one spot of the
  * ground and the body passes over it; then it kicks up behind, folds under the
@@ -25,10 +25,6 @@ export interface Gait {
 export const RUN: Gait = {
   stride: 190, down: 0.3, land: 30, bounce: 4.5,
   air: [[0.16, -40, 15], [0.34, -30, 29], [0.52, -6, 28], [0.7, 20, 20], [0.86, 36, 10]],
-}
-export const PUSH: Gait = {
-  stride: 74, down: 0.62, land: 10, bounce: 1,
-  air: [[0.3, -30, 7], [0.6, -8, 9], [0.85, 10, 4]],
 }
 
 const turn = (p: number) => p - Math.floor(p)

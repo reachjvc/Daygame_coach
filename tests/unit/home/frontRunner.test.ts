@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest"
-import { footAt, PUSH, RUN, type Gait } from "@/src/home/frontRunner"
+import { footAt, RUN, type Gait } from "@/src/home/frontRunner"
 
 /** The man on the front page once ran with sliding feet (his note, 2026-12-26: "His running is weird"). */
 const steps = Array.from({ length: 101 }, (_, i) => i / 100)
 
-describe.each<[string, Gait]>([["running", RUN], ["pushing the stone", PUSH]])("%s", (_, gait) => {
+describe.each<[string, Gait]>([["running", RUN]])("%s", (_, gait) => {
   it("keeps a planted foot on one spot while the body moves over it", () => {
     const spots = steps.slice(0, -1).map((p) => ({ p, foot: footAt(gait, p) })).filter((s) => s.foot.down).map((s) => s.p * gait.stride + s.foot.x)
     expect(spots.length).toBeGreaterThan(10)
