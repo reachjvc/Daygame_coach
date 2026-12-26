@@ -1,6 +1,6 @@
 {
   "title": "Privacy",
-  "draftLine": "Updated 2026-12-25.",
+  "draftLine": "Updated 2026-12-26.",
   "sections": [
     {
       "id": "quit",
@@ -17,6 +17,10 @@
         {
           "text": "If you make a free account and tick the box to save, we keep your answers in your account so they are there on any device. We also keep the exact words you agreed to and when.",
           "factRef": "table quit_answers (user_id), consents + consent_wordings, save_quit_answers refuses without a standing quit consent (20261218100000_save_with_consent.sql)"
+        },
+        {
+          "text": "With an account that saves your answers, we email you your book once: the beliefs you rated, your ratings and the book's answers. It goes only to your account's confirmed email. You can ask for it again with Email it to me. We keep the time we sent it, not a copy.",
+          "factRef": "app/api/quit/book/route.ts (needs a standing quit consent and a confirmed email); src/quit/bookMail.ts; the time is app_metadata.quit_book_emailed_at on the login (src/db/quitSignupRepo.ts); sent through Resend"
         },
         {
           "text": "Tap Delete my saved answers to erase them from our server for good. That also takes back your yes, so nothing is saved again until you tick it again.",

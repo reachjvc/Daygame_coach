@@ -144,7 +144,8 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
   save, or continue. It should be obvious that it is free either way". His go: "You can go ahead and do these things".
 - 2026-12-26, his report (after confirming he was "taken back to a step behind"): from the sign-up on, the answers live on
   the phone, so the email link's new tab carries on where he was; unconfirmed after 7 days, or "Start again", they go
-  back to the tab only. Still open: the link opened in another browser shows the answers as they were at the sign-up.
+  back to the tab only. The link opened in another browser: the first browser
+  asks and logs itself in, then sends what was answered since (same day, "The book" under "Where things are").
 - 2026-12-18, built: answers live in the open tab until a choice;
   "Keep on this phone only"; or a free account with an unticked box, recorded in `consents`.
   The sheet also opens once when the journal is handed over. Delete erases for good and takes back the yes. Visitor
@@ -915,6 +916,12 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
   table `feedback`; he reads them at `/admin/feedback` (Home tile "Feedback"). Off in automated browsers unless a test sets
   `__feedbackAnywhere` (keeps the Time Log's approved photos). Tests: `tests/e2e/feedback-flag.spec.ts`, `tests/unit/feedback/`.
   Since his note of 25 Dec ("too weird or big"): smaller, it hangs from the top of the screen inside the top bar, left of Save, the same spot on every screen; "Give feedback" shows under it.
+- The book (his ask, 26 Dec: "make the book more obvious", "send the book to them on email with their answers"): once the
+  level-up scene is over, "Your book is ready" shows once (`js/51-book-ready.js`; it replaced the "Keep your journal?" sheet,
+  now offered after the first read). An account that saves its answers is emailed its book once, and again on "Email it to me"
+  (`app/api/quit/book`, `src/quit/bookMail.ts`). Without `RESEND_API_KEY` on the server no page promises an email; the
+  first visit after the key is set sends it. After a sign-up the page asks `/api/quit/signup/check` and logs itself in when
+  the email's link was tapped in another browser (his note: "it still says check email").
 - Code: `src/quit/` (the live page's source in `src/quit/page/`, data in `src/quit/data/`; the old React tools were deleted 21 Dec), Black Box in
   `src/vice/blackbox/`, tests in `tests/unit/quit/` and `tests/e2e/quit/`.
 - Content rules: `docs/research/addiction-one-pagers/RULEBOOK.md`; private appendix
