@@ -440,8 +440,10 @@ SCR.ifthen = {
     b.append(host)
     paint(host)
   },
-  /* Next walks through the moments one by one, Back walks back; after the last one the small world shows (js/10-core.js) */
+  /* Next walks through the moments one by one, Back walks back; after the last one only the small world is left (js/10-core.js) */
   last: () => !nextUp(),
+  /* he can go on without filling in the moments: the small world is there from the first one */
+  canLeave: true,
   next: () => "Next: " + (nextUp() || { tab: "" }).tab,
   inner(arg, dir) {
     /* a double tap must not skip a moment */

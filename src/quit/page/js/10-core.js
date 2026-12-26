@@ -779,12 +779,12 @@ let xWord2 = function() {
   if (!S.prods.length && ps.length) S.prods = S.add === "nicotine" ? ["cigarettes", "vape"] : [ps[0].id];
 }, mwCap2 = function(dis) {
   return dis ? "Finish this, then tap the world" : "Tap the world to go on";
-}, miniWorld2 = function(dis) {
+}, miniWorld2 = function(dis, go = () => step2(1), id = "next") {
   // The world the menu shows (MZV.v5, js/46-map-zoom-r9.js), drawn small and still. This tool already counts as
   // done in it, so the hero stands at this step and walks on toward the next one.
   const b = $("button", "mw");
   b.type = "button";
-  b.setAttribute("data-testid", "next");
+  b.setAttribute("data-testid", id);
   b.disabled = dis;
   // Only a picture: the world's own step buttons inside it are hidden from screen readers and from Tab.
   const v = $("div", "mw-view mz-v5");
@@ -795,7 +795,7 @@ let xWord2 = function() {
   const cap = $("span", "mw-cap", mwCap2(dis));
   b.append(v, cap);
   b.setAttribute("aria-label", cap.textContent);
-  b.onclick = () => step2(1);
+  b.onclick = go;
   const groups = GROUPS.map((g) => ({ name: g.name.replace(" (optional)", ""), tools: g.tools.map((t) => ({ row: null, id: t.id, name: t.name, line: t.line || "", live: isLive(t), done: !!S.seen[t.id] && !(S.early && S.early[t.id]) || t.id === S.tool && (t.id !== "day1" || !!S.start) })) }));
   const all = groups.reduce((a, g) => a.concat(g.tools), []);
   const start = groups[0].tools.filter((t) => t.live).slice(0, 2);
@@ -911,6 +911,12 @@ let xWord2 = function() {
       f.classList.add("mw-foot");
       f.append(miniWorld2(nb.disabled));
     } else f.append(gb, nb);
+    // A tool that walks through parts on one screen can be left at any part, empty or not: the world sits under Back and Next.
+    if (S.tool && !lastOne && sc.canLeave) {
+      f.append(miniWorld2(false, () => {
+        if (performance.now() - shownAt >= (window.__tapGuard ?? 450)) go2(1);
+      }, "leave"));
+    }
     body.append(f);
   }
   Warrior.mount({ app, head: h, body, base, adds: Object.keys(ADD), jump: jump2, restart: () => restart2(), state: () => ({ add: S.add, prods: S.prods, a: A(), seen: Object.keys(S.seen || {}).filter((k) => S.seen[k]), live: TOOLS.filter((t) => t.keys).map((t) => t.id), open: TOOLS.filter(isLive).length }), next: () => {

@@ -2,6 +2,8 @@
    Made for a 360 x 640 phone first: the screen fits with no scrolling, the lists open in a sheet. */
 .scr.iv-scr{gap:6px;padding:8px 16px 10px}
 .scr.iv-scr .foot{margin-top:0}
+/* the room the world needs at least; miniWorld2 grows it into what is left */
+.scr.iv-scr .mw{height:44px}
 .iv{display:grid;gap:6px;min-width:0}
 /* the title is in the line above the screen ("Menu > If-then plan"); on this dense screen it is read aloud, not shown */
 .iv h2{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -87,6 +89,11 @@
 .app.ifit3 .iv-tab{font-size:12.5px;min-height:32px}
 .app.ifit3 .iv-pk{min-height:30px}
 .app.ifit3 .foot .btn,.app.ifit3 .foot .ghost{min-height:42px}
+/* the small world beside Next, in the place of Back (the arrow on top goes back too), so it takes no line of its own */
+.app.ifit3 .iv-scr .foot:not(.mw-foot){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.app.ifit3 .iv-scr .foot:not(.mw-foot) .ghost{display:none}
+.app.ifit3 .iv-scr .foot:not(.mw-foot) .mw{grid-column:1;grid-row:1;height:44px!important}
+.app.ifit3 .iv-scr .foot:not(.mw-foot) .mw-cap{padding:5px 7px;font-size:11px}
 .app.ifit4 .iv-tile{min-height:36px;padding:2px 4px}
 .app.ifit4 .iv-tab{min-height:30px}
 .app.ifit4 .iv-tile b{font-size:11.5px;line-height:1.1}
