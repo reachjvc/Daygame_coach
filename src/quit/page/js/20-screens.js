@@ -6,7 +6,7 @@ const A = () => ADD[S.add] || ADD.nicotine;
 const xHelps = () => xWord2() === "Nicotine pouches" ? " help me " : " helps me ";
 Object.assign(IC, { escape: IC.switchoff, company: IC.lonely, achieve: IC.progress, new: IC.info, coffee: s4('<path d="M7 17h21v8a8 8 0 0 1-8 8h-5a8 8 0 0 1-8-8z"/><path d="M28 19h3a4 4 0 0 1 0 8h-4"/><path d="M13 12c-2-2 2-4 0-6M20 12c-2-2 2-4 0-6" stroke="' + O + '"/><path d="M5 37h26"/>'), buzz: s4('<path d="M23 4L9 23h10l-3 13 15-20H21z" fill="' + O + '" stroke="' + O + '"/>'), confidence: s4('<path d="M20 4l13 5v9c0 9-6 15-13 18C13 33 7 27 7 18V9z"/><path d="M14 20l4 4 8-9" stroke="' + O + '"/>'), pain: s4('<rect x="4" y="14" width="32" height="12" rx="6" transform="rotate(-35 20 20)"/><rect x="14" y="14" width="12" height="12" transform="rotate(-35 20 20)" fill="' + O + '" stroke="' + O + '"/>') });
 if (!IC.bigwin) IC.bigwin = s4('<path d="M12 6h16v8a8 8 0 0 1-16 0z" fill="' + O + '" stroke="' + O + '"/><path d="M12 9H6c0 5 3 7 6 7M28 9h6c0 5-3 7-6 7M20 22v7M13 35h14M15 29h10v6H15z"/>');
-const DEF = { own8: [], add: null, prods: [], amt: {}, hours: null, stake: null, own: "", picks: [], useOwn: false, opicks: [], rate: {}, orate: {}, story: {}, tl: null, tries: {}, goal: null, when: null, dateOwn: "", checks: {}, it: {}, swaps: [], swapOwn: {}, swapMore: "", tile: null, moments: [], tried: null, aids: [], aidsBy: null, wt: { decided: true, name: "", copied: false, money: [], book: [], clear: [], newOne: "", give: false, slip: [], slipOwn: "", dec: "", say: "", sayOwn: "", says: [], sayMine: [], act: [], actOwn: "" }, start: "", crav: 0, pm: { hard: null, used: null }, slip: { when: "", where: "", voice: "" }, slips: [], early: {}, rv: 2, checkin: { promise: "", hard: null }, at: "pick", tool: null, seen: {}, deck: {}, wsel: {}, amtDone: false, view: "phone", loops: 0, lp: 1 };
+const DEF = { own8: [], add: null, prods: [], amt: {}, hours: null, stake: null, own: "", picks: [], useOwn: false, opicks: [], rate: {}, orate: {}, story: {}, tl: null, tries: {}, goal: null, when: null, dateOwn: "", checks: {}, it: {}, swaps: [], swapOwn: {}, swapMore: "", whyTop: {}, tile: null, moments: [], tried: null, aids: [], aidsBy: null, wt: { decided: true, name: "", copied: false, money: [], book: [], clear: [], newOne: "", give: false, slip: [], slipOwn: "", dec: "", say: "", sayOwn: "", says: [], sayMine: [], act: [], actOwn: "" }, start: "", crav: 0, pm: { hard: null, used: null }, slip: { when: "", where: "", voice: "" }, slips: [], early: {}, rv: 2, checkin: { promise: "", hard: null }, at: "pick", tool: null, seen: {}, deck: {}, wsel: {}, amtDone: false, view: "phone", loops: 0, lp: 1 };
 const KEY = "qf4";
 const clone = (o) => JSON.parse(JSON.stringify(o));
 let SAVED;
@@ -37,7 +37,7 @@ if (!SAVED) {
 }
 let S = Object.assign(clone(DEF), clone(SAVED));
 if (!S.tl) S.tl = clone(D.timeline);
-["rate", "orate", "amt", "story", "tries", "checks", "it", "wsel", "deck", "seen", "pm", "slip", "checkin", "wt", "swapOwn"].forEach((k) => {
+["rate", "orate", "amt", "story", "tries", "checks", "it", "wsel", "deck", "seen", "pm", "slip", "checkin", "wt", "swapOwn", "whyTop"].forEach((k) => {
   if (!S[k] || typeof S[k] !== "object" || Array.isArray(S[k])) S[k] = clone(DEF[k]);
 });
 ["picks", "opicks", "swaps", "moments", "aids", "prods", "slips"].forEach((k) => {
@@ -1143,10 +1143,12 @@ SCR.lesson = { title: () => "Today's lesson", render(b) {
 const lessonMine = (k) => {
   if (k === "why" || k === "whyall") {
     const pool = whyPool();
-    const L = whyPicked().map((id) => (pool.find((o) => o[0] === id) || [])[1]).filter(Boolean);
+    const top = whyTop();
+    const L = whyPicked().slice().sort((x, y) => (y === top) - (x === top)).map((id) => (pool.find((o) => o[0] === id) || [])[1]).filter(Boolean);
     const own = (S.whyOwn || "").trim();
     // "whyall": every reason he picked (his note on day -3, 25 Dec: "We should have all the reasons here"); "why": two
-    const all = (own ? ["“" + own + "”"] : []).concat(L).slice(0, k === "whyall" ? 99 : 2);
+    const mine = own ? ["“" + own + "”"] : [];
+    const all = (top && top !== "own" ? L.slice(0, 1).concat(mine, L.slice(1)) : mine.concat(L)).slice(0, k === "whyall" ? 99 : 2);
     return all.length ? ["Your reasons", all.join(" · ")] : null;
   }
   /* Round 3 (25 Dec): more of his own words. "say": what he tells a craving (his note on day -1: "this should be connected
@@ -1355,6 +1357,12 @@ const whyDraft = () => {
   return whyFit(k ? whyPool().filter((o) => k.includes(o[0])) : whyPool().filter((o) => o[3]));
 };
 const whyPicked = () => S.why[S.add] || [];
+/* the reason that hits hardest, tapped in Until day 1 (js/21-prep.js): a reason's id, "own" for his own words, or null.
+   Null too when he has since taken that reason away. */
+const whyTop = () => {
+  const t = S.whyTop[S.add];
+  return t && (t === "own" ? (S.whyOwn || "").trim() : whyPicked().includes(t)) ? t : null;
+};
 SCR.why = { title: () => "Why do you want to quit?", render(b) {
   b.append($("h2", "", "Why do you want to quit " + A().it + "?"));
   const c = $("div", "chips why-tiles");

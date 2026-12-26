@@ -35,20 +35,13 @@
       "short": "Why",
       "title": "Remember why",
       "lead": "Your reasons, in your words.",
-      "jobs": [
-        {
-          "id": "read",
-          "t": "Read them out loud: which one hits hardest?"
-        },
-        {
-          "id": "paper",
-          "t": "Write your decision on paper, where you'll see it in the morning"
-        }
-      ],
+      "topAsk": "Which one hits hardest? Tap it.",
+      "topSet": "You'll see this one first when a craving comes, and on day 1.",
+      "decAsk": "Your decision, in your own words",
+      "decPlace": "I've decided...",
+      "decNote": "It will be waiting for you on day 1.",
       "noWhy": "You haven't picked your reasons yet.",
-      "noWhyBtn": "Pick your reasons",
-      "noDec": "You haven't written your decision yet.",
-      "noDecBtn": "Write your decision"
+      "noWhyBtn": "Pick your reasons"
     },
     "head": {
       "short": "Your head",
