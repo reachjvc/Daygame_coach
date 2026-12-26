@@ -143,7 +143,7 @@ test("@phone picking two things ticks the line that 2-5 alternatives is great", 
   await expect(picks(app)).toHaveCount(2)
 })
 
-test("@phone Next walks through his moments one by one, then the small world shows", async ({ page }) => {
+test("@phone Next walks through his moments one by one, then only the small world is left", async ({ page }) => {
   const app = await openPlan(page, "Weed")
   const next = app.locator(".foot").getByRole("button", { name: /^Next: / })
   const current = app.getByRole("group", { name: "Risky moments" }).getByRole("button", { pressed: true })
@@ -155,6 +155,15 @@ test("@phone Next walks through his moments one by one, then the small world sho
     await expect(current).toHaveAccessibleName(name)
   }
   await expect(app.getByRole("button", { name: "Tap the world to go on" })).toBeVisible()
+  await expect(next).toHaveCount(0)
+})
+
+test("@phone a tap on the world leaves the plan from the first moment, with nothing filled in", async ({ page }) => {
+  const app = await openPlan(page, "Weed")
+  await expect(app.getByText("0 of 3 done")).toBeVisible()
+  await app.getByRole("button", { name: "Tap the world to go on" }).click()
+  await expect(app.locator(".iv")).toHaveCount(0)
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("qf4")!).at)).toBe("menu")
 })
 
 test("@phone a moment with a pick is marked done and counted", async ({ page }) => {
