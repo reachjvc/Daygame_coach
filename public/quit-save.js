@@ -16,9 +16,14 @@
  *     (the email link opens a new tab, which must find what was answered since).
  *     A copy stays on the phone, and the server keeps the account's copy (/api/quit/answers), which
  *     comes back on any device.
- * It adds a small "Save" button to the page's header, and shows the same sheet
- * once when the belief tool hands over the journal ("the book"). The sheet
- * offers all three ways, free either way.
+ * It adds a small "Save" button to the page's header. The sheet offers all three
+ * ways, free either way. When the belief tool hands over the book, the page shows
+ * its own "Your book is ready" (src/quit/page/js/51-book-ready.js), which opens
+ * this sheet's sign-up, and asks here for the book to be emailed.
+ *
+ * After a sign-up this page keeps asking whether the email's link was tapped
+ * (/api/quit/signup/check): the link often opens in another browser, and this one
+ * then logs itself in with the password typed here, held in memory only.
  *
  * Its own keys: "qfmode" (localStorage: "phone" or "account"; absent = tab),
  * "qfsync" (beside the answers: who they belong to, the server's last save
@@ -42,7 +47,6 @@
   var SYNC = "qfsync"
   var OWN = /^qf[a-z0-9_-]{0,30}$/i
   var API = "/api/quit/answers"
-  var OFFERED = "quit-offer"
   var WANTS = "quit-want"
   var RELOAD_GUARD = "quit-reloaded"
   var WAIT_MS = 800
@@ -69,7 +73,7 @@
    *   meta:     this browser's bookkeeping: owner (the account the answers were
    *             last saved for; absent when never saved), pending + pendingEmail
    *             (a sign-up sent from this page, email not confirmed yet), sent (the
-   *             fingerprint of the answers that sign-up carried) + pendingAt (when), savedAt, dirty.
+   *             fingerprint of the answers that sign-up carried) + pendingAt (when) + ticket (for asking whether it is confirmed) + confirmed, savedAt, dirty.
    *   hasLocal: this browser holds answers.
    *   server:   { account, email, consent, answers, savedAt } from GET /api/quit/answers.
    * Returns "push" (send ours), "pull" (take the server's), "clear" (drop
@@ -124,18 +128,15 @@
     )
   }
 
-  /** True once the quit page's answers say the belief tool has handed over the journal. */
-  function journalReached(stored) {
-    try {
-      var s = JSON.parse(stored)
-      return !!s && typeof s === "object" && (s.at === "bgot" || s.bookReady === true)
-    } catch {
-      return false
-    }
+  /** How long to wait before asking again whether the email's link was tapped; null: stop asking (coming back to the page asks once more). */
+  function nextCheckIn(waitedMs) {
+    if (waitedMs < 10 * 60000) return 4000
+    if (waitedMs < 60 * 60000) return 30000
+    return null
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = { decide: decide, fingerprint: fingerprint, signedUpHere: signedUpHere, owned: owned, journalReached: journalReached, QUIT_WORDING: QUIT_WORDING, AGE_LINE: AGE_LINE }
+    module.exports = { decide: decide, fingerprint: fingerprint, signedUpHere: signedUpHere, owned: owned, nextCheckIn: nextCheckIn, QUIT_WORDING: QUIT_WORDING, AGE_LINE: AGE_LINE }
     return
   }
 
@@ -253,14 +254,14 @@
     var val = String(v)
     var same = sGet(here(), key) === val
     sSet(here(), key, val)
-    if (owned(key) && !same) changed(key, val)
+    if (owned(key) && !same) changed()
   }
   P.removeItem = function (k) {
     var key = String(k)
     if (!ours(this, key)) return rem0.call(this, k)
     var had = sGet(here(), key) !== null
     sRem(here(), key)
-    if (owned(key) && had) changed(key, null)
+    if (owned(key) && had) changed()
   }
   P.clear = function () {
     if (this !== real) return clear0.call(this)
@@ -269,7 +270,7 @@
     })
     clear0.call(this)
     if (mode !== "tab") sSet(real, MODE, mode)
-    changed("", null)
+    changed()
   }
 
   // ---- bookkeeping and the server copy ------------------------------------------
@@ -329,7 +330,7 @@
   var reading = false // a read of the server's copy is on its way
   var retryTimer = null
 
-  function changed(key, value) {
+  function changed() {
     edits++
     var m = readMeta()
     if (!m.dirty) {
@@ -337,7 +338,6 @@
       writeMeta(m)
     }
     if (syncing) later(WAIT_MS)
-    if (key && value && /^qf\d*$/.test(key) && journalReached(value)) offerOnce()
   }
 
   function later(ms) {
@@ -418,8 +418,13 @@
   }
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "hidden") return flush()
+    if (readMeta().pending) return checkSignup()
     // Back to a tab that sat open a while: another device may have saved, or the email link was tapped.
     if (!sending && !reading && Date.now() - checkedAt > 30000) start()
+  })
+  // Two windows side by side: no tab was hidden, only the focus came back.
+  window.addEventListener("focus", function () {
+    if (readMeta().pending) checkSignup()
   })
   // Another tab of this site chose where the answers live: show that copy here too.
   window.addEventListener("storage", function (e) {
@@ -439,6 +444,106 @@
     } catch {
       return false
     }
+  }
+
+  // ---- after a sign-up: has the link in the email been tapped? -------------------
+
+  var typed = null // the password typed on this page's sign-up: in memory only, gone once logged in or the tab closes
+  var askTimer = null
+  var asking = false
+  var askedFrom = Date.now()
+
+  function askLater() {
+    if (askTimer) clearTimeout(askTimer)
+    askTimer = null
+    var wait = nextCheckIn(Date.now() - askedFrom)
+    if (wait !== null && readMeta().pending && readMeta().ticket) askTimer = setTimeout(checkSignup, wait)
+  }
+
+  function ask(withPassword) {
+    var b = { ticket: readMeta().ticket }
+    if (withPassword) b.password = typed
+    return fetch("/api/quit/signup/check", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify(b),
+    }).then(function (res) {
+      if (!res.ok) throw new Error(String(res.status))
+      return res.json()
+    })
+  }
+
+  function checkSignup() {
+    if (asking || !readMeta().pending) return
+    // A sign-up from before 26 Dec 2026 has no ticket: only a login in this browser can end its wait.
+    if (!readMeta().ticket) return reading ? undefined : start()
+    if (document.visibilityState === "hidden") return askLater()
+    asking = true
+    ask(false)
+      .then(function (r) {
+        return r.state === "confirmed" && typed !== null ? ask(true) : r
+      })
+      .then(function (r) {
+        asking = false
+        if (r.state === "in") {
+          typed = null
+          return start()
+        }
+        if (r.state === "confirmed") {
+          // Confirmed, but this page cannot log itself in (it was reloaded since): the person types the password once.
+          typed = null
+          var m = readMeta()
+          if (m.pending && !m.confirmed) {
+            m.confirmed = true
+            writeMeta(m)
+            paint()
+            if (sheet && sheet.waiting) renderPending()
+          }
+        }
+        askLater()
+      })
+      .catch(function () {
+        asking = false
+        askLater()
+      })
+  }
+
+  // ---- the book by email (src/quit/bookMail.ts) -----------------------------------
+
+  var mailing = false
+
+  /** True when this account can be sent its book: logged in, saving on, and the server can send email. */
+  function canMailBook() {
+    return mode === "account" && syncing && !stopped && server.canEmail === true
+  }
+
+  /** Emails the book. `again`: the person asked for it; otherwise it goes once per account. Resolves to true when sent. */
+  function mailBook(again) {
+    var make = window.QuitSave && window.QuitSave.book
+    if (!canMailBook() || mailing || !make || (!again && server.bookSent)) return Promise.resolve(!again && server.bookSent === true)
+    var book = make()
+    if (!book) return Promise.resolve(false)
+    mailing = true
+    return fetch("/api/quit/book", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({ book: book, again: again }),
+    }).then(
+      function (res) {
+        mailing = false
+        if (res.ok) {
+          server.bookSent = true
+          counted("book:emailed")
+        }
+        return res.ok
+      },
+      function () {
+        mailing = false
+        return false
+      },
+    )
   }
 
   function apply(answers) {
@@ -478,8 +583,15 @@
       .then(function (s) {
         reading = false
         checkedAt = Date.now()
+        // Another tab here moved the answers into the account while this read was on its way: show that copy, never
+        // write this older one over it.
+        if (mode === "tab" && get0.call(real, MODE) === "account") return reload()
+        // Another tab here saved while this read was on its way: what came back is already old, so read again.
+        var seen = readMeta()
+        if (s.account && seen.owner === s.account && seen.savedAt && s.savedAt && Date.parse(s.savedAt) < Date.parse(seen.savedAt)) return start()
         server = s
         base = s.savedAt
+        var waited = !!(metaAtLoad || readMeta()).pending
         var before = snapshot()
         var meta = metaAtLoad || readMeta()
         metaAtLoad = null
@@ -490,6 +602,7 @@
             sRem(tab, WANTS)
             openSheet()
           }
+          if (waited) askLater()
           return paint()
         }
         if (todo === "clear") {
@@ -505,7 +618,7 @@
         if (todo === "pull") {
           apply(s.answers)
           writeMeta({ owner: s.account, savedAt: s.savedAt, dirty: false })
-          if (!sameAnswers(before, snapshot())) reload()
+          if (!sameAnswers(before, snapshot())) return reload()
         } else if (todo === "none") {
           writeMeta({ owner: s.account, savedAt: s.savedAt, dirty: false })
         } else {
@@ -519,6 +632,8 @@
         syncing = true
         if (todo === "push" || edits > 0) push()
         paint()
+        if (waited && sheet && sheet.waiting) renderIn()
+        mailBook(false)
       })
       .catch(function () {
         reading = false
@@ -584,7 +699,7 @@
   function buttonLabel() {
     if (mode === "account" && syncing && refused) return { on: false, text: "Not saved" }
     if (mode === "account" && syncing) return { on: true, text: "Saved" }
-    if (readMeta().pending) return { on: false, text: "Check email" }
+    if (readMeta().pending) return { on: false, text: readMeta().confirmed ? "Log in" : "Check email" }
     if (mode === "phone") return { on: true, text: "On this phone" }
     return { on: false, text: "Save" }
   }
@@ -627,7 +742,7 @@
     if (e.key === "Escape") closeSheet()
   }
 
-  /** The sheet; `why` is "offer" when the journal has just been handed over. */
+  /** The sheet; `why` is "offer" when the person has just closed their book. */
   function openSheet(why) {
     closeSheet()
     counted(why === "offer" ? "save:offered" : "save:opened")
@@ -679,6 +794,7 @@
   function head(title, sub) {
     var box = sheet.box
     box.textContent = ""
+    sheet.waiting = false
     box.append(el("div", "qs-grab"))
     var x = el("button", "qs-x", "\u00d7")
     x.type = "button"
@@ -710,7 +826,7 @@
 
   function titleFor(why) {
     var n = xp()
-    if (why === "offer") return "Keep your journal?"
+    if (why === "offer") return "Keep your book?"
     return n > 0 ? "Save your " + n + " XP and answers" : "Save your answers"
   }
 
@@ -721,7 +837,7 @@
     )
     var acct = el("button", "qs-opt")
     acct.type = "button"
-    acct.append(el("b", "", "Make a free account"), el("span", "", "Your answers and XP on any phone or computer."))
+    acct.append(el("b", "", "Make a free account"), el("span", "", mailsBook() ? "We email you your book. Your answers and XP on any phone or computer." : "Your answers and XP on any phone or computer."))
     acct.addEventListener("click", renderSignup)
     var phone = el("button", "qs-opt")
     phone.type = "button"
@@ -759,8 +875,16 @@
     return { label: lab, input: box }
   }
 
+  /** May the sign-up promise the book by email? Only when the server can send it. */
+  function mailsBook() {
+    return server.canEmail === true
+  }
+
   function renderSignup() {
-    var box = head(titleFor(), freeLine("account. Your answers come back on any phone you log in on."))
+    var box = head(
+      titleFor(),
+      freeLine(mailsBook() ? "account. We keep your answers, and email you your book with your answers in it." : "account. Your answers come back on any phone you log in on."),
+    )
     var form = el("form")
     form.noValidate = true
     var l1 = el("label", "qs-field", "Email")
@@ -805,13 +929,14 @@
         tz = null
       }
       var address = email.value.trim()
+      var password = pass.value
       var answers = snapshot()
       var sentAt = edits
       fetch("/api/quit/signup", {
         method: "POST",
         headers: { "content-type": "application/json" },
         credentials: "same-origin",
-        body: JSON.stringify({ email: address, password: pass.value, answers: answers, timezone: tz, consent: QUIT_WORDING_ID }),
+        body: JSON.stringify({ email: address, password: password, answers: answers, timezone: tz, consent: QUIT_WORDING_ID }),
       })
         .then(function (res) {
           return res.json().then(
@@ -826,9 +951,12 @@
         .then(function (x) {
           if (x.ok && x.r.pending) {
             counted("save:signup")
-            writeMeta({ pending: true, pendingEmail: address, pendingAt: Date.now(), sent: fingerprint(answers), savedAt: null, dirty: edits !== sentAt })
+            writeMeta({ pending: true, pendingEmail: address, pendingAt: Date.now(), sent: fingerprint(answers), ticket: x.r.ticket, savedAt: null, dirty: edits !== sentAt })
             // The email link opens a new tab: it can only carry on from here if the answers are not in this tab alone.
             setMode("account")
+            typed = password
+            askedFrom = Date.now()
+            askLater()
             return renderPending()
           }
           err.textContent = x.r.error || "Could not make your account. Try again."
@@ -886,12 +1014,26 @@
 
   function renderPending() {
     var mail = pendingEmail()
+    var toLogin = "/auth/login?next=" + encodeURIComponent("/quit")
+    if (readMeta().confirmed) {
+      var done = head("Your email is confirmed", el("p", "qs-sub", "Log in once on this browser and your answers are saved here too."))
+      var into = el("a", "qs-main", "Log in")
+      into.href = toLogin
+      into.style.textDecoration = "none"
+      into.addEventListener("click", function () {
+        sSet(tab, WANTS, "1")
+      })
+      done.append(into)
+      into.focus()
+      return
+    }
     var box = head("One tap left", null)
+    sheet.waiting = true
     box.append(
       el(
         "p",
         "qs-sub",
-        "We sent a link to " + (mail || "your email") + ". Tap it and you are saved. Your answers so far are kept for 7 days until you do.",
+        "We sent a link to " + (mail || "your email") + ". Tap it, in any browser, and this page logs in by itself. Your answers so far are kept for 7 days until you do.",
       ),
     )
     var ok = el("button", "qs-main", "Keep going")
@@ -907,10 +1049,21 @@
     var again = el("button", "qs-quiet", "Wrong email? Start again")
     again.type = "button"
     again.addEventListener("click", function () {
+      typed = null
       dropPending()
       render()
     })
     box.append(ok, login, again)
+    ok.focus()
+  }
+
+  /** The link was tapped while this sheet waited for it. */
+  function renderIn() {
+    var box = head("You're in", el("p", "qs-sub", "Your answers are saved. New ones save by themselves."))
+    var ok = el("button", "qs-main", "Keep going")
+    ok.type = "button"
+    ok.addEventListener("click", closeSheet)
+    box.append(ok)
     ok.focus()
   }
 
@@ -967,16 +1120,6 @@
     ok.focus()
   }
 
-  /** The journal was just handed over: offer saving once per tab, unless it is already chosen. */
-  function offerOnce() {
-    if (mode !== "tab" || readMeta().pending || sGet(tab, OFFERED)) return
-    sSet(tab, OFFERED, "1")
-    // Let the page draw the journal first.
-    setTimeout(function () {
-      if (!sheet) openSheet("offer")
-    }, 900)
-  }
-
   function boot() {
     var style = el("style")
     style.textContent = CSS
@@ -1001,6 +1144,20 @@
     pending: function () {
       return !!readMeta().pending
     },
+    /** The answers are not kept anywhere yet, and no sign-up is on its way. */
+    unsaved: function () {
+      return mode === "tab" && !readMeta().pending
+    },
+    /** Offers the three ways to keep the answers, after the book was read. */
+    offer: function () {
+      if (!sheet) openSheet("offer")
+    },
+    /** May a sign-up promise the book by email? */
+    mailsBook: mailsBook,
+    canMailBook: canMailBook,
+    mailBook: mailBook,
+    /** The page sets this: the book as src/quit/bookMail.ts reads it, or null while there is none. */
+    book: null,
   }
 
   start()

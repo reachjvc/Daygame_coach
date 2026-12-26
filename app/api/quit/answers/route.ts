@@ -3,7 +3,9 @@ import { NextResponse, type NextRequest } from "next/server"
 import { checkSignIn } from "@/src/db/authResilience"
 import { hasConsent } from "@/src/db/consentRepo"
 import { forgetQuitAnswers, readQuitAnswers, saveQuitAnswers } from "@/src/db/quitAnswersRepo"
+import { bookSentAt } from "@/src/db/quitSignupRepo"
 import { createServerSupabaseClient } from "@/src/db/supabase"
+import { emailIsOn } from "@/src/email/sendEmail"
 import { ANSWERS_MAX_BYTES, parseSaveRequest } from "@/src/quit/answers"
 import { fromThisSite, json, readJson } from "@/src/quit/requestRules"
 import { checkRateLimit } from "@/src/timetrack/rateLimitService"
@@ -16,7 +18,8 @@ import { checkRateLimit } from "@/src/timetrack/rateLimitService"
  * account nothing reaches this server: the page keeps answers in its tab, or on
  * the phone when the person asks. Called only by `public/quit-save.js`.
  *
- * GET    -> { account, email, consent, answers, savedAt }  (signed out: account null, consent false)
+ * GET    -> { account, email, consent, answers, savedAt, canEmail, bookSent }  (signed out: account null, consent
+ *        false). canEmail: this server can send email; bookSent: the account was emailed its book.
  * PUT    { answers, account, base } -> { account, savedAt }
  *        401 signed out; 403 { consent: false } without a standing yes;
  *        409 when the saved copy changed since `base`, or the page was opened
@@ -37,12 +40,12 @@ const SAVES_PER_MINUTE = 120
  */
 const OLD_VISITOR_COOKIES = ["__Host-quit_visitor", "quit_visitor"]
 
-type Caller = { kind: "account"; userId: string; email: string | null } | { kind: "signed-out" } | { kind: "unknown" }
+type Caller = { kind: "account"; userId: string; email: string | null; bookSent: boolean } | { kind: "signed-out" } | { kind: "unknown" }
 
 async function whoIsCalling(): Promise<Caller> {
   const check = await checkSignIn(await createServerSupabaseClient())
   if (check.state === "unknown") return { kind: "unknown" }
-  if (check.state === "signed-in") return { kind: "account", userId: check.user.id, email: check.user.email ?? null }
+  if (check.state === "signed-in") return { kind: "account", userId: check.user.id, email: check.user.email ?? null, bookSent: bookSentAt(check.user) !== null }
   return { kind: "signed-out" }
 }
 
@@ -62,14 +65,14 @@ export async function GET(request: NextRequest) {
   const caller = await whoIsCalling()
   if (caller.kind === "unknown") return cannotTell()
   if (caller.kind === "signed-out") {
-    return dropOldCookies(request, json({ account: null, email: null, consent: false, answers: null, savedAt: null }))
+    return dropOldCookies(request, json({ account: null, email: null, consent: false, answers: null, savedAt: null, canEmail: emailIsOn() }))
   }
   try {
     const consent = await hasConsent(caller.userId, "quit")
     const saved = consent ? await readQuitAnswers(caller.userId) : null
     return dropOldCookies(
       request,
-      json({ account: caller.userId, email: caller.email, consent, answers: saved?.answers ?? null, savedAt: saved?.savedAt ?? null }),
+      json({ account: caller.userId, email: caller.email, consent, answers: saved?.answers ?? null, savedAt: saved?.savedAt ?? null, canEmail: emailIsOn(), bookSent: caller.bookSent }),
     )
   } catch (error) {
     console.error("Could not read quit answers:", error instanceof Error ? error.message : "unknown")
