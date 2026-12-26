@@ -6,7 +6,7 @@ const A = () => ADD[S.add] || ADD.nicotine;
 const xHelps = () => xWord2() === "Nicotine pouches" ? " help me " : " helps me ";
 Object.assign(IC, { escape: IC.switchoff, company: IC.lonely, achieve: IC.progress, new: IC.info, coffee: s4('<path d="M7 17h21v8a8 8 0 0 1-8 8h-5a8 8 0 0 1-8-8z"/><path d="M28 19h3a4 4 0 0 1 0 8h-4"/><path d="M13 12c-2-2 2-4 0-6M20 12c-2-2 2-4 0-6" stroke="' + O + '"/><path d="M5 37h26"/>'), buzz: s4('<path d="M23 4L9 23h10l-3 13 15-20H21z" fill="' + O + '" stroke="' + O + '"/>'), confidence: s4('<path d="M20 4l13 5v9c0 9-6 15-13 18C13 33 7 27 7 18V9z"/><path d="M14 20l4 4 8-9" stroke="' + O + '"/>'), pain: s4('<rect x="4" y="14" width="32" height="12" rx="6" transform="rotate(-35 20 20)"/><rect x="14" y="14" width="12" height="12" transform="rotate(-35 20 20)" fill="' + O + '" stroke="' + O + '"/>') });
 if (!IC.bigwin) IC.bigwin = s4('<path d="M12 6h16v8a8 8 0 0 1-16 0z" fill="' + O + '" stroke="' + O + '"/><path d="M12 9H6c0 5 3 7 6 7M28 9h6c0 5-3 7-6 7M20 22v7M13 35h14M15 29h10v6H15z"/>');
-const DEF = { own8: [], add: null, prods: [], amt: {}, hours: null, stake: null, own: "", picks: [], useOwn: false, opicks: [], rate: {}, orate: {}, story: {}, tl: null, tries: {}, goal: null, when: null, dateOwn: "", checks: {}, it: {}, swaps: [], swapOwn: {}, swapMore: "", tile: null, moments: [], tried: null, aids: [], aidsBy: null, wt: { decided: true, name: "", copied: false, money: [], book: [], clear: [], newOne: "", charity: false, slip: [], slipOwn: "", dec: "", say: "", sayOwn: "", says: [], sayMine: [], act: [], actOwn: "" }, start: "", crav: 0, pm: { hard: null, used: null }, slip: { when: "", where: "", voice: "" }, slips: [], early: {}, rv: 2, checkin: { promise: "", hard: null }, at: "pick", tool: null, seen: {}, deck: {}, wsel: {}, amtDone: false, view: "phone", loops: 28 };
+const DEF = { own8: [], add: null, prods: [], amt: {}, hours: null, stake: null, own: "", picks: [], useOwn: false, opicks: [], rate: {}, orate: {}, story: {}, tl: null, tries: {}, goal: null, when: null, dateOwn: "", checks: {}, it: {}, swaps: [], swapOwn: {}, swapMore: "", tile: null, moments: [], tried: null, aids: [], aidsBy: null, wt: { decided: true, name: "", copied: false, money: [], book: [], clear: [], newOne: "", charity: false, slip: [], slipOwn: "", dec: "", say: "", sayOwn: "", says: [], sayMine: [], act: [], actOwn: "" }, start: "", crav: 0, pm: { hard: null, used: null }, slip: { when: "", where: "", voice: "" }, slips: [], early: {}, rv: 2, checkin: { promise: "", hard: null }, at: "pick", tool: null, seen: {}, deck: {}, wsel: {}, amtDone: false, view: "phone", loops: 0, lp: 1 };
 const KEY = "qf4";
 const clone = (o) => JSON.parse(JSON.stringify(o));
 let SAVED;
@@ -85,6 +85,14 @@ if (SAVED.rv !== 2) {
 }
 S.rv = 2;
 SAVED.rv = 2;
+// The loop count once started at an example number, 28. An older visit (no "lp" mark) gets it taken off once: only real loops count.
+if (SAVED.lp !== 1) {
+  [S, SAVED].forEach((o) => {
+    if (typeof SAVED.loops === "number" || o === S) o.loops = Math.max(0, (Number(o.loops) || 0) - 28);
+  });
+}
+S.lp = 1;
+SAVED.lp = 1;
 const write = () => {
   try {
     localStorage.setItem(KEY, JSON.stringify(SAVED));
@@ -904,13 +912,12 @@ SCR.hub = { title: () => "Every day: your home screen", render(b) {
   });
   b.append(t);
   const xp = $("div", "xp");
-  const lvl = Math.floor(S.loops / 10) + 1;
   xp.append($("span", "small", "Habit loops rewired"), $("span", "n", String(S.loops)), $("p", "lead", "Every craving you ride out, every swap you use, every check-in rewires one loop."));
   const bar = $("div", "xpbar");
   const fi = $("i");
   fi.style.width = S.loops % 10 * 10 + "%";
   bar.append(fi);
-  xp.append(bar, $("p", "small", "Level " + lvl + ". " + (10 - S.loops % 10) + " more to level " + (lvl + 1) + "."));
+  xp.append(bar, $("p", "small", S.loops ? (10 - S.loops % 10) + " more to reach " + (Math.floor(S.loops / 10) + 1) * 10 + "." : "Check in today to rewire your first one."));
   b.append(xp);
   const st = $("div", "strip");
   for (let i = 0; i < 14; i++) {
@@ -920,11 +927,24 @@ SCR.hub = { title: () => "Every day: your home screen", render(b) {
   }
   b.append($("p", "small", dn ? "Your last two weeks: green clean, " + (slipped.length ? "red a slip, " : "") + "white outline today" : "Your last two weeks: green clean, red the slip, white outline today"), st);
   const a4 = $("div", "acts4");
-  [["Craving now?", "Help in one tap", "sos", true], ["Check in", ciState(), "checkin"], [toolById("slip").name, toolById("slip").line.replace(/\.$/, ""), "slip"], ["Today's lesson", (dayNo() ? "Day " + dayNo() : "Before day 1") + ", two minutes", "lesson"]].forEach((x) => {
-    const bt = $("button", x[3] ? "hot" : x[2] === "checkin" ? "keep" : "");
+  const read = S.lesOn === ciDay();
+  const st8 = ciState();
+  // What still waits today is lit; what is done today goes calm with a tick. Craving now? is always the brightest.
+  [
+    { id: "sos", name: "Craving now?", line: "Help in one tap", cls: "hot" },
+    { id: "lesson", name: "Today's lesson", line: read ? "Read today" : (dayNo() ? "Day " + dayNo() + ", " : "") + "2 min", cls: read ? "did" : "due" },
+    { id: "checkin", name: "Check in", line: st8, cls: "keep " + (pmToday() || amToday() && new Date().getHours() < 17 ? "did" : "due") },
+    { id: "slip", name: toolById("slip").name, line: "Keep your days", cls: "" }
+  ].forEach((x) => {
+    const bt = $("button", x.cls);
     bt.type = "button";
-    bt.append($("span", "", x[0]), $("small", "", x[1]));
-    bt.onclick = () => x[2] === "checkin" ? switchTool2("checkin") : jump2(x[2]);
+    const ic = $("i", "a4i");
+    ic.setAttribute("aria-hidden", "true");
+    ic.innerHTML = window.toolIcon(x.id);
+    const go = $("i", "a4go", x.cls.includes("did") ? "✓" : "›");
+    go.setAttribute("aria-hidden", "true");
+    bt.append(ic, $("span", "", x.name), $("small", "", x.line), go);
+    bt.onclick = () => x.id === "checkin" ? switchTool2("checkin") : jump2(x.id);
     a4.append(bt);
   });
   b.append(a4);
@@ -982,8 +1002,8 @@ const ciKey = () => {
 const ciState = () => {
   ciRoll();
   if (pmToday()) return S.pm.used === "yes" ? "Today: you used" : "Today: no use";
-  if (amToday()) return "Promise made";
-  return new Date().getHours() < 17 ? "Today's promise" : "How did today go?";
+  if (new Date().getHours() >= 17) return "How did today go?";
+  return amToday() ? "Promise made" : "Today's promise";
 };
 SCR.checkin = { title: () => "Daily check-in", render(b) {
   b.classList.add("dz");
@@ -1114,6 +1134,8 @@ SCR.lesson = { title: () => "Today's lesson", render(b) {
     q.append($("p", "", "“" + l.quote.q + "”"), $("small", "", "— " + l.quote.a));
     b.append(q);
   }
+}, onNext: () => {
+  S.lesOn = ciDay();
 } };
 /* the user's own words for a lesson: [label, text], or null when he has not written them yet */
 const lessonMine = (k) => {

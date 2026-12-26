@@ -95,6 +95,23 @@ button,input,textarea,select{font:inherit;color:inherit}
 .hubs .stat{padding:8px 10px}
 .hubs .stat b{font-size:22px}
 .hubs .acts4 button{min-height:50px;padding:8px 12px}
+.hubs .acts4 button{position:relative;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;align-items:center;align-content:center;transition:transform .12s,border-color .15s,box-shadow .15s,filter .15s}
+.hubs .acts4 .a4i{grid-row:1/3;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#2a303b}
+.hubs .acts4 .a4i svg{width:24px;height:24px;display:block}
+.hubs .acts4 button>span{grid-column:2;line-height:1.2;align-self:end}
+.hubs .acts4 button>small{grid-column:2;align-self:start}
+.hubs .acts4 .a4go{grid-column:3;grid-row:1/3;font:700 22px/1 var(--f);color:var(--muted)}
+.hubs .acts4 .due{background:linear-gradient(135deg,#4a2415,#2a1c18);border-color:var(--accent);box-shadow:0 4px 16px rgba(255,107,53,.22)}
+.hubs .acts4 .due small{color:#e6c8bb}
+.hubs .acts4 .due .a4i{background:rgba(255,107,53,.24)}
+.hubs .acts4 .due .a4go{color:var(--accent)}
+.hubs .acts4 .did .a4go{color:var(--ok);font-size:17px}
+.hubs .acts4 .hot{background:linear-gradient(135deg,#ff8a4c,var(--accent));box-shadow:0 4px 20px rgba(255,107,53,.42)}
+.hubs .acts4 .hot .a4i{background:#1b1310;color:#fff}
+.hubs .acts4 .hot .a4go{color:var(--accent-ink)}
+.hubs .acts4 button:active{transform:scale(.97)}
+@media (hover:hover){.hubs .acts4 button:hover{transform:translateY(-2px);border-color:var(--accent);filter:brightness(1.1)}}
+@container (max-width:419px){.hubs .acts4 button{column-gap:8px;padding-inline:9px}.hubs .acts4 button>span{font-size:15px;letter-spacing:-.01em}.hubs .acts4 button:not(.did){grid-template-columns:auto minmax(0,1fr)}.hubs .acts4 .a4i{width:30px;height:30px;border-radius:9px}.hubs .acts4 .a4i svg{width:20px;height:20px}.hubs .acts4 button:not(.did) .a4go{display:none}}
 .hubs .acts4 button small{font-size:12.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media (max-height:800px){.hubs>.kick{display:none}.hubs .acts4 button small{-webkit-line-clamp:1}}
 @media (max-height:700px){.hubs>.small{display:none}.hubs .xp{display:none}}
