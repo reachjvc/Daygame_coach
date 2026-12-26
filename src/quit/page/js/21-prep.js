@@ -6,7 +6,9 @@
  * reframes of their beliefs, their 80%". So each day before day 1 is a tab with its own short list, and each tab shows the
  * user's own answers from the other tools:
  *   Until then (only when day 1 is more than 3 days away)  nothing to change yet, just notice, with what studies found
- *   Why        (3 days before)  his reasons and his written decision
+ *   Why        (3 days before)  his reasons: he taps the one that hits hardest (S.whyTop, shown first in Craving now? and on
+ *              Day 1), and his decision, written right here (S.wt.dec). His note, 26 Dec: the two ticks here "go nowhere,
+ *              and dont tell them to write it out on paper, because we will help them do it through the website".
  *   Your head  (2 days before)  the beliefs he rated highest, each with its short answer
  *   Get set    (2 days before)  tell someone, practise the no, the help that fits his addiction
  *   The gap    (the day before) his swaps again: what gives him most of what it gave (S.swaps) and "then I will" (S.wt.act).
@@ -84,9 +86,9 @@
   /* his reasons: the picked tiles and his own words */
   function reasons() {
     const pool = whyPool();
-    const L = whyPicked().map((id) => (pool.find((o) => o[0] === id) || [])[1]).filter(Boolean);
+    const L = whyPicked().map((id) => ({ id, t: (pool.find((o) => o[0] === id) || [])[1] })).filter((r) => r.t);
     const own = (S.whyOwn || "").trim();
-    return own ? L.concat("“" + own + "”") : L;
+    return own ? L.concat({ id: "own", t: "“" + own + "”" }) : L;
   }
   /* the beliefs he rated highest (his top picks first), each with its short answer */
   function beliefs() {
@@ -252,15 +254,49 @@
     why(box) {
       box.append($("p", "pp-lead", T.why.lead));
       const R = reasons();
-      if (R.length) {
+      if (!R.length) gap(box, T.why.noWhy, T.why.noWhyBtn, () => jump2("why"));
+      else if (R.length === 1) {
         const c = $("div", "pp-chips");
-        R.forEach((r) => c.append($("span", "pp-chip", r)));
+        c.append($("span", "pp-chip", R[0].t));
         box.append(c);
-      } else gap(box, T.why.noWhy, T.why.noWhyBtn, () => jump2("why"));
-      const dec = window.__quitDec ? window.__quitDec() : (S.wt.dec || "").trim();
-      if (dec) box.append($("blockquote", "pp-dec", dec));
-      else gap(box, T.why.noDec, T.why.noDecBtn, () => jump2("decide"));
-      jobs(box, "why", T.why.jobs);
+      } else {
+        const w = $("div", "pp-gap pp-top");
+        const c = $("div", "pp-picks");
+        const note = $("p", "pp-note", T.why.topSet);
+        note.setAttribute("role", "status");
+        const paint = () => {
+          const top = whyTop();
+          [...c.children].forEach((x, i) => x.setAttribute("aria-pressed", String(R[i].id === top)));
+          note.style.visibility = top ? "" : "hidden";
+        };
+        R.forEach((r) => {
+          const x = $("button", "pp-pick", r.t);
+          x.type = "button";
+          x.onclick = () => {
+            if (whyTop() === r.id) delete S.whyTop[S.add];
+            else S.whyTop[S.add] = r.id;
+            commit2();
+            paint();
+          };
+          c.append(x);
+        });
+        paint();
+        w.append($("p", "pp-for", T.why.topAsk), c, note);
+        box.append(w);
+      }
+      const d = $("div", "pp-gap pp-write");
+      const ta = $("textarea", "pp-ta");
+      ta.rows = 2;
+      ta.maxLength = 300;
+      ta.placeholder = T.why.decPlace;
+      ta.setAttribute("aria-label", T.why.decAsk);
+      ta.value = window.__quitDec ? window.__quitDec() : S.wt.dec;
+      ta.addEventListener("input", () => {
+        S.wt.dec = ta.value;
+        save2();
+      });
+      d.append($("p", "pp-for", T.why.decAsk), ta, $("p", "pp-note", T.why.decNote));
+      box.append(d);
     },
     head(box) {
       box.append($("p", "pp-lead", T.head.lead));
@@ -338,6 +374,12 @@
       box.append($("p", "pp-lead", T.day1.lead));
       const dec = window.__quitDec ? window.__quitDec() : (S.wt.dec || "").trim();
       if (dec) box.append($("blockquote", "pp-dec", dec));
+      const top = reasons().find((r, i, R) => R.length === 1 || r.id === whyTop());
+      if (top) {
+        const c = $("div", "pp-chips");
+        c.append($("span", "pp-chip", top.t));
+        box.append(c);
+      }
       const L = (window.QuitIfThen && QuitIfThen.lines()) || [];
       if (L.length) box.append($("p", "pp-if", fill(T.day1.ifLine, { iff: lc(L[0].iff), pick: lc(L[0].picks[0]) })));
       else gap(box, T.day1.noIf, T.day1.noIfBtn, () => switchTool2("ifthen"));
@@ -349,10 +391,11 @@
     },
   };
 
-  /* the tab that belongs to today: the first one dated today whose jobs are not all ticked, else the last one dated today */
+  /* the tab that belongs to today: the first one dated today he has done nothing in yet, else the last one dated today */
   function todayTab(L) {
     const now = L.filter((t) => isToday(t.when));
-    const open = now.find((t) => !Object.keys(S.checks).some((k) => k.startsWith("prep:" + t.id + ":")));
+    const done = (id) => (id === "why" && (whyTop() || reasons().length === 1)) || Object.keys(S.checks).some((k) => k.startsWith("prep:" + id + ":"));
+    const open = now.find((t) => !done(t.id));
     return (open || now[now.length - 1] || L[0]).id;
   }
   /* what to do today, for Start day 1 while day 1 is still ahead (js/20-screens.js) */
