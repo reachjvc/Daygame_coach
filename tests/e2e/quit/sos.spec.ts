@@ -168,6 +168,20 @@ test("@phone What is it telling you: what he typed is kept with his answers", as
   expect(JSON.parse(kept ?? "{}").thoughts).toEqual(["I deserve a break"])
 })
 
+// His note (26 Dec): on a computer, with an answer open, the mouse wheel did nothing over the box; only the page's own
+// scrollbar at the far right worked.
+test("What is it telling you: on a computer the mouse wheel over the box scrolls down to the answer", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 })
+  await openCraving(page)
+  await openTool(page, /^What is it telling/)
+  await page.locator("#app .chips .chip").first().click()
+  const end = page.locator("#app .tellans > :last-child")
+  await expect(end).not.toBeInViewport()
+  await page.locator("#app .chips .chip").first().hover()
+  await page.mouse.wheel(0, 3000)
+  await expect(end).toBeInViewport()
+})
+
 // ---- bubble wrap ----
 test("@phone bubble wrap pops the moment the finger goes down, before it lifts", async ({ page }) => {
   await openCraving(page)
