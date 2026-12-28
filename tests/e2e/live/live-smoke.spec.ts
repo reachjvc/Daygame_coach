@@ -109,6 +109,18 @@ for (const path of HIDDEN) {
   })
 }
 
+/** Vercel's build once named the font two ways, and every page fell back to the device's own font. */
+test("live: the words are drawn in the site's own font", async ({ page }) => {
+  await blockWrites(page, [])
+  await page.goto("/privacy", { waitUntil: "load" })
+  await expect(page.locator("body")).toHaveCSS("font-family", /^"?Geist"?,/)
+  const loaded = await page.evaluate(async () => {
+    await document.fonts.ready
+    return [...document.fonts].some((f) => f.family.replace(/"/g, "") === "Geist" && f.status === "loaded")
+  })
+  expect(loaded, "the Geist font file loaded").toBe(true)
+})
+
 /** The guard itself: a POST from a live page never leaves the browser, and is reported. */
 test("live: a write from the page is aborted and reported", async ({ page }) => {
   const writes: string[] = []

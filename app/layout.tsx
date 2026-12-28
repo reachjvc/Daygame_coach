@@ -1,4 +1,5 @@
 import type React from "react"
+import type { CSSProperties } from "react"
 import type { Metadata, Viewport } from "next"
 import Script from "next/script"
 import { Geist, Geist_Mono } from "next/font/google"
@@ -30,6 +31,17 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-geist-mono",
 })
+
+/**
+ * The two font names, written on <body> itself. next/font's own way is a class
+ * (`geistSans.variable`) whose name is made from the build's ID, and on Vercel
+ * the page and the stylesheet got two different ones: the live site then drew
+ * every page in the device's own font (seen 2026-12-28).
+ */
+const FONT_NAMES = {
+  "--font-geist-sans": geistSans.style.fontFamily,
+  "--font-geist-mono": geistMono.style.fontFamily,
+} as CSSProperties
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -93,7 +105,7 @@ export default function RootLayout({
             anything draws, so the links to it never flash (src/shared/siteScope.ts). */}
         <script dangerouslySetInnerHTML={{ __html: FULL_FLAG_SCRIPT }} />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
+      <body className="font-sans antialiased" style={FONT_NAMES}>
         <ErrorReporting />
         {/* Shows or hides the links to the whole site after a move inside it, as after signing in (src/shared/siteScope.ts). */}
         <ScopeFlagSync />
