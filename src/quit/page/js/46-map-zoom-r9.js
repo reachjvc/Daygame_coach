@@ -221,6 +221,8 @@ window.MZV.v5 = (() => {
   });
   const FLAG = '<path d="M12 35V5"/><path d="M12 7h17l-4 5 4 5H12" stroke="' + AC + '"/>';
   const icon = (id) => '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON[id] || FLAG) + "</svg>";
+  // Your record's buttons show the same sign as the tool's spot on the map.
+  window.toolIcon = icon;
   // ---- One island per place (his note, 21 Dec: "we could make a cool animation where now the first island goes in the
   // background, and he moves onto the next one, with the same 'plan it further on' being a visible tease. On each island,
   // i also need to see each spot").
