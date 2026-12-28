@@ -16,6 +16,10 @@
 - Crashes: `npx tsx scripts/list-errors.ts --hours 24` (table `error_reports`, kept 30 days, no typed text or emails).
 - Notifications ring from one database clock, `notifications-clock`, every minute. Stop all: `select cron.unschedule('notifications-clock');`
   (deletes nothing). Start: `select cron.schedule('notifications-clock', '* * * * *', 'select public.notifications_clock_tick()');`.
+- The welcome email (`src/email/welcomeEmail.ts`, his words): the same clock sends it to each new account a minute or two after
+  it confirms its address, and tries again for 30 days (`welcome_emails`). Needs `RESEND_API_KEY` on Vercel. Somebody waiting
+  over two hours turns `/api/healthz/storage` red, which opens an issue assigned to him. Accounts from before it never get it.
+  Its pictures in `public/email/` must stay: emails already sent load them.
 - Every address the app is served on must be on Supabase's redirect allow-list, or sign-up and password reset break.
 - Never run the rollbacks `20261030120000_thought_frequencies.down.sql` or `20261030130000_thoughts_clock.down.sql`:
   they drop tables the Time Log needs. (Claude)

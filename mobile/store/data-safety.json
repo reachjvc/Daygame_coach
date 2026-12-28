@@ -51,10 +51,9 @@
           "collected": "Yes",
           "shared": "No",
           "required": "Required",
-          "purposes": "App functionality, Account management",
-          "why": "Login, confirm-your-email and reset-password mails.",
-          "sure": false,
-          "unsureWhy": "If he later sends welcome or product emails, add Developer communications."
+          "purposes": "App functionality, Account management, Developer communications",
+          "why": "Login, confirm-your-email and reset-password mails, and one welcome email after sign-up (src/email/welcomeEmail.ts).",
+          "sure": true
         },
         {
           "type": "User IDs",

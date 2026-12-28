@@ -33,6 +33,12 @@ describe("sendEmail", () => {
     expect(JSON.parse(init.body)).toMatchObject({ to: ["sam@example.com"], reply_to: SITE_EMAIL, text: "Hello." })
   })
 
+  it("sends from the named sender with its pictures, and replies go there", async () => {
+    await sendEmail({ ...mail, html: "<p>Hello.</p>", from: { name: "Jonas", address: "jonas@10kdaysclub.com" } })
+    const body = JSON.parse(web.mock.calls[0]![1].body)
+    expect(body).toMatchObject({ from: "Jonas <jonas@10kdaysclub.com>", reply_to: "jonas@10kdaysclub.com", html: "<p>Hello.</p>", text: "Hello." })
+  })
+
   it("answers failed when Resend refuses or cannot be reached, and logs no address", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {})
     web.mockResolvedValueOnce(new Response("{}", { status: 422 }))

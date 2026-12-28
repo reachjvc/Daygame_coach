@@ -4,19 +4,28 @@ import { BRAND } from "@/src/shared/brand"
 
 /**
  * THE ONE WAY THE SITE SENDS AN EMAIL OF ITS OWN (sign-in emails are Supabase's): Resend's web address, plain text
- * (with an HTML version beside it when the caller gives one), from the support address, replies to it.
+ * (with an HTML version beside it when the caller gives one), from the support address, replies to it. The welcome
+ * email alone comes from him by name (`from`).
  *
  * "off" when RESEND_API_KEY is not set: the caller says so, never pretends. An error message never holds the address
  * or the text. `key` is the same for the same email, so a double tap sends one (Resend remembers it for a day).
  */
 
-/** The support address: every email comes from it, and a reply goes to it (it reaches his inbox). */
+/** The support address: an email comes from it unless it names another, and a reply goes to it (it reaches his inbox). */
 export const SITE_EMAIL = `support@${BRAND.domain}`
 
 const RESEND = "https://api.resend.com/emails"
 const WAIT_MS = 8000
 
-export type Email = { to: string; subject: string; text: string; html?: string; key: string }
+export type Email = {
+  to: string
+  subject: string
+  text: string
+  key: string
+  html?: string
+  /** Another sender on this site's domain; replies go there too. */
+  from?: { name: string; address: `${string}@${typeof BRAND.domain}` }
+}
 
 /** Can this server send email at all? For pages that must not promise one. */
 export const emailIsOn = (): boolean => !!process.env.RESEND_API_KEY
@@ -24,14 +33,15 @@ export const emailIsOn = (): boolean => !!process.env.RESEND_API_KEY
 export async function sendEmail(email: Email): Promise<"sent" | "off" | "failed"> {
   const secret = process.env.RESEND_API_KEY
   if (!secret) return "off"
+  const from = email.from ?? { name: BRAND.name, address: SITE_EMAIL }
   try {
     const answer = await fetch(RESEND, {
       method: "POST",
       headers: { authorization: `Bearer ${secret}`, "content-type": "application/json", "idempotency-key": email.key },
       body: JSON.stringify({
-        from: `${BRAND.name} <${SITE_EMAIL}>`,
+        from: `${from.name} <${from.address}>`,
         to: [email.to],
-        reply_to: SITE_EMAIL,
+        reply_to: from.address,
         subject: email.subject,
         text: email.text,
         ...(email.html ? { html: email.html } : {}),
