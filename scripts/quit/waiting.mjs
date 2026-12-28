@@ -5,7 +5,8 @@
  *
  *   node scripts/quit/waiting.mjs add <branch> "<title>" "<what to look at>" '<answers as JSON>'
  *        puts a branch on the preview's list. The answers open the right screen: at, tool, and what it needs
- *        (a date as "@+5" is 5 days from today). Leave them out when there is nothing to see.
+ *        (a date as "@+5" is 5 days from today). "all": {"views": [["First days", "<selector to tap>"]], "forms": ["vape"]} adds
+ *        a page with that screen for every addiction side by side. Leave them out when there is nothing to see.
  *   node scripts/quit/waiting.mjs list      every waiting change and what he said
  *   node scripts/quit/waiting.mjs remove <branch>
  *   node scripts/quit/waiting.mjs accepted  makes the branch `accepted` (worktree waiting/accepted) from GitHub's main plus

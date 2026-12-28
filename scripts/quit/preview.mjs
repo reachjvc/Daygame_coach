@@ -20,6 +20,8 @@
  *   - With QUIT_WAITING=1 (his ask, 2026-12-26: look first, then it goes live) it shows main plus every change that waits
  *     for his yes, and /changes lists them with Show me, Yes and Not yet (scripts/quit/waiting.mjs). Run it from the
  *     worktree waiting/repo, which it makes again whenever main or a waiting branch moves.
+ *   - /changes/all?b=<branch> (his ask, 2026-12-28) shows that change's screen for every addiction side by side
+ *     (preview-all.html). Each phone is /quit?demo=<n>: the page with made-up answers kept in memory, never in his own.
  *   - Before / After (his ask, 2026-12-26): with the cookie "pvb" on 1 it serves main's page, without the waiting
  *     changes. The switch is on the page's left edge (preview-notes.js).
  * The phone link comes from a tunnel (ngrok) to this port, started next to this server: docs/tech/shipping.md.
@@ -46,7 +48,18 @@ const PAGE = path.join(ROOT, "public/quit-tool.html")
 const NOTES_JS = path.join(ROOT, "scripts/quit/preview-notes.js")
 const WAITING = process.env.QUIT_WAITING === "1"
 const CHANGES_HTML = path.join(path.dirname(fileURLToPath(import.meta.url)), "preview-changes.html")
+const ALL_HTML = path.join(path.dirname(CHANGES_HTML), "preview-all.html")
 const VIEW_HTML = path.join(ROOT, "scripts/quit/preview-view.html")
+/** Demo mode: this phone's answers come from the page around it (preview-all.html) and stay in memory. */
+const DEMO = `<script>(() => {
+  const store = (start) => {
+    const m = new Map(Object.entries(start))
+    return { getItem: (k) => m.get(String(k)) ?? null, setItem: (k, v) => void m.set(String(k), String(v)), removeItem: (k) => void m.delete(String(k)), clear: () => m.clear(), key: (i) => [...m.keys()][i] ?? null, get length() { return m.size } }
+  }
+  const give = (name, value) => Object.defineProperty(window, name, { value, configurable: true })
+  give("localStorage", store({ qf4: parent.demoAnswers(location.hash.slice(1)) }))
+  give("sessionStorage", store({ "quit-coach": "1", "quit-offer": "1" }))
+})()</script><style>#pvs-btn,#pvc-btn,#pvv,#pvb{display:none!important}</style>`
 /** Phone sizes for the phone view: a common phone, and a small one (every screen must fit both). */
 const VIEWS = { phone: [390, 844], small: [360, 640] }
 
@@ -242,6 +255,12 @@ createServer(async (req, res) => {
       return send(res, 200, JSON.stringify(note), "application/json")
     }
     if (WAITING && url.pathname === "/changes") return send(res, 200, readFileSync(CHANGES_HTML), "text/html; charset=utf-8")
+    if (WAITING && url.pathname === "/changes/all") return send(res, 200, readFileSync(ALL_HTML), "text/html; charset=utf-8")
+    if (WAITING && url.pathname === "/quit" && url.searchParams.has("demo")) {
+      if (building) await building
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "private, max-age=3600", "x-robots-tag": "noindex" })
+      return res.end(readFileSync(PAGE, "utf8").replace("<head>", () => "<head>" + DEMO) + '\n<script src="/__preview/notes.js" defer></script>\n')
+    }
     if (WAITING && url.pathname === "/__preview/changes" && req.method === "GET")
       return send(res, 200, JSON.stringify(waiting().map((w) => ({ ...w, off: !!off[w.branch] }))), "application/json")
     if (WAITING && url.pathname === "/__preview/changes" && req.method === "POST") {

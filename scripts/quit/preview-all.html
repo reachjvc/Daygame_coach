@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Every addiction, side by side</title>
+<!--
+  One screen for every addiction at once, on the private preview (scripts/quit/preview.mjs, /changes/all?b=<branch>).
+  His ask, 28 Dec 2026: "i also need to see every addiction, side by side, so i can verify if i think it sounds correct".
+  Each phone is the real page in demo mode (/quit?demo=1): its answers are made up here and live in that phone only, so his own
+  answers are never touched. A button on top opens the same part in every phone. Never on the live site.
+-->
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#121317;color:#f1f1f1;font:16px/1.4 system-ui}
+  header{position:sticky;top:0;z-index:2;background:#121317;border-bottom:1px solid #2e323c;padding:10px 14px}
+  h1{font-size:18px;margin:0 0 8px}
+  a{color:#ffb38f}
+  .views{display:flex;gap:6px;overflow-x:auto}
+  .views button{flex:none;font:600 14px system-ui;min-height:44px;border-radius:22px;border:1px solid #4a4f5c;background:transparent;color:#f1f1f1;cursor:pointer;padding:0 14px}
+  .views button[aria-pressed=true]{background:#ff7a3d;border-color:#ff7a3d;color:#16110e}
+  .views button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  #phones{display:flex;flex-wrap:wrap;gap:18px 16px;padding:14px;justify-content:center}
+  figure{margin:0}
+  figcaption{font-weight:700;margin:0 0 6px}
+  iframe{display:block;width:360px;height:680px;border:1px solid #2e323c;border-radius:18px;background:#101216}
+  @media (max-width:760px){
+    #phones{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;justify-content:flex-start;padding:10px}
+    figure{flex:none;scroll-snap-align:center}
+    iframe{width:calc(100vw - 32px);height:calc(100dvh - 170px)}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="/changes">Back</a> · <span id="title">Loading</span></h1>
+  <div class="views" id="views" role="group" aria-label="What to open in every phone"></div>
+</header>
+<div id="phones"></div>
+<script>
+  const $ = (id) => document.getElementById(id)
+  const answers = {} // by the frame's #name: what that phone starts with (read by the demo page itself)
+  window.demoAnswers = (name) => JSON.stringify(answers[name])
+  let view = ""
+
+  /** Closes what is open in a phone, then opens the chosen part. */
+  function openPart(frame) {
+    const d = frame.contentDocument
+    if (!d || !d.querySelector("#app .scr")) return
+    d.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+    const el = view && d.querySelector(view)
+    if (el) el.click()
+  }
+
+  async function start() {
+    const list = await (await fetch("/__preview/changes", { cache: "no-store" })).json()
+    const w = list.find((x) => x.branch === new URLSearchParams(location.search).get("b"))
+    if (!w || !w.show || !w.show.all) return void ($("title").textContent = "Nothing to compare here.")
+    $("title").textContent = w.title
+    const { all, popup, ...base } = w.show
+    // the page once: its list of addictions, and every phone then loads it from the browser's own copy
+    const src = "/quit?demo=" + Date.now()
+    const page = new DOMParser().parseFromString(await (await fetch(src)).text(), "text/html")
+    const adds = JSON.parse(page.getElementById("qfdata").textContent).add
+    const names = { alcohol: "Alcohol", weed: "Weed", porn: "Porn", gambling: "Gambling", gaming: "Gaming", phone: "Phone", other: "Something else" }
+    const forms = { vape: "Vape", cigarettes: "Cigarettes", pouches: "Pouches" }
+    const phones = Object.entries(adds).flatMap(([add, a]) => add === "nicotine"
+      ? (all.forms || ["vape"]).map((p) => ({ add, prods: [p], label: "Nicotine: " + (forms[p] || p) }))
+      : [{ add, prods: (a.prods || []).slice(0, 1).map((p) => p.id), label: names[add] || add }])
+    const frames = phones.map((p, i) => {
+      answers["p" + i] = { rv: 2, amtDone: true, ...base, add: p.add, prods: p.prods }
+      const f = document.createElement("iframe")
+      f.title = p.label
+      f.onload = () => setTimeout(() => openPart(f), 300)
+      f.src = src + "#p" + i
+      const fig = document.createElement("figure")
+      const cap = document.createElement("figcaption")
+      cap.textContent = p.label
+      fig.append(cap, f)
+      $("phones").append(fig)
+      return f
+    })
+    const views = [["Whole screen", ""], ...(all.views || [])]
+    $("views").append(...views.map(([name, sel]) => {
+      const b = document.createElement("button")
+      b.type = "button"
+      b.textContent = name
+      b.setAttribute("aria-pressed", String(sel === view))
+      b.onclick = () => {
+        view = sel
+        ;[...$("views").children].forEach((x) => x.setAttribute("aria-pressed", String(x === b)))
+        frames.forEach(openPart)
+      }
+      return b
+    }))
+  }
+  start().catch(() => { $("title").textContent = "The preview does not answer. Reload in a minute." })
+</script>
+</body>
+</html>

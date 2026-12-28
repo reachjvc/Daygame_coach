@@ -18,6 +18,8 @@
   h2{font-size:17px;margin:0 0 3px}
   p{margin:0 0 10px;color:#c6c9d1;font-size:15px}
   .warn{color:#ffb38f}
+  .all a{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:10px;border:1px solid #ff7a3d;color:#ffb38f;font-weight:600;text-decoration:none}
+  .all a:focus-visible{outline:2px solid #ff8a4c;outline-offset:2px}
   .row{display:flex;gap:8px}
   button{font:600 15px system-ui;min-height:46px;border-radius:10px;border:1px solid #4a4f5c;background:transparent;color:#f1f1f1;cursor:pointer;flex:1;padding:6px 8px}
   button:focus-visible,textarea:focus-visible{outline:2px solid #ff8a4c;outline-offset:2px}
@@ -59,7 +61,7 @@
   function show(w) {
     after()
     if (localStorage.getItem(MINE) === null) localStorage.setItem(MINE, localStorage.getItem(KEY) || "")
-    const { popup, ...answers } = w.show
+    const { popup, all, ...answers } = w.show
     if (popup) sessionStorage.removeItem("quit-offer")
     else sessionStorage.setItem("quit-offer", "1")
     localStorage.setItem(KEY, JSON.stringify(dated({ add: "nicotine", prods: ["vape"], amtDone: true, rv: 2, ...answers })))
@@ -78,7 +80,7 @@
 
   function sum() {
     const yes = list.filter((w) => w.answer === "yes").length, no = list.filter((w) => w.answer === "no").length
-    $("sum").textContent = list.length ? `${yes} yes, ${no} not yet, ${list.length - yes - no} left. Nothing is live until you say "go live".` : "Nothing waits for you."
+    $("sum").textContent = list.length ? `${yes} yes, ${no} not yet, ${list.length - yes - no} left. What you say yes to goes live.` : "Nothing waits for you."
   }
   async function send(w, el) {
     try {
@@ -99,7 +101,7 @@
   }
   function card(w) {
     const el = document.createElement("article")
-    el.innerHTML = `<h2></h2><p class="look"></p><p class="warn" hidden></p>
+    el.innerHTML = `<h2></h2><p class="look"></p><p class="warn" hidden></p><p class="all" hidden><a>Every addiction, side by side</a></p>
       <div class="row"><button class="show" type="button">Show me</button><button class="y" type="button">Yes</button><button class="n" type="button">Not yet</button></div>
       <textarea rows="1" placeholder="Note (optional)"></textarea>`
     el.querySelector("h2").textContent = w.title
@@ -108,6 +110,9 @@
     const why = w.off ? "Not on this preview yet: it clashes with another change." : w.changed ? "Changed since you answered." : ""
     warn.hidden = !why
     warn.textContent = why
+    const all = el.querySelector(".all")
+    all.hidden = w.off || !w.show || !w.show.all
+    all.firstChild.href = "/changes/all?b=" + encodeURIComponent(w.branch)
     const s = el.querySelector(".show")
     if (!w.show || w.off) s.remove()
     else s.onclick = () => show(w)
