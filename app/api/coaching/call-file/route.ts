@@ -3,13 +3,13 @@ import { bookedCallOf } from "@/src/coaching/calls/callService"
 import { optionalUserId } from "@/src/db/auth"
 
 /**
- * GET -> his booked call as a calendar file | 401 not signed in | 404 nothing booked.
- * Only the call of the account that asks; there is no id to guess.
+ * GET ?id= -> that booked call as a calendar file | 401 not signed in | 404 not a booked call of his.
+ * Only a call of the account that asks: a guessed id of somebody else's gives the same 404.
  */
-export async function GET() {
+export async function GET(request: Request) {
   const userId = await optionalUserId()
   if (!userId) return new Response("Log in first", { status: 401 })
-  const booked = await bookedCallOf(userId)
+  const booked = await bookedCallOf(userId, new URL(request.url).searchParams.get("id") ?? "")
   if (!booked) return new Response("Nothing booked", { status: 404 })
   return new Response(
     calendarFile(

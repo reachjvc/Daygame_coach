@@ -22,7 +22,7 @@ export interface StoredCall extends Call, MailCall {
 }
 
 const COLUMNS =
-  "id, application_id, user_id, kind, starts_at, ends_at, busy_until, status, time_zone, calendar_uid, calendar_sequence, created_at"
+  "id, application_id, user_id, kind, seat, starts_at, ends_at, busy_until, status, time_zone, calendar_uid, calendar_sequence, created_at"
 
 const fail = (what: string, error: { code?: string }) => new Error(`${what} failed: ${error.code ?? "unknown"}`)
 
@@ -96,27 +96,27 @@ export interface Booking {
   applicationId: string
   userId: string
   kind: CallKind
+  seat: number
   startsAt: string
   endsAt: string
   busyUntil: string
   timeZone: string
-  spent: number
   maxPerDay: number
   replaces: string | null
   moveBefore: Date
 }
 
-/** "taken": gone since he looked. "already": he has one booked, or the bank changed in another tab. "late": too late to move. */
+/** "taken": gone since he looked. "already": this call of his has a time already, booked in another tab. "late": too late to move. */
 export async function bookCall(b: Booking): Promise<StoredCall | "taken" | "already" | "late"> {
   const { data, error } = await createAdminSupabaseClient().rpc("coaching_book_call", {
     p_application: b.applicationId,
     p_user: b.userId,
     p_kind: b.kind,
+    p_seat: b.seat,
     p_starts: b.startsAt,
     p_ends: b.endsAt,
     p_busy_until: b.busyUntil,
     p_time_zone: b.timeZone,
-    p_spent: b.spent,
     p_max_per_day: b.maxPerDay,
     p_replaces: b.replaces,
     p_move_before: b.moveBefore.toISOString(),

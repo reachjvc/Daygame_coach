@@ -22,6 +22,7 @@ import { resetRateLimits } from "@/src/timetrack/rateLimitService"
 
 const ID = "8c75ac0e-e4d2-4bad-801e-551742909afb"
 const START = "2027-01-12T10:00:00.000Z"
+const ASK = { seat: 1, startsAt: START, timeZone: "Europe/Paris", moves: null }
 const me = { userId: "user-1", owner: false, ready: { open: false, mode: null, missing: [] } }
 const form = (fields: Record<string, string>) => {
   const f = new FormData()
@@ -41,21 +42,21 @@ beforeEach(() => {
 describe("his own taps", () => {
   it("refuse someone signed out", async () => {
     access.value = { ...me, userId: null }
-    await expect(bookMyCall(START, "Europe/Paris", null)).rejects.toThrow("Not allowed")
+    await expect(bookMyCall(ASK)).rejects.toThrow("Not allowed")
     await expect(cancelMyCall(ID)).rejects.toThrow("Not allowed")
   })
   it("book for the signed-in account only", async () => {
-    await bookMyCall(START, "Europe/Paris", null)
-    expect(service.book).toHaveBeenCalledWith("user-1", me.ready, { startsAt: START, timeZone: "Europe/Paris", moves: null })
+    await bookMyCall(ASK)
+    expect(service.book).toHaveBeenCalledWith("user-1", me.ready, ASK)
   })
   it("stop after 12 changes in an hour, because each sends emails", async () => {
-    for (let i = 0; i < 12; i++) await bookMyCall(START, "Europe/Paris", null)
-    expect(await bookMyCall(START, "Europe/Paris", null)).toMatchObject({ ok: false, problem: "tooMany" })
+    for (let i = 0; i < 12; i++) await bookMyCall(ASK)
+    expect(await bookMyCall(ASK)).toMatchObject({ ok: false, problem: "tooMany" })
     expect(service.book).toHaveBeenCalledTimes(12)
   })
   it("answer 'failed' instead of an error page when the database is away", async () => {
     service.book.mockRejectedValue(new Error("away"))
-    expect(await bookMyCall(START, "Europe/Paris", null)).toMatchObject({ ok: false, problem: "failed" })
+    expect(await bookMyCall(ASK)).toMatchObject({ ok: false, problem: "failed" })
   })
 })
 

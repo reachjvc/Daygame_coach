@@ -2,17 +2,23 @@ import { addDaysToDateKey, copenhagenDay, copenhagenInstant } from "./clock"
 import { DAY_MS, FOLLOW_CALLS, GRACE_DAYS, HOUR_MS, LATE_HOURS, MINUTES, NUDGE_DAYS, type CallKind } from "./rules"
 
 /**
- * HIS BANK OF CALLS: which call is on, which one he may book next, and from when. Pure: the same rows and the same
+ * HIS BANK OF CALLS: one seat per call, which seats he may book now, and from when. Pure: the same rows and the same
  * clock always give the same answer.
  *
- * A call counts against the bank while it is booked, held, missed, or cancelled too late. Moved, cancelled in time
- * and given back do not count.
+ * Every call sits in a seat: 0 the free call, 1 the first one, 2-4 the calls of weeks 2-4, 5 and up the extra ones. Once
+ * the first call has a time, all the others can be booked ahead, in any order. A seat is taken while its call is booked,
+ * held, missed, or cancelled too late. Moved, cancelled in time and given back free it.
  */
 export type CallStatus = "booked" | "used" | "moved" | "cancelled" | "returned"
+
+export const FREE_SEAT = 0
+export const FIRST_SEAT = 1
+const LAST_WEEK = FIRST_SEAT + FOLLOW_CALLS
 
 export interface Call {
   id: string
   kind: CallKind
+  seat: number
   starts_at: string
   ends_at: string
   status: CallStatus
@@ -31,38 +37,34 @@ export interface BankInput {
   days: number
 }
 
-export interface NextCall {
+export interface BankSeat {
+  seat: number
   kind: CallKind
   minutes: number
-  /** Calls counted so far; the database checks it is still so. */
-  spent: number
+  /** The week it opens in, 1 for the first call; null for the free call and an extra one. */
+  week: number | null
+  /** later: it cannot be booked now (the first call has no time yet, or his days are over). */
+  state: "done" | "booked" | "open" | "later"
+  call: Call | null
+  /** What a booking, or a move of `call`, must keep to. */
   notBefore: Date | null
   notAfter: Date | null
 }
 
-export interface BankSeat {
-  minutes: number
-  /** 1 for the first call, then the week it opens in; null for an extra call. */
-  week: number | null
-  state: "done" | "booked" | "next" | "later"
-}
-
 export interface Bank {
-  upcoming: Call | null
-  /** What he may book now, or what a move of `upcoming` must keep to. Null: nothing to book. */
-  next: NextCall | null
-  /** Empty until he has paid. */
+  /** Before he has paid: the free call, or nothing. After: every call he paid for. */
   seats: BankSeat[]
+  /** Paid calls without a time. */
   left: number
+  /** The day unused calls end, or null while the first call has no time. */
   endsAt: Date | null
 }
 
 const counts = (c: Call) => c.status === "booked" || c.status === "used"
-const byStart = (a: Call, b: Call) => Date.parse(a.starts_at) - Date.parse(b.starts_at)
+const isOn = (c: Call, now: Date) => c.status === "booked" && Date.parse(c.ends_at) > now.getTime()
 
-export function upcomingCall(calls: readonly Call[], now: Date): Call | null {
-  return calls.find((c) => c.status === "booked" && Date.parse(c.ends_at) > now.getTime()) ?? null
-}
+/** Is there a call on, or one to book? */
+export const isLive = (bank: Bank): boolean => bank.seats.some((s) => s.state === "booked" || s.state === "open")
 
 /** May this call still be moved or cancelled without losing it? A free call always may, until it starts. */
 export function inTime(call: Pick<Call, "kind" | "starts_at">, now: Date): boolean {
@@ -71,42 +73,51 @@ export function inTime(call: Pick<Call, "kind" | "starts_at">, now: Date): boole
 export const moveBefore = (kind: CallKind, now: Date): Date => new Date(now.getTime() + (kind === "free" ? 0 : LATE_HOURS * HOUR_MS))
 
 export function bankOf(input: BankInput, now: Date): Bank {
-  const upcoming = upcomingCall(input.calls, now)
-  const others = input.calls.filter((c) => c.id !== upcoming?.id)
+  const free = freeSeat(input, now)
+  if (!input.paidAt) return { seats: free ? [free] : [], left: 0, endsAt: null }
 
-  if (!input.paidAt) {
-    const spent = others.filter((c) => c.kind === "free" && counts(c)).length
-    const had = input.calls.some((c) => c.kind === "free")
-    const may = spent === 0 && (input.applicationStatus === "new" || (input.applicationStatus !== "declined" && had))
-    return { upcoming, next: may ? { kind: "free", minutes: MINUTES.free, spent, notBefore: null, notAfter: null } : null, seats: [], left: 0, endsAt: null }
-  }
-
-  const paid = others.filter((c) => c.kind !== "free" && counts(c)).sort(byStart)
-  const all = [...paid, ...(upcoming && upcoming.kind !== "free" ? [upcoming] : [])].sort(byStart)
-  const total = 1 + FOLLOW_CALLS + input.extraCalls
-  const first = all.find((c) => c.kind === "first")
+  const taken = new Map(input.calls.filter((c) => c.kind !== "free" && counts(c)).map((c) => [c.seat, c]))
+  const first = taken.get(FIRST_SEAT)
   const endsAt = first ? new Date(Math.max(Date.parse(first.starts_at) + (input.days + GRACE_DAYS) * DAY_MS, input.callsUntil ? Date.parse(input.callsUntil) : 0)) : null
-
-  // The number of the call being booked (or moved): 0 is the first one, 1-3 are weeks 2-4, the rest are extras.
-  const seat = paid.length
-  const kind: CallKind = paid.some((c) => c.kind === "first") ? "follow" : "first"
   const over = endsAt !== null && endsAt.getTime() <= now.getTime()
-  const weekStart = kind === "follow" && first && seat <= FOLLOW_CALLS ? copenhagenInstant(addDaysToDateKey(copenhagenDay(new Date(first.starts_at)), 7 * seat), 0) : null
-  const next = seat < total && !over ? { kind, minutes: MINUTES[kind], spent: seat, notBefore: weekStart, notAfter: kind === "follow" ? endsAt : null } : null
+  const booked = [...taken.values()].filter((c) => c.seat !== FIRST_SEAT && isOn(c, now)).map((c) => Date.parse(c.starts_at))
+  // The first call stays the first one, also when it moves after the others were booked.
+  const beforeTheOthers = booked.length > 0 ? new Date(Math.min(...booked) - 1) : null
 
-  const done = paid.length
-  const seats: BankSeat[] = Array.from({ length: Math.max(total, all.length) }, (_, i) => ({
-    minutes: i === 0 ? MINUTES.first : MINUTES.follow,
-    week: i <= FOLLOW_CALLS ? i + 1 : null,
-    state: i < done ? "done" : i > done ? "later" : upcoming && upcoming.kind !== "free" ? "booked" : "next",
-  }))
-  return { upcoming, next, seats, left: over ? 0 : Math.max(0, total - all.length), endsAt }
+  const last = Math.max(LAST_WEEK + input.extraCalls, ...taken.keys())
+  const seats = Array.from({ length: last }, (_, i): BankSeat => {
+    const seat = FIRST_SEAT + i
+    const call = taken.get(seat) ?? null
+    const kind: CallKind = seat === FIRST_SEAT ? "first" : "follow"
+    const week = seat <= LAST_WEEK ? seat : null
+    const waits = over || (kind === "follow" && !first)
+    return {
+      seat,
+      kind,
+      minutes: MINUTES[kind],
+      week,
+      state: call ? (isOn(call, now) ? "booked" : "done") : waits ? "later" : "open",
+      call,
+      notBefore: kind === "follow" && week && first ? copenhagenInstant(addDaysToDateKey(copenhagenDay(new Date(first.starts_at)), 7 * (week - 1)), 0) : null,
+      notAfter: kind === "follow" ? endsAt : beforeTheOthers,
+    }
+  })
+  // Paid while the free call is still on: that one stays in sight.
+  return { seats: free?.state === "booked" ? [free, ...seats] : seats, left: over ? 0 : seats.filter((s) => !s.call).length, endsAt }
+}
+
+function freeSeat(input: BankInput, now: Date): BankSeat | null {
+  const calls = input.calls.filter((c) => c.kind === "free")
+  const call = calls.find((c) => isOn(c, now)) ?? null
+  const may = !calls.some(counts) && (input.applicationStatus === "new" || (input.applicationStatus !== "declined" && calls.length > 0))
+  if (!call && !may) return null
+  return { seat: FREE_SEAT, kind: "free", minutes: MINUTES.free, week: null, state: call ? "booked" : "open", call, notBefore: null, notAfter: null }
 }
 
 /** When the "book your next call" email is due, or null. `last` is when one last went out. */
 export function nudgeDue(input: BankInput, last: string | null, now: Date): boolean {
-  const bank = bankOf(input, now)
-  if (!input.paidAt || bank.upcoming || !bank.next) return false
+  const { seats } = bankOf(input, now)
+  if (!input.paidAt || seats.some((s) => s.state === "booked") || !seats.some((s) => s.state === "open")) return false
   const since = Math.max(Date.parse(input.paidAt), ...input.calls.filter((c) => c.kind !== "free").map((c) => (counts(c) ? Date.parse(c.ends_at) : 0)))
   if (now.getTime() - since < NUDGE_DAYS * DAY_MS) return false
   return last === null || Date.parse(last) < since

@@ -8,12 +8,11 @@ import { getOffer } from "@/src/quit/offer"
 
 import { payState } from "../paymentService"
 import type { Readiness } from "../readiness"
-import { bankOf, inTime, moveBefore, nudgeDue, type Bank, type BankInput } from "./bank"
+import { bankOf, inTime, isLive, moveBefore, nudgeDue, type Bank, type BankInput } from "./bank"
 import { bookedEmails, cancelledEmails, closedEmails, nudgeEmail, reminderEmail } from "./callMail"
 import { copenhagenDay, isTimeZone } from "./clock"
-import { BREAK_MINUTES, HOUR_MS, MAX_CALLS_A_DAY, MINUTE_MS, NOTICE_HOURS } from "./rules"
-import { freeSlots } from "./slots"
-import type { CallAnswer, CallProblem, CallsView } from "./view"
+import { BREAK_MINUTES, HOUR_MS, MAX_CALLS_A_DAY, MINUTE_MS } from "./rules"
+import { viewOf, type CallAnswer, type CallAsk, type CallProblem, type CallsView } from "./view"
 
 /**
  * BOOKING CALLS, server side: who he is, what he may book, and the emails. The rules themselves are pure code
@@ -22,6 +21,7 @@ import type { CallAnswer, CallProblem, CallsView } from "./view"
 interface Desk {
   application: CallApplication
   bank: Bank
+  paid: boolean
   link: string
 }
 
@@ -50,78 +50,61 @@ async function deskOf(userId: string, ready: Readiness, now: Date): Promise<Desk
   for (const application of applications.filter((a) => a.status === "accepted")) {
     const paid = await paidAt(application.id, ready)
     if (!paid) continue
-    const desk = { application, bank: bankOf(bankInput(application, paid, list), now), link }
-    if (desk.bank.next || desk.bank.upcoming) return desk
+    const desk = { application, bank: bankOf(bankInput(application, paid, list), now), paid: true, link }
+    if (isLive(desk.bank)) return desk
     // A round that is over never hides a new application.
     finished ??= desk
   }
   for (const application of applications) {
     const bank = bankOf(bankInput(application, null, list), now)
-    if (bank.next || bank.upcoming) return { application, bank, link }
+    if (isLive(bank)) return { application, bank, paid: false, link }
   }
   return finished ?? "none"
 }
 
-const NOTHING: CallsView = { mode: "none", upcoming: null, next: null, seats: [], left: 0, endsAt: null }
+const NOTHING: CallsView = { mode: "none", link: "", seats: [], left: 0 }
+
+async function viewOfDesk(desk: Desk | "none" | "closed", now: Date): Promise<CallsView> {
+  if (desk === "none" || desk === "closed") return { ...NOTHING, mode: desk }
+  const [hours, busy] = await Promise.all([calls.blockedHours(copenhagenDay(now)), calls.bookedCalls(now)])
+  return viewOf(desk.bank, desk.paid, desk.link, hours, busy, now)
+}
 
 export async function callsView(userId: string, ready: Readiness, now = new Date()): Promise<CallsView> {
-  const desk = await deskOf(userId, ready, now)
-  if (desk === "none" || desk === "closed") return { ...NOTHING, mode: desk }
-  const { bank, link } = desk
-  const [hours, busy] = await Promise.all([calls.blockedHours(copenhagenDay(now)), calls.bookedCalls(now)])
-  const slots = bank.next
-    ? freeSlots({ now, minutes: bank.next.minutes, notBefore: bank.next.notBefore, notAfter: bank.next.notAfter, hours, busy: busy.filter((b) => b.id !== bank.upcoming?.id) })
-    : []
-  const on = bank.upcoming
-  return {
-    mode: bank.seats.length > 0 ? "bank" : "free",
-    upcoming: on && {
-      id: on.id,
-      kind: on.kind,
-      startsAt: on.starts_at,
-      minutes: Math.round((Date.parse(on.ends_at) - Date.parse(on.starts_at)) / MINUTE_MS),
-      link,
-      inTime: inTime(on, now),
-      slots: inTime(on, now) ? slots.filter((s) => Date.parse(s) !== Date.parse(on.starts_at)) : [],
-    },
-    next: !on && bank.next ? { minutes: bank.next.minutes, slots } : null,
-    seats: bank.seats,
-    left: bank.left,
-    endsAt: bank.endsAt?.toISOString() ?? null,
-  }
+  return viewOfDesk(await deskOf(userId, ready, now), now)
 }
 
 /** The call stands whether or not an email goes out: a failed one is logged by sendEmail and never undoes a booking. */
 const sendAll = (emails: Email[]) => Promise.all(emails.map((e) => sendEmail(e)))
 
-export async function book(userId: string, ready: Readiness, ask: { startsAt: string; timeZone: string; moves: string | null }, now = new Date()): Promise<CallAnswer> {
+export async function book(userId: string, ready: Readiness, ask: CallAsk, now = new Date()): Promise<CallAnswer> {
   const answer = async (problem: CallProblem): Promise<CallAnswer> => ({ ok: false, problem, view: await callsView(userId, ready, now) })
   const desk = await deskOf(userId, ready, now)
-  if (desk === "none" || desk === "closed" || !desk.bank.next) return answer("already")
+  if (desk === "none" || desk === "closed") return answer("already")
   const { application, bank, link } = desk
-  const next = desk.bank.next
-  if ((bank.upcoming?.id ?? null) !== ask.moves) return answer("already")
-  if (bank.upcoming && !inTime(bank.upcoming, now)) return answer("late")
+  const seat = bank.seats.find((s) => s.seat === ask.seat)
+  const on = seat?.state === "booked" ? seat.call : null
+  if (!seat || (seat.state !== "open" && !on) || (on?.id ?? null) !== ask.moves) return answer("already")
+  if (on && !inTime(on, now)) return answer("late")
 
   // Only a time this server would offer right now, never one the browser made up.
-  const view = await callsView(userId, ready, now)
-  const offered = bank.upcoming ? view.upcoming?.slots : view.next?.slots
-  if (!offered?.includes(ask.startsAt)) return answer("taken")
+  const view = await viewOfDesk(desk, now)
+  if (!view.seats.find((s) => s.seat === ask.seat)?.slots.includes(ask.startsAt)) return answer("taken")
 
   const start = Date.parse(ask.startsAt)
-  const end = start + next.minutes * MINUTE_MS
+  const end = start + seat.minutes * MINUTE_MS
   const made = await calls.bookCall({
     applicationId: application.id,
     userId,
-    kind: next.kind,
+    kind: seat.kind,
+    seat: seat.seat,
     startsAt: ask.startsAt,
     endsAt: new Date(end).toISOString(),
     busyUntil: new Date(end + BREAK_MINUTES * MINUTE_MS).toISOString(),
     timeZone: isTimeZone(ask.timeZone) ? ask.timeZone : "Europe/Copenhagen",
-    spent: next.spent,
     maxPerDay: MAX_CALLS_A_DAY,
     replaces: ask.moves,
-    moveBefore: moveBefore(next.kind, now),
+    moveBefore: moveBefore(seat.kind, now),
   })
   if (typeof made === "string") return answer(made)
   await sendAll(bookedEmails(application.email, made, link, ask.moves !== null, now))
@@ -131,8 +114,8 @@ export async function book(userId: string, ready: Readiness, ask: { startsAt: st
 /** His own cancel. In time: back in the bank. Too late: used. */
 export async function cancel(userId: string, ready: Readiness, id: string, now = new Date()): Promise<CallAnswer> {
   const desk = await deskOf(userId, ready, now)
-  const on = desk === "none" || desk === "closed" ? null : desk.bank.upcoming
-  if (desk === "none" || desk === "closed" || !on || on.id !== id || Date.parse(on.starts_at) <= now.getTime()) {
+  const on = desk === "none" || desk === "closed" ? null : (desk.bank.seats.find((s) => s.state === "booked" && s.call?.id === id)?.call ?? null)
+  if (desk === "none" || desk === "closed" || !on || Date.parse(on.starts_at) <= now.getTime()) {
     return { ok: false, problem: "already", view: await callsView(userId, ready, now) }
   }
   const used = !inTime(on, now)
@@ -190,8 +173,8 @@ export async function runCoachingMailClock(now = new Date()): Promise<{ reminder
     const people = new Map((await applicationsByIds(due.map((c) => c.application_id))).map((a) => [a.id, a]))
     for (const c of due) {
       const to = people.get(c.application_id)?.email
-      // Booked inside the last day, or about to get the 2-hour one: a "coming up" email would only repeat the booking's.
-      const skip = which === "day" && (Date.parse(c.starts_at) - Date.parse(c.created_at) < DAY_BEFORE + NOTICE_HOURS * HOUR_MS || Date.parse(c.starts_at) - now.getTime() <= SOON)
+      // About to get the 2-hour one: a "coming up" email would only repeat it.
+      const skip = which === "day" && Date.parse(c.starts_at) - now.getTime() <= SOON
       if (!to || skip) await calls.markReminded(c.id, which, now)
       else if ((await sendEmail(reminderEmail(to, c, link, which))) === "sent") {
         await calls.markReminded(c.id, which, now)
@@ -220,10 +203,10 @@ export async function bookingOpen(): Promise<boolean> {
   return (await calls.meetLink().catch(() => null)) !== null
 }
 
-/** The booked call of this account and its link, for the calendar file. */
-export async function bookedCallOf(userId: string, now = new Date()): Promise<{ call: calls.StoredCall; link: string } | null> {
+/** This booked call, if it is this account's own, and its link, for the calendar file. */
+export async function bookedCallOf(userId: string, id: string, now = new Date()): Promise<{ call: calls.StoredCall; link: string } | null> {
   const [link, applications] = await Promise.all([calls.meetLink(), applicationsOf(userId)])
   if (!link) return null
-  const call = (await calls.callsOf(applications.map((a) => a.id))).find((c) => c.status === "booked" && Date.parse(c.ends_at) > now.getTime())
+  const call = (await calls.callsOf(applications.map((a) => a.id))).find((c) => c.id === id && c.status === "booked" && Date.parse(c.ends_at) > now.getTime())
   return call ? { call, link } : null
 }

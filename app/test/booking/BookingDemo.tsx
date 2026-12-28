@@ -1,12 +1,12 @@
 "use client"
 
-import { useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 
-import { bankOf, inTime, type Bank, type BankInput, type Call } from "@/src/coaching/calls/bank"
+import { bankOf, FIRST_SEAT, FREE_SEAT, type Call } from "@/src/coaching/calls/bank"
 import { copenhagenDay } from "@/src/coaching/calls/clock"
-import { BREAK_MINUTES, DAY_MS, MINUTE_MS } from "@/src/coaching/calls/rules"
+import { BREAK_MINUTES, DAY_MS, MINUTE_MS, MINUTES } from "@/src/coaching/calls/rules"
 import { freeSlots, type Hours } from "@/src/coaching/calls/slots"
-import type { CallActions, CallsView } from "@/src/coaching/calls/view"
+import { viewOf, type CallActions } from "@/src/coaching/calls/view"
 import { applyChange, HoursGrid } from "@/src/coaching/components/HoursGrid"
 import { CallScreen } from "@/src/coaching/components/CallScreen"
 
@@ -53,42 +53,37 @@ export function BookingDemo({ now: nowIso }: { now: string }) {
 }
 
 function Man({ scene, now, hours }: { scene: Exclude<Scene, "hours">; now: Date; hours: Hours }) {
-  const calls = useRef<Call[]>(
-    scene === "week2" ? [{ id: "one", kind: "first", starts_at: new Date(now.getTime() - 6 * DAY_MS).toISOString(), ends_at: new Date(now.getTime() - 6 * DAY_MS + 50 * MINUTE_MS).toISOString(), status: "booked" }] : [],
-  )
+  const list = useRef<Call[]>([])
   const count = useRef(0)
-  const bank = (): Bank => {
-    const input: BankInput = { applicationStatus: scene === "free" ? "new" : "accepted", paidAt: scene === "free" ? null : now.toISOString(), extraCalls: 0, callsUntil: null, calls: calls.current, days: 30 }
-    return bankOf(input, now)
+  const viewNow = (calls: Call[]) => {
+    const paid = scene !== "free"
+    const bank = bankOf({ applicationStatus: paid ? "accepted" : "new", paidAt: paid ? now.toISOString() : null, extraCalls: 0, callsUntil: null, calls, days: 30 }, now)
+    const busy = calls.filter((c) => c.status === "booked").map((c) => ({ id: c.id, starts_at: c.starts_at, busy_until: new Date(Date.parse(c.ends_at) + BREAK_MINUTES * MINUTE_MS).toISOString() }))
+    return viewOf(bank, paid, LINK, hours, busy, now)
   }
-  const view = (): CallsView => {
-    const b = bank()
-    const slots = b.next ? freeSlots({ now, minutes: b.next.minutes, notBefore: b.next.notBefore, notAfter: b.next.notAfter, hours, busy: [] }) : []
-    const on = b.upcoming
-    return {
-      mode: scene === "free" ? "free" : "bank",
-      upcoming: on && { id: on.id, kind: on.kind, startsAt: on.starts_at, minutes: (Date.parse(on.ends_at) - Date.parse(on.starts_at)) / MINUTE_MS, link: LINK, inTime: inTime(on, now), slots },
-      next: !on && b.next ? { minutes: b.next.minutes, slots } : null,
-      seats: b.seats,
-      left: b.left,
-      endsAt: b.endsAt?.toISOString() ?? null,
-    }
+  const change = (calls: Call[]) => {
+    list.current = calls
+    return { ok: true as const, view: viewNow(calls) }
   }
+  const [start] = useState(() => viewNow(startCalls(scene, now)))
+  useEffect(() => {
+    list.current = startCalls(scene, now)
+  }, [scene, now])
+
   const actions: CallActions = {
-    book: async (startsAt, _zone, moves) => {
-      const next = bank().next!
-      calls.current = calls.current.map((c) => (c.id === moves ? { ...c, status: "moved" as const } : c))
-      calls.current.push({ id: `demo-${++count.current}`, kind: next.kind, starts_at: startsAt, ends_at: new Date(Date.parse(startsAt) + next.minutes * MINUTE_MS).toISOString(), status: "booked" })
-      return { ok: true, view: view() }
+    book: async ({ seat, startsAt, moves }) => {
+      const kind = seat === FREE_SEAT ? "free" : seat === FIRST_SEAT ? "first" : "follow"
+      const made: Call = { id: `demo-${++count.current}`, kind, seat, starts_at: startsAt, ends_at: new Date(Date.parse(startsAt) + MINUTES[kind] * MINUTE_MS).toISOString(), status: "booked" }
+      return change([...list.current.map((c) => (c.id === moves ? { ...c, status: "moved" as const } : c)), made])
     },
-    cancel: async (id) => {
-      calls.current = calls.current.map((c) => (c.id === id ? { ...c, status: "cancelled" as const } : c))
-      return { ok: true, view: view() }
-    },
+    cancel: async (id) => change(list.current.map((c) => (c.id === id ? { ...c, status: "cancelled" as const } : c))),
   }
-  const [start] = useState<CallsView>(() => {
-    const b = bankOf({ applicationStatus: scene === "free" ? "new" : "accepted", paidAt: scene === "free" ? null : now.toISOString(), extraCalls: 0, callsUntil: null, days: 30, calls: scene === "week2" ? [{ id: "one", kind: "first", starts_at: new Date(now.getTime() - 6 * DAY_MS).toISOString(), ends_at: new Date(now.getTime() - 6 * DAY_MS + (50 + BREAK_MINUTES) * MINUTE_MS).toISOString(), status: "booked" }] : [] }, now)
-    return { mode: scene === "free" ? "free" : "bank", upcoming: null, next: { minutes: b.next!.minutes, slots: freeSlots({ now, minutes: b.next!.minutes, notBefore: b.next!.notBefore, notAfter: b.next!.notAfter, hours, busy: [] }) }, seats: b.seats, left: b.left, endsAt: b.endsAt?.toISOString() ?? null }
-  })
   return <CallScreen start={start} actions={actions} calendarHref="#" />
+}
+
+/** In week 2 the first call was six days ago. */
+function startCalls(scene: Scene, now: Date): Call[] {
+  if (scene !== "week2") return []
+  const at = now.getTime() - 6 * DAY_MS
+  return [{ id: "one", kind: "first", seat: FIRST_SEAT, starts_at: new Date(at).toISOString(), ends_at: new Date(at + MINUTES.first * MINUTE_MS).toISOString(), status: "booked" }]
 }

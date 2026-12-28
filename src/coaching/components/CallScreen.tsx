@@ -5,9 +5,8 @@ import { useState, useSyncExternalStore } from "react"
 
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import type { BankSeat } from "@/src/coaching/calls/bank"
 import { LATE_HOURS } from "@/src/coaching/calls/rules"
-import type { CallActions, CallAnswer, CallProblem, CallsView } from "@/src/coaching/calls/view"
+import type { CallActions, CallAnswer, CallProblem, CallsView, SeatView } from "@/src/coaching/calls/view"
 
 import { CallPicker, sayTime } from "./CallPicker"
 import css from "./calls.module.css"
@@ -32,14 +31,27 @@ const useInBrowser = () => useSyncExternalStore(nothing, () => true, () => false
 export function CallScreen({ start, actions, calendarHref }: { start: CallsView; actions: CallActions; calendarHref: string }) {
   const inBrowser = useInBrowser()
   const [view, setView] = useState(start)
+  const [picked, setPicked] = useState<number | null>(null)
   const [step, setStep] = useState<"see" | "move" | "cancel">("see")
   const [busy, setBusy] = useState(false)
   const [fresh, setFresh] = useState(false)
   const [problem, setProblem] = useState<CallProblem | null>(null)
 
-  async function run(ask: () => Promise<CallAnswer>, booked: boolean) {
+  const usable = view.seats.filter((s) => s.state === "booked" || s.state === "open")
+  const seat = usable.find((s) => s.seat === picked) ?? firstSeat(usable)
+
+  function look(at: number) {
+    setPicked(at)
+    setStep("see")
+    setFresh(false)
+    setProblem(null)
+  }
+
+  async function run(at: number, ask: () => Promise<CallAnswer>, booked: boolean) {
     setBusy(true)
     setProblem(null)
+    // The screen stays on this call, whatever the others are.
+    setPicked(at)
     try {
       const answer = await ask()
       if (answer.view) setView(answer.view)
@@ -57,8 +69,6 @@ export function CallScreen({ start, actions, calendarHref }: { start: CallsView;
   }
 
   const zone = inBrowser ? Intl.DateTimeFormat().resolvedOptions().timeZone : ""
-  const book = (startsAt: string) => run(() => actions.book(startsAt, zone, step === "move" && view.upcoming ? view.upcoming.id : null), true)
-  const on = view.upcoming
   const alert = problem && (
     <p role="alert" className="text-sm text-destructive">
       {PROBLEMS[problem]}
@@ -70,13 +80,25 @@ export function CallScreen({ start, actions, calendarHref }: { start: CallsView;
   if (view.mode === "closed") return <Plain title="Booking is not open yet" text="I will email you to find a time." />
   if (view.mode === "none") return <Plain title="Nothing to book right now" text="Did we just talk? Then look in your email for the next step." />
 
-  const seats = view.seats.length > 0 && <Seats seats={view.seats} />
+  const seats = view.mode === "bank" && <Seats seats={view.seats} on={seat?.seat ?? null} busy={busy} onLook={look} />
 
+  if (!seat) {
+    return (
+      <div className="flex flex-col gap-4">
+        {seats}
+        {alert}
+        <Plain title="That was your last call" text="Proud of you for doing this. Write to me any time." />
+      </div>
+    )
+  }
+
+  const on = seat.call
   if (on && step !== "move") {
+    const next = view.seats.find((s) => s.state === "open")
     return (
       <div className="flex flex-col gap-4 [@media(max-height:620px)]:gap-2.5" data-testid="call-booked">
         {seats}
-        <Ticket key={on.id} startsAt={on.startsAt} minutes={on.minutes} fresh={fresh} />
+        <Ticket key={on.id} startsAt={on.startsAt} minutes={seat.minutes} fresh={fresh} />
         {alert}
         {step === "cancel" ? (
           <div className={cn(css.rise, "flex flex-col gap-3 rounded-xl border border-border bg-card p-4")}>
@@ -85,7 +107,7 @@ export function CallScreen({ start, actions, calendarHref }: { start: CallsView;
               <Button variant="outline" disabled={busy} onClick={() => setStep("see")}>
                 Keep it
               </Button>
-              <Button variant="destructive" disabled={busy} onClick={() => run(() => actions.cancel(on.id), false)} data-testid="call-cancel-yes">
+              <Button variant="destructive" disabled={busy} onClick={() => run(seat.seat, () => actions.cancel(on.id), false)} data-testid="call-cancel-yes">
                 {busy ? "One moment..." : "Cancel it"}
               </Button>
             </div>
@@ -95,16 +117,21 @@ export function CallScreen({ start, actions, calendarHref }: { start: CallsView;
             {fresh && <p className="text-center text-sm text-muted-foreground">Talk soon. The link is in your email too.</p>}
             <div className="grid grid-cols-2 gap-2">
               <Button asChild className="min-h-12">
-                <a href={on.link} target="_blank" rel="noopener noreferrer">
+                <a href={view.link} target="_blank" rel="noopener noreferrer">
                   <Video aria-hidden /> Join the call
                 </a>
               </Button>
               <Button asChild variant="outline" className="min-h-12">
-                <a href={calendarHref} download="call.ics">
+                <a href={`${calendarHref}?id=${on.id}`} download="call.ics">
                   <CalendarPlus aria-hidden /> To calendar
                 </a>
               </Button>
             </div>
+            {next && (
+              <Button variant="outline" className="min-h-12 [@media(max-height:620px)]:min-h-11" onClick={() => look(next.seat)} data-testid="call-book-next">
+                {`Book ${nameOf(next)} too`}
+              </Button>
+            )}
             <div className="flex justify-center gap-6 text-sm text-muted-foreground">
               {on.inTime && (
                 <button
@@ -129,24 +156,13 @@ export function CallScreen({ start, actions, calendarHref }: { start: CallsView;
     )
   }
 
-  const slots = step === "move" ? on?.slots : view.next?.slots
-  if (!slots) {
-    return (
-      <div className="flex flex-col gap-4">
-        {seats}
-        {alert}
-        <Plain title={view.left > 0 ? "Nothing to book right now" : "That was your last call"} text="Proud of you for doing this. Write to me any time." />
-      </div>
-    )
-  }
-
-  const seat = view.seats.find((s) => s.state === "next")
-  const minutes = (step === "move" ? on?.minutes : view.next?.minutes) ?? 0
-  const kick = view.mode === "free" ? `Free ${minutes}-minute video call` : `${minutes}-minute video call${view.left > 0 && step !== "move" ? ` · ${view.left} left` : ""}`
-  const title = step === "move" ? "Pick a new time" : view.mode === "free" ? "When can you talk?" : seat?.week === 1 ? "Book your first call" : seat?.week ? `Book your week ${seat.week} call` : "Book your next call"
+  const kick = view.mode === "free" ? `Free ${seat.minutes}-minute video call` : `${seat.minutes}-minute video call${view.left > 0 && !on ? ` · ${view.left} left to book` : ""}`
+  const title = on ? "Pick a new time" : view.mode === "free" ? "When can you talk?" : `Book ${nameOf(seat)}`
+  const othersBooked = seat.week === 1 && view.seats.some((s) => s.week !== 1 && s.state === "booked")
+  const empty = othersBooked ? "No free times before your next call. Move that one first." : "No free times in these two weeks. Look again in a day or two."
 
   return (
-    <div className={cn(css.slideIn, "flex flex-col gap-3 [@media(max-height:620px)]:gap-2")} key={step} data-testid="call-picker">
+    <div className={cn(css.slideIn, "flex flex-col gap-3 [@media(max-height:620px)]:gap-2")} key={`${seat.seat}-${step}`} data-testid="call-picker">
       {seats}
       <div>
         <p className="text-sm font-semibold text-primary">{kick}</p>
@@ -154,8 +170,14 @@ export function CallScreen({ start, actions, calendarHref }: { start: CallsView;
         <p className="text-sm text-muted-foreground">Your time zone: {zone.split("/").pop()!.replaceAll("_", " ")}</p>
       </div>
       {alert}
-      <CallPicker slots={slots} verb={step === "move" ? "Move to" : "Book"} busy={busy} onPick={book} />
-      {step === "move" && (
+      <CallPicker
+        slots={seat.slots}
+        verb={on ? "Move to" : "Book"}
+        empty={empty}
+        busy={busy}
+        onPick={(startsAt) => run(seat.seat, () => actions.book({ seat: seat.seat, startsAt, timeZone: zone, moves: on?.id ?? null }), true)}
+      />
+      {on && (
         <button type="button" className="min-h-11 self-center text-sm text-muted-foreground underline underline-offset-4 [@media(max-height:620px)]:min-h-9" onClick={() => setStep("see")}>
           Keep the time I have
         </button>
@@ -163,6 +185,14 @@ export function CallScreen({ start, actions, calendarHref }: { start: CallsView;
     </div>
   )
 }
+
+/** What he sees first: the call that is on soonest, else the first one to book. */
+function firstSeat(usable: SeatView[]): SeatView | undefined {
+  const booked = usable.filter((s) => s.call).sort((a, b) => Date.parse(a.call!.startsAt) - Date.parse(b.call!.startsAt))
+  return booked[0] ?? usable[0]
+}
+
+const nameOf = (s: SeatView) => (s.week === 1 ? "your first call" : s.week ? `your week ${s.week} call` : "an extra call")
 
 function Plain({ title, text }: { title: string; text: string }) {
   return (
@@ -200,32 +230,44 @@ function Ticket({ startsAt, minutes, fresh }: { startsAt: string; minutes: numbe
   )
 }
 
-/** His bank of calls: what is behind him, what is next. */
-function Seats({ seats }: { seats: BankSeat[] }) {
+/** His bank of calls, one tab each: a booked one shows its date, one without a time opens the days to pick from. */
+function Seats({ seats, on, busy, onLook }: { seats: SeatView[]; on: number | null; busy: boolean; onLook: (seat: number) => void }) {
   return (
     <ol className="flex gap-1.5" aria-label="Your calls" data-testid="call-seats">
-      {seats.map((s, i) => (
-        <li
-          key={i}
-          data-state={s.state}
-          className={cn(
-            "flex h-10 min-w-0 flex-1 flex-col items-center justify-center rounded-lg border text-[11px] leading-tight",
-            s.state === "done" && "border-primary bg-primary text-primary-foreground",
-            s.state === "booked" && "border-primary text-primary",
-            s.state === "next" && "border-dashed border-primary",
-            s.state === "later" && "border-border text-muted-foreground",
-          )}
-        >
-          {s.state === "done" ? (
-            <Check className="size-4" aria-label="Done" />
-          ) : (
-            <>
-              <span className="font-semibold">{s.week ? `Week ${s.week}` : "Extra"}</span>
-              {seats.length <= 5 && <span>{s.minutes} min</span>}
-            </>
-          )}
-        </li>
-      ))}
+      {seats.map((s) => {
+        const label = s.week ? `Week ${s.week}` : s.seat === 0 ? "Free" : "Extra"
+        const under = s.call ? new Date(s.call.startsAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : `${s.minutes} min`
+        return (
+          <li key={s.seat} className="min-w-0 flex-1">
+            <button
+              type="button"
+              data-testid="call-seat"
+              data-state={s.state}
+              disabled={busy || s.state === "done" || s.state === "later"}
+              aria-pressed={s.seat === on}
+              aria-label={`${label}, ${s.state === "done" ? "done" : s.call ? `booked for ${under}` : s.state === "open" ? "not booked yet" : "not open yet"}`}
+              onClick={() => onLook(s.seat)}
+              className={cn(
+                "flex h-11 w-full min-w-0 flex-col items-center justify-center rounded-lg border text-[11px] leading-tight transition-[background-color,border-color] duration-200 [@media(max-height:620px)]:h-10",
+                s.state === "done" && "border-primary bg-primary text-primary-foreground",
+                s.state === "booked" && "border-primary text-primary",
+                s.state === "open" && "border-dashed border-primary",
+                s.state === "later" && "border-border text-muted-foreground",
+                s.seat === on && "bg-primary/20 ring-1 ring-primary",
+              )}
+            >
+              {s.state === "done" ? (
+                <Check className="size-4" aria-hidden />
+              ) : (
+                <>
+                  <span className="font-semibold">{label}</span>
+                  {seats.length <= 5 && <span className="whitespace-nowrap">{under}</span>}
+                </>
+              )}
+            </button>
+          </li>
+        )
+      })}
     </ol>
   )
 }

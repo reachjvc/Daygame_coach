@@ -16,6 +16,7 @@ const send = vi.hoisted(() => vi.fn())
 vi.mock("@/src/email/sendEmail", () => ({ SITE_EMAIL: "support@example.com", sendEmail: send }))
 
 import { book, callsView, cancel, cancelByCoach, closeCalls, closeCallsOf, giveBack, runCoachingMailClock } from "@/src/coaching/calls/callService"
+import type { CallsView } from "@/src/coaching/calls/view"
 import { markPaid, savePendingPayment } from "@/src/db/coachingPaymentsRepo"
 import { applicationsOf, giveCall, markNudged } from "@/src/db/coachingApplicationsRepo"
 import { blockedHours, bookCall, callsOf, callsToRemind, markReminded, saveMeetLink, setCallStatus, setDayHours, setWeeklyHours, type Booking, type StoredCall } from "@/src/db/coachingCallsRepo"
@@ -56,11 +57,11 @@ const booking = (m: { user: { id: string }; id: string }, day: string, time = "1
     applicationId: m.id,
     userId: m.user.id,
     kind: "first",
+    seat: 1,
     startsAt: new Date(start).toISOString(),
     endsAt: new Date(start + 50 * 60_000).toISOString(),
     busyUntil: new Date(start + 65 * 60_000).toISOString(),
     timeZone: "Europe/Copenhagen",
-    spent: 0,
     maxPerDay: 4,
     replaces: null,
     moveBefore: new Date(),
@@ -88,7 +89,7 @@ describe("booking a call", () => {
     expect(typeof (await bookCall(booking(b, day, "13:30")))).toBe("object")
   })
 
-  test("one man in two tabs books one call", async () => {
+  test("one man in two tabs books the same call once", async () => {
     const [a, day] = [await man(), freshDay()]
     const answers = await Promise.all([bookCall(booking(a, day, "11:00")), bookCall(booking(a, day, "15:00"))])
     expect(answers.filter((x) => typeof x !== "string")).toHaveLength(1)
@@ -171,11 +172,11 @@ describe("a man and his calls", () => {
     return new Date(`${freshDay()}T07:00:00Z`)
   }
   const mails = () => send.mock.calls.map(([e]) => e as { to: string; subject: string; text: string })
-  const take = async (m: { user: { id: string } }, now: Date, slot = 0, moves: string | null = null) => {
-    const view = await callsView(m.user.id, READY, now)
-    const answer = await book(m.user.id, READY, { startsAt: (moves ? view.upcoming : view.next)!.slots[slot]!, timeZone: "Europe/London", moves }, now)
+  const take = async (m: { user: { id: string } }, now: Date, slot = 0, moves: string | null = null, seat = 1) => {
+    const its = (view: CallsView) => view.seats.find((s) => s.seat === seat)!
+    const answer = await book(m.user.id, READY, { seat, startsAt: its(await callsView(m.user.id, READY, now)).slots[slot]!, timeZone: "Europe/London", moves }, now)
     if (!answer.ok) throw new Error(`not booked: ${answer.problem}`)
-    return answer.view.upcoming!
+    return { ...its(answer.view).call!, minutes: its(answer.view).minutes, link: answer.view.link }
   }
 
   test("nothing can be booked until the owner has put in his video link", async () => {
@@ -197,15 +198,26 @@ describe("a man and his calls", () => {
     const moved = await take(m, now, 40, first.id)
     expect(moved.startsAt).not.toBe(first.startsAt)
     const after = await cancel(m.user.id, READY, moved.id, now)
-    expect(after.view).toMatchObject({ upcoming: null, left: 4 })
+    expect(after.view).toMatchObject({ left: 4, seats: [{ state: "open", call: null }, {}, {}, {}] })
+  })
+
+  test("books all four ahead; cancelling one leaves the others", async () => {
+    const now = morning()
+    const m = await paidMan(now)
+    await saveMeetLink(LINK)
+    for (const seat of [1, 2, 3, 4]) await take(m, now, 0, null, seat)
+    const view = await callsView(m.user.id, READY, now)
+    expect(view.seats.map((s) => s.state)).toEqual(["booked", "booked", "booked", "booked"])
+    const after = await cancel(m.user.id, READY, view.seats[1]!.call!.id, now)
+    expect(after.view!.seats.map((s) => s.state)).toEqual(["booked", "open", "booked", "booked"])
   })
 
   test("a time that is not on offer is refused, however it was asked for", async () => {
     const now = morning()
     const m = await paidMan(now)
     await saveMeetLink(LINK)
-    const night = new Date(now.getTime() + 44 * HOUR).toISOString()
-    expect(await book(m.user.id, READY, { startsAt: night, timeZone: "Europe/London", moves: null }, now)).toMatchObject({ ok: false, problem: "taken" })
+    const night = new Date(now.getTime() + 116 * HOUR).toISOString()
+    expect(await book(m.user.id, READY, { seat: 1, startsAt: night, timeZone: "Europe/London", moves: null }, now)).toMatchObject({ ok: false, problem: "taken" })
     expect(await callsOf([m.id])).toEqual([])
   })
 
@@ -229,7 +241,7 @@ describe("a man and his calls", () => {
     const now = morning()
     const m = await paidMan(now)
     await saveMeetLink(LINK)
-    const at11 = async () => (await callsView(m.user.id, READY, now)).next!.slots.filter((s) => new Date(s).toLocaleTimeString("en-GB", { timeZone: "Europe/Copenhagen", hour: "2-digit" }) === "11").length
+    const at11 = async () => (await callsView(m.user.id, READY, now)).seats[0]!.slots.filter((s) => new Date(s).toLocaleTimeString("en-GB", { timeZone: "Europe/Copenhagen", hour: "2-digit" }) === "11").length
     const open = await at11()
     for (let d = 1; d <= 7; d++) await setWeeklyHours(d, [], [11], true)
     const blocked = await at11()
@@ -286,7 +298,7 @@ describe("a man and his calls", () => {
     expect((await callsView(m.user.id, READY, later)).mode).toBe("bank")
     const { error } = await admin().from("coaching_applications").insert({ user_id: m.user.id, name: "Test Man", email: EMAIL, is_adult: true, quitting: "weed", why: "Again.", created_at: DAYS_AGO(2), consent_wording_id: COACH_WORDING_ID, consent_wording: COACH_WORDING })
     if (error) throw error
-    expect(await callsView(m.user.id, READY, later)).toMatchObject({ mode: "free", next: { minutes: 15 } })
+    expect(await callsView(m.user.id, READY, later)).toMatchObject({ mode: "free", seats: [{ minutes: 15, state: "open" }] })
   })
 
   test("a call given back comes with 30 days to use it, and no extra call", async () => {

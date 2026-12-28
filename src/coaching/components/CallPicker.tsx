@@ -5,6 +5,8 @@ import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
+import { DAYS_SHOWN } from "@/src/coaching/calls/rules"
+
 import css from "./calls.module.css"
 
 /**
@@ -12,7 +14,6 @@ import css from "./calls.module.css"
  * button. Everything is in the visitor's own time zone. Drawn in the browser only (CallScreen waits for it).
  */
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
-const DAYS_SHOWN = 14
 
 /** The days to show, from the first with a free time, each with its times. */
 export function daysOf(slots: readonly string[]): { date: Date; times: string[] }[] {
@@ -36,7 +37,7 @@ export function daysOf(slots: readonly string[]): { date: Date; times: string[] 
 export const sayTime = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
 const sayDay = (d: Date) => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).replace(",", "")
 
-export function CallPicker({ slots, verb, busy, onPick }: { slots: readonly string[]; verb: string; busy: boolean; onPick: (startsAt: string) => void }) {
+export function CallPicker({ slots, verb, empty, busy, onPick }: { slots: readonly string[]; verb: string; /** Said when there is no time at all. */ empty: string; busy: boolean; onPick: (startsAt: string) => void }) {
   const days = useMemo(() => daysOf(slots), [slots])
   const [day, setDay] = useState<string | null>(null)
   const [time, setTime] = useState<string | null>(null)
@@ -47,7 +48,7 @@ export function CallPicker({ slots, verb, busy, onPick }: { slots: readonly stri
   if (days.length === 0) {
     return (
       <p className="rounded-xl border border-border bg-card p-4" data-testid="call-no-slots">
-        No free times in the next two weeks. Look again in a day or two.
+        {empty}
       </p>
     )
   }
@@ -73,7 +74,7 @@ export function CallPicker({ slots, verb, busy, onPick }: { slots: readonly stri
               style={{ "--i": i } as React.CSSProperties}
               className={cn(
                 css.rise,
-                "flex h-14 min-w-0 flex-col items-center justify-center rounded-xl border text-lg font-bold leading-none transition-[background-color,border-color,color,box-shadow] duration-200 [@media(max-height:620px)]:h-11 [@media(max-height:620px)]:text-base",
+                "flex h-[56px] min-w-0 flex-col items-center justify-center rounded-xl border text-[18px] font-bold leading-none transition-[background-color,border-color,color,box-shadow] duration-200 [@media(max-height:620px)]:h-11 [@media(max-height:620px)]:text-base",
                 on ? "border-primary bg-primary text-primary-foreground shadow-lg shadow-primary/30" : "border-border bg-card hover:border-primary",
                 times.length === 0 && "border-transparent bg-transparent font-normal text-muted-foreground opacity-50 hover:border-transparent",
               )}
@@ -98,7 +99,8 @@ export function CallPicker({ slots, verb, busy, onPick }: { slots: readonly stri
               style={{ "--i": i } as React.CSSProperties}
               className={cn(
                 css.rise,
-                "h-11 rounded-lg border text-[15px] font-semibold tabular-nums transition-[background-color,border-color,color] duration-200 [@media(max-height:620px)]:h-9 [@media(max-height:620px)]:text-sm",
+                css.time,
+                "h-11 rounded-lg border font-semibold tabular-nums transition-[background-color,border-color,color] duration-200 [@media(max-height:620px)]:h-9",
                 t === picked ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary",
               )}
             >

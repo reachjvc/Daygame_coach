@@ -2,7 +2,7 @@
 
 import { coachingAccess } from "@/src/coaching/access"
 import { book, cancel } from "@/src/coaching/calls/callService"
-import type { CallAnswer } from "@/src/coaching/calls/view"
+import type { CallAnswer, CallAsk } from "@/src/coaching/calls/view"
 import { checkRateLimit } from "@/src/timetrack/rateLimitService"
 
 /** His own taps. Reachable by a direct POST: who he is, what he may book and every time is checked again on the server. */
@@ -22,9 +22,9 @@ async function guarded(run: (userId: string, ready: Awaited<ReturnType<typeof co
   }
 }
 
-export async function bookMyCall(startsAt: string, timeZone: string, moves: string | null): Promise<CallAnswer> {
-  if (typeof startsAt !== "string" || !(moves === null || UUID.test(String(moves)))) throw new Error("Not a booking")
-  return guarded((userId, ready) => book(userId, ready, { startsAt, timeZone: String(timeZone), moves }))
+export async function bookMyCall({ seat, startsAt, timeZone, moves }: CallAsk): Promise<CallAnswer> {
+  if (!Number.isInteger(seat) || typeof startsAt !== "string" || !(moves === null || UUID.test(String(moves)))) throw new Error("Not a booking")
+  return guarded((userId, ready) => book(userId, ready, { seat, startsAt, timeZone: String(timeZone), moves }))
 }
 
 export async function cancelMyCall(id: string): Promise<CallAnswer> {

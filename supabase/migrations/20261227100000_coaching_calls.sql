@@ -10,8 +10,8 @@
 --   coaching_applications gets extra calls he gives away, and when a "book your next call" email last went
 --
 -- THE RULES are worked out in src/coaching/calls/ (pure code, tested). The database holds only what two taps at the
--- same moment could break: two calls never overlap (with the break after each), at most N a day, one call ahead per
--- person, a bank never spent twice, and never in an hour he blocked. `coaching_book_call` takes one lock for
+-- same moment could break: two calls never overlap (with the break after each), at most N a day, no paid call
+-- booked twice, and never in an hour he blocked. `coaching_book_call` takes one lock for
 -- everybody, because there is one coach.
 --
 -- ACCESS. Row security on, NO policies, no rights for browsers: only the server, holding the service key.
@@ -46,6 +46,8 @@ create table if not exists public.coaching_calls (
   application_id uuid not null references public.coaching_applications (id) on delete cascade,
   user_id uuid not null references auth.users (id) on delete cascade,
   kind text not null check (kind in ('free', 'first', 'follow')),
+  -- which of his calls: 0 the free one, 1 the first, 2-4 weeks 2-4, 5 and up the extra ones
+  seat smallint not null check (seat between 0 and 60 and (seat = 0) = (kind = 'free') and (seat = 1) = (kind = 'first')),
   starts_at timestamptz not null,
   ends_at timestamptz not null,
   -- the end plus his break: what the next call may not touch
@@ -65,6 +67,7 @@ create table if not exists public.coaching_calls (
 );
 
 create index if not exists coaching_calls_application_idx on public.coaching_calls (application_id);
+create unique index if not exists coaching_calls_seat_once on public.coaching_calls (application_id, seat) where status in ('booked', 'used');
 create index if not exists coaching_calls_user_idx on public.coaching_calls (user_id);
 create index if not exists coaching_calls_starts_idx on public.coaching_calls (starts_at) where status = 'booked';
 
@@ -84,11 +87,10 @@ comment on table public.coaching_day_hours is
   'One date''s hour (Copenhagen) that differs from the week. Service-role access only: RLS on, no policies.';
 
 -- Book a call, or move one (`p_replaces`). The server has already worked out that this time is on offer; this checks
--- again, under one lock, everything another tap could have changed since. `p_spent` is how many calls of this
--- application the server counted, so two tabs cannot spend the same one.
+-- again, under one lock, everything another tap could have changed since.
 create or replace function public.coaching_book_call(
-  p_application uuid, p_user uuid, p_kind text, p_starts timestamptz, p_ends timestamptz, p_busy_until timestamptz,
-  p_time_zone text, p_spent integer, p_max_per_day integer, p_replaces uuid default null, p_move_before timestamptz default null
+  p_application uuid, p_user uuid, p_kind text, p_seat integer, p_starts timestamptz, p_ends timestamptz, p_busy_until timestamptz,
+  p_time_zone text, p_max_per_day integer, p_replaces uuid default null, p_move_before timestamptz default null
 )
 returns jsonb
 language plpgsql
@@ -113,11 +115,8 @@ begin
 
   -- Every check looks past the call being moved; it is only let go once all of them pass.
   if exists (select 1 from public.coaching_calls c
-              where c.application_id = p_application and c.status = 'booked' and c.ends_at > pg_catalog.now()
+              where c.application_id = p_application and c.status in ('booked', 'used') and c.seat = p_seat
                 and c.id is distinct from old.id)
-     or p_spent <> (select count(*) from public.coaching_calls c
-                     where c.application_id = p_application and c.status in ('booked', 'used')
-                       and (c.kind = 'free') = (p_kind = 'free') and c.id is distinct from old.id)
   then
     refused := 'already';
   elsif p_max_per_day <= (select count(*) from public.coaching_calls c
@@ -143,16 +142,16 @@ begin
   if old.id is not null then
     update public.coaching_calls c set status = 'moved' where c.id = old.id;
   end if;
-  insert into public.coaching_calls (application_id, user_id, kind, starts_at, ends_at, busy_until, time_zone, calendar_uid, calendar_sequence)
-  values (p_application, p_user, p_kind, p_starts, p_ends, p_busy_until, p_time_zone,
+  insert into public.coaching_calls (application_id, user_id, kind, seat, starts_at, ends_at, busy_until, time_zone, calendar_uid, calendar_sequence)
+  values (p_application, p_user, p_kind, p_seat, p_starts, p_ends, p_busy_until, p_time_zone,
           coalesce(old.calendar_uid, gen_random_uuid()), coalesce(old.calendar_sequence + 1, 0))
   returning * into made;
   return jsonb_build_object('result', 'booked', 'call', to_jsonb(made));
 end;
 $$;
 
-revoke execute on function public.coaching_book_call(uuid, uuid, text, timestamptz, timestamptz, timestamptz, text, integer, integer, uuid, timestamptz) from public, anon, authenticated;
-grant execute on function public.coaching_book_call(uuid, uuid, text, timestamptz, timestamptz, timestamptz, text, integer, integer, uuid, timestamptz) to service_role;
+revoke execute on function public.coaching_book_call(uuid, uuid, text, integer, timestamptz, timestamptz, timestamptz, text, integer, uuid, timestamptz) from public, anon, authenticated;
+grant execute on function public.coaching_book_call(uuid, uuid, text, integer, timestamptz, timestamptz, timestamptz, text, integer, uuid, timestamptz) to service_role;
 
 -- One more call from him (1), or one that came back (0): either way at least 30 days from now to use it.
 create or replace function public.coaching_give_call(p_application uuid, p_calls integer)

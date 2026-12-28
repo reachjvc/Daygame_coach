@@ -60,3 +60,52 @@ test("@phone he books his free call, moves it and cancels it, each on one small 
     await stackAdmin().from("coaching_applications").delete().eq("user_id", account.id)
   }
 })
+
+/**
+ * Accepted and paid: the row Stripe's message leaves behind. One real and one test payment, because a server with a test
+ * key counts only test payments and any other server only real ones.
+ */
+async function pay(userId: string) {
+  const db = stackAdmin()
+  const { data, error } = await db.from("coaching_applications").update({ status: "accepted" }).eq("user_id", userId).select("id").single()
+  if (error) throw error
+  const paid = await db.from("coaching_payments").insert(
+    [true, false].map((livemode) => ({
+      application_id: data.id, user_id: userId, livemode, attempt: 1, stripe_session_id: `cs_coachcalls_e2e_${livemode}_${data.id}`, stripe_payment_intent_id: `pi_coachcalls_e2e_${livemode}_${data.id}`,
+      amount_cents: 50000, currency: "usd", terms_id: "coaching-terms-v1", status: "paid", paid_at: new Date().toISOString(),
+    })),
+  )
+  if (paid.error) throw paid.error
+  return data.id as string
+}
+
+test("@phone he books all four paid calls ahead, each from its own week, on one small phone screen", async ({ page, account }, info) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await apply(account.id)
+  const application = await pay(account.id)
+  try {
+    await page.goto("/coaching/call")
+    const tabs = page.getByTestId("call-seat")
+    await expect(tabs.nth(1), "week 2 waits for the first call").toBeDisabled()
+    for (const title of ["Book your first call", "Book your week 2 call", "Book your week 3 call", "Book your week 4 call"]) {
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(title)
+      // The first call takes this worker's own day, so the later weeks open on days of its own too. Midday: the test above takes the ends.
+      await page.locator('[data-testid="call-day"]:enabled').nth(title.includes("first") ? info.parallelIndex % 6 : 0).click()
+      await page.getByTestId("call-time").nth(6).click()
+      expect(await overflow(page), title).toBeLessThanOrEqual(0)
+      await page.getByTestId("call-confirm").click()
+      await expect(page.getByTestId("call-booked")).toBeVisible()
+      expect(await overflow(page), `${title}: booked`).toBeLessThanOrEqual(0)
+      if (!title.includes("week 4")) await page.getByTestId("call-book-next").click()
+    }
+    await expect(page.getByTestId("call-book-next")).toHaveCount(0)
+    await tabs.nth(1).click()
+    await page.getByTestId("call-cancel").click()
+    await page.getByTestId("call-cancel-yes").click()
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Book your week 2 call")
+    await expect(tabs.nth(2)).toHaveAttribute("data-state", "booked")
+  } finally {
+    await stackAdmin().from("coaching_payments").delete().eq("application_id", application)
+    await stackAdmin().from("coaching_applications").delete().eq("user_id", account.id)
+  }
+})

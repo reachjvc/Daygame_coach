@@ -11,8 +11,8 @@ import { ROUTES, withFrom } from "@/src/shared/routes"
 import { bookMyCall, cancelMyCall } from "./actions"
 
 /**
- * WHERE HE BOOKS HIS CALLS (his ask, 2026-12-26): the free one right after he applies, then the ones he paid for, one at
- * a time. No price and no way to pay here, so the phone app may show it.
+ * WHERE HE BOOKS HIS CALLS (his ask, 2026-12-26): the free one right after he applies, then the ones he paid for, as
+ * far ahead as he likes. No price and no way to pay here, so the phone app may show it.
  */
 export const metadata = { title: "Your call", robots: { index: false, follow: false } }
 

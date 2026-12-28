@@ -36,7 +36,7 @@
       "id": "calls",
       "heading": "Your calls",
       "items": [
-        "You book each call yourself on this site, one at a time.",
+        "You book each call yourself on this site. You can book them all ahead, or one at a time.",
         "You can move or cancel a call up to {late} hours before it starts. Later than that, or if you do not show up, the call counts as used.",
         "If I have to cancel, you get the call back.",
         "Calls you have not used end {callDays} days after your first call."
