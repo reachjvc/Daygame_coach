@@ -171,11 +171,12 @@ test("@phone picking money to a charity ticks the card and sends no payment", as
 test("@phone after a slip, someone who picked a charity gets its own pages to give on, without scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 })
   const app = await openAs(page, { add: "nicotine", prods: ["vape"] }, {
-    wt: { charity: true, slip: ["tell"] },
+    wt: { give: true, slip: ["tell"] },
     slip: { when: "yest", where: "Stressed after a work call", voice: "Just one will not hurt" },
   })
   await openScreen(page, "slipdone")
   const give = app.getByTestId("charity-give")
+  await expect(give).toContainText("You chose to give")
   await expect(give.getByRole("link", { name: /Ukraine/ })).toHaveAttribute("href", "https://www.icrc.org/en/donate/ukraine")
   await expect(give.getByRole("link", { name: /Gaza/ })).toHaveAttribute("href", "https://www.icrc.org/en/donate/israelgaza")
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1)
@@ -183,6 +184,14 @@ test("@phone after a slip, someone who picked a charity gets its own pages to gi
 
 test("@phone after a slip, someone who picked no charity is not asked for money", async ({ page }) => {
   const app = await openAs(page, { add: "nicotine", prods: ["vape"] }, { wt: { slip: ["tell"] } })
+  await openScreen(page, "slipdone")
+  await expect(app.locator(".wx-plan")).toBeVisible()
+  await expect(app.getByTestId("charity-give")).toHaveCount(0)
+})
+
+// His note, 26 Dec: links to give money, "i had not chosen charity". Before 25 Dec the tick (`charity`) only saved a wish.
+test("@phone after a slip, an old saved wish for a charity hold does not ask for money", async ({ page }) => {
+  const app = await openAs(page, { add: "nicotine", prods: ["vape"] }, { wt: { charity: true, slip: ["tell"] } })
   await openScreen(page, "slipdone")
   await expect(app.locator(".wx-plan")).toBeVisible()
   await expect(app.getByTestId("charity-give")).toHaveCount(0)
