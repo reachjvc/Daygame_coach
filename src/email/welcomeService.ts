@@ -18,7 +18,7 @@ export async function runWelcomeEmailClock(now = new Date()): Promise<{ sent: nu
       const answer = await sendEmail(welcomeEmail(person.email, person.user_id))
       if (answer !== "sent") {
         result.failed++
-        if (answer === "off") console.error("[welcome email] not sent: RESEND_API_KEY is not set")
+        if (answer === "off") console.error("[welcome email] not sent: RESEND is not set")
         continue
       }
       await markWelcomeEmailSent(person.user_id, now)

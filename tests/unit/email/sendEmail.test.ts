@@ -12,7 +12,7 @@ const web = vi.fn()
 beforeEach(() => {
   web.mockReset().mockResolvedValue(new Response("{}", { status: 200 }))
   vi.stubGlobal("fetch", web)
-  vi.stubEnv("RESEND_API_KEY", "test-key")
+  vi.stubEnv("RESEND", "test-key")
 })
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -21,7 +21,7 @@ afterEach(() => {
 
 describe("sendEmail", () => {
   it("answers off and calls nobody when the key is not set", async () => {
-    vi.stubEnv("RESEND_API_KEY", "")
+    vi.stubEnv("RESEND", "")
     expect(await sendEmail(mail)).toBe("off")
     expect(web).not.toHaveBeenCalled()
   })

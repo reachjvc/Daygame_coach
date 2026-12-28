@@ -1,7 +1,7 @@
 /**
  * MAY COACHING BE PAID FOR RIGHT NOW? Everything the owner has to fill in is a setting on the server, so taking real
  * money needs no new code: SELLER_NAME, SELLER_ADDRESS, SELLER_CVR, SELLER_PHONE,
- * STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY (each buyer is emailed the terms), and his yes to the terms (terms.json).
+ * STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND (each buyer is emailed the terms), and his yes to the terms (terms.json).
  *
  * TWO LOCKS ON THE KEYS:
  * - A test key on the live site opens the pay page for the owner's accounts only. Otherwise anyone he accepted could
@@ -58,7 +58,7 @@ export function readiness(env: Env, who: { owner: boolean; termsApproved: boolea
     !seller.phone && "Contact phone number (SELLER_PHONE)",
     !who.termsApproved && "Your yes to the terms",
     mode !== "live" && "Stripe's live key (STRIPE_SECRET_KEY)",
-    !read(env.RESEND_API_KEY) && "Resend's key, to email buyers the terms (RESEND_API_KEY)",
+    !read(env.RESEND) && "Resend's key, to email buyers the terms (RESEND)",
     !webhook && "Stripe's webhook secret (STRIPE_WEBHOOK_SECRET)",
   ].filter((m): m is string => m !== false)
 

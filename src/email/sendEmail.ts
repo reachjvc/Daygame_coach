@@ -7,7 +7,7 @@ import { BRAND } from "@/src/shared/brand"
  * (with an HTML version beside it when the caller gives one), from the support address, replies to it. The welcome
  * email alone comes from him by name (`from`).
  *
- * "off" when RESEND_API_KEY is not set: the caller says so, never pretends. An error message never holds the address
+ * "off" when RESEND is not set: the caller says so, never pretends. An error message never holds the address
  * or the text. `key` is the same for the same email, so a double tap sends one (Resend remembers it for a day).
  */
 
@@ -31,7 +31,7 @@ export type Email = {
 export const emailIsOn = (): boolean => !!process.env.RESEND_API_KEY
 
 export async function sendEmail(email: Email): Promise<"sent" | "off" | "failed"> {
-  const secret = process.env.RESEND_API_KEY
+  const secret = process.env.RESEND
   if (!secret) return "off"
   const from = email.from ?? { name: BRAND.name, address: SITE_EMAIL }
   try {

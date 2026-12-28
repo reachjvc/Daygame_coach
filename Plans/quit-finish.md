@@ -760,7 +760,7 @@ in `src/quit/page/js/46-map-zoom-r9.js`; tests: "after the move to the next isla
   "I am 18 or older" tick (the table refuses a row without it); accepted rows go a year after the application, others after
   90 days, all with the account. Migration renamed `20261224120000_coaching_applications.sql` (live since 25 Dec, his yes).
   25 Dec: a new application emails support@ (never who or what; `src/quit/coachMail.ts`, sender `src/email/sendEmail.ts`, needs
-  `RESEND_API_KEY` on Vercel). `/withdraw` is the online withdrawal the law asks for (forbrugeraftaleloven § 20 a). The two
+  `RESEND` on Vercel). `/withdraw` is the online withdrawal the law asks for (forbrugeraftaleloven § 20 a). The two
   popups offer our coach only when `coachOn()`.
   26 Dec, his note ("coaching needs to be sold here, as a really good option"): "Get real help" shows the full offer (what you
   get, the guarantee, "Start with a free 15-minute call", which picks it and opens the coach; Back returns to the cards).
