@@ -929,7 +929,7 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
 - The book (his ask, 26 Dec: "make the book more obvious", "send the book to them on email with their answers"): once the
   level-up scene is over, "Your book is ready" shows once (`js/51-book-ready.js`; it replaced the "Keep your journal?" sheet,
   now offered after the first read). An account that saves its answers is emailed its book once, and again on "Email it to me"
-  (`app/api/quit/book`, `src/quit/bookMail.ts`). Without `RESEND_API_KEY` on the server no page promises an email; the
+  (`app/api/quit/book`, `src/quit/bookMail.ts`). Without `RESEND` on the server no page promises an email; the
   first visit after the key is set sends it. After a sign-up the page asks `/api/quit/signup/check` and logs itself in when
   the email's link was tapped in another browser (his note: "it still says check email").
 - Code: `src/quit/` (the live page's source in `src/quit/page/`, data in `src/quit/data/`; the old React tools were deleted 21 Dec), Black Box in

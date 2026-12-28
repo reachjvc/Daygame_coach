@@ -28,7 +28,7 @@ export type Email = {
 }
 
 /** Can this server send email at all? For pages that must not promise one. */
-export const emailIsOn = (): boolean => !!process.env.RESEND_API_KEY
+export const emailIsOn = (): boolean => !!process.env.RESEND
 
 export async function sendEmail(email: Email): Promise<"sent" | "off" | "failed"> {
   const secret = process.env.RESEND
