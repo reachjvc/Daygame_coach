@@ -831,7 +831,7 @@ const SosTools = (() => {
     const own = (S.whyOwn || "").trim();
     if (own || why.length) {
       const w = btn("s2-why", "");
-      w.append($("small", "", "Remember why"), $("span", "", own || why[0]));
+      w.append($("small", "", "Remember why"), $("span", "", (whyTop() && whyTop() !== "own" ? why[0] : own) || why[0]));
       w.onclick = () => openView("reasons");
       root.append(w);
     }

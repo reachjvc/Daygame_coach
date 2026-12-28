@@ -38,9 +38,43 @@ const tab = (page: Page, id: string) => page.locator(`#app .pp-tab[data-tab="${i
 test("@phone the Why tab shows his reasons and his own decision", async ({ page }) => {
   const app = await openPrep(page, { why: { nicotine: ["money"] }, whyOwn: "I want my mornings back", wt: { dec: "Not one, from my quit day." } })
   await tab(page, "why").click()
-  await expect(app.locator(".pp-chip", { hasText: "To save money" })).toBeVisible()
-  await expect(app.locator(".pp-chip", { hasText: "I want my mornings back" })).toBeVisible()
-  await expect(app.locator(".pp-dec")).toHaveText("Not one, from my quit day.")
+  await expect(app.getByRole("button", { name: "To save money" })).toBeVisible()
+  await expect(app.getByRole("button", { name: "I want my mornings back" })).toBeVisible()
+  await expect(app.getByLabel("Your decision, in your own words")).toHaveValue("Not one, from my quit day.")
+})
+
+// His note, 26 Dec: the two ticks on this tab "go nowhere, and dont tell them to write it out on paper, because we will
+// help them do it through the website".
+test("@phone the reason he taps as hitting hardest is kept, and leads Craving now?", async ({ page }) => {
+  const app = await openPrep(page, { why: { nicotine: ["health", "money"] }, whyOwn: "I want my mornings back" })
+  await tab(page, "why").click()
+  await app.getByRole("button", { name: "To save money" }).click()
+  await page.reload()
+  await tab(page, "why").click()
+  await expect(app.getByRole("button", { name: "To save money" })).toHaveAttribute("aria-pressed", "true")
+  await tab(page, "day1").click()
+  await expect(app.locator(".pp-box")).toContainText("To save money")
+  await app.getByRole("button", { name: "Craving now?" }).click()
+  await expect(app.getByRole("button", { name: /Remember why/ })).toContainText("To save money")
+})
+
+test("@phone the decision he writes on the Why tab is waiting on the Day 1 tab after a reload", async ({ page }) => {
+  const app = await openPrep(page)
+  await tab(page, "why").click()
+  await app.getByLabel("Your decision, in your own words").fill("I am done. Not one more.")
+  await page.reload()
+  await tab(page, "day1").click()
+  await expect(app.locator(".pp-dec")).toHaveText("I am done. Not one more.")
+})
+
+test("@phone the Why tab fits one phone screen with seven reasons and a long decision", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  const why = { gaming: ["control", "prod", "family", "nojoy", "time", "real", "future"] }
+  const app = await openPrep(page, { add: "gaming", prods: [], why, whyTop: { gaming: "control" }, wt: { dec: "I've decided. I'm done with gaming, for good, from my quit day." } })
+  await tab(page, "why").click()
+  await expect(app.locator(".pp-box .pp-pick")).toHaveCount(7)
+  const over = await page.evaluate(() => Math.ceil(document.querySelector("#app .foot")!.getBoundingClientRect().bottom + window.scrollY - window.innerHeight))
+  expect(over).toBeLessThanOrEqual(0)
 })
 
 test("@phone with no reasons picked, the Why tab offers to pick them", async ({ page }) => {
