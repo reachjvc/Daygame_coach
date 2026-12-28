@@ -112,6 +112,7 @@ export function actionName(what: string): string {
   if (what === "save:opened") return "Opened Save"
   if (what === "save:phone") return "Kept answers on phone"
   if (what === "save:signup") return "Made an account"
+  if (what === "book:emailed") return "Got the book by email"
   if (what === "coach:sent") return "Applied for coaching"
   return what
 }

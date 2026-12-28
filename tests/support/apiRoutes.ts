@@ -142,6 +142,12 @@ export const PUBLIC_API: PublicApi[] = [
     answers: [400],
   },
   {
+    route: "/api/quit/signup/check",
+    method: "POST",
+    answers: [400],
+    reason: "asked by the page that sent a sign-up, before anyone is logged in; `{}` has no ticket. A ticket nobody owns only ever hears \"waiting\" (tests/unit/quit/signupCheckRoute.test.ts)",
+  },
+  {
     route: "/api/quit/coach/withdraw",
     method: "POST",
     reason: "Withdraw from a coaching contract: the law wants it open to a buyer with no log in (forbrugeraftaleloven § 20 a); `{}` names nobody, so a 400 by design. It stores nothing and is limited per address.",

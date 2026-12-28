@@ -13,11 +13,11 @@ const script = createRequire(import.meta.url)(path.join(process.cwd(), "public",
   decide: (meta: object, hasLocal: boolean, server: object) => string
   fingerprint: (answers: object | null) => string | null
   owned: (key: string) => boolean
-  journalReached: (stored: string) => boolean
+  nextCheckIn: (waitedMs: number) => number | null
   QUIT_WORDING: string
   AGE_LINE: string
 }
-const { decide, fingerprint, owned, journalReached } = script
+const { decide, fingerprint, owned, nextCheckIn } = script
 
 const A = "account-a"
 const B = "account-b"
@@ -118,11 +118,11 @@ describe("the page's keys", () => {
     expect(owned("qfmode")).toBe(false)
     expect(owned("vice-blackbox-v1")).toBe(false)
   })
+})
 
-  it("the journal counts as handed over on the screen that gives it", () => {
-    expect(journalReached(JSON.stringify({ at: "bgot" }))).toBe(true)
-    expect(journalReached(JSON.stringify({ at: "g:fun" }))).toBe(false)
-    expect(journalReached("not json")).toBe(false)
+describe("after a sign-up, asking whether the email's link was tapped", () => {
+  it("is every 4 seconds at first, every 30 after ten minutes, and stops after an hour", () => {
+    expect([nextCheckIn(0), nextCheckIn(11 * 60_000), nextCheckIn(61 * 60_000)]).toEqual([4000, 30000, null])
   })
 })
 

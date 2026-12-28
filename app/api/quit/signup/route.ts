@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto"
+
 import type { NextRequest } from "next/server"
 
 import { checkSignIn } from "@/src/db/authResilience"
@@ -15,7 +17,7 @@ import { checkRateLimit } from "@/src/timetrack/rateLimitService"
  * (Plans/save-with-consent.md).
  *
  * POST { email, password, answers, timezone, consent: "site-v1" }
- *   -> { pending: true }   the same answer whether the email is new or already has an
+ *   -> { pending: true, ticket }   the same answer whether the email is new or already has an
  *                          account, so nobody can test which emails are signed up here
  *                          (with the quit tool that would also say who is quitting).
  *                          An account's owner is told by email instead, with a log-in
@@ -40,7 +42,11 @@ const SIGNUPS_PER_ADDRESS_PER_HOUR = 10
 /** Answers are stored only under an account this very request made (not an older unconfirmed one someone else typed in). */
 const NEW_ACCOUNT_WINDOW_MS = 60_000
 
-const SENT = { pending: true } as const
+/**
+ * The one answer. `ticket` lets the page ask /api/quit/signup/check whether the email is confirmed yet: the new
+ * account's id, or an id that belongs to nobody when no account was made (so the two answers look the same).
+ */
+const sent = (ticket: string = randomUUID()) => ({ pending: true, ticket })
 
 export async function POST(request: NextRequest) {
   const refused = fromThisSite(request, ANSWERS_MAX_BYTES + 4096)
@@ -74,7 +80,7 @@ export async function POST(request: NextRequest) {
     if (isWeakPasswordError(error.message)) return json({ error: "Choose a longer password with a capital letter and a number." }, 400)
     if (isAlreadyRegistered(error.message)) {
       await mailExistingAccount(supabase, signup.email, confirm.toString())
-      return json(SENT)
+      return json(sent())
     }
     console.error("Quit sign-up failed:", error.code ?? error.status ?? "unknown")
     return json({ error: "Could not make your account. Try again shortly." }, 502)
@@ -82,13 +88,13 @@ export async function POST(request: NextRequest) {
   // An email that already has an account comes back as a stand-in with no
   // identities, or as that older unconfirmed account: nothing may be stored under either.
   const user = data.user
-  if (!user) return json(SENT)
+  if (!user) return json(sent())
   if ((user.identities ?? []).length === 0) {
     // The owner is told by email, never here (src/shared/existingAccount.ts).
     await mailExistingAccount(supabase, signup.email, confirm.toString())
-    return json(SENT)
+    return json(sent())
   }
-  if (Date.now() - Date.parse(user.created_at) > NEW_ACCOUNT_WINDOW_MS) return json(SENT)
+  if (Date.now() - Date.parse(user.created_at) > NEW_ACCOUNT_WINDOW_MS) return json(sent())
 
   try {
     const savedAt = await saveQuitAnswers(user.id, signup.answers, null)
@@ -96,5 +102,5 @@ export async function POST(request: NextRequest) {
   } catch (failure) {
     console.error("Quit sign-up: answers not kept:", failure instanceof Error ? failure.message : "unknown")
   }
-  return json(SENT)
+  return json(sent(user.id))
 }

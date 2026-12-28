@@ -138,6 +138,10 @@ test("@phone a sign-up from the sheet keeps the answers; the email link works in
   expect(await openEmailedLink(mailApp, await emailedAuthLink(email, "signup"))).toBe("/quit")
   await expect.poll(() => answerOn(mailApp)).toBe("kept-at-sign-up")
   await expect(mailApp.getByTestId("save-button")).toHaveText("Saved")
+
+  // The page he signed up on said "Check email" for good (his note, 2026-12-26): it now logs itself in.
+  await expect(page.getByTestId("save-button")).toHaveText("Saved", { timeout: 20000 })
+  await expect(sheet.getByRole("heading", { name: "You're in" })).toBeVisible()
 })
 
 /** Sign up from the save sheet, up to "One tap left". */
@@ -297,19 +301,66 @@ test("@phone deleting the saved answers erases them: another phone gets nothing"
   expect(await answerOn(other)).toBeNull()
 })
 
-test("@phone the sheet offers saving once, when the belief tool hands over the journal", async ({ page }) => {
-  await page.clock.install()
+/** Nicotine picked, one page of beliefs rated 5, and on past the last belief screen: the book arrives. */
+async function reachTheBook(page: Page) {
+  await still(page)
   await page.goto("/quit")
-  await page.evaluate(() => localStorage.setItem("qf4", JSON.stringify({ at: "bgot" })))
-  await page.clock.runFor(1000) // the offer waits 0.9 s for the page to draw the journal
+  const app = page.locator("#app")
+  await app.locator(".tile", { hasText: "Nicotine" }).click()
+  await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="g-feel"]')?.click())
+  const rows = app.locator(".rrow")
+  await expect(rows.first()).toBeVisible()
+  for (let i = 0; i < (await rows.count()); i++) await rows.nth(i).locator("button", { hasText: /^5$/ }).click()
+  await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="own8"]')?.click())
+  const ready = page.getByRole("dialog", { name: "Your book is ready" })
+  await expect(async () => {
+    if (await ready.isVisible()) return
+    await app.getByRole("button", { name: /^(Next|Tap the world to go on)$/ }).click({ timeout: 2000 })
+    await expect(ready).toBeVisible({ timeout: 4000 })
+  }).toPass({ timeout: 40000 })
+  return ready
+}
+
+// His ask (2026-12-26): "we need to make the book more obvious". The save sheet used to cover the book's arrival.
+test("@phone after the beliefs the book gets its own moment, and reading it then offers to keep it once", async ({ page }) => {
+  const ready = await reachTheBook(page)
+  await expect(page.getByTestId("save-sheet")).toHaveCount(0)
+  await ready.getByRole("button", { name: "Read it now" }).click()
+  const book = page.getByRole("dialog", { name: "Your book" })
+  await expect(book).toBeVisible()
+  await book.getByRole("button", { name: "Close the book" }).click()
   const sheet = page.getByTestId("save-sheet")
-  await expect(sheet.getByRole("heading", { name: "Keep your journal?" })).toBeVisible()
+  await expect(sheet.getByRole("heading", { name: "Keep your book?" })).toBeVisible()
   await expect(sheet.getByText("Free", { exact: true })).toBeVisible()
   await sheet.getByRole("button", { name: "Continue without saving" }).click()
-
-  await page.evaluate(() => localStorage.setItem("qf4", JSON.stringify({ at: "bgot", again: 1 })))
-  await page.clock.runFor(1000)
   await expect(sheet).toHaveCount(0)
+})
+
+test("@phone the book's card fits a small phone without scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  const ready = await reachTheBook(page)
+  await expect(ready.getByRole("button", { name: "Continue" })).toBeInViewport({ ratio: 1 })
+  await expect(ready.getByRole("heading", { name: "Your book is ready" })).toBeInViewport({ ratio: 1 })
+})
+
+test("@phone an account with saving on is sent its book once it has one, with its ratings", async ({ page, throwawayAccount }) => {
+  await signIn(page, throwawayAccount)
+  // This server has no email key, so it says it cannot send; the page is told it can, and what it would send is caught here.
+  await page.route("**/api/quit/answers", async (route) => {
+    if (route.request().method() !== "GET") return route.continue()
+    const res = await route.fetch()
+    await route.fulfill({ response: res, json: { ...(await res.json()), canEmail: true } })
+  })
+  const asks: { again: boolean; book: { chapters: { items: { n: number }[] }[] } }[] = []
+  await page.route("**/api/quit/book", (route) => {
+    asks.push(route.request().postDataJSON())
+    return route.fulfill({ json: { sent: true } })
+  })
+  const ready = await reachTheBook(page)
+  await expect(ready.getByText("It is in your email too.")).toBeVisible()
+  expect(asks).toHaveLength(1)
+  expect(asks[0]!.again).toBe(false)
+  expect(asks[0]!.book.chapters.flatMap((c) => c.items.map((i) => i.n))).toContain(5)
 })
 
 // His note (2026-12-18): the "In your own words" screen "and beyond" showed only its header. "Start over" built a
