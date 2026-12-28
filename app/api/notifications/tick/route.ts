@@ -9,7 +9,8 @@
  * sends the plan's weekly review reminder (`runPlanReviewClock`,
  * Plans/life-plan-after-setup.md, Phase 5), and the role model council's daily
  * reminder (`runCouncilReminderClock`, Plans/role-models.md, Phase 12). It also sends the
- * welcome email to new accounts (`runWelcomeEmailClock`).
+ * welcome email to new accounts (`runWelcomeEmailClock`), and answers new "QUIT" comments
+ * on Instagram (`runQuitReplyClock`).
  */
 
 import { NextResponse } from "next/server"
@@ -19,6 +20,7 @@ import { runTimerAlertClock } from "@/src/timetrack/runningTimerService"
 import { runPlanReviewClock } from "@/src/goals/reviewReminderService"
 import { runCouncilReminderClock } from "@/src/role-models/councilReminderService"
 import { runWelcomeEmailClock } from "@/src/email/welcomeService"
+import { runQuitReplyClock } from "@/src/instagram/quitReplyService"
 import { deleteLongGoneDevices } from "@/src/db/notificationsRepo"
 
 export async function POST(req: Request) {
@@ -28,7 +30,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Not allowed" }, { status: 401 })
   }
 
-  const [timerAlerts, auditPings, planReviews, councilReminders, welcomeEmails] = await Promise.all([
+  const [timerAlerts, auditPings, planReviews, councilReminders, welcomeEmails, quitReplies] = await Promise.all([
     runTimerAlertClock().catch((error: unknown) => {
       console.error("[timer alert] tick failed", error instanceof Error ? error.message : "unknown")
       return { failed: true as const }
@@ -49,8 +51,12 @@ export async function POST(req: Request) {
       console.error("[welcome email] tick failed", error instanceof Error ? error.message : "unknown")
       return { failed: true as const }
     }),
+    runQuitReplyClock().catch((error: unknown) => {
+      console.error("[instagram] tick failed", error instanceof Error ? error.message : "unknown")
+      return { failed: true as const }
+    }),
   ])
   // Devices the push service said were gone a month ago, with no move since: deleted.
   await deleteLongGoneDevices().catch((error: unknown) => console.error("[push] gone cleanup failed", error instanceof Error ? error.message : "unknown"))
-  return NextResponse.json({ timerAlerts, auditPings, planReviews, councilReminders, welcomeEmails })
+  return NextResponse.json({ timerAlerts, auditPings, planReviews, councilReminders, welcomeEmails, quitReplies })
 }

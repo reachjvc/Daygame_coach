@@ -73,6 +73,16 @@
       ]
     },
     {
+      "id": "instagram",
+      "heading": "If you comment QUIT on our Instagram",
+      "items": [
+        {
+          "text": "A small program of ours sends you the link in a private message. To answer you only once, we keep the id Instagram gives your comment and your account for 30 days, never your name or what you wrote. The messages themselves are on Instagram, which belongs to Meta.",
+          "factRef": "table instagram_replies (comment_id, media_id, commenter_id, times, status); cron instagram-replies-forget-old deletes after 30 days (20261228120000_instagram_quit_reply.sql); src/instagram/quitReplyService.ts"
+        }
+      ]
+    },
+    {
       "id": "phone",
       "heading": "What stays on your phone",
       "items": [

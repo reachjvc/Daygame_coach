@@ -49,6 +49,7 @@ export const READ_IN_CODE = {
   STRIPE_SECRET_KEY: { kind: "optional", why: "payments; unset, src/settings/stripe.ts says Stripe is not configured" },
   RESEND: { kind: "optional", why: "the site's own emails (the welcome email, coaching alerts, withdrawal receipts); unset, src/email/sendEmail.ts says \"off\"" },
   STRIPE_WEBHOOK_SECRET: { kind: "optional", why: "proves a message is from Stripe (/api/stripe/webhook); unset, coaching cannot be paid for" },
+  INSTAGRAM_ACCESS_TOKEN: { kind: "optional", why: "the bot that answers QUIT comments on Instagram (src/instagram/quitReplyService.ts); unset, it is off" },
   GOOGLE_SERVICE_ACCOUNT_JSON: { kind: "optional", why: "Google Calendar sync and the exercise sheet import" },
   GOOGLE_EXERCISE_SHEET_ID: { kind: "optional", why: "the exercise sheet import" },
   AI_MODEL: { kind: "optional", why: "which Claude model; a fixed model name when unset" },

@@ -20,6 +20,9 @@
   it confirms its address, and tries again for 30 days (`welcome_emails`). Needs `RESEND` on Vercel. Somebody waiting
   over two hours turns `/api/healthz/storage` red, which opens an issue assigned to him. Accounts from before it never get it.
   Its pictures in `public/email/` must stay: emails already sent load them.
+- Instagram "Comment QUIT" bot: the same clock runs `src/instagram/quitReplyService.ts`, which reads new comments on @10kdaysclub, sends the
+  link privately and replies under the comment. Off until `INSTAGRAM_ACCESS_TOKEN` is set in Vercel (production); it renews the key itself, and a new
+  key pasted there wins. An hour of trouble emails support@. The words it says and what counts as asking: `src/instagram/words.ts`.
 - Every address the app is served on must be on Supabase's redirect allow-list, or sign-up and password reset break.
 - Never run the rollbacks `20261030120000_thought_frequencies.down.sql` or `20261030130000_thoughts_clock.down.sql`:
   they drop tables the Time Log needs. (Claude)
