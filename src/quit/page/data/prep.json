@@ -114,9 +114,19 @@
       },
       "yourBeliefs": "Your top beliefs",
       "forSays": "When your head says {says}, what will you do?",
+      "ideas": "More ideas",
+      "best": {
+        "cope": ["Two minutes of slow breathing", "Dump it on paper", "Tell one person", "Walk it off until the wave passes", "One loud song, nothing else", "Cold water reset", "A hard workout to burn the stress", "Ten minutes of guided calm", "Keep the pause, drop the hit", "Read or post in the quit group", "Hit something (safely)", "A stress plan for the week", "Something in the mouth when it spikes", "Talk to a professional", "Run it out"],
+        "enjoy": ["Cook and eat something great", "Game night with friends", "Play an instrument", "A bike ride with no destination", "A good film or series", "Coffee in the sun", "Hike somewhere new", "Dance", "Time with a dog", "A night with your partner", "Climbing", "A video game you love", "The high after a hard workout", "Play a match", "A free 5K run every Saturday", "Boxing or martial arts"],
+        "escape": ["A gripping novel", "Build or fix something", "Long walk with an audiobook", "Cook a new recipe start to finish", "A whole film, phone in another room", "Learn a song on guitar", "Exercise so hard there is no room to think", "Gardening", "Sauna, then a cold shower", "Chess puzzles", "Team sport", "Ten minutes to turn the head off", "A story video game for an hour", "Bouldering: a puzzle for the whole body", "Look at what you are escaping from", "Boxing or martial arts class"],
+        "relax": ["Hot shower or bath", "A book in bed", "Music with headphones, eyes closed", "Cook something slow", "Get out in nature", "Build something with your hands", "A hot tea ritual", "Sauna", "Evening walk, no phone", "One episode of a comfort show", "Time with an animal", "Twenty minutes of yoga", "A long hug", "Guided relaxation in bed (yoga nidra)", "A warm evening drink"],
+        "bored": ["Read", "Cook a new recipe", "A DIY project", "Make a plan with a friend", "Learn guitar", "Walk", "Learn to draw", "A language, 10 minutes a day", "Audiobook while you do chores", "Gym session", "Chess puzzles", "Volunteer", "Find a hobby that fits you", "Learn to code", "Clean or sort one corner", "Keep a hobby set up and in reach", "Sit with boredom on purpose"],
+        "reward": ["A small daily treat", "Spend the money you save on yourself", "A hot drink ritual", "Sit outside and watch the world", "A weekly reward meal", "Call someone on your break", "Plan a trip with the saved money", "Play with your pet", "Same break, same spot, no smoke", "Walk round the block", "A paper puzzle", "A reward drink that is not alcohol", "Stretch at your desk", "Two minutes of breathing"],
+        "company": ["Call or text one friend now", "Join a group around a hobby", "Visit family", "Team sport", "Go where people are", "Post in the quit group", "Volunteer with others", "Say yes to the next invite", "A free online meeting tonight", "Walk shelter dogs", "A language exchange partner", "A men's shed (workshop for men)", "Find a friend (not a date)", "parkrun on Saturday", "If it gets dark, talk to someone now"],
+        "achieve": ["Learn to code, lesson by lesson", "An instrument", "A strength program you log", "A language streak", "Drawing, step by step", "A course for your career", "Climbing grades", "One new dish a week", "Volunteer and see what you build", "A chess rating that goes up", "Martial arts belts", "Turn your habits into a game", "A league or team", "From the couch to 5K", "Pay off a debt, one by one"]
+      },
       "ownOr": "Or write your own",
       "ownFirst": "What will you do instead?",
-      "more": "Anything else? Write it here",
       "moreNone": "What could give you what {it} gives you?",
       "morePlace": "Write it here"
     },
