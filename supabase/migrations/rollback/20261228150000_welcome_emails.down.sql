@@ -1,4 +1,4 @@
--- Undo 20261228120000_welcome_emails.sql: the clock's earlier version back, then the functions and the table.
+-- Undo 20261228150000_welcome_emails.sql: the clock's earlier version back, then the functions and the table.
 -- Forgets who has had the email: putting the migration back marks every account of that moment as skipped.
 
 create or replace function public.notifications_clock_tick()

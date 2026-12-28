@@ -1,5 +1,5 @@
 /**
- * THE ONLY FILE THAT WRITES OR READS `welcome_emails` (supabase/migrations/20261228120000_welcome_emails.sql).
+ * THE ONLY FILE THAT WRITES OR READS `welcome_emails` (supabase/migrations/20261228150000_welcome_emails.sql).
  * Server key only. No address is ever put in an error message.
  */
 import { createAdminSupabaseClient } from "@/src/db/server"

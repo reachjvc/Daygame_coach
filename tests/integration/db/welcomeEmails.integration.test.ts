@@ -1,5 +1,5 @@
 /**
- * WHO GETS THE WELCOME EMAIL (20261228120000_welcome_emails.sql), on the real schema.
+ * WHO GETS THE WELCOME EMAIL (20261228150000_welcome_emails.sql), on the real schema.
  *
  * The SQL tests run inside one transaction that is rolled back, so claiming never touches the accounts other test files
  * make at the same moment, and time is moved by editing the test's own rows. The repo test saves for real: its account

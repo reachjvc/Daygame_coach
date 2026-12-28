@@ -56,7 +56,7 @@ const SERVER_ONLY: Record<string, string> = {
   feedback:
     "notes sent from the feedback flag (words, an optional email): written by /api/feedback and read by /admin/feedback, both with the service role (20261225120000_feedback.sql)",
   welcome_emails:
-    "who has had the welcome email: written by the minute clock (src/email/welcomeService.ts) with the service role; a client-written row could stop or repeat it (20261228120000_welcome_emails.sql)",
+    "who has had the welcome email: written by the minute clock (src/email/welcomeService.ts) with the service role; a client-written row could stop or repeat it (20261228150000_welcome_emails.sql)",
   site_visits:
     "the anonymous visitor count: written by /api/visits through site_visit_add, read by the owner's dashboard, both with the service role (20261222160000_site_visits.sql)",
   site_daily_visits: "daily totals of visits past 30 days, written by the nightly site_visits_roll_up (20261222160000_site_visits.sql)",

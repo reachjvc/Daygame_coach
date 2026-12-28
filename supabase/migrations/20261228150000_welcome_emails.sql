@@ -1,6 +1,6 @@
 -- The welcome email: one to every new account, within a minute or two of confirming its address (his ask, 2026-12-28:
 -- "tell me what i need to do to actually make sure it is always sent").
--- Undo: rollback/20261228120000_welcome_emails.down.sql
+-- Undo: rollback/20261228150000_welcome_emails.down.sql
 --
 -- HOW IT IS ALWAYS SENT. Nothing is sent from the sign-up page itself, where a closed tab or a busy mail service would
 -- lose it. The database's minute clock (`notifications-clock`) asks who has not had it, and calls the site to send.
