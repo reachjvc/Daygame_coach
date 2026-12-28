@@ -3,7 +3,8 @@
 Linked from `docs/tech.md`. Lines with a date in quotes are his; lines marked (Claude) are Claude's engineering safety rules.
 
 ## He says yes first (his ask, 2026-12-26)
-Commit, he looks, merge on his yes, live when he says "go live". Main holds only what he accepted.
+Commit, he looks, and his yes does both: merge, then go live. Never ask him a second time ("lets not have rules that make me
+have to say it twice", 2026-12-28). Any clear yes counts ("yes", "do it", "lets do this", "go live"). Main holds only what he accepted.
 1. Anything he or a visitor can see is committed on your own branch and not shipped. Do not touch `go-live.yml`.
 2. Show it. Quit tool: `node scripts/quit/waiting.mjs add <branch> "<title>" "<what to look at>" '<answers>'` puts it on
    the preview's list (/changes), where he taps Yes or Not yet. The Before / After switch on the left edge compares a screen with main's. Other pages: a link to that branch on his PC (a free port,
@@ -29,11 +30,11 @@ Commit, he looks, merge on his yes, live when he says "go live". Main holds only
   unit tests and lints staged files. The pre-push hook runs gitleaks and refuses the push if gitleaks is missing.
 - Commits keep the `Co-Authored-By` line. The old idea of dropping it (originality D11) only mattered for a private repo. (Claude)
 
-## When main goes live: when he says "go live" (his ask, 2026-12-26)
+## When main goes live: on his yes, without asking again (his ask, 2026-12-28)
 - "I would like to review changes, accept them, and then it can all just be committed and then deployed whenever."
 - Nothing starts a build by itself: no push, no timer, no preview (`vercel.json`, `.github/workflows/go-live.yml`).
-- He says "go live": `gh workflow run go-live.yml`, wait until healthz shows main's commit, tell him. Everything he accepted
-  goes out together. So main is often ahead of live; that is normal.
+- After his yes and a green ship: `gh workflow run go-live.yml` once for everything he accepted in that go, wait until healthz shows main's commit, tell him. Everything he accepted
+  goes out together. Main can be ahead of live by work nobody sees; that is normal.
 - A Vercel preview costs a build: only when he asks for one; show work from his PC. By hand: `vercel deploy`.
 - The order goes through a deploy hook on Vercel, its address in the GitHub secret `VERCEL_DEPLOY_HOOK`. Never print it.
 - Weekly until 2027-01-25 (promised to him): `vercel billing usage`; tell him only when the month heads above $20.
@@ -55,7 +56,7 @@ publish `scripts/content/reel-gate.mjs` (content pages only; a page with clips t
 - Vercel's deploy limit: about 60 pushes a day gave "retry in 24 hours". Batch commits. If it returns, `vercel ls 10kdaysclub`:
   rows of 20-second "Error" deploys mean a CLI loop runs somewhere.
 - Late deploy: a push without a Vercel status can go live late, over newer code. After "live", check healthz again later;
-  if it is not live 15 minutes after he said "go live", read the last "Go live" run.
+  if it is not live 15 minutes after the go-live run started, read the last "Go live" run.
 - Known flaky test: `tests/e2e/audit-ping.spec.ts` F12 fails between 00:00 and 01:00 UTC and blocks every ship in that hour.
 - Never `pkill -f <pattern>`: it kills your own shell. Kill by PID, wait on a PID.
 - `/security-review` fails here (no `origin/HEAD`). Run the review through a subagent on `<start>..HEAD`.

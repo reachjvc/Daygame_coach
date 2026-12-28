@@ -8,7 +8,7 @@
  *   ... --now                                     the live site is broken: go live at once, tell him after
  *
  * WHAT HE CAN SEE NEEDS HIS YES (his ask, 2026-12-26). When the commits touch the site, this refuses to start without
- * --yes or --unseen. Shipping puts nothing live: main waits until he says "go live" (.github/workflows/go-live.yml).
+ * --yes or --unseen. Shipping puts nothing live by itself: after his yes, run .github/workflows/go-live.yml, without asking again.
  *
  * The rule (CLAUDE.md): main only ever moves to a commit that already passed
  * "CI passed" and "E2E passed". GitHub's branch protection enforces it: a
@@ -158,7 +158,7 @@ if (!shipped) {
   process.exit(1)
 }
 git(["push", "-q", "origin", "--delete", shipBranch])
-console.log(`ship: main is now ${shipped.slice(0, 8)}; it goes live when he says "go live" (gh workflow run go-live.yml).`)
+console.log(`ship: main is now ${shipped.slice(0, 8)}; he said yes to a visible change? Put it live now, do not ask again: gh workflow run go-live.yml`)
 if (urgent) {
   const r = spawnSync("gh", ["workflow", "run", "go-live.yml", "--ref", "main"], { encoding: "utf8" })
   console.log(r.status === 0 ? "ship: --now, so the live build starts." : `ship: --now failed, run it by hand: gh workflow run go-live.yml\n${r.stderr}`)

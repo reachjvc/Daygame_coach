@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * PUT MAIN ON THE LIVE SITE, WHEN THE OWNER SAYS "GO LIVE".
+ * PUT MAIN ON THE LIVE SITE, ONCE THE OWNER SAID YES (one yes is enough, his ask, 2026-12-28).
  *
  *   node scripts/ci/go-live.mjs [--dry-run]
  *
- * His ask (2026-12-26): he reviews changes, accepts them, and they go live together when he says so. So nothing starts
+ * His ask (2026-12-26): he reviews changes, accepts them, and they go live together on that yes. So nothing starts
  * this by itself: Vercel builds nothing (vercel.json), and .github/workflows/go-live.yml runs only when it is started by
  * hand (`gh workflow run go-live.yml`). It asks Vercel for one build of main's tip, unless:
  *   - the site is the same as what is live (files in NOT_THE_SITE do not count)

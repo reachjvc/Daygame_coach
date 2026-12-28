@@ -1,7 +1,7 @@
 name: Go live
 
-# THE ONLY WAY A COMMIT ON MAIN REACHES THE LIVE SITE, and only when the owner
-# says "go live" (his ask, 2026-12-26): no push and no timer starts it.
+# THE ONLY WAY A COMMIT ON MAIN REACHES THE LIVE SITE, started by
+# Claude once the owner said yes (his ask, 2026-12-28): no push and no timer starts it.
 #   gh workflow run go-live.yml
 # Vercel builds nothing by itself (vercel.json). scripts/ci/go-live.mjs orders
 # one build of main, unless the site has not changed.
