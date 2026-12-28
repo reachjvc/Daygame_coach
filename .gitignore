@@ -99,6 +99,8 @@ coverage/
 # Playwright MCP screenshots
 .playwright-mcp/
 *.png
+# The welcome email's pictures: emails already sent load them from the live site.
+!public/email/*.png
 # The PWA icons must ship: app/manifest.ts and public/sw.js reference them, and
 # a clean checkout without them means no "Add to Home Screen" on Chrome/Android.
 !public/icon-*.png

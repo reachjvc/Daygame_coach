@@ -1,15 +1,19 @@
 /**
  * WHO GETS THE WELCOME EMAIL (20261228120000_welcome_emails.sql), on the real schema.
  *
- * Every test runs inside one transaction that is rolled back, so claiming never touches the accounts other test files
- * make at the same moment, and time is moved by editing the test's own rows.
+ * The SQL tests run inside one transaction that is rolled back, so claiming never touches the accounts other test files
+ * make at the same moment, and time is moved by editing the test's own rows. The repo test saves for real: its account
+ * is dated as the longest waiting, so a claim of one takes that one.
  */
 import { randomUUID } from "node:crypto"
 import { createClient } from "@supabase/supabase-js"
-import { describe, expect, test } from "vitest"
+import { describe, expect, test, vi } from "vitest"
 import type { Client } from "pg"
 import { getClient } from "../setup"
-import { newUser, stackEnv } from "@/tests/db/harness"
+import { asOwner, newUser, stackEnv } from "@/tests/db/harness"
+import { claimWelcomeEmails, markWelcomeEmailSent } from "@/src/db/welcomeEmailRepo"
+
+vi.mock("@/src/db/supabase", async (importOriginal) => (await import("@/tests/db/harness")).stackSupabaseModule(await importOriginal()))
 
 const ALL = 100_000
 
@@ -94,6 +98,17 @@ describe("the welcome email's list", () => {
       await db.query(`insert into public.welcome_emails (user_id, sent_at) values ($1, now())`, [id])
       expect(await late()).toBe(false)
     }))
+
+  test("the server takes the longest waiting account with its address, and one marked as sent is not due again", async () => {
+    const me = await newUser("welcome-repo")
+    await asOwner((q) => q(`update auth.users set email_confirmed_at = now() - interval '29 days 23 hours' where id = $1`, [me.id]))
+    expect(await claimWelcomeEmails(1)).toEqual([{ user_id: me.id, email: me.email }])
+    await markWelcomeEmailSent(me.id, new Date("2026-12-28T12:00:00Z"))
+    const [row] = await asOwner((q) => q(`update public.welcome_emails set next_try_at = now() where user_id = $1 returning sent_at`, [me.id]))
+    expect(row!.sent_at).toEqual(new Date("2026-12-28T12:00:00Z"))
+    const due = await asOwner((q) => q(`select 1 from public.welcome_emails_due(100000) where user_id = $1`, [me.id]))
+    expect(due).toEqual([])
+  })
 
   test("no browser, signed out or in, may read the list or take from it", async () => {
     const env = stackEnv()
