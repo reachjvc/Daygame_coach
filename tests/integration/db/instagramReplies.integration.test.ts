@@ -62,6 +62,30 @@ describe("the Instagram bot's tables", () => {
     await endTurn({})
   })
 
+  test("its clock calls every ten minutes until a key is known, then every minute", async () => {
+    const due = async (minute: string) => {
+      const { data, error } = await admin().rpc("instagram_bot_due", { p_now: `2026-12-28T12:${minute}:00Z` })
+      if (error) throw error
+      return data
+    }
+    await saveMemory({ setting_hash: null })
+    expect([await due("20"), await due("21")]).toEqual([true, false])
+    await saveMemory({ setting_hash: "test" })
+    expect([await due("20"), await due("21")]).toEqual([true, true])
+    await saveMemory({ setting_hash: null })
+  })
+
+  test("the clock job is on, and it can call the site", async () => {
+    const db = await getClient()
+    try {
+      const { rows: jobs } = await db.query("select schedule, active from cron.job where jobname = 'instagram-clock'")
+      expect(jobs).toEqual([{ schedule: "* * * * *", active: true }])
+      await expect(db.query("select public.instagram_clock_tick()")).resolves.toBeDefined()
+    } finally {
+      await db.end()
+    }
+  })
+
   test("what the bot remembers is there at its next turn", async () => {
     const seen = { [RUN]: { count: 3, readAt: "2026-12-28T12:00:00.000Z" } }
     await saveMemory({ access_token: "test-key", account_id: "178", username: "test" })
