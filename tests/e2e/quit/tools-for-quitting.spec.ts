@@ -862,14 +862,29 @@ test("@phone What you'll feel shows every stage at once and opens a stage's stud
   const app = page.locator("#app")
   await expect(app.getByText("cigarette", { exact: false })).toHaveCount(0)
   await expect(app.locator('[role="tab"]')).toHaveCount(0)
-  await expect(app.locator(".froad .fbtn")).toHaveCount(2)
+  await expect(app.locator(".froad .fbtn")).toHaveCount(4)
   await expect(app.locator(".froad .fchip", { hasText: "Vivid dreams" })).toBeVisible()
   await app.locator(".froad .fbtn").first().click()
-  const sheet = page.getByRole("dialog", { name: "The hard first two weeks" })
+  const sheet = page.getByRole("dialog", { name: "The hard first days" })
   await expect(sheet).toBeVisible()
-  expect(await sheet.locator(".fc").first().locator("a.fr").count()).toBeGreaterThanOrEqual(2)
+  await sheet.getByText(/^Sources \(\d+\)$/).click()
+  expect(await sheet.locator("details a.fr:visible").count()).toBeGreaterThanOrEqual(2)
   await page.keyboard.press("Escape")
   await expect(sheet).toHaveCount(0)
+})
+
+// His note (2026-12-26): "people will still have an urge a long time ahead ... We do not need to mention studies."
+test("@phone What you'll feel still has a stage for a gamer who is months in", async ({ page }) => {
+  await page.route("**/api/quit/answers", (r) => r.abort())
+  await page.goto("/quit")
+  await page.evaluate(() => {
+    const d = new Date(Date.now() - 200 * 864e5)
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+    const saved = JSON.parse(localStorage.getItem("qf4") || "{}")
+    localStorage.setItem("qf4", JSON.stringify({ ...saved, start: iso }))
+  })
+  await openFeel(page, { add: "gaming", prods: [] })
+  await expect(page.locator("#app .fstop.now")).toContainText("When it calls you back")
 })
 
 test("@phone What you'll feel marks the stage the user is in", async ({ page }) => {
@@ -884,7 +899,7 @@ test("@phone What you'll feel marks the stage the user is in", async ({ page }) 
   await openFeel(page, { add: "nicotine", prods: ["cigarettes"] })
   const now = page.locator("#app .fstop.now")
   await expect(now).toHaveCount(1)
-  await expect(now).toContainText("The hard first days")
+  await expect(now).toContainText("The hardest days")
   await expect(now).toContainText("You are here · day 3")
 })
 

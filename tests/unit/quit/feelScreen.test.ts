@@ -13,7 +13,7 @@ interface Ref { short: string; cite: string; link: string; says: string }
 interface Claim { text: string; refs: string[] }
 interface Help { text: string; refs?: string[] }
 interface Group { id: string; when: string; title: string; fade: string; span: [number, number | null] | null; weeks: (number | null)[] | null; feelings: string[]; claims: Claim[]; helps?: Help[] }
-interface Feel { short?: string; who: string; groups: Group[]; refs: Record<string, Ref>; safety?: { refs: string[] }; whoRefs?: string[] }
+interface Feel { who: string; groups: Group[]; refs: Record<string, Ref>; safety?: { refs: string[] }; whoRefs?: string[] }
 
 const html = readFileSync(path.join(process.cwd(), "public", "quit-tool.html"), "utf8")
 const data = JSON.parse(/<script type="application\/json" id="qfdata">([\s\S]*?)<\/script>/.exec(html)![1]) as { add: Record<string, unknown>; feel2: Record<string, Feel> }
@@ -70,12 +70,13 @@ describe("What you'll feel: feelings that peak together share one group", () => 
     })
     expect(clashes).toEqual([])
   })
-  it("nicotine's six first-week feelings sit in one group", () => {
-    const week1 = feel.nicotine.groups.find((g) => g.id === "wk1")!
-    for (const name of ["Short temper", "Anxiety", "Low mood", "Hard to focus", "Restlessness", "Bad sleep"]) expect(week1.feelings).toContain(name)
+  it("nicotine's six withdrawal feelings all sit in the first four weeks", () => {
+    const first = feel.nicotine.groups.filter((g) => (g.span?.[1] ?? 999) <= 28).flatMap((g) => g.feelings)
+    for (const name of ["Short temper", "Anxiety", "Low mood", "Hard to focus", "Restlessness", "Bad sleep"]) expect(first).toContain(name)
   })
-  it("an addiction shows at most 3 groups, so the screen stays calm", () => {
-    for (const [, f] of entries) expect(f.groups.length).toBeLessThanOrEqual(3)
+  // His note (28 Dec 2026): "should be more granular ... the first few days, the first few weeks, and then the months to come".
+  it("every addiction has the same four stages: first days, first weeks, months 2 to 3, month 4 and on", () => {
+    for (const [add, f] of entries) expect(f.groups.map((g) => g.span), add).toEqual([[1, 3], [4, 28], [29, 90], [91, null]])
   })
   it("every group has a feelings line and at least one claim for the screen to show", () => {
     const empty = entries.flatMap(([add, f]) => f.groups.filter((g) => !g.claims.length || !g.feelings.length).map((g) => `${add}/${g.id}`))
@@ -117,5 +118,22 @@ describe("What you'll feel: one timeline", () => {
   })
   it("the screen has no tabs", () => {
     expect(screenCode).not.toContain('"tablist"')
+  })
+})
+
+// His note (2026-12-26): "people will still have an urge a long time ahead ... We do not need to mention studies ... Check
+// these for all addictions".
+describe("What you'll feel: the long tail", () => {
+  it("every addiction's stages cover every day from day 1 with no end", () => {
+    const bad = entries.filter(([, f]) => {
+      const spans = f.groups.map((g) => g.span)
+      return !spans.length || spans[0]?.[0] !== 1 || spans.at(-1)?.[1] !== null || spans.some((s, i) => i > 0 && s?.[0] !== (spans[i - 1]?.[1] ?? 0) + 1)
+    }).map(([add]) => add)
+    expect(bad).toEqual([])
+  })
+  it("no line the user reads talks about studies", () => {
+    const talk = /\b(stud(y|ies)|trials?|survey|researchers?|reviews?)\b/i
+    const bad = entries.flatMap(([add, f]) => f.groups.flatMap((g) => [g.title, g.fade, ...g.claims.map((c) => c.text), ...(g.helps ?? []).map((h) => h.text)].filter((t) => talk.test(t)).map((t) => `${add}/${g.id}: ${t}`)))
+    expect(bad).toEqual([])
   })
 })
