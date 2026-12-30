@@ -1,6 +1,6 @@
 # Your next plan: nothing gets lost, and a button to start again
 
-**Status (30 Dec 2026):** going live. His yes, 30 Dec: "yes, build the saving fix and the new plan button".
+**Status (30 Dec 2026):** live since a8766d58, with all four migrations. Never put an older build live. His yes, 30 Dec: "yes, build the saving fix and the new plan button".
 His yes to go live, 30 Dec: "Just make it live. Make sure my old plan is definitely saved to a database, so that i can never lose it".
 
 His words: *"I want people to be in a flow, where what they have input never gets deleted, unless they deliberately want
@@ -18,7 +18,7 @@ starting a new plan. The thing is, i successfully did what this season called fo
 2. Migrations, in this order: `20261230150000` (tables), deploy, wait for the new buildId on `/api/healthz`, then
    `20261230150100` (save function: the old code cannot run beside it), then `20261230150200` (rounds and draft), then
    `20261230150300` (one copy of every written plan, so the old plan is kept before anybody presses Start).
-   Fresh backup first. Once live, the code must never go back past the first build that reads `archived_at` (older code
+   Done 30 Dec, after a fresh backup. The code must never go back past the first build that reads `archived_at` (older code
    would show every removed part again); undo scripts run newest first and refuse the wrong order.
 3. `/plan` keeps unsent changes over a reload and lays them on the account's plan.
 4. The flow at `/plan/next` (his real plan) and `/plan/new/next` (the copy); `/plan/earlier` for the old plans.
