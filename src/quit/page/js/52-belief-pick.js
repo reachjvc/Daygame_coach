@@ -52,20 +52,10 @@
   };
   const bookParts9 = bookParts2;
   bookParts2 = function() {
-    return QP.putPickedFirst(bookParts9.apply(this, arguments), picks(), bookKey, "The ones you believe most");
-  };
-  const snapshot8Before = snapshot82;
-  snapshot82 = function(kind) {
-    const box = snapshot8Before.apply(this, arguments);
-    const wrap = box.querySelector(".s9-hp");
-    if (kind !== "b9-hp" || !wrap) return box;
-    const shown = by9(snapData2().filter((x) => x.n >= 3));
-    const rows = [...wrap.children].filter((r) => r.classList.contains("s9-hr"));
-    if (rows.length !== shown.length) return box;
-    const all = list();
-    const first = [...new Set(picks().map((k) => shown.findIndex((x) => x.q === (all.find((y) => y.key === k) || {}).q)))].filter((i) => i >= 0);
-    wrap.prepend(...first.map((i) => rows[i]));
-    return box;
+    const before = bookParts9.apply(this, arguments);
+    const ch = QP.putPickedFirst(before, picks(), bookKey, "The ones you believe most");
+    if (ch.length && ch[0].name === "The ones you believe most") ch[0].picked = true;
+    return ch;
   };
   const fitList = () => {
     const l = document.querySelector("#app .pick7-list");

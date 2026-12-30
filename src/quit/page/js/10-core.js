@@ -1341,6 +1341,50 @@ let xWord2 = function() {
   devTop();
   const jb = document.querySelector(".b7-jbtn");
   if (jb) jb.focus({ preventScroll: true });
+}, shortBelief2 = function(it) {
+  const pre = xWord2() + xHelps();
+  let s = SHORT8[it.id] || it.q;
+  if (s.toLowerCase().startsWith(pre.toLowerCase())) s = s.slice(pre.length);
+  else if (!s.startsWith("“")) s = s.split(/(?<=[.!?…])\s/)[0].replace(/[.…]$/, "");
+  s = s.trim();
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}, bookContents2 = function(ch, noCount, open) {
+  if (ch.length + (noCount ? 1 : 0) < 2) return null;
+  const nav = $("nav", "bc-toc");
+  nav.setAttribute("aria-label", "Chapters");
+  const card = (id, cls, num, name) => {
+    const b = $("button", "bc-card" + cls);
+    b.type = "button";
+    b.setAttribute("data-testid", "book-chapter");
+    b.onclick = () => open(id);
+    const n = $("span", "bc-num", num);
+    n.setAttribute("aria-hidden", "true");
+    const tx = $("span", "bc-tx");
+    tx.append($("b", "", name));
+    const go = $("span", "bc-go", "›");
+    go.setAttribute("aria-hidden", "true");
+    b.append(n, tx, go);
+    nav.append(b);
+    return tx;
+  };
+  ch.forEach((c, i) => {
+    const tx = card("b7c" + i, c.picked ? " bc-first" : "", String(i + 1), c.name);
+    if (c.picked) c.items.forEach((it) => tx.append($("span", "bc-pick", shortBelief2(it))));
+    else tx.append($("small", "", c.items.map(shortBelief2).join(" · ")));
+  });
+  if (noCount) card("b7no", " bc-no", "✓", "The ones you don't believe").append($("small", "", "You're right about them"));
+  return nav;
+}, fitContents2 = function() {
+  const body = document.querySelector(".b7-jbody");
+  const nav = body && body.querySelector(".bc-toc");
+  if (!nav || !nav.offsetParent) return;
+  const steps = ["bc-t1", "bc-t2", "bc-t3"];
+  body.classList.remove(...steps);
+  const over = () => nav.getBoundingClientRect().bottom + body.scrollTop > body.getBoundingClientRect().bottom - 8;
+  for (const s of steps) {
+    if (!over()) return;
+    body.classList.add(s);
+  }
 }, renderBook2 = function(body) {
   const ch = bookParts2();
   const st = bookStats2(ch);
@@ -1350,31 +1394,19 @@ let xWord2 = function() {
   if (st.beliefs) cover.append($("p", "b7-meta", plural(st.chapters, "chapter") + ", " + plural(st.beliefs, "belief") + " covered, about " + plural(st.min, "minute")));
   else cover.append($("p", "b7-meta", "You didn't agree with any of the beliefs."));
   body.append(cover);
-  if (ch.length + (no.length ? 1 : 0) > 1) {
-    const toc = $("ol", "b7-toc");
-    ch.forEach((c, i) => {
-      const li = $("li");
-      const a = $("button", "", c.name);
-      a.type = "button";
-      a.onclick = () => {
-        const t = body.querySelector("#b7c" + i);
-        if (t) body.scrollTop = t.offsetTop - body.offsetTop - 8;
-      };
-      li.append(a);
-      toc.append(li);
-    });
-    if (no.length) {
-      const li = $("li");
-      const a = $("button", "", "The ones you don't believe");
-      a.type = "button";
-      a.onclick = () => {
-        const t = body.querySelector("#b7no");
-        if (t) body.scrollTop = t.offsetTop - body.offsetTop - 8;
-      };
-      li.append(a);
-      toc.append(li);
+  const contents = bookContents2(ch, no.length, (id) => {
+    const t = body.querySelector("#" + id);
+    if (!t) return;
+    body.scrollTop += t.getBoundingClientRect().top - body.getBoundingClientRect().top - 12;
+    const h = t.querySelector("h3");
+    if (h) {
+      h.tabIndex = -1;
+      h.focus({ preventScroll: true });
     }
-    body.append(toc);
+  });
+  if (contents) {
+    body.append(contents);
+    requestAnimationFrame(fitContents2);
   }
   const seenP = /* @__PURE__ */ new Set();
   ch.forEach((c, i) => {
@@ -1462,153 +1494,6 @@ let xWord2 = function() {
 }, cardLabel2 = function(c) {
   const o = LABEL7[c.id];
   return o && (o[addKey()] || o.all) || xWord2() + xHelps() + c.y;
-}, snapData2 = function() {
-  const pre = new RegExp("^" + xWord2() + xHelps(), "i");
-  const out = [];
-  groupsFor().forEach((g, gi) => {
-    cardsFor().filter((c) => c.group === g.id && S.rate[c.id]).forEach((c) => out.push({ q: cardLabel2(c), s: cardLabel2(c).replace(pre, ""), n: S.rate[c.id], g: g.name, gi }));
-    extrasFor(g.id).filter((id) => S.orate[id]).forEach((id) => out.push({ q: ob(id).says, s: SHORT8[id] || ob(id).says, n: S.orate[id], g: g.name, gi }));
-  });
-  const base = groupsFor().length;
-  ogFor().forEach((g, i) => g.ids.filter((id) => S.orate[id]).forEach((id) => {
-    const s = ob(id).says;
-    out.push({ q: s, s: s.split(/(?<=[.!?…])\s/)[0].replace(/[.…]$/, ""), n: S.orate[id], g: g.name, gi: base + i });
-  }));
-  S.own8.filter((it) => it.n).forEach((it) => out.push({ q: it.t, s: it.t, n: it.n, g: "In your own words", gi: base + ogFor().length }));
-  return out;
-}, snapshot82 = function(kind) {
-  const d = snapData2();
-  const box = $("section", "s8-snap s8v-" + kind);
-  box.setAttribute("data-testid", "snap-" + kind);
-  const hi = d.filter((x) => x.n >= 4), mid = d.filter((x) => x.n === 3), lo = d.filter((x) => x.n <= 2);
-  box.append($("p", "s8-k", "Your answers at a glance"));
-  if (!d.length) {
-    box.append($("p", "s8-sub", "You haven't rated any beliefs yet."));
-    return box;
-  }
-  if (kind === "wall") {
-    box.append($("h3", "", hi.length + " of " + d.length + " bricks still standing"), $("p", "s8-sub", "Each brick is a belief. The solid ones you still believe. This book is about knocking them down."));
-    const w = $("div", "s8-bricks");
-    d.slice().sort((a, b) => b.n - a.n).forEach((x, i) => {
-      const br = $("span", "s8-brick " + lvl8(x.n) + (Math.floor(i / 3) % 2 ? " off" : ""), x.s);
-      br.title = x.q + " · " + x.n + " of 5";
-      w.append(br);
-    });
-    box.append(w);
-    const lg = $("div", "s8-leg");
-    lg.append($("span", "hi", "You believe it"), $("span", "mid", "Not sure"), $("span", "lo", "Already down"));
-    box.append(lg);
-  } else if (kind === "bars") {
-    box.append($("h3", "", "What you said, strongest first"));
-    const l = $("ol", "s8-bars");
-    d.slice().sort((a, b) => b.n - a.n).forEach((x) => {
-      const li = $("li", lvl8(x.n));
-      const bar = $("span", "s8-bar");
-      for (let i = 1; i <= 5; i++) bar.append($("i", i <= x.n ? "on" : ""));
-      li.append($("span", "s8-bl", x.s), bar);
-      l.append(li);
-    });
-    box.append(l);
-    const lg = $("div", "s8-leg");
-    lg.append($("span", "", "1 = don't believe · 5 = fully believe"));
-    box.append(lg);
-  } else if (kind === "web") {
-    const groups = [];
-    d.forEach((x) => {
-      let g = groups.find((y) => y.gi === x.gi);
-      if (!g) {
-        g = { gi: x.gi, name: x.g, ns: [] };
-        groups.push(g);
-      }
-      g.ns.push(x.n);
-    });
-    groups.forEach((g) => {
-      g.avg = g.ns.reduce((a, b) => a + b, 0) / g.ns.length;
-    });
-    const top = groups.slice().sort((a, b) => b.avg - a.avg)[0];
-    box.append($("h3", "", "Your strongest pull: " + top.name.split(",")[0].replace(/^In your/, "your").toLowerCase()), $("p", "s8-sub", "The further out, the more you believe that group."));
-    const W = 360, C = 180, R = 92, N = groups.length;
-    const s = sv8("svg", { viewBox: "0 0 " + W + " 300", class: "s8-svg", role: "img", "aria-label": groups.map((g) => g.name + " " + g.avg.toFixed(1) + " of 5").join(", ") });
-    const pt = (i, r) => {
-      const a = -Math.PI / 2 + i * 2 * Math.PI / N;
-      return [C + r * Math.cos(a), 150 + r * Math.sin(a)];
-    };
-    [1, 2, 3, 4, 5].forEach((lv) => s.append(sv8("polygon", { points: groups.map((_, i) => pt(i, R * lv / 5).join(",")).join(" "), class: "s8-ring" + (lv === 5 ? " o" : "") })));
-    groups.forEach((g, i) => {
-      const [x, y] = pt(i, R);
-      s.append(sv8("line", { x1: C, y1: 150, x2: x, y2: y, class: "s8-ring" }));
-    });
-    s.append(sv8("polygon", { points: groups.map((g, i) => pt(i, R * g.avg / 5).join(",")).join(" "), class: "s8-area" }));
-    groups.forEach((g, i) => {
-      const [x, y] = pt(i, R * g.avg / 5);
-      s.append(sv8("circle", { cx: x, cy: y, r: 4.5, class: "s8-dot" }));
-      const [lx, ly] = pt(i, R + 24);
-      const words = g.name.replace(/^In your own words$/, "Your own words").split(",")[0].split(" ");
-      const lines = [];
-      words.forEach((w) => {
-        const L = lines[lines.length - 1];
-        if (L && (L + " " + w).length <= 12) lines[lines.length - 1] = L + " " + w;
-        else lines.push(w);
-      });
-      const t = sv8("text", { x: lx, y: ly - (lines.length - 1) * 6, "text-anchor": Math.abs(lx - C) < 12 ? "middle" : lx > C ? "start" : "end", class: "s8-lab" });
-      lines.forEach((ln, j) => t.append(sv8("tspan", { x: lx, dy: j ? 13 : 0 }, ln)));
-      s.append(t);
-    });
-    box.append(s);
-  } else if (kind === "bubbles") {
-    box.append($("h3", "", "The bigger the bubble, the more you believe it"));
-    const groups = [];
-    d.forEach((x) => {
-      let g = groups.find((y) => y.gi === x.gi);
-      if (!g) {
-        g = { gi: x.gi, name: x.g, xs: [] };
-        groups.push(g);
-      }
-      g.xs.push(x);
-    });
-    groups.forEach((g) => {
-      const row = $("div", "s8-brow");
-      row.append($("span", "s8-bn", g.name));
-      const c = $("div", "s8-bc");
-      g.xs.forEach((x) => {
-        const o = $("span", "s8-bub " + lvl8(x.n));
-        const sz = 12 + x.n * 9;
-        o.style.width = o.style.height = sz + "px";
-        o.title = x.q + " · " + x.n + " of 5";
-        c.append(o);
-      });
-      row.append(c);
-      box.append(row);
-    });
-    const t3 = hi.slice().sort((a, b) => b.n - a.n).slice(0, 3);
-    if (t3.length) {
-      const p = $("p", "s8-sub", "Biggest: " + t3.map((x) => x.s).join(" · "));
-      box.append(p);
-    }
-  } else if (kind === "piles") {
-    box.append($("h3", "", "Your " + d.length + " answers, in three piles"));
-    const bar = $("div", "s8-stack");
-    [[hi, "hi"], [mid, "mid"], [lo, "lo"]].forEach(([a, c]) => {
-      if (a.length) {
-        const s = $("span", c, String(a.length));
-        s.style.flex = String(a.length);
-        bar.append(s);
-      }
-    });
-    box.append(bar);
-    const p3 = $("div", "s8-piles");
-    [[hi, "hi", "You believe", "This book answers them"], [mid, "mid", "Not sure", "A short answer each"], [lo, "lo", "Don't believe", "You're right about these"]].forEach(([a, c, h, sub]) => {
-      const col = $("div", "s8-pile " + c);
-      col.append($("b", "", a.length + " · " + h), $("small", "", sub));
-      const ul = $("ul");
-      a.slice().sort((x, y) => y.n - x.n).slice(0, 3).forEach((x) => ul.append($("li", "", x.s)));
-      if (a.length > 3) ul.append($("li", "s8-more", "+" + (a.length - 3) + " more"));
-      col.append(ul);
-      p3.append(col);
-    });
-    box.append(p3);
-  }
-  return box;
 }, fitText2 = function(t) {
   if (typeof t !== "string" || S.add !== "nicotine") return t;
   const ps = S.prods || [];
@@ -1677,26 +1562,26 @@ let xWord2 = function() {
   x.focus({ preventScroll: true });
 }, bookArrives2 = function() {
   const bag = document.querySelector(".r5-bag");
-  const badge = bag && bag.querySelector(".r5-badge");
   const toast = () => {
-    const t = $("div", "r5-toast", "📖 The book is in your bag");
+    const t = $("div", "r5-toast", "Your book is ready. Tap it to read.");
     t.setAttribute("role", "status");
+    t.onclick = () => openJournal2();
     (document.querySelector("#dev .frame") || document.body).append(t);
     setTimeout(() => t.classList.add("on"), 20);
     setTimeout(() => {
       t.classList.remove("on");
       setTimeout(() => t.remove(), 500);
-    }, 2600);
+    }, 5000);
   };
   const land = () => {
-    if (badge) badge.hidden = false;
     if (bag) {
+      bag.classList.remove("r5-wait");
       bag.classList.add("r5-pop");
       setTimeout(() => bag.classList.remove("r5-pop"), 600);
     }
     toast();
   };
-  const node = [...document.querySelectorAll("#app .w-lm")].find((p) => /Understand it/.test(p.textContent)) || document.querySelector('#app [data-testid="map-0"]');
+  const node = [...document.querySelectorAll("#app .mz5-hero, #app .w-lm, #app [data-testid='map-0']")].find((p) => p.getBoundingClientRect().width > 0);
   if (R5_REDUCED || !node || !bag) {
     land();
     return;
@@ -1834,7 +1719,7 @@ let xWord2 = function() {
   }
   return s + "</svg>";
 };
-var xWord = xWord2, save = save2, commit = commit2, prodList = prodList2, amt = amt2, perDay = perDay2, tenYears = tenYears2, amountOk = amountOk2, parseNum = parseNum2, hiddenHere = hiddenHere2, syncRates = syncRates2, noList = noList2, rateScreens = rateScreens2, rateRow = rateRow2, rateHead = rateHead2, toolList = toolList2, head = head2, flow = flow2, fullList = fullList2, tile = tile2, chips = chips2, sayBad = sayBad2, numBox = numBox2, refreshFoot = refreshFoot2, field = field2, para = para2, openTool = openTool2, changeAmounts = changeAmounts2, answer = answer2, poolList = poolList2, fillB = fillB2, allBelieved = allBelieved2, waiting = waiting2, yearSpan = yearSpan2, tlEditor = tlEditor2, dragFig = dragFig2, tlHead = tlHead2, quitDate = quitDate2, ifRows = ifRows2, tellingInfo = tellingInfo2, switchTool = switchTool2, deckCards = deckCards2, paintMarks = paintMarks2, optionsDeck = optionsDeck2, deckStep = deckStep2, idx = idx2, arrive = arrive2, go = go2, saveAhead = saveAhead2, closeDrawer = closeDrawer2, jump = jump2, step = step2, spanLabel = spanLabel2, toolSpan = toolSpan2, ensureProds = ensureProds2, draw = draw2, nkPanel = nkPanel2, review = review2, paintMap = paintMap2, shortName = shortName2, ansChanged = ansChanged2, shareFor = shareFor2, extrasForAnswer = extrasForAnswer2, extrasForOther = extrasForOther2, restart = restart2, setView = setView2, whyLabels = whyLabels2, reasonsBox = reasonsBox2, pfHours = pfHours2, amountRender = amountRender2, costRender = costRender2, whyDrawer = whyDrawer2, heroSvg = heroSvg2, ratingChip = ratingChip2, bookParts = bookParts2, bookStats = bookStats2, journalReady = journalReady2, journalBtn = journalBtn2, openJournal = openJournal2, closeJournal = closeJournal2, renderBook = renderBook2, waiting7 = waiting72, mini = mini2, cardLabel = cardLabel2, snapData = snapData2, snapshot8 = snapshot82, fitText = fitText2, fitWrap = fitWrap2, fitLine = fitLine2, closeBag = closeBag2, openBag = openBag2, bookArrives = bookArrives2, lookBack = lookBack2, r7Para = r7Para2, r7Text = r7Text2, r7Wrap = r7Wrap2, r8Para = r8Para2, r9Merged = r9Merged2, t11Flags = t11Flags2;
+var xWord = xWord2, save = save2, commit = commit2, prodList = prodList2, amt = amt2, perDay = perDay2, tenYears = tenYears2, amountOk = amountOk2, parseNum = parseNum2, hiddenHere = hiddenHere2, syncRates = syncRates2, noList = noList2, rateScreens = rateScreens2, rateRow = rateRow2, rateHead = rateHead2, toolList = toolList2, head = head2, flow = flow2, fullList = fullList2, tile = tile2, chips = chips2, sayBad = sayBad2, numBox = numBox2, refreshFoot = refreshFoot2, field = field2, para = para2, openTool = openTool2, changeAmounts = changeAmounts2, answer = answer2, poolList = poolList2, fillB = fillB2, allBelieved = allBelieved2, waiting = waiting2, yearSpan = yearSpan2, tlEditor = tlEditor2, dragFig = dragFig2, tlHead = tlHead2, quitDate = quitDate2, ifRows = ifRows2, tellingInfo = tellingInfo2, switchTool = switchTool2, deckCards = deckCards2, paintMarks = paintMarks2, optionsDeck = optionsDeck2, deckStep = deckStep2, idx = idx2, arrive = arrive2, go = go2, saveAhead = saveAhead2, closeDrawer = closeDrawer2, jump = jump2, step = step2, spanLabel = spanLabel2, toolSpan = toolSpan2, ensureProds = ensureProds2, draw = draw2, nkPanel = nkPanel2, review = review2, paintMap = paintMap2, shortName = shortName2, ansChanged = ansChanged2, shareFor = shareFor2, extrasForAnswer = extrasForAnswer2, extrasForOther = extrasForOther2, restart = restart2, setView = setView2, whyLabels = whyLabels2, reasonsBox = reasonsBox2, pfHours = pfHours2, amountRender = amountRender2, costRender = costRender2, whyDrawer = whyDrawer2, heroSvg = heroSvg2, ratingChip = ratingChip2, bookParts = bookParts2, bookStats = bookStats2, journalReady = journalReady2, journalBtn = journalBtn2, openJournal = openJournal2, closeJournal = closeJournal2, renderBook = renderBook2, waiting7 = waiting72, mini = mini2, cardLabel = cardLabel2, fitText = fitText2, fitWrap = fitWrap2, fitLine = fitLine2, closeBag = closeBag2, openBag = openBag2, bookArrives = bookArrives2, lookBack = lookBack2, r7Para = r7Para2, r7Text = r7Text2, r7Wrap = r7Wrap2, r8Para = r8Para2, r9Merged = r9Merged2, t11Flags = t11Flags2;
 const D = JSON.parse(document.getElementById("qfdata").textContent);
 const $ = (t, c, x) => {
   const e = document.createElement(t);
