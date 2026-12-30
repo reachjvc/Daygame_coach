@@ -749,7 +749,7 @@ export function fitLines(add: string, moment: Moment | null, prods: readonly str
 }
 
 /** The tiles for one moment, in order: what worked before and fits it, lines for this moment, the kinds, his own. */
-export function tilesFor(o: { add: string; moment: Moment | null; helped: string[]; fit: string[]; own: string[]; noSmoke: boolean }): Tile[] {
+export function tilesFor(o: { add: string; moment: Moment | null; helped: string[]; fit: string[]; own: string[]; ownIn?: Record<string, string>; noSmoke: boolean }): Tile[] {
   const tags = o.moment?.tags ?? []
   const hits = (x: Instead) => x.m.filter((t) => tags.includes(t)).length
   const keep = (t: string) => !(o.noSmoke && /smok|cigar/i.test(t))
@@ -764,6 +764,8 @@ export function tilesFor(o: { add: string; moment: Moment | null; helped: string
         .map((x) => cleanText(x.t, MAX_TEXT)),
     }))
     .filter((g) => g.items.length >= 3)
+    /* what he typed under this kind himself stands with it, last */
+    .map((g) => ({ ...g, items: [...g.items, ...o.own.filter((t) => o.ownIn?.[t.toLowerCase()] === g.id && !g.items.some((x) => x.toLowerCase() === t.toLowerCase()))] }))
   const tiles: Tile[] = []
   const worked = helpedFor(o.helped, o.moment).filter(keep)
   if (worked.length) tiles.push({ id: "helped", name: "Worked before", items: worked })
@@ -779,6 +781,8 @@ export interface PlanBox {
   own: string[]
   /** the old answers already carried over, each as "<key>|<text>" */
   old: string[]
+  /** the kind he typed a line under ("hands", "move"), by the line in small letters; absent when there is none */
+  ownIn?: Record<string, string>
 }
 
 /** One line of text as it is kept: single spaces, no control letters, at most `max` letters. */
@@ -808,6 +812,11 @@ export function cleanPlan(x: unknown): PlanBox {
   const r = x as Record<string, unknown>
   box.own = lines(r.own, MAX_OWN, MAX_TEXT)
   box.old = lines(r.old, 40, 100)
+  const at = r.ownIn
+  if (typeof at === "object" && at !== null && !Array.isArray(at)) {
+    const kept = box.own.map((t) => [t.toLowerCase(), (at as Record<string, unknown>)[t.toLowerCase()]] as const).filter((e): e is [string, string] => typeof e[1] === "string" && /^[a-z]{1,20}$/.test(e[1]))
+    if (kept.length) box.ownIn = Object.fromEntries(kept)
+  }
   const p = r.picks
   if (typeof p === "object" && p !== null && !Array.isArray(p)) {
     for (const id of Object.keys(p).slice(0, 40)) {
@@ -853,13 +862,14 @@ export function togglePick(box: PlanBox, momentId: string, text: string): boolea
 }
 
 /** He typed his own: it is kept for every moment, and picked for this one. Returns the text kept, or "" when it was empty or there are too many. */
-export function addOwn(box: PlanBox, momentId: string, typed: string): string {
+export function addOwn(box: PlanBox, momentId: string, typed: string, kind?: string): string {
   const t = cleanText(typed)
   if (!t) return ""
   const same = box.own.find((x) => x.toLowerCase() === t.toLowerCase())
   if (!same && box.own.length >= MAX_OWN) return ""
   const kept = same ?? t
   if (!same) box.own.push(kept)
+  if (kind) box.ownIn = { ...box.ownIn, [kept.toLowerCase()]: kind }
   const list = (box.picks[momentId] = box.picks[momentId] ?? [])
   if (!list.some((x) => x.toLowerCase() === kept.toLowerCase()) && list.length < MAX_PICKS) list.unshift(kept)
   return kept
@@ -869,6 +879,7 @@ export function addOwn(box: PlanBox, momentId: string, typed: string): string {
 export function removeOwn(box: PlanBox, text: string): void {
   const same = (x: string) => x.toLowerCase() === text.toLowerCase()
   box.own = box.own.filter((x) => !same(x))
+  if (box.ownIn) delete box.ownIn[text.toLowerCase()]
   for (const id of Object.keys(box.picks)) box.picks[id] = box.picks[id].filter((x) => !same(x))
 }
 
@@ -876,6 +887,14 @@ export function removeOwn(box: PlanBox, text: string): void {
 export function meter(n: number): { text: string; good: boolean } {
   if (n > GOOD_MAX) return { text: "2-5 is easier to remember when it counts.", good: false }
   return { text: n >= GOOD_MIN ? "Having 2-5 alternatives is great. \u2713" : "Having 2-5 alternatives is great.", good: n >= GOOD_MIN }
+}
+
+/**
+ * The moment Next goes to: the first one after this one that has no picks yet, then the ones before it. A moment he has
+ * already been shown is not pushed on him again, so he can leave one empty. Null when there is none: the plan is done.
+ */
+export function nextMoment<T extends { id: string }>(box: PlanBox, ms: T[], at: number, shown: ReadonlySet<string>): T | null {
+  return [...ms.slice(at + 1), ...ms.slice(0, at)].find((m) => !picksOf(box, m.id).length && !shown.has(m.id)) ?? null
 }
 
 /* ---------- his story, in one glance ---------- */

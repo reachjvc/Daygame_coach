@@ -2,6 +2,8 @@
    Made for a 360 x 640 phone first: the screen fits with no scrolling, the lists open in a sheet. */
 .scr.iv-scr{gap:6px;padding:8px 16px 10px}
 .scr.iv-scr .foot{margin-top:0}
+/* the room the world needs at least; miniWorld2 grows it into what is left */
+.scr.iv-scr .mw{height:44px}
 .iv{display:grid;gap:6px;min-width:0}
 /* the title is in the line above the screen ("Menu > If-then plan"); on this dense screen it is read aloud, not shown */
 .iv h2{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -17,13 +19,16 @@
 /* the moments */
 /* every moment is on screen: the tabs wrap onto a second line, they never hide off the edge */
 .iv-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 -2px;padding:2px}
-.iv-tab{flex:0 1 auto;max-width:100%;display:flex;align-items:center;gap:6px;font:600 13.5px var(--f);color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 12px;min-height:38px;cursor:pointer}
+.iv-tab{flex:0 1 auto;max-width:100%;display:flex;align-items:center;gap:6px;font:600 13.5px var(--f);color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 8px;min-height:38px;cursor:pointer}
 .iv-tab[aria-pressed=true]{color:var(--ink);border-color:var(--accent);background:var(--soft)}
-.iv-tab.iv-edit{border-style:dashed}
+.iv-tab.iv-edit{border-style:dashed;padding-left:12px}
 .iv-tab small{font:700 11px/1 var(--f);min-width:18px;height:18px;display:inline-grid;place-items:center;border-radius:9px;background:var(--line);color:var(--ink)}
 .iv-tab small.ok{background:var(--ok);color:var(--accent-ink)}
 .iv-if{font-weight:700;font-size:16.5px;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}.iv-if span{color:var(--accent)}
 .iv-why{margin:-4px 0 0;font-size:13px;color:var(--muted)}
+.iv-tab[aria-pressed=true] small:not(.ok){background:var(--accent);color:var(--accent-ink)}
+.iv-lead b{white-space:nowrap}.iv-lead .ok{color:var(--ok)}
+.scr.iv-scr .foot:not(.mw-foot) .btn{min-width:0;overflow:hidden;text-overflow:ellipsis}
 
 /* what he picked */
 .iv-tray{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;min-height:38px;align-items:center;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:4px 6px}
@@ -84,6 +89,11 @@
 .app.ifit3 .iv-tab{font-size:12.5px;min-height:32px}
 .app.ifit3 .iv-pk{min-height:30px}
 .app.ifit3 .foot .btn,.app.ifit3 .foot .ghost{min-height:42px}
+/* the small world beside Next, in the place of Back (the arrow on top goes back too), so it takes no line of its own */
+.app.ifit3 .iv-scr .foot:not(.mw-foot){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.app.ifit3 .iv-scr .foot:not(.mw-foot) .ghost{display:none}
+.app.ifit3 .iv-scr .foot:not(.mw-foot) .mw{grid-column:1;grid-row:1;height:44px!important}
+.app.ifit3 .iv-scr .foot:not(.mw-foot) .mw-cap{padding:5px 7px;font-size:11px}
 .app.ifit4 .iv-tile{min-height:36px;padding:2px 4px}
 .app.ifit4 .iv-tab{min-height:30px}
 .app.ifit4 .iv-tile b{font-size:11.5px;line-height:1.1}

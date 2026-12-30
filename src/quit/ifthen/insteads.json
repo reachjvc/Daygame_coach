@@ -33,7 +33,6 @@
     {"t": "Do the dishes or laundry", "n": 5, "m": ["craving", "bored"]},
     {"t": "Hold a pen like a cigarette", "n": 5, "m": ["hands", "routine"]},
     {"t": "Squeeze a stress ball", "n": 5, "m": ["stress", "hands", "angry"]},
-    {"t": "Peel an orange slowly", "n": 5, "m": ["craving", "hands"]},
     {"t": "Knit", "n": 4, "m": ["bored", "alone-home", "hands"]}
   ]},
   {"id":"mind","name":"Calm your mind","items":[

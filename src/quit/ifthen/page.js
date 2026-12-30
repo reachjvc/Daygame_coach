@@ -139,7 +139,23 @@ function openSheet(title, fill, from) {
 /* ---------- the screen ---------- */
 
 let host = null
-let at = 0
+/** The moment on screen, by id (his list can change on the screen before); null is the first one. */
+let cur = null
+/** The moments he has been shown since the page opened, per addiction: Next does not push an empty one on him twice. */
+const shown = {}
+const shownNow = () => (shown[S.add || "other"] = shown[S.add || "other"] || new Set())
+let movedAt = 0
+const indexIn = (ms) => Math.max(0, ms.findIndex((x) => x.id === cur))
+/** Another moment: the whole screen again, so the button at the bottom names the right next one. */
+const show = (id) => {
+  cur = id
+  movedAt = performance.now()
+}
+const nextUp = () => {
+  const ms = moments(storyNow())
+  /* only reads: box() would put a fresh copy in place of the one the screen's buttons write to, and picks would be lost */
+  return Q.nextMoment(Q.cleanPlan((S.it2 || {})[S.add || "other"]), ms, indexIn(ms), shownNow())
+}
 const repaint = () => {
   if (host && document.body.contains(host)) paint(host)
 }
@@ -189,11 +205,15 @@ function paint(b) {
   }
   const plan = box()
   ms.forEach((m) => Q.seedFromOld(plan, S.add, m.id, S.it))
-  if (at >= ms.length) at = 0
+  const at = indexIn(ms)
   const m = ms[at]
+  shownNow().add(m.id)
   const glance = strip(fp)
   if (glance) b.append(glance)
-  else b.append($("p", "lead", "Pick what you'll do instead, moment by moment."))
+  const ready = ms.filter((x) => Q.picksOf(plan, x.id).length).length
+  const lead = $("p", "lead iv-lead", ms.length > 1 ? "Plan each moment, one by one: " : "Pick what you'll do instead.")
+  if (ms.length > 1) lead.append($("b", ready === ms.length ? "ok" : "", ready + " of " + ms.length + " done"))
+  b.append(lead)
 
   const tabs = $("div", "iv-tabs")
   tabs.setAttribute("role", "group")
@@ -203,11 +223,11 @@ function paint(b) {
     const t = $("button", "iv-tab")
     t.type = "button"
     t.setAttribute("aria-pressed", String(i === at))
-    t.append($("span", "", x.tab))
-    if (n) t.append($("small", n >= Q.GOOD_MIN && n <= Q.GOOD_MAX ? "ok" : "", String(n)))
+    t.setAttribute("aria-label", x.tab + (n ? ", done" : ""))
+    t.append($("small", n ? "ok" : "", n ? "\u2713" : String(i + 1)), $("span", "", x.tab))
     t.onclick = () => {
-      at = i
-      repaint()
+      show(x.id)
+      draw2()
     }
     tabs.append(t)
   })
@@ -243,7 +263,7 @@ function paint(b) {
   b.append(tray, meterEl(picked.length))
 
   const grid = $("div", "iv-grid")
-  Q.tilesFor({ add: S.add || "other", moment: m, helped, fit: fitFor(m), own: plan.own, noSmoke: noSmoke() }).forEach((x) => {
+  Q.tilesFor({ add: S.add || "other", moment: m, helped, fit: fitFor(m), own: plan.own, ownIn: plan.ownIn, noSmoke: noSmoke() }).forEach((x) => {
     const n = x.items.filter((t) => picked.some((p) => p.toLowerCase() === t.toLowerCase())).length
     const tl = $("button", "iv-tile" + (x.id === "fit" || x.id === "helped" ? " fit" : ""))
     tl.type = "button"
@@ -255,11 +275,12 @@ function paint(b) {
   b.append(grid)
 }
 
-/** What is inside a tile: its lines to tap, and (for "Your own") the box to type in. */
+/** What is inside a tile: its lines to tap, and a box to type his own (a kind such as "Keep your hands busy" keeps it with that kind). */
 function tileSheet(body, tile, m, plan) {
   const meterHost = $("div", "iv-mh")
   const refresh = () => meterHost.replaceChildren(meterEl(Q.picksOf(plan, m.id).length))
   const isOn = (t) => Q.picksOf(plan, m.id).some((p) => p.toLowerCase() === t.toLowerCase())
+  const kind = ["own", "helped", "fit"].includes(tile.id) ? "" : tile.id
   const fill = (focusText) => {
     body.replaceChildren()
     if (tile.id === "helped") body.append($("p", "small", "What worked in your past tries, and fits this moment. Tap to use one here."))
@@ -289,18 +310,21 @@ function tileSheet(body, tile, m, plan) {
       } else w.append(c)
     })
     if (tile.items.length) body.append(w)
-    if (tile.id === "own") {
+    if (tile.id === "own" || kind) {
+      const ask = kind ? "Or write your own way" : "Add your own"
       const f = $("form", "iv-own")
       const i = $("input")
-      i.placeholder = "Add your own"
-      i.setAttribute("aria-label", "Add your own")
+      i.placeholder = ask
+      i.setAttribute("aria-label", ask)
       i.maxLength = Q.MAX_TEXT
       i.autocomplete = "off"
       const go = $("button", "", "Add")
       go.type = "submit"
       f.onsubmit = (ev) => {
         ev.preventDefault()
-        if (Q.addOwn(plan, m.id, i.value)) {
+        const kept = Q.addOwn(plan, m.id, i.value, kind)
+        if (kept) {
+          if (kind && !tile.items.some((t) => t.toLowerCase() === kept.toLowerCase())) tile.items.push(kept)
           keep()
           fill()
           body.querySelector(".iv-own input").focus()
@@ -419,6 +443,19 @@ SCR.ifthen = {
     host = $("div", "iv")
     b.append(host)
     paint(host)
+  },
+  /* Next walks through the moments one by one, Back walks back; after the last one only the small world is left (js/10-core.js) */
+  last: () => !nextUp(),
+  /* he can go on without filling in the moments: the small world is there from the first one */
+  canLeave: true,
+  next: () => "Next: " + (nextUp() || { tab: "" }).tab,
+  inner(arg, dir) {
+    /* a double tap must not skip a moment */
+    if (performance.now() - movedAt < (window.__tapGuard ?? 450)) return true
+    const ms = moments(storyNow())
+    const to = dir > 0 ? nextUp() : ms[indexIn(ms) - 1]
+    show(to ? to.id : null)
+    return !!to
   },
 }
 
