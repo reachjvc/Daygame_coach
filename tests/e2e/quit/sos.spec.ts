@@ -9,10 +9,10 @@
  * tests/unit/quit/pathPuzzle.test.ts; here the same solver plays them on the page.
  */
 import type { Page } from "@playwright/test"
-import { test, expect, SIGNED_OUT } from "../fixtures/test"
+import { test, expect, SIGNED_OUT, STILL } from "../fixtures/test"
 import { solve, type PathPuzzle } from "../../support/pathPuzzle"
 
-test.use({ storageState: SIGNED_OUT, viewport: { width: 390, height: 844 } })
+test.use({ ...STILL, storageState: SIGNED_OUT, viewport: { width: 390, height: 844 } })
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -80,6 +80,11 @@ test("@phone a person can open one tool after another, and each Back lands on th
 })
 
 // ---- breathing ----
+/** Jumps the page's clock and lets it draw. runFor would draw every frame in between: 35 s for two minutes. */
+async function skip(page: Page, ms: number) {
+  await page.clock.fastForward(ms)
+  await page.clock.runFor(100)
+}
 const orbScale = (page: Page) =>
   page.evaluate(() => {
     const m = /scale\(([\d.]+)\)/.exec((document.querySelector(".s2-orb") as HTMLElement).style.transform)
@@ -118,26 +123,24 @@ test("@phone breathing at his own pace: after eight seconds of holding, the circ
 })
 
 test("@phone breathing ends after two minutes and asks how the craving is", async ({ page }) => {
-  test.slow() // two fake minutes of animation frames take long on a phone engine under load
   await page.clock.install()
   await openCraving(page)
   await openTool(page, /^Breathe/)
   await page.getByRole("button", { name: /^Start/ }).click()
-  await page.clock.runFor(60_000)
+  await skip(page, 60_000)
   await expect(page.getByText("How is the craving now?")).toBeHidden()
-  await page.clock.runFor(61_000)
+  await skip(page, 61_000)
   await expect(page.getByText("How is the craving now?")).toBeVisible()
   await expect(page.getByRole("button", { name: "Weaker or gone" })).toBeVisible()
   await expect(page.getByRole("button", { name: "Still there" })).toBeVisible()
 })
 
 test("@phone breathing, still there: offers two more minutes or another tool", async ({ page }) => {
-  test.slow() // two fake minutes of animation frames take long on a phone engine under load
   await page.clock.install()
   await openCraving(page)
   await openTool(page, /^Breathe/)
   await page.getByRole("button", { name: /^Start/ }).click()
-  await page.clock.runFor(121_000)
+  await skip(page, 121_000)
   await page.getByRole("button", { name: "Still there" }).click()
   await expect(page.getByRole("button", { name: "Breathe two more minutes" })).toBeVisible()
   await page.getByRole("button", { name: "Another tool" }).click()

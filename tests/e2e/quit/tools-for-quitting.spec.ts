@@ -13,11 +13,11 @@
  * its answers, so they check the keeping and saving, not the flow's screens.
  */
 import type { Browser, Page } from "@playwright/test"
-import { test, expect, SIGNED_OUT, signIn } from "../fixtures/test"
+import { test, expect, SIGNED_OUT, STILL, moving, signIn } from "../fixtures/test"
 import { emailedAuthLink, emailedLoginLink, freshAddress, openEmailedLink, strongPassword } from "../helpers/authEmail"
 import { fillSecret } from "../helpers/secret"
 
-test.use({ storageState: SIGNED_OUT, viewport: { width: 390, height: 844 } })
+test.use({ ...STILL, storageState: SIGNED_OUT, viewport: { width: 390, height: 844 } })
 
 test("@phone /quit opens Tools for quitting", async ({ page }) => {
   const res = await page.goto("/quit")
@@ -41,12 +41,6 @@ for (const old of OLD) {
     expect(res?.status()).toBe(404)
   })
 }
-
-/**
- * No animations: for a test about what a screen says or where a button goes. The hero's walks and the level-up scene
- * took such a test past its 60 s on the nightly's iPhone runner. hero.spec.ts and the map tests below watch them move.
- */
-const still = (page: Page) => page.emulateMedia({ reducedMotion: "reduce" })
 
 /** Write an answer the way the page does. */
 async function answer(page: Page, value: string): Promise<void> {
@@ -303,7 +297,6 @@ test("@phone deleting the saved answers erases them: another phone gets nothing"
 
 /** Nicotine picked, one page of beliefs rated 5, and on past the last belief screen: the book arrives. */
 async function reachTheBook(page: Page) {
-  await still(page)
   await page.goto("/quit")
   const app = page.locator("#app")
   await app.locator(".tile", { hasText: "Nicotine" }).click()
@@ -383,7 +376,6 @@ test("@phone after Start over, the own-words screen still shows its box", async 
 // His note (2026-12-18) on the map of tools: drop the big "Not nicotine? Change what you're quitting" button, "we need
 // to find another solution to changing it". A small "Change" link next to the title takes the user back to the start.
 test("@phone the map's Change link goes back to choosing what to quit", async ({ page }) => {
-  await still(page)
   await page.route("**/api/quit/answers", (r) => r.abort())
   await page.goto("/quit")
   const app = page.locator("#app")
@@ -545,7 +537,6 @@ const backToMap = async (page: Page) =>
 // His 👍 (2026-12-18, round 5 page) on the chest and the bag: after the last belief screen he is back on the map and
 // his book is top right, where the journal icon was.
 test("@phone after the last belief screen the book is at the top", async ({ page }) => {
-  await still(page)
   await page.route("**/api/quit/answers", (r) => r.abort())
   await skipSaveOffer(page)
   await page.goto("/quit")
@@ -560,7 +551,6 @@ test("@phone after the last belief screen the book is at the top", async ({ page
 // His 👍 (2026-12-18, round 5 page) on the book's tabs: Answers, Why beliefs matter, Thinking traps.
 // His note (2026-12-26): "when theres only one thing, there ... just immediately ope nthe book when clicked".
 test("@phone one tap on the book opens it, with three tabs", async ({ page }) => {
-  await still(page)
   await page.route("**/api/quit/answers", (r) => r.abort())
   await skipSaveOffer(page)
   await page.goto("/quit")
@@ -703,7 +693,6 @@ for (const [product, startsWith, notThis] of [
   ["Nicotine pouches", "You said it is not that bad", "You said you use a lighter version"],
 ] as const) {
   test(`@phone the "not that bad" answer for ${product}`, async ({ page }) => {
-    await still(page)
     await page.route("**/api/quit/answers", (r) => r.abort())
     await skipSaveOffer(page)
     await page.goto("/quit")
@@ -928,7 +917,6 @@ test("@phone a tool's last screen ends with the small world, and tapping it goes
 
 // "the book says a next step, but it should not do so, it should just go back to the map with the actual next step"
 test("@phone the book ends with Back to the map and names no next step", async ({ page }) => {
-  await still(page)
   await startAs(page, "Nicotine", "Cigarettes")
   await openScreen(page, "own8")
   await backToMap(page)
@@ -984,7 +972,6 @@ test("@phone selecting words shows visitors no note button", async ({ page }) =>
 
 // Rate every belief 5 (fully believe), so the book holds every answer this user can read.
 async function bookWithEveryAnswer(page: Page, add: string, product?: string) {
-  await still(page)
   const app = await startAs(page, add, product)
   const screens = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLButtonElement>(".map button[data-k]")].map((b) => b.dataset.k!).filter((k) => /^(g-|og-)/.test(k)),
@@ -1166,6 +1153,7 @@ async function markDone(page: Page, tools: string[]) {
 }
 
 test("@phone the map starts close on the start camp, with only its two steps", async ({ page }) => {
+  await moving(page)
   await mapAs(page, "nicotine")
   const map = page.locator("#app .w-map")
   await expect(map.locator(".mz5-s1")).toBeVisible()
@@ -1174,6 +1162,7 @@ test("@phone the map starts close on the start camp, with only its two steps", a
 })
 
 test("@phone after both start steps the map zooms out once, to show the next step", async ({ page }) => {
+  await moving(page)
   await mapAs(page, "nicotine")
   await markDone(page, ["beliefs", "past"])
   const map = page.locator("#app .w-map")
@@ -1195,6 +1184,7 @@ const heroFromNext = (page: Page) =>
   })
 
 test("@phone after the zoom-out the hero crosses the bridge to the next step", async ({ page }) => {
+  await moving(page)
   await mapAs(page, "nicotine")
   await markDone(page, ["beliefs", "past"])
   await expect(page.locator("#app .mz5-rev")).toHaveCount(1)
@@ -1206,6 +1196,7 @@ test("@phone after the zoom-out the hero crosses the bridge to the next step", a
 })
 
 test("@phone back on the map the hero stands at the next step, not at the bridge", async ({ page }) => {
+  await moving(page)
   await mapAs(page, "nicotine")
   await markDone(page, ["beliefs", "past"])
   await expect(page.locator("#app .mz5-rev")).toHaveCount(1)
@@ -1218,6 +1209,7 @@ test("@phone back on the map the hero stands at the next step, not at the bridge
 // His note (2026-12-21): "why is the hero blacked out here". The map's hero is a copy of a hidden one; every colour it
 // uses must be defined inside the map's hero itself, or a browser may paint it as a dark outline.
 test("@phone the map's hero has his own colours, not the hidden copy's", async ({ page }) => {
+  await moving(page)
   await mapAs(page, "nicotine")
   await markDone(page, ["beliefs", "past"])
   await page.reload()
@@ -1237,6 +1229,7 @@ const isleWidth = (page: Page, i: number) =>
 // His pick (21 Dec, "Glide"): "the planet youre currently on should be even more visible ... more in focus, and the past
 // and future are like more distant islands". After the camp, How people quit is a stop on the bridge to Plan it.
 test("@phone after the move on from the camp, the camp sits further off in the mist", async ({ page }) => {
+  await moving(page)
   await mapAs(page, "nicotine")
   await markDone(page, ["beliefs", "past"])
   await expect(page.locator("#app .mz5-settled")).toBeVisible({ timeout: 30000 })
@@ -1247,6 +1240,7 @@ test("@phone after the move on from the camp, the camp sits further off in the m
 })
 
 test("@phone the Plan it island shows a stone for each of its steps, and the camera holds it", async ({ page }) => {
+  await moving(page)
   await mapAs(page, "nicotine")
   await markDone(page, ["beliefs", "past", "how"])
   await expect(page.locator("#app .mz5-settled")).toBeVisible({ timeout: 30000 })
@@ -1265,6 +1259,7 @@ test("@phone the Plan it island shows a stone for each of its steps, and the cam
 // (Craving now, Today's lesson, Check-in, Had a slip?) stand around Your record on one hub island, "Your day", and are
 // never "the next step".
 test("@phone with day 1 ahead the gate is the next step, shows his date, and the hub waits behind it", async ({ page }) => {
+  await moving(page)
   await mapAs(page, "nicotine")
   await page.evaluate(() => {
     const f = JSON.parse(localStorage.getItem("qf4") || "{}")
@@ -1284,6 +1279,7 @@ test("@phone with day 1 ahead the gate is the next step, shows his date, and the
 })
 
 test("@phone once day 1 has started, the next step is Your day's middle, even after Craving now was used", async ({ page }) => {
+  await moving(page)
   await mapAs(page, "nicotine")
   await page.evaluate(() => {
     const f = JSON.parse(localStorage.getItem("qf4") || "{}")
@@ -1303,6 +1299,7 @@ test("@phone once day 1 has started, the next step is Your day's middle, even af
 // A step of the path used early (What you'll feel before the If-then plan) is not a step walked: the map still takes him
 // to the If-then plan, and later to What you'll feel in its place.
 test("@phone a step used early is not skipped: the map still takes him to it", async ({ page }) => {
+  await moving(page)
   await page.addInitScript(() => {
     ;(window as unknown as { __tapGuard: number }).__tapGuard = 0 // the page ignores a tap in a screen's first moment
   })
@@ -1320,6 +1317,7 @@ test("@phone a step used early is not skipped: the map still takes him to it", a
 // Coming back from a step can level the hero up; the level-up scene covers the map. The zoom-out waits for it to close,
 // so it is not played unseen behind it. (Back from Your story with only Beliefs done crosses a level.)
 test("@phone the zoom-out waits until the level-up scene has closed", async ({ page }) => {
+  await moving(page)
   await mapAs(page, "nicotine")
   await markDone(page, ["beliefs"])
   await page.locator('#app .mz5-stop[data-tool="past"] .mz5-badge').click()

@@ -19,6 +19,9 @@ have to say it twice", 2026-12-28). Any clear yes counts ("yes", "do it", "lets 
 ## The one way
 - `node scripts/ship.mjs`, run from your own branch, one ship per chat. It puts your commits on top of the newest main, on a `ship-*` branch,
   and waits for "CI passed" and "E2E passed". Both green: main moves to that commit. Red: main stays.
+- Ships go through a queue on this PC (`scripts/ci/ship-queue.mjs`): one run at a time, and everything that waits is tested
+  together in the next one. A red run is split in halves until the ship that breaks is alone; only its chat is told. So a ship
+  can take two runs, about 20 minutes. Do not start a ship by hand beside it. `--now` skips the queue. (his yes, 2026-12-30)
 - GitHub refuses every other push to main, his account included.
 - Only a full run is named "E2E passed". A plain branch push is "E2E quick passed" and never stands in for it.
 - The Time Log's browser tests run only when the change reaches the Time Log (`scripts/ci/timelog-affected.mjs`; the job

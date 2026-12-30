@@ -10,13 +10,13 @@
 import type { Page } from "@playwright/test"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { test, expect, SIGNED_OUT } from "../fixtures/test"
+import { test, expect, SIGNED_OUT, STILL } from "../fixtures/test"
 
 const LESSONS: { day: number; title: string; body: string; by?: Record<string, { t: string }> }[] = JSON.parse(
   readFileSync(join(process.cwd(), "src/quit/page/data/live.json"), "utf8"),
 ).lessons
 
-test.use({ storageState: SIGNED_OUT, viewport: { width: 360, height: 640 } })
+test.use({ ...STILL, storageState: SIGNED_OUT, viewport: { width: 360, height: 640 } })
 
 const daysAgo = (n: number) => {
   const d = new Date()

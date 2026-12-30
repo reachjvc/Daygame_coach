@@ -4,9 +4,9 @@
  * On the test servers the page counts only when told to (`__countAnywhere`), and the route here is caught, so nothing
  * is stored anywhere. What this proves: the first screen goes out as a step, under a random visit id.
  */
-import { test, expect, SIGNED_OUT } from "../fixtures/test"
+import { test, expect, SIGNED_OUT, STILL } from "../fixtures/test"
 
-test.use({ storageState: SIGNED_OUT, viewport: { width: 360, height: 640 } })
+test.use({ ...STILL, storageState: SIGNED_OUT, viewport: { width: 360, height: 640 } })
 
 test("opening the quit tool sends its first screen to the visitor count", async ({ page }) => {
   const sent: { id: string; kind: string; steps: unknown[][] }[] = []

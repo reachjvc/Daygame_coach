@@ -36,8 +36,8 @@ name: E2E Tests
 # EACH SHARD BUILDS ITS OWN APP. Measured on these runners on 2026-10-13: the
 # build takes ~90 s and the backend ~50 s. One shared build would be a job of
 # its own, plus an upload and a download, in front of every shard; building in
-# the shard keeps it off the critical path. The build has to know the backend's
-# address anyway, and each shard's backend is its own.
+# the shard keeps it off the critical path. Since 2026-12-30 the two run at the
+# same time (scripts/ci/build-for-tests.mjs): 82 s instead of 112 s.
 #
 # `schedule` only ever fires on the default branch. That is a GitHub rule.
 on:
@@ -202,7 +202,10 @@ jobs:
       # kernel never hands them out. ciWorkflows.test.ts keeps the range in
       # step with config.toml and this step first.
       - name: Keep the test backend's ports out of the ephemeral range
-        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=55320-55329
+        run: |
+          sudo sysctl -w net.ipv4.ip_local_reserved_ports=55320-55329
+          # One opened before this job began keeps its port (run 52837746148, 55324): close it, whoever owns it opens another.
+          sudo ss -K -tn 'sport >= :55320 and sport <= :55329' || true
 
       - uses: actions/checkout@v7
 
@@ -210,6 +213,18 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: 'npm'
+
+      # playwright.config.ts starts the test backend with this exact CLI
+      # version; scripts/db/test-stack.mjs refuses any other.
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.120.0
+
+      # Starting the backend takes about a minute, mostly downloading its images. It runs beside the installs and the
+      # build; whoever needs it next calls the same script, which waits for this start (its lock) or, if this one failed,
+      # starts it again and says why.
+      - name: Start the test backend in the background
+        run: nohup node scripts/db/test-stack.mjs up > "$RUNNER_TEMP/test-backend.log" 2>&1 &
 
       - run: npm ci
 
@@ -247,11 +262,9 @@ jobs:
           # start without them.
           node -e "require('@playwright/test')['chromium'].launch().then((b) => b.close())" || npx playwright install-deps chromium
 
-      # playwright.config.ts starts the test backend with this exact CLI
-      # version; scripts/db/test-stack.mjs refuses any other.
-      - uses: supabase/setup-cli@v1
-        with:
-          version: 2.120.0
+      # Before the backend is ready: scripts/ci/build-for-tests.mjs says how, and what checks it afterwards.
+      - name: Build the app while the backend starts
+        run: node scripts/ci/build-for-tests.mjs
 
       - name: Every route, opened cold
         run: npx playwright test --project=sweep-desktop ${PW_GREP:+--grep "$PW_GREP" --pass-with-no-tests} --repeat-each="${PW_REPEAT_EACH:-1}"
@@ -290,19 +303,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { lane: desktop, shard: 1/8, browser: chromium }
-          - { lane: desktop, shard: 2/8, browser: chromium }
-          - { lane: desktop, shard: 3/8, browser: chromium }
-          - { lane: desktop, shard: 4/8, browser: chromium }
-          - { lane: desktop, shard: 5/8, browser: chromium }
-          - { lane: desktop, shard: 6/8, browser: chromium }
-          - { lane: desktop, shard: 7/8, browser: chromium }
-          - { lane: desktop, shard: 8/8, browser: chromium }
+          - { lane: desktop, shard: 1/7, browser: chromium }
+          - { lane: desktop, shard: 2/7, browser: chromium }
+          - { lane: desktop, shard: 3/7, browser: chromium }
+          - { lane: desktop, shard: 4/7, browser: chromium }
+          - { lane: desktop, shard: 5/7, browser: chromium }
+          - { lane: desktop, shard: 6/7, browser: chromium }
+          - { lane: desktop, shard: 7/7, browser: chromium }
           - { lane: timing, shard: 1/1, browser: chromium }
-          - { lane: android, shard: 1/4, browser: chromium }
-          - { lane: android, shard: 2/4, browser: chromium }
-          - { lane: android, shard: 3/4, browser: chromium }
-          - { lane: android, shard: 4/4, browser: chromium }
+          - { lane: android, shard: 1/3, browser: chromium }
+          - { lane: android, shard: 2/3, browser: chromium }
+          - { lane: android, shard: 3/3, browser: chromium }
           - { lane: timing-android, shard: 1/1, browser: chromium }
           - { lane: sweep-android, shard: 1/1, browser: chromium }
     steps: &lane-steps
@@ -316,7 +327,10 @@ jobs:
       # kernel never hands them out. ciWorkflows.test.ts keeps the range in
       # step with config.toml and this step first.
       - name: Keep the test backend's ports out of the ephemeral range
-        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=55320-55329
+        run: |
+          sudo sysctl -w net.ipv4.ip_local_reserved_ports=55320-55329
+          # One opened before this job began keeps its port (run 52837746148, 55324): close it, whoever owns it opens another.
+          sudo ss -K -tn 'sport >= :55320 and sport <= :55329' || true
 
       - uses: actions/checkout@v7
 
@@ -324,6 +338,16 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: 'npm'
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.120.0
+
+      # Starting the backend takes about a minute, mostly downloading its images. It runs beside the installs and the
+      # build; whoever needs it next calls the same script, which waits for this start (its lock) or, if this one failed,
+      # starts it again and says why.
+      - name: Start the test backend in the background
+        run: nohup node scripts/db/test-stack.mjs up > "$RUNNER_TEMP/test-backend.log" 2>&1 &
 
       - run: npm ci
 
@@ -378,9 +402,9 @@ jobs:
             sudo chown -R "$USER" ~/apt-debs
           fi
 
-      - uses: supabase/setup-cli@v1
-        with:
-          version: 2.120.0
+      # Before the backend is ready: scripts/ci/build-for-tests.mjs says how, and what checks it afterwards.
+      - name: Build the app while the backend starts
+        run: node scripts/ci/build-for-tests.mjs
 
       - name: Run the lane
         run: npx playwright test --project=${{ matrix.lane }} --shard=${{ matrix.shard }} ${PW_GREP:+--grep "$PW_GREP" --pass-with-no-tests} --repeat-each="${PW_REPEAT_EACH:-1}"
@@ -396,17 +420,15 @@ jobs:
           # (node_modules/playwright/lib/runner/testGroups.js, filterForShard):
           # each shard takes that share of the tests, still in file order, every
           # test exactly once. The numbers are the test counts that give each
-          # shard of a lane about the same test time. Measured 2026-12-25, when
-          # the quit tool's tests had grown to a quarter of the desktop lane and
-          # half of the phone lanes: desktop and android from three green ship
-          # runs (51835967324, 51783644608, 51778035810; desktop 7/8 held 1,338 s
-          # of test time and the others 230-553 s, now about 500 s each), phone
-          # from nightly 51772851243 (its second half took 29 minutes) and full
-          # run 51841649937.
+          # shard of a lane about the same test time. Desktop and android:
+          # measured 2026-12-30 on run 52831619291, after the quit tests stopped
+          # waiting for the walking animation; a shard less each, because every
+          # job costs 2-3 minutes of preparation and GitHub runs 20 at once.
+          # Phone: from nightly 51772851243 and full run 51841649937.
           # Not in Playwright's documentation: if an upgrade drops it, the lanes
           # fall back to equal counts, still run every test, and the nightly
           # ratchet says which shard got slow. Re-measure when it does.
-          PWTEST_SHARD_WEIGHTS: ${{ matrix.lane == 'desktop' && '122:116:59:147:157:92:68:122' || matrix.lane == 'android' && '201:169:70:95' || matrix.lane == 'phone' && '111:150:89:79:27:79' || '' }}
+          PWTEST_SHARD_WEIGHTS: ${{ matrix.lane == 'desktop' && '130:115:48:71:231:205:167' || matrix.lane == 'android' && '190:238:173' || matrix.lane == 'phone' && '111:150:89:79:27:79' || '' }}
 
       # A blob per shard; `report` merges them into one. Traces are off under
       # CI (playwright.config.ts), so a blob carries no credential.
@@ -522,7 +544,10 @@ jobs:
     steps:
       # FIRST, BEFORE ANYTHING TOUCHES THE NETWORK: see `lanes` above.
       - name: Keep the test backend's ports out of the ephemeral range
-        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=55320-55329
+        run: |
+          sudo sysctl -w net.ipv4.ip_local_reserved_ports=55320-55329
+          # One opened before this job began keeps its port (run 52837746148, 55324): close it, whoever owns it opens another.
+          sudo ss -K -tn 'sport >= :55320 and sport <= :55329' || true
 
       - uses: actions/checkout@v7
 
@@ -530,6 +555,16 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: 'npm'
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.120.0
+
+      # Starting the backend takes about a minute, mostly downloading its images. It runs beside the installs and the
+      # build; whoever needs it next calls the same script, which waits for this start (its lock) or, if this one failed,
+      # starts it again and says why.
+      - name: Start the test backend in the background
+        run: nohup node scripts/db/test-stack.mjs up > "$RUNNER_TEMP/test-backend.log" 2>&1 &
 
       - run: npm ci
 
@@ -541,9 +576,9 @@ jobs:
           restore-keys: |
             next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
 
-      - uses: supabase/setup-cli@v1
-        with:
-          version: 2.120.0
+      # Before the backend is ready: scripts/ci/build-for-tests.mjs says how, and what checks it afterwards.
+      - name: Build the app while the backend starts
+        run: node scripts/ci/build-for-tests.mjs
 
       # The test backend, started here on the runner (the container cannot start
       # it). Its address and keys, and the three variables the app is built and
@@ -559,10 +594,8 @@ jobs:
             echo "SUPABASE_SERVICE_ROLE_KEY=$(node -p 'JSON.parse(process.argv[1]).SERVICE_ROLE_KEY' "$stack")"
           } >> "$GITHUB_ENV"
 
-      - name: Build the app
-        run: npm run build
-        env:
-          NEXT_DIST_DIR: .next-e2e
+      - name: Check the build is for this backend, or build again
+        run: node scripts/ci/build-for-tests.mjs
 
       - name: Start the app
         run: |

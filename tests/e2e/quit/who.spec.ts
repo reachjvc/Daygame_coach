@@ -1,9 +1,9 @@
 /**
  * "WHO YOU ARE NOW" (tool `identity`): one sentence, said once each morning. Code: src/quit/page/js/24-identity.js.
  */
-import { test, expect, SIGNED_OUT } from "../fixtures/test"
+import { test, expect, SIGNED_OUT, STILL } from "../fixtures/test"
 
-test.use({ storageState: SIGNED_OUT, viewport: { width: 390, height: 844 } })
+test.use({ ...STILL, storageState: SIGNED_OUT, viewport: { width: 390, height: 844 } })
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {

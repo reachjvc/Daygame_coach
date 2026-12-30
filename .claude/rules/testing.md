@@ -18,6 +18,8 @@ that check one clearly defined thing). The rest are Claude's engineering rules.
 - Each test makes its own user (`newUser()`, `tests/db/harness.ts`). Nothing is wiped, so files run in parallel.
   With `TEST_SHARED_USER=1` the cross-user tests must go red.
 - Every e2e spec imports `test` from `tests/e2e/fixtures/test.ts`. Tags in `playwright.config.ts` add devices: `@phone`, `@engine`, `@timing`.
+- Quit tool specs use `...STILL` (no animations; the hero's walk costs 5 s a test). A test about movement calls `moving(page)`
+  first. A test that waits for the clock jumps it with `page.clock.fastForward`, not `runFor` over minutes.
 - Every `spawnSync` in a test gets `NODE_ENV: "test"`.
 - A bug gets a test that fails before the fix and passes after it. A failing test: fix the cause in the code, not the test.
 - Ratchets only fall: `eslint-baseline.json`, `tsc-baseline.json`, `tests/support/writeCoverage.baseline.json`. Lower a baseline

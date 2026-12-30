@@ -7,9 +7,9 @@
  * opens a row's facts with who was counted and the studies.
  */
 import type { Page } from "@playwright/test"
-import { test, expect, SIGNED_OUT } from "../fixtures/test"
+import { test, expect, SIGNED_OUT, STILL } from "../fixtures/test"
 
-test.use({ storageState: SIGNED_OUT, viewport: { width: 390, height: 844 } })
+test.use({ ...STILL, storageState: SIGNED_OUT, viewport: { width: 390, height: 844 } })
 
 async function openHow(page: Page, add: string, prods: string[]) {
   await page.route("**/api/quit/answers", (r) => r.abort())

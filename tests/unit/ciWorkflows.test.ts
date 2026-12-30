@@ -561,11 +561,26 @@ describe("when CI runs at all", () => {
     ]
     for (const [name, body] of starters) {
       expect(body, `${name} does not reserve ${range}`).toContain(`ip_local_reserved_ports=${range}`)
+      const [low, high] = range.split("-")
+      expect(body, `${name} leaves a connection from before the job on one of the ports`).toContain(`ss -K -tn 'sport >= :${low} and sport <= :${high}'`)
       // FIRST: a port taken by checkout or npm ci before the reservation stays
       // taken (run 38858666954 reserved after npm ci and still lost 55322).
       expect(body.indexOf("ip_local_reserved_ports"), `${name} reserves the ports after something used the network`).toBeLessThan(
         body.indexOf("actions/checkout"),
       )
+    }
+  })
+
+  test("every browser job builds the app while the test backend starts, not after it", () => {
+    // One after the other cost 30 s more in each of a ship's 20 browser jobs (nine trial jobs, 2026-12-30).
+    for (const job of ["e2e-fast", "lanes", "timelog-photos"]) {
+      const body = e2eJobs[job] ?? ""
+      const start = body.search(/run: nohup node scripts\/db\/test-stack\.mjs up > [^\n]* 2>&1 &$/m)
+      const build = body.indexOf("run: node scripts/ci/build-for-tests.mjs")
+      expect(start, `${job} does not start the backend in the background`).toBeGreaterThan(body.indexOf("supabase/setup-cli"))
+      expect(build, `${job} does not build beside it`).toBeGreaterThan(start)
+      const needsIt = body.search(/npx playwright test|stack="\$\(node scripts\/db\/test-stack\.mjs up\)"/)
+      expect(needsIt, `${job} waits for the backend before it builds`).toBeGreaterThan(build)
     }
   })
 

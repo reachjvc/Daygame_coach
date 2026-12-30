@@ -163,7 +163,10 @@ jobs:
       # kernel never hands them out. ciWorkflows.test.ts keeps the range in
       # step with config.toml and this step first.
       - name: Keep the test backend's ports out of the ephemeral range
-        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=55320-55329
+        run: |
+          sudo sysctl -w net.ipv4.ip_local_reserved_ports=55320-55329
+          # One opened before this job began keeps its port (run 52837746148, 55324): close it, whoever owns it opens another.
+          sudo ss -K -tn 'sport >= :55320 and sport <= :55329' || true
 
       - uses: actions/checkout@v7
 

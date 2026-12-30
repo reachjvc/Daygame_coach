@@ -9,9 +9,9 @@
  */
 import type { Locator, Page } from "@playwright/test"
 import type { Stories } from "@/src/quit/story/core"
-import { test, expect, SIGNED_OUT } from "../fixtures/test"
+import { test, expect, SIGNED_OUT, STILL } from "../fixtures/test"
 
-test.use({ storageState: SIGNED_OUT, viewport: { width: 360, height: 640 } })
+test.use({ ...STILL, storageState: SIGNED_OUT, viewport: { width: 360, height: 640 } })
 
 /** A story as Your story keeps it: two tries that ended at home alone, stressed or bored, thinking "just one". */
 const STORY: Stories = {

@@ -8,9 +8,9 @@
  * The page keeps its answers under the storage key "qf4"; `rv: 2` marks the ratings as the current 1-5 scale.
  */
 import type { Page } from "@playwright/test"
-import { test, expect, SIGNED_OUT } from "../fixtures/test"
+import { test, expect, SIGNED_OUT, STILL } from "../fixtures/test"
 
-test.use({ storageState: SIGNED_OUT, viewport: { width: 360, height: 640 } })
+test.use({ ...STILL, storageState: SIGNED_OUT, viewport: { width: 360, height: 640 } })
 
 /** Open screen `at` of Your swaps as a nicotine user with the answers in `extra`. */
 async function openSwaps(page: Page, at: "swaps" | "swthen", extra: Record<string, unknown> = {}) {

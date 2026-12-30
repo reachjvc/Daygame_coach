@@ -9,10 +9,10 @@
  * The price and the guarantee come from src/quit/data/offer.json.
  */
 import type { Page } from "@playwright/test"
-import { test, expect, SIGNED_OUT } from "../fixtures/test"
+import { test, expect, SIGNED_OUT, STILL } from "../fixtures/test"
 import offer from "../../../src/quit/data/offer.json"
 
-test.use({ storageState: SIGNED_OUT, viewport: { width: 320, height: 568 } })
+test.use({ ...STILL, storageState: SIGNED_OUT, viewport: { width: 320, height: 568 } })
 
 type Sent = { name: string; quitting: string; why: string; adult: boolean; consent: string; hp: string }
 

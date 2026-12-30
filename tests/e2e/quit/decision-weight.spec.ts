@@ -11,9 +11,9 @@
  * the page for that user. Its own screen list (part of its hidden review panel) opens any screen directly.
  */
 import type { Page } from "@playwright/test"
-import { test, expect, SIGNED_OUT } from "../fixtures/test"
+import { test, expect, SIGNED_OUT, STILL } from "../fixtures/test"
 
-test.use({ storageState: SIGNED_OUT, viewport: { width: 360, height: 640 } })
+test.use({ ...STILL, storageState: SIGNED_OUT, viewport: { width: 360, height: 640 } })
 
 type UserType = { add: string; prods: string[] }
 

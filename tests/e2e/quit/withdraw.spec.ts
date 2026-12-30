@@ -1,8 +1,8 @@
 /** /withdraw: a buyer's way out of the coaching contract. Two steps, no log in, one phone screen. The route is replaced, so no email goes out. */
 import type { Page } from "@playwright/test"
-import { test, expect, SIGNED_OUT } from "../fixtures/test"
+import { test, expect, SIGNED_OUT, STILL } from "../fixtures/test"
 
-test.use({ storageState: SIGNED_OUT, viewport: { width: 320, height: 568 } })
+test.use({ ...STILL, storageState: SIGNED_OUT, viewport: { width: 320, height: 568 } })
 
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)
 

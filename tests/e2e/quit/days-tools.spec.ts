@@ -8,9 +8,9 @@
  * The page keeps its answers under the storage key "qf4". The clock is frozen at 21 Dec 2026 so "today" is known.
  */
 import type { Locator, Page } from "@playwright/test"
-import { test, expect, SIGNED_OUT } from "../fixtures/test"
+import { test, expect, SIGNED_OUT, STILL } from "../fixtures/test"
 
-test.use({ storageState: SIGNED_OUT, viewport: { width: 360, height: 640 } })
+test.use({ ...STILL, storageState: SIGNED_OUT, viewport: { width: 360, height: 640 } })
 
 const TODAY = "2026-12-21"
 

@@ -61,6 +61,17 @@ export { expect }
 /** For `test.use({ storageState: SIGNED_OUT })`: a page with no session at all. */
 export const SIGNED_OUT = { cookies: [], origins: [] }
 
+/**
+ * For `test.use({ ...STILL })`: the page is told this person wants no animations, and skips them, as it does for
+ * anyone with that phone setting. The quit tool's hero walks for about 5 s after a pick, and nearly every quit test
+ * waited for him (measured 2026-12-30: opening the Why screen took 5.4 s with the walk, 0.2 s without). A test that
+ * checks the movement itself turns it back on with `moving(page)` before it opens the page; hero.spec.ts does not use this.
+ */
+export const STILL = { contextOptions: { reducedMotion: 'reduce' as const } }
+
+/** Animations on, for a test about movement in a file that uses `STILL`. Call it before the page is opened. */
+export const moving = (page: Page) => page.emulateMedia({ reducedMotion: 'no-preference' })
+
 const AUTH_TIMEOUT = 15000
 
 export interface Credentials {

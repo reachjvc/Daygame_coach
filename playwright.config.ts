@@ -319,11 +319,12 @@ export default defineConfig({
    * already set, so the live project's values cannot win.
    *
    * Locally a dev server: a production build freezes this WSL machine
-   * (scripts/build.sh). In CI each shard builds its own (e2e.yml says why).
+   * (scripts/build.sh). In CI each shard builds its own (e2e.yml says why), in a
+   * step before this one; the script then only checks it was built for this backend.
    */
   webServer: LIVE_CHECK ? undefined : {
     command: process.env.CI
-      ? `npm run build && npm start -- -p ${E2E_PORT}`
+      ? `node scripts/ci/build-for-tests.mjs && npm start -- -p ${E2E_PORT}`
       : `npx next dev -p ${E2E_PORT}`,
     url: BASE_URL,
     ignoreHTTPSErrors: LOCAL_HTTPS,
