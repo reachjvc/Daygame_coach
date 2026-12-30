@@ -57,3 +57,11 @@
 .app.ff7 .fstop:not(.lead) .fh::after{content:" \203A";color:var(--muted)}
 .app.ff8 .scr:has(.fg) h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .app.ff9 .fstop:not(.lead) .fchips{display:none}
+.app.ff10 .scr:has(.fg){gap:5px;padding-top:4px}
+.app.ff10 .fstop{padding-bottom:4px}
+.app.ff10 .fstop:last-child{padding-bottom:0}
+.app.ff10 .fbtn{padding:4px 10px;gap:2px}
+.app.ff10 .fstop:not(.lead) .fbtn{min-height:44px;align-content:center}
+.app.ff10 .xl:has(.fcite){padding:5px 10px}
+.app.ff10 .xl:has(.fcite) b{font-size:14px;line-height:1.25}
+.app.ff10 .xl .fcite{margin-top:0;font-size:12px;line-height:1.3}
