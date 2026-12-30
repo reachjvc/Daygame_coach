@@ -35,7 +35,9 @@ import { PlanStepNav } from "../north-star/PlanStepNav"
 import { usePlanNew } from "./PlanNewContext"
 import { useRealStep } from "./RealStep"
 import { useDeepenWalk } from "./deepenWalk"
-import { markStartOld } from "@/src/goals/planStore/usePlanStore"
+import { SEQUENCE_KEY } from "@/src/goals/planSteps/planFacts"
+import { StoreConflicts } from "./ui"
+import { keepThisPlan } from "@/src/goals/nextPlanClient"
 
 export function RealShell({ children, seq }: { children: ReactNode; seq?: Sequence }) {
   const r = useRealStep()
@@ -53,7 +55,7 @@ export function RealShell({ children, seq }: { children: ReactNode; seq?: Sequen
   const railToggleRef = useRef<HTMLButtonElement>(null)
   const showBuild = !inUse || buildOpen
 
-  /* ---- "start over": the same two resets, on the copy ---- */
+  /* ---- "start over": the same two resets, on the copy (the banner's "Start as new" removes the whole copy) ---- */
   const [confirmReset, setConfirmReset] = useState(false)
   const clearDialogs = () => {
     r.setNowAreaId(null)
@@ -61,30 +63,33 @@ export function RealShell({ children, seq }: { children: ReactNode; seq?: Sequen
     r.setNowGoalId(null)
     r.setOpenRoutineId(null)
   }
-  const resetGoals = () => {
+  // As on /plan: what is unsent is saved and the plan is kept under Earlier plans before anything is cleared.
+  const [resetFailed, setResetFailed] = useState(false)
+  const keepFirst = async () => {
+    setResetFailed(false)
+    const kept = (await store.flush()) && (await keepThisPlan(account))
+    if (!kept) setResetFailed(true)
+    return kept
+  }
+  const resetGoals = async () => {
+    if (!(await keepFirst())) return
     r.setPlan((p) => ns.resetGoalsAndFocus(p))
     setConfirmReset(false)
     r.setPlanAreaId(null)
     r.setNowGoalId(null)
     r.setTab("focus")
   }
-  // "Everything" on the copy space is the copy space's own reset: it removes the whole copy, days and journal with it,
-  // the same call as the banner's "Start as new". (A plan sent to the store as empty leaves the goal, routine and step
-  // rows in the database: see the report.) Pending edits are sent first so none lands after the removal.
-  const [resetFailed, setResetFailed] = useState(false)
   const reset = async () => {
+    if (!(await keepFirst())) return
+    // The version being tried is a setting, not part of the plan; the days are history.
+    r.setPlan((p) => ({
+      ...ns.emptyNsPlan(),
+      answers: Object.fromEntries(Object.entries(p.answers).filter(([id]) => id === SEQUENCE_KEY)),
+      daily: p.daily, logged: p.logged, notes: p.notes, journal: p.journal, numbers: p.numbers,
+    }))
     setConfirmReset(false)
-    setResetFailed(false)
     clearDialogs()
-    try {
-      await store.flush()
-      if (seq?.whole) markStartOld()
-      const res = await fetch("/api/plan-sandbox/reset", { method: "POST" })
-      if (!res.ok) throw new Error("not reset")
-      window.location.assign(`${ROUTES.planNew}/star`)
-    } catch {
-      setResetFailed(true)
-    }
+    r.setTab("star")
   }
 
   /* ---- what the bar says about saving, from the store's state ---- */
@@ -171,15 +176,15 @@ export function RealShell({ children, seq }: { children: ReactNode; seq?: Sequen
           backLabel="Home"
           confirmReset={confirmReset}
           setConfirmReset={setConfirmReset}
-          onResetGoals={resetGoals}
+          onResetGoals={() => void resetGoals()}
           onReset={() => void reset()}
+          failed={resetFailed}
+          sandbox
         />
-        {resetFailed && (
-          <p role="alert" className="mb-4 text-sm text-destructive">Could not start over. Nothing was removed. Try again.</p>
-        )}
         <Link href={planHomeHref()} className="mb-3 inline-flex min-h-11 items-center text-[12px] text-primary hover:text-primary underline decoration-dotted underline-offset-2" data-testid="plan-home-link">
           Plan home
         </Link>
+        <StoreConflicts />
         <StepPicker
           tab={tab}
           inUse={inUse}

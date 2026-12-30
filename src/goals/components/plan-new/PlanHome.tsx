@@ -34,7 +34,7 @@ import type { NorthStarTabId } from "@/src/goals/types"
 import { ROUTES } from "@/src/shared/routes"
 import { usePlanNew } from "./PlanNewContext"
 import { EarlierBlock } from "./shared"
-import { btnPrimary, card, dateText, linkQuiet } from "./ui"
+import { btnPrimary, card, dateText, linkQuiet, StoreConflicts } from "./ui"
 
 /** Where `/plan/new` opens: the plan home, or Today once the plan is in use (the same rule `/plan` uses: an active goal or a routine step). */
 export function PlanHomeGate() {
@@ -100,6 +100,7 @@ export function PlanHome() {
         </p>
       </header>
 
+      <StoreConflicts />
       {plan.season && seasonScreen && (
         <Link href={screenRoute(seq, seasonScreen)} className={`${card} block`} data-testid="season-band">
           {plan.season.sentence.trim() && <p className="text-sm font-medium text-foreground">{plan.season.sentence}</p>}
@@ -140,7 +141,7 @@ export function PlanHome() {
           <>
             <p className="mt-1 text-lg font-semibold text-foreground" data-testid="next-up-name">{TAB_LABELS[next.step]}</p>
             <p className="mt-1 text-sm text-foreground">{fill(homeCopy.next_up.job_prefix, { job: next.kind === "season-ended" ? homeCopy.next_up.job_season_ended : homeCopy.next_up.job_review_due })}</p>
-            <Link href={screenRoute(seq, next.screen)} className={`${btnPrimary} mt-3`} data-testid="next-up-go">{homeCopy.next_up.start}</Link>
+            <Link href={next.kind === "season-ended" ? ROUTES.planNewNext : screenRoute(seq, next.screen)} className={`${btnPrimary} mt-3`} data-testid="next-up-go">{homeCopy.next_up.start}</Link>
           </>
         )}
       </section>

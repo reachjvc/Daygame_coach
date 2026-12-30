@@ -1,3 +1,5 @@
 export type { PlanStore, PlanStoreState, SaveStatus } from "./types"
-export { createPlanStore, type PlanStoreDeps } from "./createPlanStore"
+export { createPlanStore, BACKOFF_MS, type PlanStoreDeps } from "./createPlanStore"
 export { PlanStoreProvider, usePlanStore, newAccountPlan, type UsePlanStore } from "./usePlanStore"
+export type { PlanConflict } from "./reconcile"
+export { createMemoryStorage, createBrowserStorage, type OutboxStorage, type OutboxEntry, type OutboxRecord } from "./outbox"

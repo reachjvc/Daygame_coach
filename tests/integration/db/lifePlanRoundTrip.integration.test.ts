@@ -153,6 +153,8 @@ function context(planId: string, userId: string) {
  * date would have been a day early — the bug class this repo has hit three
  * times.) Asking Postgres for the JSON makes this read what the app's read is.
  */
+const ARCHIVABLE_TABLES = new Set(["life_plan_nodes", "life_plan_areas", "life_plan_goals", "life_plan_routines", "life_plan_routine_steps", "life_plan_values"])
+
 async function readBack(planId: string, userId: string): Promise<PlanRows> {
   return withClient((db) => readBackOn(db, planId, userId))
 }
@@ -170,7 +172,9 @@ async function readBackOn(db: Client, planId: string, userId: string): Promise<P
   for (const [field, table, on] of TABLES) {
     const col = on === "plan" ? "plan_id" : "user_id"
     const val = on === "plan" ? planId : userId
-    const got = await db.query(`SELECT to_jsonb(t) AS row FROM ${table} t WHERE ${col} = $1`, [val])
+    // A removed part is stamped archived_at and the plan's reads leave it out (migration 20261230150100).
+    const live = ARCHIVABLE_TABLES.has(table) ? " AND t.archived_at IS NULL" : ""
+    const got = await db.query(`SELECT to_jsonb(t) AS row FROM ${table} t WHERE ${col} = $1${live}`, [val])
     out[field] = got.rows.map((r) => r.row)
   }
   return out as unknown as PlanRows

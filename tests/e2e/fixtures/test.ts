@@ -53,6 +53,7 @@ import path from 'node:path'
 import { SELECTORS } from '../helpers/selectors'
 import { fillSecret } from '../helpers/secret'
 import { whenHydrated } from '../helpers/hydration'
+import { scrollLikeNewerChrome } from '../helpers/newerChrome'
 import { findUserId, stackAdmin } from './stack'
 
 export { expect }
@@ -243,6 +244,11 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     } finally {
       onFixtureAccount = false
     }
+  },
+
+  context: async ({ context }, provide) => {
+    await scrollLikeNewerChrome(context)
+    await provide(context)
   },
 
   // Playwright reads the fixtures a function needs from its first argument's

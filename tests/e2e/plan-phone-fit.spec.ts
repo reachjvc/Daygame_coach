@@ -158,8 +158,10 @@ function findSqueezed(): string[] {
     const words = text.split(" ").filter(Boolean)
     if (words.length < 2 || text.length > 80) continue
     const r = el.getBoundingClientRect()
-    const line = parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.3
-    const lines = Math.round(r.height / line)
+    // The lines the words really take, not the box's height: a button is 44 px high for the thumb with one line in it.
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    const lines = new Set(Array.from(range.getClientRects()).map((c) => Math.round(c.top / 4))).size
     if (r.width < 110 && lines >= 3) out.push(`squeezed to ${Math.round(r.width)} px (${lines} lines): "${text.slice(0, 40)}"`)
   }
   return out

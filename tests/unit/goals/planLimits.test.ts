@@ -42,7 +42,9 @@ describe("planLimits mirrors the database CHECKs", () => {
     const named = new Set(Object.values(PLAN_TEXT_LIMITS).flatMap((cols) => Object.entries(cols!).map(([c, l]) => `${c}:${l.max}`)))
     // `asked` and `note` are the day half's own columns (DAY_TEXT_LIMITS).
     // `source_target_id` belonged to life_plan_goal_habits, dropped in 20261110100000.
-    const missing = [...databaseCaps].filter((c) => !named.has(c) && !["asked:500", "note:100000", "source_target_id:120"].includes(c))
+    // `look_back` and the round's `title` are an old plan's (life_plan_rounds), written by the database's own function.
+    const elsewhere = ["asked:500", "note:100000", "source_target_id:120", "look_back:5000", "title:2000"]
+    const missing = [...databaseCaps].filter((c) => !named.has(c) && !elsewhere.includes(c))
     expect(missing).toEqual([])
   })
 

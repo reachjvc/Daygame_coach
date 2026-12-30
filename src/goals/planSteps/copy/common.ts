@@ -96,7 +96,8 @@ export const saveCopy = {
   "waiting_one": "1 change waiting",
   "waiting_other": "{n} changes waiting",
   "waiting_short": "{n} waiting",
-  "waiting_help": "No connection. They save when you're back online."
+  "waiting_help": "No connection. They save when you're back online.",
+  "not_kept": "This browser can't keep unsaved changes if you close it."
 } as const
 
 export const limitsCopy = {

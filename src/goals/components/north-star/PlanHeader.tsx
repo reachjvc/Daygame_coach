@@ -1,5 +1,7 @@
 "use client"
 
+import Link from "next/link"
+import { planPlaces } from "../next-plan/places"
 import { BackLink } from "@/components/BackLink"
 
 /**
@@ -15,6 +17,8 @@ export function PlanHeader({
   setConfirmReset,
   onResetGoals,
   onReset,
+  failed,
+  sandbox = false,
 }: {
   backHref: string
   backLabel: string
@@ -22,6 +26,9 @@ export function PlanHeader({
   setConfirmReset: (open: boolean) => void
   onResetGoals: () => void
   onReset: () => void
+  /** The plan could not be kept first, so nothing was cleared. */
+  failed: boolean
+  sandbox?: boolean
 }) {
   return (
     <>
@@ -39,24 +46,27 @@ export function PlanHeader({
            often; the 10s, the values and the north star took an hour and
            are still true when the goals are wrong. */
         <span className="flex flex-wrap items-center gap-2 text-[11px]">
-          <span className="text-zinc-400">Clear what?</span>
+          <span className="text-zinc-400">Your plan is kept under Earlier plans. Clear what?</span>
           <button onClick={onResetGoals} className="text-amber-200 hover:text-amber-100">
             the goals and the season, keep my 10s
           </button>
-          {/* "everything" has always included the day half — every rating,
-              every tick, every day note and the whole journal — and never
-              said so. It is the part that cannot be rewritten from memory. */}
           <button onClick={onReset} className="text-rose-300 hover:text-rose-200">
-            everything, including my journal and every day I have tracked
+            the whole plan, keep my journal and tracked days
           </button>
           <button onClick={() => setConfirmReset(false)} className="text-zinc-500 hover:text-zinc-300">nothing, close this</button>
         </span>
       ) : (
-        <button onClick={() => setConfirmReset(true)} className="text-[11px] text-zinc-600 hover:text-zinc-300 transition-colors">
-          start over
-        </button>
+        <span className="flex shrink-0 items-center gap-4 whitespace-nowrap text-[11px] text-muted-foreground">
+          <Link href={planPlaces(sandbox).earlierHref} className="inline-flex min-h-11 items-center transition-colors hover:text-foreground" data-testid="earlier-plans">
+            earlier plans
+          </Link>
+          <button onClick={() => setConfirmReset(true)} className="min-h-11 transition-colors hover:text-foreground">
+            start over
+          </button>
+        </span>
       )}
     </div>
+    {failed && <p role="alert" className="mb-4 text-sm text-destructive">Your plan could not be kept, so nothing was cleared. Try again.</p>}
 
     <header className="mb-6">
       <h1 className="text-2xl font-semibold">Your plan</h1>

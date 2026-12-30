@@ -183,3 +183,54 @@ export function findDayBreach(patch: { note?: string | null; journal?: Record<st
   }
   return null
 }
+
+/**
+ * Caps on the columns the database leaves open: arrays and JSON. Generous (no real plan is near them);
+ * they exist so one request cannot carry an unbounded value. Checked by the server (`planChangeSchema.ts`).
+ */
+export const PLAN_ARRAY_LIMITS: Partial<Record<RowTable, Record<string, { label: string; maxItems: number; maxItemChars?: number; minInt?: number; maxInt?: number }>>> = {
+  goals: {
+    asked: { label: "Goal: questions asked", maxItems: 200, maxItemChars: 20000 },
+    reasons_list: { label: "Goal: reasons", maxItems: 200, maxItemChars: 20000 },
+  },
+  steps: {
+    days: { label: "Step days", maxItems: 7, minInt: 0, maxInt: 6 },
+  },
+}
+
+/** The most a JSON column (ladder, ramp steps) may weigh once written out, in characters. */
+export const PLAN_JSON_MAX_CHARS = 200_000
+export const PLAN_JSON_COLUMNS: Partial<Record<RowTable, Record<string, string>>> = {
+  goals: { ladder: "Goal ladder", ramp_steps: "Goal ramp steps" },
+}
+
+/** Most rows one save may carry in one table, and in all. */
+export const PLAN_MAX_ROWS_PER_TABLE = 5000
+export const PLAN_MAX_ROWS_PER_SAVE = 20000
+
+/** What is wrong with one row's arrays or JSON, or null. Text lengths are `findPlanBreach`'s. */
+export function findRowShapeProblem(table: RowTable, row: Record<string, unknown>): string | null {
+  for (const [column, lim] of Object.entries(PLAN_ARRAY_LIMITS[table] ?? {})) {
+    const v = row[column]
+    if (v === undefined || v === null) continue
+    if (!Array.isArray(v)) return `${lim.label}: must be a list`
+    if (v.length > lim.maxItems) return `${lim.label}: ${v.length} of ${lim.maxItems} items`
+    for (const item of v) {
+      if (lim.maxInt !== undefined) {
+        if (typeof item !== "number" || !Number.isInteger(item) || item < (lim.minInt ?? 0) || item > lim.maxInt) {
+          return `${lim.label}: each must be a whole number from ${lim.minInt ?? 0} to ${lim.maxInt}`
+        }
+      } else if (typeof item !== "string") {
+        return `${lim.label}: each must be text`
+      } else if (lim.maxItemChars !== undefined && item.length > lim.maxItemChars && charCount(item) > lim.maxItemChars) {
+        return `${lim.label}: an item has ${charCount(item)} of ${lim.maxItemChars} characters`
+      }
+    }
+  }
+  for (const [column, label] of Object.entries(PLAN_JSON_COLUMNS[table] ?? {})) {
+    const v = row[column]
+    if (v === undefined || v === null) continue
+    if (JSON.stringify(v).length > PLAN_JSON_MAX_CHARS) return `${label}: more than ${PLAN_JSON_MAX_CHARS} characters`
+  }
+  return null
+}

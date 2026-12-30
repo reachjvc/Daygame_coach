@@ -173,7 +173,9 @@ describe("the hidden account", () => {
     const cols = await asOwner((q) =>
       q(
         `select table_name, column_name, udt_name from information_schema.columns
-          where table_schema = 'public' and table_name like 'life_plan%' and udt_name in ('uuid', '_uuid', 'json', 'jsonb')`,
+          where table_schema = 'public' and table_name like 'life_plan%' and udt_name in ('uuid', '_uuid', 'json', 'jsonb')
+            -- the engine's own bookkeeping (applied change ids, snapshots), the old plans and the draft of the next one are not part of the plan and are never copied
+            and table_name not in ('life_plan_applied_changes', 'life_plan_snapshots', 'life_plan_rounds', 'life_plan_drafts')`,
       ),
     )
     const known = new Set<string>([...MAPPED_COLUMNS, ...NULLED_COLUMNS, "user_id"])
@@ -330,6 +332,24 @@ describe("copying the owner's plan in", () => {
     const once = counts(await fingerprint(sandbox.userId))
     await copyIntoSandbox(sess(owner), sandbox)
     expect(counts(await fingerprint(sandbox.userId))).toEqual(once)
+  })
+
+  it("history on a part the owner removed stays with the owner and is left out of the copy", async () => {
+    const { owner, planId } = await arrangeOwner("sbx-removed-part")
+    // The owner removes the step that carries a tick (it is stamped, its tick stays) ...
+    const stored = (await readLifePlan(owner.id, owner.client))!
+    const step = stored.rows.steps[0]
+    const before = Number((await asOwner((q) => q("select count(*)::int as n from public.life_plan_day_ticks where user_id = $1", [owner.id])))[0].n)
+    await applyLifePlanChanges(
+      { plan_id: planId, plan: {}, upsert: {}, remove: { steps: [{ id: step.id }], nodes: [{ id: step.id }] }, replace: [] },
+      stored.revision, owner.id, owner.client,
+    )
+    expect(Number((await asOwner((q) => q("select count(*)::int as n from public.life_plan_day_ticks where user_id = $1", [owner.id])))[0].n)).toBe(before)
+    // ... and the copy still works, without it.
+    const sandbox = await sandboxOf(owner)
+    expect(await copyIntoSandbox(sess(owner), sandbox)).toBe(true)
+    const copied = await asOwner((q) => q("select count(*)::int as n from public.life_plan_day_ticks where user_id = $1", [sandbox.userId]))
+    expect(Number(copied[0].n)).toBeLessThanOrEqual(before)
   })
 
   it("an owner with no plan yet gets an empty copy", async () => {

@@ -579,6 +579,7 @@ export function RealStepHost({
   const dueWeek = dueCards.find((c) => c.kind === "week")
   const onDueGo = (c: DueCard) => {
     if ("goalId" in c.go) { openGoalFromToday(c.go.goalId); return }
+    if ("nextPlan" in c.go) { router.push(ROUTES.planNewNext); return }
     goTo({ tab: c.go.tab }, { label: c.title, tickId: null, back: "today" })
   }
   const onHideDue = (c: DueCard) => {

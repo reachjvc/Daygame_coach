@@ -76,8 +76,15 @@ describe("saving the plan", () => {
   })
 
   it("passes a real database error on rather than reporting success", async () => {
-    rpcResult = () => ({ data: null, error: { code: "23503", message: "violates foreign key" } })
-    await expect(applyLifePlanChanges(changes(), 0, USER)).rejects.toThrow(/violates foreign key/)
+    rpcResult = () => ({ data: null, error: { code: "XX000", message: "violates something" } })
+    await expect(applyLifePlanChanges(changes(), 0, USER)).rejects.toThrow(/violates something/)
+  })
+
+  it("names a save the database refuses for what it holds, so the route answers 422 and nobody retries it", async () => {
+    for (const code of ["23503", "23505", "22001", "42501"]) {
+      rpcResult = () => ({ data: null, error: { code, message: "refused" } })
+      await expect(applyLifePlanChanges(changes(), 0, USER)).rejects.toMatchObject({ name: "PlanRefusedError", code })
+    }
   })
 
   it("stamps the signed-in owner on every row, whatever the browser sent", async () => {

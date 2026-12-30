@@ -279,9 +279,9 @@ export const NOTHING_TO_SHOW =
 export function syncNotice(state: SyncState): string {
   switch (state) {
     case "stale":
-      return "This plan changed on another device. Reload to see it — nothing here has been saved."
+      return "This plan changed on another device. Reload to see it. What you typed here is kept."
     case "offline":
-      return "Your plan could not be reached. Nothing here is being saved. Reload to try again."
+      return "Your plan could not be reached. What you type is kept on this device. Reload to send it."
     case "failed":
       return "Not saved. Keep this page open; it retries."
     default:

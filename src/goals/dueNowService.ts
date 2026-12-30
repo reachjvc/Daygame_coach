@@ -25,7 +25,7 @@ export const DUE_MAX = 3
  */
 export const REMINDER_WAIT_MS = 2000
 export type DueKind = "finish-setup" | "season-ended" | "season-ending" | "new-year" | "year" | "quarter" | "month" | "week" | "goals-passed"
-export type DueGo = { tab: NorthStarTabId; period?: ReviewPeriod } | { goalId: string }
+export type DueGo = { tab: NorthStarTabId; period?: ReviewPeriod } | { goalId: string } | { nextPlan: true }
 /** `key` names this card for this period; "Not now" hides that key, and the next period has a new one. */
 /** `percent` rides on the finish-setup card only, for its bar. */
 export interface DueCard { kind: DueKind; key: string; title: string; detail: string; go: DueGo; percent?: number }
@@ -66,21 +66,22 @@ export function dueNow(plan: NsPlan, today: string, opts: DueOptions): DueCard[]
 
   const cards: DueCard[] = []
 
+  // A season that is over, or about to be, leads: the next plan is the biggest thing to do that day.
+  const s = plan.season
+  if (s !== null && s.sentence.trim() !== "" && s.endsOn !== null) {
+    const left = daysBetweenDateKeys(today, s.endsOn)
+    if (left < 0) {
+      cards.push({ kind: "season-ended", key: `season:${s.id}:${weekKey}`, ...DUE_COPY.seasonEnded(dateKeyLabel(s.endsOn, { day: "numeric", month: "short" })), go: { nextPlan: true } })
+    } else if (left <= 7) {
+      cards.push({ kind: "season-ending", key: `season:${s.id}:${weekKey}`, ...DUE_COPY.seasonEnding(left), go: { nextPlan: true } })
+    }
+  }
+
   // Shown until the plan is whole, committed or not: the point is to see what is left (Q3).
   const progress = opts.progress
   if (progress !== null && progress.percent < 100 && progress.mostLeft !== null) {
     const { percent, mostLeft, mostLeftDetail } = progress
     cards.push({ kind: "finish-setup", key: `finish-setup:${weekKey}`, ...DUE_COPY.finishSetup(percent, TAB_LABELS[mostLeft], mostLeftDetail), go: { tab: mostLeft }, percent })
-  }
-
-  const s = plan.season
-  if (s !== null && s.sentence.trim() !== "" && s.endsOn !== null) {
-    const left = daysBetweenDateKeys(today, s.endsOn)
-    if (left < 0) {
-      cards.push({ kind: "season-ended", key: `season:${s.id}:${weekKey}`, ...DUE_COPY.seasonEnded(dateKeyLabel(s.endsOn, { day: "numeric", month: "short" })), go: { tab: "focus" } })
-    } else if (left <= 7) {
-      cards.push({ kind: "season-ending", key: `season:${s.id}:${weekKey}`, ...DUE_COPY.seasonEnding(left), go: { tab: "focus" } })
-    }
   }
 
   if (month === 1 && written(plan, previous("year"))) {

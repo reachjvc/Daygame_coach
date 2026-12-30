@@ -20,6 +20,7 @@ import { forgetAuditOnThisDevice, forgetAuditViewCopy } from "@/src/audit/auditQ
 import { forgetThisDevice, forgetTimerOnThisDevice } from "@/src/notifications/pushClient"
 import { DEVICES_COPY_KEY } from "@/src/notifications/hooks/usePushDevice"
 import { forgetTimeTrackerOnThisDevice } from "@/src/timetrack/browserOwner"
+import { forgetOutbox, OUTBOX_COUNT_PREFIX } from "@/src/goals/planStore/outbox"
 import { unsentTrackerChanges } from "@/src/timetrack/hooks/useTimetrackSync"
 
 /** The live workout's kept server answer (`useLiveWorkout`). */
@@ -99,7 +100,7 @@ export function forgetPlanCopies(): void {
     const keys: string[] = []
     for (let i = 0; i < store.length; i++) {
       const key = store.key(i)
-      if (key && (key.startsWith("north-star-v1") || key.startsWith("plan-due-hidden:") || key.startsWith("plan-next-hidden:"))) keys.push(key)
+      if (key && (key.startsWith("north-star-v1") || key.startsWith("plan-due-hidden:") || key.startsWith("plan-next-hidden:") || key.startsWith("plan-unsent") || key.startsWith("plan-next-unsent:") || key.startsWith(OUTBOX_COUNT_PREFIX))) keys.push(key)
     }
     for (const key of keys) store.removeItem(key)
   } catch {
@@ -124,7 +125,10 @@ export async function forgetOfflineCopies({
   await forgetTimerOnThisDevice()
   // The audit's answers waiting for signal name what the person did and how it felt.
   forgetAuditOnThisDevice()
-  if (!keepUnsentTime) forgetPlanCopies()
+  if (!keepUnsentTime) {
+    forgetPlanCopies()
+    await forgetOutbox()
+  }
   try {
     window.localStorage.removeItem("thoughts-queue-v1")
     window.localStorage.removeItem("thoughts-view-v1")

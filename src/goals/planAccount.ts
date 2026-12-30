@@ -118,7 +118,7 @@ export function isSandboxAccount(account: string): boolean {
 }
 
 /** The plan routes the copy space page may call, as itself. */
-const SANDBOX_PLAN_PATHS = /^\/api\/life-plan(\/day)?$/
+const SANDBOX_PLAN_PATHS = /^\/api\/life-plan(\/(day|next|rounds))?$/
 /** The council routes the plan steps use; the server serves them from the hidden account's rows. */
 const SANDBOX_COUNCIL_PATHS = /^\/api\/role-models\/(council|week|settings|area)$/
 const SANDBOX_OWN_PATHS = /^\/api\/plan-sandbox\/(copy|reset)$/

@@ -37,6 +37,8 @@ export interface LoadedPlan {
   revision: number
   /** The node UUIDs already minted, keyed by the plan's own ids. */
   ids: Map<string, string>
+  /** Of the saves asked about, the ones the account had applied. */
+  applied?: string[]
 }
 
 /**
@@ -44,13 +46,16 @@ export interface LoadedPlan {
  *
  * Three outcomes and they are all different: a plan, no plan, or no answer.
  */
-export async function fetchLifePlan(account: string): Promise<LoadedPlan | undefined> {
+export async function fetchLifePlan(account: string, askApplied: string[] = []): Promise<LoadedPlan | undefined> {
   try {
-    const res = await fetch(planApiUrl("/api/life-plan", account), { headers: accountHeaders(account) })
+    const url = planApiUrl("/api/life-plan", account)
+    const asked = askApplied.length > 0 ? `${url}${url.includes("?") ? "&" : "?"}applied=${askApplied.join(",")}` : url
+    const res = await fetch(asked, { headers: accountHeaders(account) })
     if (refusedForAccount(res, account) || !res.ok) return undefined
     const body = (await res.json()) as {
       plan: PlanRows | null
       revision?: number
+      applied?: string[]
     }
     if (!body.plan) return { planId: null, plan: null, rows: null, revision: 0, ids: new Map() }
 
@@ -62,6 +67,7 @@ export async function fetchLifePlan(account: string): Promise<LoadedPlan | undef
       // KEPT SO THE NEXT SAVE REUSES THEM. A node that keeps its UUID keeps its
       // ticks and its journal; re-minting deletes both, silently.
       ids: new Map(body.plan.nodes.map((n) => [n.local_id, n.id])),
+      applied: body.applied ?? [],
     }
   } catch {
     return undefined
@@ -133,6 +139,8 @@ export async function saveLifePlanChanges(
   newId: () => string,
   /** The account the page was opened for (`src/goals/planAccount.ts`). */
   account: string,
+  /** This save's own id, so a page that never got the reply can ask later whether it landed. */
+  changeId?: string,
 ): Promise<SaveOutcome> {
   let changes: PlanChanges
   let rows: PlanRows
@@ -158,7 +166,7 @@ export async function saveLifePlanChanges(
   if (nothingChanged(changes)) return { ok: true, revision, ids, rows: before ?? rows }
 
   try {
-    const sent = JSON.stringify({ changes, revision })
+    const sent = JSON.stringify({ changes, revision, ...(changeId ? { changeId } : {}) })
     const release = claimKeepalive(new Blob([sent]).size)
     const res = await fetch(planApiUrl("/api/life-plan", account), {
       method: "PATCH",
@@ -174,8 +182,58 @@ export async function saveLifePlanChanges(
       return res.status === 422 ? { ok: false, stale: false, message, limit: true } : { ok: false, stale: false, message }
     }
     const body = (await res.json()) as { revision: number }
+    // This id had landed before, its reply lost, and another device saved since: the account holds more than `rows`.
+    if (changeId && body.revision !== revision + 1) return { ok: false, stale: true }
     return { ok: true, revision: body.revision, ids, rows }
   } catch {
     return { ok: false, stale: false, message: "The last change could not be saved." }
+  }
+}
+
+
+/** What one send of a prepared save came to. The engine (`planStore/`) decides what each means. */
+export type SendResult =
+  | { kind: "ok"; revision: number }
+  /** The plan moved on since the revision quoted. Nothing was applied. */
+  | { kind: "stale" }
+  /** The same save can never succeed (a text over its cap, a refused shape): wait for an edit. */
+  | { kind: "limit"; message: string }
+  /** Network, timeout or server trouble: try again later. */
+  | { kind: "error"; message: string }
+
+/**
+ * Send a save the engine prepared, with its own id, and say what came of it. No diffing: the engine
+ * owns the changes. `keepalive` is used whenever the page's shared budget has room, so a save sent
+ * as the page closes still lands.
+ */
+export async function sendPlanChanges(
+  changes: PlanChanges,
+  revision: number,
+  changeId: string,
+  account: string,
+): Promise<SendResult> {
+  try {
+    const sent = JSON.stringify({ changes, revision, changeId })
+    const release = claimKeepalive(new Blob([sent]).size)
+    const res = await fetch(planApiUrl("/api/life-plan", account), {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...accountHeaders(account) },
+      body: sent,
+      keepalive: release !== null,
+    }).finally(() => release?.())
+    if (refusedForAccount(res, account)) return { kind: "limit", message: ACCOUNT_CHANGED_MESSAGE }
+    if (res.status === 409) return { kind: "stale" }
+    if (!res.ok) {
+      const body = (await res.json().catch(() => null)) as { error?: string } | null
+      const message = body?.error ?? "The last change could not be saved."
+      // 4xx other than a timeout or a rate limit will answer the same again.
+      return res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429
+        ? { kind: "limit", message }
+        : { kind: "error", message }
+    }
+    const body = (await res.json()) as { revision: number }
+    return { kind: "ok", revision: body.revision }
+  } catch {
+    return { kind: "error", message: "The last change could not be saved." }
   }
 }

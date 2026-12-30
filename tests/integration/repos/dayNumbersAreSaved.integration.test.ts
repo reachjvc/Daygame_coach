@@ -7,6 +7,7 @@
 import { describe, it, expect, vi } from "vitest"
 import { actAs, asOwner, asUser, newUser, type TestUser } from "@/tests/db/harness"
 import { readDayRows, readNodeIds, saveDay } from "@/src/db/lifePlanDayRepo"
+import { applyLifePlanChanges, readLifePlan } from "@/src/db/lifePlanRepo"
 import { dayRowsToRecord } from "@/src/goals/lifePlanDayService"
 
 vi.mock("@/src/db/supabase", async (importOriginal) =>
@@ -40,8 +41,11 @@ describe("a number on a day", () => {
     const planId = await arrangePlan(user)
     actAs(user)
     const ids = await readNodeIds(user.id, planId)
-    const local = new Map([...ids].map(([l, id]) => [id, l]))
-    const read = async () => dayRowsToRecord(await readDayRows(user.id, planId), local).numbers
+    // The plan's ids are read afresh each time, as a request does: a part that left the plan is not in them.
+    const read = async () => {
+      const now = await readNodeIds(user.id, planId)
+      return dayRowsToRecord(await readDayRows(user.id, planId), new Map([...now].map(([l, id]) => [id, l]))).numbers
+    }
 
     await saveDay(user.id, planId, { date: DATE, numbers: { f1: 5, f2: 81.5 } }, ids)
     expect(await read()).toEqual({ [DATE]: { f1: 5, f2: 81.5 } })
@@ -51,9 +55,15 @@ describe("a number on a day", () => {
     await saveDay(user.id, planId, { date: DATE, numbers: { f2: null } }, ids)
     expect(await read()).toEqual({ [DATE]: { f1: 0 } })
 
-    // The box goes, and its numbers with it…
-    await asOwner((q) => q(`delete from public.life_plan_nodes where id = $1`, [ids.get("f1")]))
+    // The box goes from the plan (stamped, as a save does it); its numbers stay on the account but the plan no longer shows them…
+    const stored = (await readLifePlan(user.id))!
+    await applyLifePlanChanges(
+      { plan_id: planId, plan: {}, upsert: {}, remove: { fields: [{ id: ids.get("f1") }], nodes: [{ id: ids.get("f1") }] }, replace: [] },
+      stored.revision,
+      user.id,
+    )
     expect(await read()).toEqual({})
+    expect(Number((await asOwner((q) => q(`select count(*) n from public.life_plan_day_numbers where node_id = $1`, [ids.get("f1")])))[0]!.n)).toBe(1)
     // …and a clear sent for it afterwards is no error: there is nothing left to clear.
     const now = await readNodeIds(user.id, planId)
     await expect(saveDay(user.id, planId, { date: DATE, numbers: { f1: null } }, now)).resolves.toBeUndefined()

@@ -23,7 +23,7 @@ export const homeCopy = {
     "all_set_job": "Your plan is built. Today has your list.",
     "all_set_button": "Open Today",
     "job_review_due": "do this week's check-in",
-    "job_season_ended": "close this season and start the next"
+    "job_season_ended": "start your next plan"
   },
   "core_heading": "Build your plan",
   "extra_heading": "Add when you want",
