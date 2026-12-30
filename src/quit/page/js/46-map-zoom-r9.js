@@ -570,7 +570,8 @@ window.MZV.v5 = (() => {
     hero.innerHTML = c.hero.replace(/ id="([^"]+)"/g, ` id="$1${own}"`).replace(/url\(#([^)]+)\)/g, `url(#$1${own})`);
     ov.append(hero);
     c.setHero(hero);
-    const home = stops.find((s) => s.t === mainT) || stops.filter((s) => s.chain === ccNow).slice(-1)[0] || stops[0];
+    // Every step walked: he rests at Your record, the middle of the hub (not at whichever option is last in the list).
+    const home = stops.find((s) => s.t === mainT) || stops.find((s) => s.chain === ccNow && s.t.id === "record") || stops.filter((s) => s.chain === ccNow).slice(-1)[0] || stops[0];
     const fromStop = c.from ? stops.find((s) => s.t.id === c.from) || null : null;
     const startAt = rev ? (fromStop && fromStop.chain === ccFrom ? fromStop : stops.filter((s) => s.chain === ccFrom).slice(-1)[0] || home) : fromStop || home;
     let heroLoc = startAt;

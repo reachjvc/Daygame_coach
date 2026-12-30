@@ -1,0 +1,21 @@
+{
+  "ask": "Who are you now?",
+  "askLead": "Pick a sentence you can believe today. You say it once each morning.",
+  "lines": [
+    "I don't {do}.",
+    "I used to {do}. Now I don't.",
+    "I'm happy I no longer {do}.",
+    "I get cravings, and they pass.",
+    "I stay true to myself."
+  ],
+  "own": "Or in your own words",
+  "ownPh": "I am…",
+  "ownUse": "Use this",
+  "kick": "Who you are now",
+  "tap": "Yes, that's me today",
+  "said": "Said today. See you tomorrow morning.",
+  "before": "It's saved. From day 1, you say it here each morning.",
+  "slip": "You slipped, and you can still say this today.",
+  "proof": "What shows it",
+  "change": "Change the sentence"
+}
