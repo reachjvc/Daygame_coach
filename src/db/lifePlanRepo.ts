@@ -55,6 +55,16 @@ import type {
   ValueRow,
 } from "./lifePlanTypes"
 
+/** Tables whose removed rows are stamped `archived_at` instead of deleted. Reads leave the stamped ones out. */
+const ARCHIVABLE = new Set([
+  "life_plan_nodes",
+  "life_plan_areas",
+  "life_plan_goals",
+  "life_plan_routines",
+  "life_plan_routine_steps",
+  "life_plan_values",
+])
+
 /** A plan as it came off the account, with the revision a save must quote. */
 export interface StoredPlan {
   rows: PlanRows
@@ -69,6 +79,22 @@ export class StalePlanError extends Error {
     this.name = "StalePlanError"
     this.revision = revision
   }
+}
+
+/**
+ * A save the database refuses for what it holds (a value out of range, a name taken, a row that is not this
+ * plan's): the same save is refused again, so the route answers 422 and neither engine retries it for ever.
+ * Postgres classes 22 (data), 23 (constraint) and 42501 (not allowed).
+ */
+export class PlanRefusedError extends Error {
+  readonly code: string
+  constructor(code: string, detail: string) {
+    super(`Failed to save the plan: ${detail}`)
+    this.name = "PlanRefusedError"
+    this.code = code
+    this.detail = detail
+  }
+  readonly detail: string
 }
 
 /** Postgres' code for the revision lock, raised by `apply_life_plan_changes`. */
@@ -140,10 +166,10 @@ export async function planIsInUse(userId: string, client?: SupabaseClient): Prom
   try {
     const supabase = client ?? (await createServerSupabaseClient())
     const goals = await supabase.from("life_plan_goals").select("id", { count: "exact", head: true })
-      .eq("user_id", userId).eq("status", "active")
+      .eq("user_id", userId).eq("status", "active").is("archived_at", null)
     if (!goals.error && (goals.count ?? 0) > 0) return true
     const steps = await supabase.from("life_plan_routine_steps").select("id", { count: "exact", head: true })
-      .eq("user_id", userId)
+      .eq("user_id", userId).is("archived_at", null)
     return !steps.error && (steps.count ?? 0) > 0
   } catch {
     return false
@@ -186,8 +212,16 @@ export async function readLifePlan(userId: string, client?: SupabaseClient): Pro
     readAllRows<T>(table, (from, to) => {
       const col = on === "plan" ? "plan_id" : "user_id"
       const val = on === "plan" ? planId : userId
+      // A part removed by a save is stamped `archived_at`, not deleted (migration
+      // 20261230150100). Reads never see it, so the plan is what it was when a removal deleted.
+      const live = ARCHIVABLE.has(table)
       // Written as one chain per case rather than built up in a variable, so
       // the `.range()` is visible ON the chain to a reader.
+      if (live) {
+        return order.length === 2
+          ? supabase.from(table).select("*").eq(col, val).is("archived_at", null).order(order[0]).order(order[1]).range(from, to)
+          : supabase.from(table).select("*").eq(col, val).is("archived_at", null).order(order[0]).range(from, to)
+      }
       return order.length === 2
         ? supabase.from(table).select("*").eq(col, val).order(order[0]).order(order[1]).range(from, to)
         : supabase.from(table).select("*").eq(col, val).order(order[0]).range(from, to)
@@ -237,6 +271,7 @@ export async function readLifePlan(userId: string, client?: SupabaseClient): Pro
   const routineIds = new Set(routines.map((r) => r.id))
   const stepIds = new Set(steps.filter((s) => routineIds.has(s.routine_id)).map((s) => s.id))
   const reviewIds = new Set(reviews.map((r) => r.id))
+  const areaIds = new Set(areas.map((a) => a.id))
 
   return {
     revision: plan.data.revision as number,
@@ -269,8 +304,9 @@ export async function readLifePlan(userId: string, client?: SupabaseClient): Pro
       season_areas: season_areas.filter((r) => seasons.some((s) => s.id === r.season_id)),
       season_goals: season_goals.filter((r) => seasons.some((s) => s.id === r.season_id)),
       reviews,
-      review_scores: review_scores.filter((r) => reviewIds.has(r.review_id)),
-      review_goals: review_goals.filter((r) => reviewIds.has(r.review_id)),
+      // A score or verdict of a removed part stays on the account as history; the live plan does not show it.
+      review_scores: review_scores.filter((r) => reviewIds.has(r.review_id) && areaIds.has(r.area_id)),
+      review_goals: review_goals.filter((r) => reviewIds.has(r.review_id) && goalIds.has(r.goal_id)),
     },
   }
 }
@@ -288,6 +324,11 @@ export async function applyLifePlanChanges(
   expectedRevision: number,
   userId: string,
   client?: SupabaseClient,
+  /**
+   * The save's own id. A save whose id the plan already applied answers with the
+   * current revision instead of 409, so a retry after a lost reply is "done".
+   */
+  changeId?: string,
 ): Promise<number> {
   const supabase = client ?? (await createServerSupabaseClient())
 
@@ -296,13 +337,16 @@ export async function applyLifePlanChanges(
     upsert[table] = (rows ?? []).map((row) => ({ ...row, user_id: userId }))
   }
 
-  const { data, error } = await supabase.rpc("apply_life_plan_changes", {
-    p_changes: { ...changes, upsert },
-    p_expected_rev: expectedRevision,
-  })
+  const args = { p_changes: { ...changes, upsert }, p_expected_rev: expectedRevision }
+  let { data, error } = await supabase.rpc("apply_life_plan_changes", changeId ? { ...args, p_change_id: changeId } : args)
+  // The database is updated after the app is: until then the function takes no id, and the save goes without one.
+  if (error?.code === "PGRST202" && changeId) ({ data, error } = await supabase.rpc("apply_life_plan_changes", args))
 
   if (error) {
     if (error.code === STALE) throw new StalePlanError(expectedRevision)
+    if (error.code && (error.code.startsWith("22") || error.code.startsWith("23") || error.code === "42501")) {
+      throw new PlanRefusedError(error.code, error.message)
+    }
     throw new Error(`Failed to save the plan: ${error.message}`)
   }
   if (typeof data !== "number") {
@@ -321,4 +365,12 @@ export async function deleteLifePlan(userId: string, client?: SupabaseClient): P
   const supabase = client ?? (await createServerSupabaseClient())
   const { error } = await supabase.from("life_plans").delete().eq("user_id", userId)
   if (error) throw new Error(`Failed to remove the plan: ${error.message}`)
+}
+
+/** Which of these saves the plan already applied: their replies may never have reached the page. Ids are kept 7 days. */
+export async function changesApplied(userId: string, changeIds: string[], client: SupabaseClient): Promise<string[]> {
+  if (changeIds.length === 0) return []
+  const { data, error } = await client.from("life_plan_applied_changes").select("change_id").eq("user_id", userId).in("change_id", changeIds)
+  if (error) throw new Error(`Failed to look up a save: ${error.message}`)
+  return data.map((r) => r.change_id as string)
 }

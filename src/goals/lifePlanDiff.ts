@@ -152,3 +152,31 @@ export function nothingChanged(changes: PlanChanges): boolean {
     changes.replace.length === 0
   )
 }
+
+/** The key of a row as text, for the engine's per-row bookkeeping. */
+export function rowKey(table: RowTable, row: Row): string {
+  return keyOf(table, row)
+}
+
+/** The key columns of a row, as `remove` names it. */
+export function rowKeyColumns(table: RowTable, row: Row): Row {
+  return keyColumns(table, row)
+}
+
+/**
+ * True when `other` (a row as the account holds it, or null) says what `mine` says, on the columns `mine`
+ * carries. The same comparison `diffPlanRows` makes between the account's row and the app's.
+ */
+export function sameRow(mine: Row, other: Row | null | undefined): boolean {
+  return !!other && onColumnsOf(mine, other, STAMPED) === sentPart(mine, STAMPED)
+}
+
+/** True when two copies of a whole-replaced table hold the same content, in any order, ids ignored. */
+export function sameWholeTable(a: Row[], b: Row[]): boolean {
+  if (a.length !== b.length) return false
+  if (a.length === 0) return true
+  const shape = a[0]
+  const mine = a.map((row) => sentPart(row, MINTED)).sort().join("\n")
+  const theirs = b.map((row) => onColumnsOf(shape, row, MINTED)).sort().join("\n")
+  return mine === theirs
+}

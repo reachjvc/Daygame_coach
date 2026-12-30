@@ -4,6 +4,7 @@ import { useState } from "react"
 import { LIFE_PLAN_IMPORTED_KEY } from "@/src/goals/lifePlanSync"
 import { ROUTES } from "@/src/shared/routes"
 import { planCacheKey } from "@/src/goals/data/northStar"
+import { dropUnsent } from "@/src/goals/planUnsent"
 import { copySpaceCopy } from "@/src/goals/planSteps/copy/copySpace"
 
 type Action = "copy" | "reset"
@@ -68,6 +69,7 @@ export function PlanSandboxBanner({ sandboxId, basePath = ROUTES.planSandbox, wo
       try {
         window.localStorage.removeItem(planCacheKey(sandboxId))
         window.localStorage.removeItem(`plan-due-hidden:${sandboxId}`)
+        dropUnsent(sandboxId)
         window.localStorage.removeItem(LIFE_PLAN_IMPORTED_KEY)
       } catch {
         /* storage refused: the reload below still reads the database */

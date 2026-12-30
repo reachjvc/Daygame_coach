@@ -666,10 +666,11 @@ export const DUE_COPY = {
   quarter: (period: string) => ({ title: "Quarterly review", detail: `Look back at ${period}, then set the next one.` }),
   year: (year: string) => ({ title: "Year review", detail: `Look back over ${year} before you set next year's goals.` }),
   newYear: { title: "Plan the new year", detail: "Read your north star (step 1) and your values (step 7) again, then set this year's goals (step 4)." },
-  seasonEnded: (date: string) => ({ title: "Your season is over", detail: `It ran until ${date}. Look back at it on the Season step, then write the next one.` }),
+  seasonEnded: (date: string) => ({ title: "Season done", detail: `It ran until ${date}. Your old plan is kept.` }),
+  nextPlan: "Start your next plan",
   seasonEnding: (days: number) => ({
     title: days === 0 ? "Your season ends today" : days === 1 ? "Your season ends tomorrow" : `Your season ends in ${days} days`,
-    detail: "Look back at it on the Season step and decide the next one before it runs out.",
+    detail: "Ready for the next one? This plan is kept.",
   }),
   goalsPassed: (n: number, titles: string[]) => ({
     title: `${n} ${n === 1 ? "goal" : "goals"} passed ${n === 1 ? "its" : "their"} date`,

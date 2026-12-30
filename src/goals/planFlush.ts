@@ -14,6 +14,8 @@ export interface PlanPageSaver {
   flush: () => Promise<void>
   /** How many changes the account has not accepted yet (0 when all is sent). */
   unsent: () => number
+  /** Its own note in this browser: what that holds is in `unsent` already. */
+  noteKey?: string
 }
 
 let saver: PlanPageSaver | null = null
@@ -35,11 +37,24 @@ export async function flushPlanPage(): Promise<void> {
   }
 }
 
-/** What the open plan page has not got accepted; 0 when none is open. */
+/**
+ * What this browser holds of the plan that the account has not accepted, whoever's page wrote it: the open plan page's
+ * count, the notes kept by pages that closed (`planUnsent.ts`), answers of a next plan (`useNextDraft`) and the new
+ * version's outbox. Signing out wipes all of them, so Log Out asks first.
+ */
 export function unsentPlanChanges(): number {
+  let count = 0
   try {
-    return saver?.unsent() ?? 0
+    count = saver?.unsent() ?? 0
+    const store = window.localStorage
+    for (let i = 0; i < store.length; i++) {
+      const key = store.key(i) ?? ""
+      if (key.startsWith("plan-unsent:") && key !== saver?.noteKey) count += 1
+      else if (key.startsWith("plan-next-unsent:")) count += Object.keys(JSON.parse(store.getItem(key) ?? "{}") as object).length
+      else if (key.startsWith("plan-outbox:")) count += Number(store.getItem(key)) || 0
+    }
   } catch {
-    return 0
+    // Storage refused: nothing is kept there.
   }
+  return count
 }

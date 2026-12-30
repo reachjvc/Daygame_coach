@@ -22,6 +22,7 @@ import { StarTab } from "@/src/goals/components/north-star/StarTab"
 import { NowTab } from "@/src/goals/components/north-star/NowTab"
 import { PathPicker } from "@/src/goals/components/north-star/PathPicker"
 import { BuildBoard } from "@/src/goals/components/north-star/BuildBoard"
+import { NextPlanCard } from "@/src/goals/components/next-plan/NextPlanCard"
 import { OneThingTab } from "@/src/goals/components/north-star/OneThingTab"
 import { FocusTab } from "@/src/goals/components/north-star/FocusTab"
 import { MilestonesTab, SystemLinks } from "@/src/goals/components/north-star/MilestonesTab"
@@ -106,6 +107,7 @@ export function RealStepView(): ReactNode {
     case "focus":
       return (
         <div className="space-y-8">
+          {show("season.one-thing") && <NextPlanCard sandbox />}
           {show("season.one-thing", "season.why", "season.who") && <OneThingTab
             plan={plan}
             handlers={r.oneThingHandlers}

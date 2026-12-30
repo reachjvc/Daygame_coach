@@ -9,7 +9,7 @@
 
 import type { NsCheckpoint, NsGoal, NsPlan, NsSeason } from "@/src/goals/types"
 import {
-  addAction, addArea, addGoal, addSubStep, linkStepToGoal, removeAction, removeSubStep, setNorthStar, startNewNorthStar, updateAction, updateArea, updateGoal, updateStep,
+  addAction, addArea, addGoal, newLocalId, addSubStep, linkStepToGoal, removeAction, removeSubStep, setNorthStar, startNewNorthStar, updateAction, updateArea, updateGoal, updateStep,
 } from "@/src/goals/northStarService"
 import { COMMIT_DATE_KEY, COMMIT_KEY, ONE_ANSWERS } from "@/src/goals/data/northStarStart"
 import { SEASON_ANSWER_KEYS } from "@/src/goals/seasonAnswers"
@@ -271,7 +271,7 @@ export function setTargetNumbers(plan: NsPlan, id: string, n: TargetNumbers): Ns
     if (prior) return { ...prior, title: label(v) }
     const seq = next.seq + 1
     next = { ...next, seq }
-    return { id: `m${seq}`, title: label(v), done: false, celebration: "" }
+    return { id: newLocalId("m", seq), title: label(v), done: false, celebration: "" }
   })
   return updateGoal(next, id, {
     unit,
@@ -310,7 +310,7 @@ export function setFinishTasks(plan: NsPlan, id: string, titles: string[], by: s
     if (prior) return { ...prior, title: t }
     const seq = next.seq + 1
     next = { ...next, seq }
-    return { id: `m${seq}`, title: t, done: false, celebration: "" }
+    return { id: newLocalId("m", seq), title: t, done: false, celebration: "" }
   })
   return updateGoal(next, id, { checkpoints, targetDate: by })
 }

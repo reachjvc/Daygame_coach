@@ -33,6 +33,7 @@ export function DueNow({ cards, onGo, onHide }: { cards: DueCard[]; onGo: (c: Du
                 </span>
               )}
               <span className="block text-[11.5px] text-zinc-400">{c.detail}</span>
+              {"nextPlan" in c.go && <span className="mt-2 inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground">{DUE_COPY.nextPlan}</span>}
             </button>
             <button type="button" className="shrink-0 text-[11px] text-zinc-500 hover:text-zinc-200" onClick={() => onHide(c)}>
               {c.kind === "new-year" ? DUE_COPY.done : DUE_COPY.notNow}

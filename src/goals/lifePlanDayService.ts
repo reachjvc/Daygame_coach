@@ -12,6 +12,7 @@
 
 import type { DayPatch, DayRows } from "@/src/db/lifePlanDayTypes"
 import { daysBetweenDateKeys } from "@/src/shared/dateUtils"
+import type { NsPlan } from "./types"
 
 /** The five maps the flow keeps, as `NsPlan` holds them. */
 export interface DayRecord {
@@ -392,6 +393,91 @@ export function recordAfterPatch(record: DayRecord, patch: DayPatch): DayRecord 
     numbers = put(numbers, date, emptyOr(Object.fromEntries(Object.entries(day).filter(([, v]) => v !== null)) as Record<string, number>))
   }
   return { daily, logged, notes, journal, numbers }
+}
+
+/** Two texts written for the same line on two devices: the longer when it holds the other, else one under the other. */
+function bothTexts(theirs: string, mine: string): string {
+  if (theirs.includes(mine)) return theirs
+  return mine.includes(theirs) ? mine : `${theirs}\n\n${mine}`
+}
+
+/**
+ * DAY EDITS THE ACCOUNT NEVER CONFIRMED, laid on what it holds now, cell by cell.
+ *
+ * `base` is what the account held when they were made. A cell nobody else touched takes the edit. Where another device
+ * wrote too, both texts are kept, a clear never removes the other one's words, and two different numbers are a question
+ * (`clashes`, this side's numbers) with the account's shown meanwhile.
+ */
+export function layDayPatches(patches: DayPatch[], base: DayRecord, account: DayRecord): { record: DayRecord; clashes: DayPatch[] } {
+  let record = account
+  const clashes: DayPatch[] = []
+  for (const patch of patches) {
+    const { date } = patch
+    const lay: DayPatch = { date }
+    const clash: DayPatch = { date }
+    const text = (mine: string, was: string, now: string): string => (now === was || now === "" ? mine : mine === "" ? now : bothTexts(now, mine))
+    if (patch.note !== undefined) lay.note = text(patch.note ?? "", base.notes[date] ?? "", record.notes[date] ?? "")
+    if (patch.journal) {
+      lay.journal = Object.fromEntries(Object.entries(patch.journal).map(([id, mine]) => [id, text(mine, base.journal[date]?.[id] ?? "", record.journal[date]?.[id] ?? "")]))
+    }
+    if (patch.ticks) lay.ticks = patch.ticks
+    for (const [key, was, now] of [
+      ["ratings", base.daily[date], record.daily[date]],
+      ["numbers", base.numbers?.[date], record.numbers?.[date]],
+    ] as const) {
+      for (const [id, mine] of Object.entries(patch[key] ?? {})) {
+        if (now?.[id] === was?.[id] || now?.[id] === undefined) lay[key] = { ...lay[key], [id]: mine }
+        else if (mine !== null && mine !== now[id]) clash[key] = { ...clash[key], [id]: mine }
+      }
+    }
+    record = recordAfterPatch(record, lay)
+    if (clash.ratings || clash.numbers) clashes.push(clash)
+  }
+  return { record, clashes }
+}
+
+/** `record` on these dates only. */
+export function daysOn(record: DayRecord, dates: string[]): DayRecord {
+  const pick = <T,>(map: Record<string, T> | undefined) => Object.fromEntries(Object.entries(map ?? {}).filter(([d]) => dates.includes(d)))
+  return { daily: pick(record.daily), logged: pick(record.logged), notes: pick(record.notes), journal: pick(record.journal), numbers: pick(record.numbers) }
+}
+
+/** Every id a part of the plan has, whatever kind of part it is. */
+function idsInPlan(value: unknown, into: Set<string> = new Set()): Set<string> {
+  if (Array.isArray(value)) for (const v of value) idsInPlan(v, into)
+  else if (value && typeof value === "object") {
+    const id = (value as { id?: unknown }).id
+    if (typeof id === "string") into.add(id)
+    for (const v of Object.values(value)) idsInPlan(v, into)
+  }
+  return into
+}
+
+/**
+ * What the account still has to be told about this plan's days.
+ *
+ * REMOVING A PART IS NOT CLEARING ITS HISTORY. The plan on screen drops a removed area's ratings, a removed
+ * goal's numbers and a removed step's ticks with it, so a plain comparison reads each of them as a clear and
+ * would delete them on the account, which keeps them with the archived part. A clear is sent only for a part
+ * the plan still has.
+ */
+export function patchesForPlan(before: DayRecord, plan: NsPlan): DayPatch[] {
+  const live = idsInPlan([plan.areas, plan.goals, plan.routines, plan.fields, plan.experiences, plan.subSteps])
+  const keep = <T,>(map: Record<string, T> | undefined, isClear: (v: T) => boolean) => {
+    const left = Object.entries(map ?? {}).filter(([id, v]) => !isClear(v) || live.has(id))
+    return left.length > 0 ? (Object.fromEntries(left) as Record<string, T>) : undefined
+  }
+  return patchesBetween(before, recordOf(plan)).flatMap((p) => {
+    const { ratings, ticks, numbers, ...rest } = p
+    const out: DayPatch = { ...rest }
+    const r = keep(ratings, (v) => v === null)
+    const t = keep(ticks, (v) => !v)
+    const n = keep(numbers, (v) => v === null)
+    if (r) out.ratings = r
+    if (t) out.ticks = t
+    if (n) out.numbers = n
+    return Object.keys(out).length > 1 ? [out] : []
+  })
 }
 
 export function patchesBetween(before: DayRecord, after: DayRecord): DayPatch[] {

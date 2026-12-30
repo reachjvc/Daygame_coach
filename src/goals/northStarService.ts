@@ -157,9 +157,24 @@ function withImpliedSeason(plan: NsPlan): NsPlan {
  * keyed by that id (a React row, an open editor) then shows the dead row's
  * state on the new one.
  */
+/**
+ * Fixed for the life of the page, random between pages and devices. NOT fresh per call: a screen works out the ids a
+ * change will make, then runs the change, and both must give the same ids (the first goes in the address bar).
+ */
+const DEVICE_TAIL = Math.floor(Math.random() * 36 ** 4).toString(36).padStart(4, "0")
+
 function nextId(plan: NsPlan, prefix: string): { plan: NsPlan; id: string } {
   const seq = plan.seq + 1
-  return { plan: { ...plan, seq }, id: `${prefix}${seq}` }
+  return { plan: { ...plan, seq }, id: newLocalId(prefix, seq) }
+}
+
+/**
+ * A new part's id: the counter AND a short random tail (`g12_k3f9`). Two devices on one plan reach the same
+ * counter and each mint "g12"; the account then holds two parts under one name and refuses the second.
+ * The tail is chosen once per page, so two devices (or two tabs) differ and one page is always consistent. `highestSeq` ignores a tailed id; the plan keeps its own `seq`.
+ */
+export function newLocalId(prefix: string, seq: number): string {
+  return `${prefix}${seq}_${DEVICE_TAIL}`
 }
 
 function numberOr(value: unknown, fallback: number): number {
@@ -1292,7 +1307,7 @@ function withUniqueIds(plan: NsPlan): NsPlan {
       return id
     }
     seq += 1
-    const own = /^([a-z]+)\d+$/.exec(id)
+    const own = /^([a-z]+)\d+(?:_[a-z0-9]{4})?$/.exec(id)
     const minted = `${own ? own[1] : prefix}${seq}`
     seen.add(minted)
     return minted
@@ -1332,7 +1347,7 @@ function withUniqueIds(plan: NsPlan): NsPlan {
 function highestSeq(ids: string[]): number {
   let max = 0
   for (const id of ids) {
-    const m = /^[a-z]+(\d+)$/.exec(id)
+    const m = /^[a-z]+(\d+)(?:_[a-z0-9]{4})?$/.exec(id)
     if (m) max = Math.max(max, Number(m[1]))
   }
   return max

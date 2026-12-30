@@ -61,6 +61,8 @@ export async function readNodeIds(userId: string, planId: string, client?: Supab
       .select("id, local_id")
       .eq("plan_id", planId)
       .eq("user_id", userId)
+      // A removed part's node stays for its history; the plan does not know it any more.
+      .is("archived_at", null)
       .order("id")
       .range(from, to),
   )

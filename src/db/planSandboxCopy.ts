@@ -54,7 +54,18 @@ export async function copyIntoSandbox(
   if (owner.userId !== sandbox.ownerId) throw new Error("The owner is not this copy space's owner")
 
   const stored = await readLifePlan(owner.userId, owner.supabase)
-  const days = stored ? await readDayRows(owner.userId, stored.rows.plan_id, owner.supabase) : null
+  const allDays = stored ? await readDayRows(owner.userId, stored.rows.plan_id, owner.supabase) : null
+  // A part the owner removed keeps its history on the account (archived), but it is not in the plan that is
+  // copied, so history that points at it is left out: the copy holds the plan as the owner sees it.
+  const live = new Set((stored?.rows.nodes ?? []).map((n) => n.id))
+  const days = allDays
+    ? {
+        ...allDays,
+        ratings: allDays.ratings.filter((r) => live.has(r.area_id)),
+        ticks: allDays.ticks.filter((r) => live.has(r.node_id)),
+        numbers: (allDays.numbers ?? []).filter((r) => live.has(r.node_id)),
+      }
+    : null
   const reminder = await readReminder(owner.userId, owner.supabase)
   const council = await readCouncilRows(owner.userId, owner.supabase)
 

@@ -74,6 +74,10 @@ export const ROUTES = {
    * the plan links into it and the two are one product. One folder, one move.
    */
   plan: "/plan",
+  /** Write the next plan: a draft until "Start this plan" (Plans/plan-rounds.md). */
+  planNext: "/plan/next",
+  /** The plans that are over, read only. */
+  planEarlier: "/plan/earlier",
   /**
    * The copy space: today's plan flow on a hidden second account that holds a COPY
    * of the signed-in account's plan (`src/db/planSandbox.ts`). Only an account
@@ -86,6 +90,9 @@ export const ROUTES = {
    * Same gate as the copy space: only an account with a `plan_sandboxes` row; anyone else gets a 404.
    */
   planNew: "/plan/new",
+  /** The next plan and the earlier ones, on the copy space. */
+  planNewNext: "/plan/new/next",
+  planNewEarlier: "/plan/new/earlier",
   /** The role model library on the copy space; each person at `/plan/new/role-models/<id>`. */
   planNewRoleModels: "/plan/new/role-models",
   /**

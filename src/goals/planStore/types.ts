@@ -8,8 +8,13 @@
  */
 
 import type { NsPlan } from "@/src/goals/types"
+import type { PlanConflict } from "./reconcile"
 
-/** Where the saving stands: the one indicator the bottom bar shows. */
+/**
+ * Where the saving stands: the one indicator the bottom bar shows.
+ * saved / saving / failed (not saved, retry) / loading; "stale" is a conflict waiting for a choice, "offline" a read that failed.
+ * "Updating" is `PlanStoreState.updating`, not a status, so a screen that knows only these never shows an error for it.
+ */
 export type SaveStatus = "loading" | "saved" | "saving" | "failed" | "stale" | "offline"
 
 export interface PlanStoreState {
@@ -21,6 +26,12 @@ export interface PlanStoreState {
   waiting: number
   /** A plain sentence for a failed or stale state, else an empty string. */
   note: string
+  /** True while the account is being read again (the tab came back, the network returned). The status stays "saved". */
+  updating: boolean
+  /** Rows changed on both sides, while `status` is "stale". Empty otherwise. `resolveConflicts` answers them. */
+  conflicts: PlanConflict[]
+  /** False when this browser cannot keep unsent changes across a reload (no IndexedDB, or it refused). */
+  durable: boolean
 }
 
 export interface PlanStore {
@@ -40,4 +51,8 @@ export interface PlanStore {
   retry(): Promise<boolean>
   /** Read the account's plan again, dropping nothing that is waiting to save (it is saved first). */
   reload(): Promise<void>
+  /** Answer a conflict: keep what this device changed ("mine") or what the account holds ("theirs"). Everything else lands either way. */
+  resolveConflicts(keep: "mine" | "theirs"): Promise<void>
+  /** Stop listening and stop retrying. What is in the outbox stays there. */
+  dispose(): void
 }

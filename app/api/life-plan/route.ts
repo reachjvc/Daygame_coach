@@ -16,17 +16,23 @@
 
 import { NextResponse } from "next/server"
 import { requirePlanTarget } from "@/src/db/planSandbox"
-import { applyLifePlanChanges, ensureLifePlan, readLifePlan, StalePlanError } from "@/src/db/lifePlanRepo"
-import { findPlanBreach, limitMessage } from "@/src/goals/planLimits"
+import { applyLifePlanChanges, changesApplied, ensureLifePlan, PlanRefusedError, readLifePlan, StalePlanError } from "@/src/db/lifePlanRepo"
+import { parsePlanSave } from "@/src/goals/planChangeSchema"
+import type { PlanChanges } from "@/src/db/lifePlanTypes"
 export async function GET(req: Request) {
   const auth = await requirePlanTarget(req)
   if (!auth.success) return auth.response
 
+  // `?applied=<id>,<id>`: which of these saves landed, for a page that never got the reply.
+  const asked = (new URL(req.url).searchParams.get("applied") ?? "").split(",").filter((id) => /^[0-9a-f-]{36}$/i.test(id)).slice(0, 60)
+
   try {
+    // Before the plan is read: a save that lands in between is then in the plan and not called applied, never the reverse.
+    const applied = await changesApplied(auth.userId, asked, auth.supabase)
     const stored = await readLifePlan(auth.userId, auth.supabase)
     // Null is a real answer: a new account has no plan and the flow starts
     // empty. It is NOT an empty plan, because the two must stay tellable apart.
-    return NextResponse.json(stored ? { plan: stored.rows, revision: stored.revision } : { plan: null })
+    return NextResponse.json(stored ? { plan: stored.rows, revision: stored.revision, ...(asked.length > 0 ? { applied } : {}) } : { plan: null })
   } catch (error) {
     console.error("[life-plan] read failed", error)
     return NextResponse.json({ error: "Could not read your plan" }, { status: 500 })
@@ -38,26 +44,23 @@ export async function PATCH(req: Request) {
   const auth = await requirePlanTarget(req)
   if (!auth.success) return auth.response
 
-  const body = await req.json().catch(() => null)
-  const changes = body?.changes
-  if (
-    !body || typeof body.revision !== "number" || !changes || typeof changes !== "object" ||
-    typeof changes.plan_id !== "string" || !Array.isArray(changes.replace)
-  ) {
-    return NextResponse.json({ error: "Send the changes and the revision you read" }, { status: 400 })
+  const parsed = parsePlanSave(await req.json().catch(() => null))
+  if (!parsed.ok) {
+    const { status, ...rest } = parsed.refusal
+    return NextResponse.json(rest, { status })
   }
-
-  // A text over its cap is refused here, by name, before the database's own
-  // CHECK would answer 500 and the page would retry the same save for ever.
-  const breach = findPlanBreach(changes)
-  if (breach) return NextResponse.json({ error: limitMessage(breach), ...breach }, { status: 422 })
+  const { changes, revision: expected, changeId } = parsed.body
 
   try {
-    const revision = await applyLifePlanChanges(changes, body.revision, auth.userId, auth.supabase)
+    const revision = await applyLifePlanChanges(changes as unknown as PlanChanges, expected, auth.userId, auth.supabase, changeId)
     return NextResponse.json({ revision })
   } catch (error) {
     if (error instanceof StalePlanError) {
       return NextResponse.json({ error: error.message, revision: error.revision }, { status: 409 })
+    }
+    if (error instanceof PlanRefusedError) {
+      console.error("[life-plan] change refused", error.code, error.detail)
+      return NextResponse.json({ error: "This change cannot be saved as it is. It needs a look.", code: error.code }, { status: 422 })
     }
     console.error("[life-plan] change save failed", error)
     return NextResponse.json({ error: "Could not save your plan" }, { status: 500 })

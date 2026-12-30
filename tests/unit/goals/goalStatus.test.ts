@@ -66,7 +66,8 @@ describe("a goal's status", () => {
   })
 
   it("stops a goal set aside from being the season's focus; an achieved one stays", () => {
-    const p0 = { ...plan(), seasonFocusId: plan().goals[1].id }
+    const base = plan() // new parts carry a random tail, so one plan is built once
+    const p0 = { ...base, seasonFocusId: base.goals[1].id }
     expect(setGoalStatus(p0, p0.goals[1].id, "dropped", TODAY, NOW).seasonFocusId).toBeNull()
     expect(setGoalStatus(p0, p0.goals[1].id, "achieved", TODAY, NOW).seasonFocusId).toBe(p0.goals[1].id)
   })

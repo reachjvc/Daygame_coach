@@ -39,7 +39,7 @@ NAME="life-plan-$TODAY.json.gz.gpg"
 
 # Export: discover tables, one json_agg per table, assemble in python.
 cd "$SUPABASE_LINKED_DIR" || fail "linked dir missing"
-export SQL_LIST="select table_name from information_schema.tables where table_schema='public' and table_type='BASE TABLE' and table_name like 'life_plan%' order by 1"
+export SQL_LIST="select table_name from information_schema.tables where table_schema='public' and table_type='BASE TABLE' and table_name like 'life_plan%' and table_name not in ('life_plan_snapshots','life_plan_applied_changes') order by 1"
 python3 - "$TMP" <<'PY' || fail "export failed"
 import json, subprocess, sys, os, datetime
 

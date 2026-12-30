@@ -1,5 +1,6 @@
 "use client"
 
+import { ROUTES } from "@/src/shared/routes"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
 import { todayCopy } from "@/src/goals/planSteps/copy/daily"
@@ -42,7 +43,7 @@ export function TodayPage() {
   const readings = useMemo(() => readingRows(plan, date), [plan, date])
   const dayFields = fieldsFor(plan, null)
   const cards = dueCards(
-    plan, date, status.modules.review.reasons.concat(status.modules.goals.reasons), screenHref("season/done"), screenHref("season/close/brought"), screenHref("review/run/week"),
+    plan, date, status.modules.review.reasons.concat(status.modules.goals.reasons), screenHref("season/done"), ROUTES.planNewNext, screenHref("review/run/week"),
   )
   const unfinished = status.nextUp?.rule === "build"
   const pid = protectedId(plan)

@@ -66,10 +66,16 @@ import { fetchLifePlan, newNodeId, saveLifePlanChanges, startLifePlan } from "@/
 import { LIFE_PLAN_IMPORTED_KEY, NOTHING_TO_SHOW, SAVE_DEBOUNCE_MS, canSave, backoffMs, decideOnLoad, nextRevision, planHalfAfterLoad, planHasNothingWritten, sendableFingerprint, syncNotice, type SyncDecision, type SyncState } from "@/src/goals/lifePlanSync"
 import { fetchDayRecord, saveDayCatchingUp, sendDayOnLeave } from "@/src/goals/lifePlanDayClient"
 import { registerPlanPage } from "@/src/goals/planFlush"
+import { afterLanded, lastLanded, layUnsent, layUnsentDays, openUnsent, takeMine, type SentSave, type UnsentConflict, type UnsentKeeper, type UnsentNote } from "@/src/goals/planUnsent"
+import { planToRows, rowsToPlan } from "@/src/goals/lifePlanMapper"
+import { BothChanged, clashWords } from "./BothChanged"
+import { NextPlanCard } from "../next-plan/NextPlanCard"
+import { planPlaces } from "../next-plan/places"
+import { keepThisPlan } from "@/src/goals/nextPlanClient"
 import { guardSandboxRequests, nameEveryRequest, onAccountChanged } from "@/src/goals/planAccount"
 import { stepTick } from "@/src/goals/dayTicks"
 import type { DayPatch } from "@/src/db/lifePlanDayTypes"
-import { recordAfterPatch, emptyDayRecord, keepEditsMadeWhileLoading, patchesBetween, recordIsEmpty, recordOf, recordToPatches, type DayRecord } from "@/src/goals/lifePlanDayService"
+import { recordAfterPatch, emptyDayRecord, keepEditsMadeWhileLoading, patchesForPlan, recordIsEmpty, recordOf, recordToPatches, type DayRecord } from "@/src/goals/lifePlanDayService"
 import { PlanBasePathContext } from "./planBasePath"
 import { StarTab } from "./StarTab"
 import { NowTab } from "./NowTab"
@@ -243,6 +249,7 @@ export function NorthStarFlow({
     try { const raw = window.localStorage.getItem(`plan-due-hidden:${userId}`); setHiddenDue(new Set(raw ? (JSON.parse(raw) as string[]) : [])) } catch { /* storage refused: nothing hidden */ }
   }, [userId])
   const [confirmReset, setConfirmReset] = useState(false)
+  const [resetFailed, setResetFailed] = useState(false)
   // Both area dialogs are owned here, so only one is ever open and moving from
   // an area's rating to its goals is a tab switch rather than a re-find.
   const [nowAreaId, setNowAreaId] = useState<string | null>(null)
@@ -448,6 +455,68 @@ export function NorthStarFlow({
   /** What this browser held on the way in, captured once for the import. */
   const browserCopy = useRef<NsPlan | null>(null)
   /**
+   * WHAT THE ACCOUNT HAS NOT ACCEPTED, kept in this browser over a reload (`src/goals/planUnsent.ts`).
+   *
+   * `basePlan` is the plan the account was last known to hold, and before it has answered the copy the page opened
+   * with. `keepUnsent` compares the screen with it after every change and writes or clears this page's note.
+   */
+  const unsentKeeper = useRef<UnsentKeeper | null>(null)
+  const basePlan = useRef<{ plan: NsPlan; print: string } | null>(null)
+  const baseIs = useCallback((p: NsPlan) => { basePlan.current = { plan: p, print: sendableFingerprint(p) } }, [])
+  /** The saves sent and not answered yet, so that a refused one, or a later load, can ask which of them landed. */
+  const sentSaves = useRef<SentSave[]>([])
+  /** The id a save of `plan` goes under. The same plan sent again keeps its id: the account applies it once. */
+  const saveIdFor = useCallback((p: NsPlan): string => {
+    const last = sentSaves.current.at(-1)
+    if (last && sendableFingerprint(last.plan) === sendableFingerprint(p)) return last.changeId
+    const changeId = newNodeId()
+    sentSaves.current = [...sentSaves.current, { changeId, plan: p }].slice(-6)
+    return changeId
+  }, [])
+  /** Notes of earlier pages to remove once what they held is on the account, or the question about them is answered. */
+  const oldNotes = useRef<string[]>([])
+  const landed = useCallback((half: "plan" | "days") => {
+    if (oldNotes.current.length > 0) oldNotes.current = unsentKeeper.current?.landed(oldNotes.current, half) ?? oldNotes.current
+  }, [])
+  /** A question about a part, or a day's number, both sides changed is open: the notes that hold this side of it stay. */
+  const asking = useRef(false)
+  const askingDays = useRef(false)
+  /** The account's plan has been read or written on this visit, so `basePlan` is what it holds. */
+  const accountKnown = useRef(false)
+  /** Parts changed here and on another device: the person picks. */
+  const [bothChanged, setBothChanged] = useState<UnsentConflict[]>([])
+  /** The numbers this browser holds for days another device wrote a different number on. */
+  const [dayClashes, setDayClashes] = useState<DayPatch[]>([])
+  const keepUnsent = useCallback(() => {
+    const keeper = unsentKeeper.current
+    const base = basePlan.current
+    if (!keeper || !base) return
+    const now = planLive.current
+    const baseDays = accountDays.current ?? recordOf(browserCopy.current ?? base.plan)
+    const planSame = sendableFingerprint(now) === base.print
+    const daysSame = patchesForPlan(baseDays, now).length === 0
+    // What earlier pages left is on the account once nothing differs from it. A read that failed says nothing about that.
+    if (planSame && accountKnown.current && !asking.current) landed("plan")
+    if (daysSame && accountDays.current !== null && !askingDays.current) landed("days")
+    if (planSame && daysSame) {
+      keeper.clear()
+      return
+    }
+    try {
+      keeper.keep({ planId: planIdRef.current, base: base.plan, baseDays, plan: now, sent: sentSaves.current })
+    } catch {
+      setStorageRefused(true)
+    }
+  }, [landed])
+  useEffect(() => {
+    const keeper = openUnsent(userId, newNodeId())
+    unsentKeeper.current = keeper
+    return () => {
+      unsentKeeper.current = null
+      keeper.close()
+    }
+  }, [userId])
+  /**
    * THE ERRAND YOU ARE ON, when something sent you here.
    *
    * A jump with no way back is a trapdoor. Today can now send you to your north
@@ -544,6 +613,7 @@ export function NorthStarFlow({
       /* Storage refused; the account's copy is read below either way. */
     }
     browserCopy.current = saved
+    baseIs(saved ?? ns.emptyNsPlan())
     if (saved) setPlan(saved)
     setOpenedBlank(!saved)
     setLoaded(true)
@@ -581,6 +651,10 @@ export function NorthStarFlow({
       setStorageRefused(true)
     }
   }, [plan, loaded, userId])
+  // After every change and every answer from the account: the note is written, or cleared when nothing is waiting.
+  useEffect(() => {
+    if (loaded) keepUnsent()
+  }, [plan, loaded, serverState, revision, dayBaseline, keepUnsent])
 
   /**
    * THE DAY HALF MOVES ONTO THE ACCOUNT, ONCE.
@@ -603,6 +677,98 @@ export function NorthStarFlow({
    * has the days, which is a fact on the account rather than a promise in this
    * browser — the same correction the plan's own marker needed today.
    */
+  /** The account took `sent`: it is what this page's note is measured from now. */
+  const accepted = useCallback((sent: NsPlan) => {
+    baseIs(sent)
+    sentSaves.current = []
+    staleRuns.current = 0
+    accountKnown.current = true
+    if (!asking.current) landed("plan")
+    keepUnsent()
+  }, [baseIs, keepUnsent, landed])
+  const staleRuns = useRef(0)
+
+  /**
+   * WHAT THIS BROWSER HOLDS THAT THE ACCOUNT DOES NOT, laid on the account's plan.
+   *
+   * `notes` are the pages that are gone; the edits made on this page since `opened` come last. Nothing here is
+   * dropped: a part the account changed too becomes a question (`bothChanged`), and its note stays until answered.
+   */
+  const layEdits = useCallback((notes: UnsentNote[], accountPlan: NsPlan, rows: PlanRows | null, opened: NsPlan | null = browserCopy.current): { plan: NsPlan } => {
+    const current = planLive.current
+    if (!rows) return { plan: planHalfAfterLoad(current, opened, accountPlan) }
+    const laid = layUnsent(notes, rows, newNodeId)
+    let out = laid.rows
+    let conflicts = laid.conflicts
+    let next = notes.length > 0 ? { ...accountPlan, ...rowsToPlan(out) } : accountPlan
+    const print = opened && sendableFingerprint(opened)
+    if (opened && sendableFingerprint(current) !== print && sendableFingerprint(next) !== print) {
+      const mine: UnsentNote = { planId: rows.plan_id, at: Date.now(), base: opened, baseDays: emptyDayRecord(), plan: { ...current, ...emptyDayRecord(), numbers: {} } }
+      const more = layUnsent([mine], out, newNodeId)
+      out = more.rows
+      conflicts = [...conflicts, ...more.conflicts]
+      next = { ...accountPlan, ...rowsToPlan(out) }
+      if (more.conflicts.length > 0) oldNotes.current = [...oldNotes.current, ...(unsentKeeper.current?.aside(mine) ?? [])]
+    } else {
+      next = planHalfAfterLoad(current, opened, next)
+    }
+    for (const n of out.nodes) nodeIds.set(n.local_id, n.id)
+    if (conflicts.length > 0) {
+      asking.current = true
+      setBothChanged((was) => [...was, ...conflicts])
+    }
+    return { plan: next }
+  }, [nodeIds])
+
+  /**
+   * ANOTHER DEVICE SAVED FIRST. Its plan is read, what this page changed is laid on it, and saving goes on.
+   * False when the account cannot be read, or keeps moving: the page then says to reload, and the note is kept.
+   */
+  const catchUp = useCallback(async (): Promise<boolean> => {
+    if (++staleRuns.current > 3) return false
+    const server = await fetchLifePlan(userId, sentSaves.current.map((x) => x.changeId))
+    if (!server?.plan || !server.rows || !basePlan.current) return false
+    const fresh = server.plan
+    // A save of this page's own may be what moved it, its reply lost: the edits since are measured from that one.
+    const { plan: next } = layEdits([], fresh, server.rows, lastLanded(sentSaves.current, server.applied ?? []) ?? basePlan.current.plan)
+    const { daily, logged, notes, journal, numbers } = planLive.current
+    lastSent.current = sendableFingerprint(fresh)
+    lastSentRows.current = server.rows
+    baseIs(fresh)
+    sentSaves.current = []
+    adoptPlanId(server.planId!)
+    moveRevision(server.revision)
+    planLive.current = { ...next, daily, logged, notes, journal, numbers }
+    setPlan(planLive.current)
+    setServerState("saved")
+    setServerNote("")
+    return true
+  }, [userId, layEdits, baseIs, adoptPlanId, moveRevision])
+  const catchUpRef = useRef(catchUp)
+  catchUpRef.current = catchUp
+
+  /** The person's pick for the parts both sides changed. */
+  const settleBoth = (keep: "mine" | "theirs") => {
+    if (keep === "mine") {
+      let next = planLive.current
+      if (bothChanged.length > 0 && lastSentRows.current) {
+        const now = planToRows(next, { planId: lastSentRows.current.plan_id, userId: lastSentRows.current.user_id, idFor: (l) => nodeIds.get(l) ?? nodeIds.set(l, newNodeId()).get(l)! })
+        const rows = takeMine(bothChanged, now)
+        for (const n of rows.nodes) nodeIds.set(n.local_id, n.id)
+        next = { ...next, ...rowsToPlan(rows), ...recordOf(next) }
+      }
+      setPlan({ ...next, ...dayClashes.reduce((r, patch) => recordAfterPatch(r, patch), recordOf(next)) })
+    } else {
+      // Let go on purpose. The rest of those notes is in the plan on screen, and in this page's own note.
+      if (asking.current) landed("plan")
+      if (askingDays.current) landed("days")
+    }
+    asking.current = false
+    askingDays.current = false
+    setBothChanged([])
+    setDayClashes([])
+  }
+
   const importDaysOnce = useCallback(async (onAccount: DayRecord | undefined, inBrowser: DayRecord) => {
     if (!onAccount || !recordIsEmpty(onAccount) || recordIsEmpty(inBrowser)) return
     for (const patch of recordToPatches(inBrowser)) {
@@ -647,7 +813,11 @@ export function NorthStarFlow({
         /* Storage refused; nothing reads the key either way. */
       }
 
-      const [server, days] = await Promise.all([fetchLifePlan(userId), fetchDayRecord(userId)])
+      const kept = (await unsentKeeper.current?.takeOver()) ?? { notes: [], keys: [] }
+      const [server, days] = await Promise.all([
+        fetchLifePlan(userId, kept.notes.flatMap((n) => ((n.sent ?? []).map((x) => x.changeId)))),
+        fetchDayRecord(userId),
+      ])
       if (cancelled) return
 
       const decision = decideOnLoad({
@@ -661,6 +831,8 @@ export function NorthStarFlow({
         setServerNote(decision.reason)
         return
       }
+      oldNotes.current = kept.keys
+      const notes = afterLanded(kept.notes, server?.applied ?? []).filter((n) => n.planId === null || !server?.planId || n.planId === server.planId)
 
       if (server?.ids) for (const [local, id] of server.ids) nodeIds.set(local, id)
 
@@ -681,6 +853,7 @@ export function NorthStarFlow({
          * year of this browser's ticks over an account that already had them.
          */
         const known = days && !recordIsEmpty(days)
+        const laid = layEdits(notes, decision.plan, server.rows)
         /**
          * WHAT THE PERSON DID WHILE THIS READ WAS IN FLIGHT IS NOT DISCARDED.
          *
@@ -697,11 +870,15 @@ export function NorthStarFlow({
          * seen. The save effect's diff then says the removal out loud.
          */
         const atLoad = recordOf(decision.plan)
-        const base = known ? days! : atLoad
+        const { record: base, clashes } = layUnsentDays(notes, known ? days! : atLoad)
+        if (clashes.length > 0) {
+          askingDays.current = true
+          setDayClashes(clashes)
+        }
         setPlan((current) => {
           // The plan half the same way: an edit made on the copy the page
-          // opened with is kept when the account holds that same copy.
-          const half = planHalfAfterLoad(current, browserCopy.current, decision.plan)
+          // opened with is kept (`layEdits` lays it on what the account holds).
+          const half = laid.plan
           // A goal's number is a count, merged by adding: the goals are the
           // ones of the plan half being put on screen.
           const counted = new Set(half.goals.map((g) => g.id))
@@ -713,10 +890,25 @@ export function NorthStarFlow({
         // fingerprint, so the merge above cannot affect it.
         lastSent.current = sendableFingerprint(decision.plan)
         lastSentRows.current = server?.rows ?? null
+        baseIs(decision.plan)
+        accountKnown.current = true
+        // An empty plan here is one the person cleared just before the page closed.
+        if (notes.length > 0 && ns.planIsUntouched(laid.plan) && !ns.planIsUntouched(decision.plan)) clearOnce.current = true
         if (days) ackDays(known ? days : emptyDayRecord())
         setServerState("saved")
         void importDaysOnce(days, recordOf(decision.plan))
         return
+      }
+
+      /**
+       * AN ACCOUNT WITH NOTHING WRITTEN, AND PAGES THAT CLOSED WITH EDITS IN THEM. The browser's copy holds only what the
+       * last of them wrote, so each one's note is laid on it (or on an empty plan), and the save sends the sum.
+       */
+      if (notes.length > 0) {
+        const copy = decision.kind === "import-browser" ? decision.plan : ns.emptyNsPlan()
+        const rows = planToRows(copy, { planId: server?.planId ?? newNodeId(), userId, idFor: (l) => nodeIds.get(l) ?? nodeIds.set(l, newNodeId()).get(l)! })
+        const { plan: laid } = layEdits(notes, copy, rows)
+        setPlan((current) => ({ ...laid, ...layUnsentDays(notes, recordOf(current)).record }))
       }
 
       // NO PLAN ROW IS CREATED FOR A VISIT THAT WRITES NOTHING. Opening Life
@@ -884,14 +1076,18 @@ export function NorthStarFlow({
           adoptPlanId(started.id)
           moveRevision(started.revision)
         }
-        return saveLifePlanChanges(lastSentRows.current, sentPlan, id, revisionRef.current, nodeIds, newNodeId, userId)
-      })()).then((out) => {
+        const changeId = saveIdFor(sentPlan)
+        keepUnsent()
+        return saveLifePlanChanges(lastSentRows.current, sentPlan, id, revisionRef.current, nodeIds, newNodeId, userId, changeId)
+      })()).then(async (out) => {
         if (!out) return
+        if (!out.ok && out.stale && (await catchUpRef.current())) return
         if (out.ok) {
           // Recorded only on success, so a failed save is retried rather than
           // remembered as sent.
           lastSent.current = sentFingerprint
           lastSentRows.current = out.rows ?? null
+          accepted(sentPlan)
           clearOnce.current = false
           planFailures.current = 0
           moveRevision(out.revision)
@@ -982,10 +1178,14 @@ export function NorthStarFlow({
           adoptPlanId(started.id)
           moveRevision(started.revision)
         }
-        const out = await saveLifePlanChanges(lastSentRows.current, sentPlan, id, revisionRef.current, nodeIds, newNodeId, userId)
-        if (!out.ok) return false
+        const changeId = saveIdFor(sentPlan)
+        keepUnsent()
+        const out = await saveLifePlanChanges(lastSentRows.current, sentPlan, id, revisionRef.current, nodeIds, newNodeId, userId, changeId)
+        // Another device saved first: its plan is read and this one's changes laid on it, then the loop sends them.
+        if (!out.ok) return out.stale ? catchUpRef.current() : false
         lastSent.current = sentFingerprint
         lastSentRows.current = out.rows ?? null
+        accepted(sentPlan)
         moveRevision(out.revision)
         return true
       })())
@@ -1032,7 +1232,7 @@ export function NorthStarFlow({
       }
       if (accountDays.current === null) return
       if (serverStateRef.current === "offline" || otherAccountRef.current) return
-      const patches = patchesBetween(accountDays.current, recordOf(planLive.current)).filter((p) => !blockedDays.current.has(JSON.stringify(p)))
+      const patches = patchesForPlan(accountDays.current, planLive.current).filter((p) => !blockedDays.current.has(JSON.stringify(p)))
       let failed = false
       for (const patch of patches) {
         const out = await saveDayCatchingUp(patch, () => savePlanNowRef.current(), userId)
@@ -1051,8 +1251,9 @@ export function NorthStarFlow({
       }
       if (!failed) {
         dayFailures.current = 0
-        pendingDays.current = patchesBetween(accountDays.current, recordOf(planLive.current)).filter((p) => !blockedDays.current.has(JSON.stringify(p)))
+        pendingDays.current = patchesForPlan(accountDays.current, planLive.current).filter((p) => !blockedDays.current.has(JSON.stringify(p)))
         if (patches.length > 0 && blockedDays.current.size === 0) setServerNote("")
+        keepUnsent()
         return
       }
       dayFailures.current++
@@ -1080,13 +1281,14 @@ export function NorthStarFlow({
       !(ns.planIsUntouched(planLive.current) && !clearOnce.current) &&
       sendableFingerprint(planLive.current) !== lastSent.current
     const daysWaiting = () =>
-      accountDays.current === null ? 0 : patchesBetween(accountDays.current, recordOf(planLive.current)).length
+      accountDays.current === null ? 0 : patchesForPlan(accountDays.current, planLive.current).length
     return registerPlanPage({
       flush: async () => {
         if (planWaiting()) await savePlanNowRef.current()
         await runDay()
       },
       unsent: () => (planWaiting() ? 1 : 0) + daysWaiting(),
+      noteKey: unsentKeeper.current?.key,
     })
   }, [runDay])
 
@@ -1095,7 +1297,7 @@ export function NorthStarFlow({
     dayNow.current = null
     if (!loaded || accountDays.current === null) return
     if (serverState === "offline" || otherAccount) return
-    const patches = patchesBetween(accountDays.current, recordOf(plan)).filter((p) => !blockedDays.current.has(JSON.stringify(p)))
+    const patches = patchesForPlan(accountDays.current, plan).filter((p) => !blockedDays.current.has(JSON.stringify(p)))
     pendingDays.current = patches
     if (patches.length === 0) return
 
@@ -1231,7 +1433,18 @@ export function NorthStarFlow({
    * Everything written on the first two tabs survives, which is the whole
    * point — a plan whose goals went wrong is not a plan whose values did.
    */
-  const resetGoals = () => {
+  /**
+   * STARTING OVER NEVER THROWS THE OLD PLAN AWAY. What is unsent is saved, the account keeps a copy under Earlier
+   * plans, and only then is anything cleared. If either fails, nothing is.
+   */
+  const keepFirst = async (): Promise<boolean> => {
+    setResetFailed(false)
+    const kept = (await savePlanNowRef.current()) && (await keepThisPlan(userId))
+    if (!kept) setResetFailed(true)
+    return kept
+  }
+  const resetGoals = async () => {
+    if (!(await keepFirst())) return
     setPlan((p) => ns.resetGoalsAndFocus(p))
     setConfirmReset(false)
     setTab("focus")
@@ -1239,7 +1452,8 @@ export function NorthStarFlow({
     setNowGoalId(null)
   }
 
-  const reset = () => {
+  const reset = async () => {
+    if (!(await keepFirst())) return
     /**
      * CLEARING REACHES THE ACCOUNT, and until 2026-09-23 it did not.
      *
@@ -1251,7 +1465,8 @@ export function NorthStarFlow({
      * One permitted empty save, consumed by the next run of the effect.
      */
     clearOnce.current = true
-    setPlan(ns.emptyNsPlan())
+    // The journal and the tracked days are the person's history, not the plan's: they stay.
+    setPlan((p) => ({ ...ns.emptyNsPlan(), daily: p.daily, logged: p.logged, notes: p.notes, journal: p.journal, numbers: p.numbers }))
     setConfirmReset(false)
     setTab("star")
     setNowAreaId(null)
@@ -1294,6 +1509,7 @@ export function NorthStarFlow({
   }
   const onDueGo = (c: DueCard) => {
     if ("goalId" in c.go) { openGoalFromToday(c.go.goalId); return }
+    if ("nextPlan" in c.go) { window.location.assign(planPlaces(sandbox).nextHref); return }
     goTo({ tab: c.go.tab }, { label: c.title, tickId: null, back: "today" })
     // After goTo: setTab cleared the period, and React applies the updates in order.
     if (c.go.period) setReviewPeriod(c.go.period)
@@ -1338,13 +1554,18 @@ export function NorthStarFlow({
       {siteBar && stepNav}
       <div className={`max-w-5xl mx-auto px-6 py-10 ${siteBar ? "pb-tab-bar sm:pb-28" : "pb-28"}`}>
         {banner}
+        {(bothChanged.length > 0 || dayClashes.length > 0) && (
+          <BothChanged what={[...bothChanged.flatMap((b) => b.conflicts.map((c) => c.what)), ...dayClashes.flatMap((p) => clashWords(p, plan))]} onPick={settleBoth} />
+        )}
         <PlanHeader
           backHref={backHref}
           backLabel={backLabel}
           confirmReset={confirmReset}
           setConfirmReset={setConfirmReset}
-          onResetGoals={resetGoals}
-          onReset={reset}
+          onResetGoals={() => void resetGoals()}
+          onReset={() => void reset()}
+          failed={resetFailed}
+          sandbox={sandbox}
         />
 
         {/* COULD NOT BE READ IS NOT EMPTY, said where somebody is looking.
@@ -1461,6 +1682,7 @@ export function NorthStarFlow({
              about. Two steps until Plans/life-plan-rebuild.md, Phase 3; one
              idea, so one step, and one row in the database. */
           <div className="space-y-8">
+            <NextPlanCard sandbox={sandbox} />
             <OneThingTab
               plan={plan}
               handlers={oneThingHandlers}

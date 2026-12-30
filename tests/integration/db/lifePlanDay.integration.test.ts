@@ -97,7 +97,7 @@ describe("what you wrote outlives what asked for it", () => {
     })
   })
 
-  test("deleting the step DOES take its tick, because a tick means nothing without it", async () => {
+  test("a step with a tick cannot be hard-deleted: history is never cascaded away by a plan edit", async () => {
     const userId = await createTestUser()
     await withClient(async (db) => {
       const { dayId, stepId } = await seed(db, userId)
@@ -105,14 +105,14 @@ describe("what you wrote outlives what asked for it", () => {
       await db.query(
         `INSERT INTO life_plan_day_ticks (user_id, day_id, node_id) VALUES ($1, $2, $3)`,
         [userId, dayId, stepId])
-      await db.query(`DELETE FROM life_plan_nodes WHERE id = $1`, [stepId])
+      await expect(db.query(`DELETE FROM life_plan_nodes WHERE id = $1`, [stepId])).rejects.toThrow(/life_plan_day_ticks_node_fk/)
 
       const left = await db.query(`SELECT 1 FROM life_plan_day_ticks WHERE day_id = $1`, [dayId])
-      expect(left.rows, "a tick on a step that no longer exists is not a record").toHaveLength(0)
+      expect(left.rows, "the tick is still a record").toHaveLength(1)
     })
   })
 
-  test("deleting an area takes its rating", async () => {
+  test("an area with a rating cannot be hard-deleted either", async () => {
     const userId = await createTestUser()
     await withClient(async (db) => {
       const { dayId, areaId } = await seed(db, userId)
@@ -120,10 +120,10 @@ describe("what you wrote outlives what asked for it", () => {
       await db.query(
         `INSERT INTO life_plan_day_ratings (user_id, day_id, area_id, rating) VALUES ($1, $2, $3, 7)`,
         [userId, dayId, areaId])
-      await db.query(`DELETE FROM life_plan_nodes WHERE id = $1`, [areaId])
+      await expect(db.query(`DELETE FROM life_plan_nodes WHERE id = $1`, [areaId])).rejects.toThrow(/life_plan_day_ratings_area_fk|life_plan_day_ticks_node_fk|node_fk/)
 
       const left = await db.query(`SELECT 1 FROM life_plan_day_ratings WHERE day_id = $1`, [dayId])
-      expect(left.rows).toHaveLength(0)
+      expect(left.rows).toHaveLength(1)
     })
   })
 })

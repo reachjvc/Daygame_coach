@@ -35,6 +35,34 @@ const ROUTE_TABLES = [
 ]
 
 /** A row count and a hash of every row, per table, for one account, read as the database owner. */
+/**
+ * Row counts of what the plan holds NOW. A part the owner removed is stamped `archived_at` and keeps its day
+ * history (migration 20261230150100); the copy is of the plan as it stands, so those rows are not counted.
+ */
+async function liveCounts(userId: string): Promise<Record<string, string>> {
+  const db = new Client({ connectionString: testStackEnv().DB_URL })
+  await db.connect()
+  try {
+    const out: Record<string, string> = {}
+    const live = "(select id from public.life_plan_nodes where user_id = $1 and archived_at is null)"
+    for (const t of ROUTE_TABLES) {
+      const archivable = ["life_plan_nodes", "life_plan_areas", "life_plan_goals", "life_plan_routines", "life_plan_routine_steps", "life_plan_values"].includes(t)
+      const where = archivable
+        ? "and archived_at is null"
+        : t === "life_plan_day_ticks" || t === "life_plan_day_numbers"
+          ? `and node_id in ${live}`
+          : t === "life_plan_day_ratings"
+            ? `and area_id in ${live}`
+            : ""
+      const { rows } = await db.query(`select count(*)::int as n from public.${t} where user_id = $1 ${where}`, [userId])
+      out[t] = `${rows[0].n}`
+    }
+    return out
+  } finally {
+    await db.end()
+  }
+}
+
 async function fingerprint(userId: string): Promise<Record<string, string>> {
   const db = new Client({ connectionString: testStackEnv().DB_URL })
   await db.connect()
@@ -149,9 +177,10 @@ test.describe("the copy space page", () => {
 
     // The copy holds a copy: same row counts per table as the owner, different ids.
     const sandboxId = (await sandboxIdOf(account.id))!
-    const copy = await fingerprint(sandboxId)
+    const copy = await liveCounts(sandboxId)
+    const owned = await liveCounts(account.id)
     for (const t of ROUTE_TABLES.filter((x) => x !== "life_plan_reminders")) {
-      expect(copy[t].split(":")[0], `${t}: the copy has the owner's row count`).toBe(ownerBefore[t].split(":")[0])
+      expect(copy[t], `${t}: the copy has the owner's row count`).toBe(owned[t])
     }
     expect(await fingerprint(account.id)).toEqual(ownerBefore)
 

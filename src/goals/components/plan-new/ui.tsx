@@ -13,6 +13,7 @@
 import Link from "next/link"
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { commonCopy, limitsCopy, saveCopy, bottomBarCopy, badDayCopy } from "@/src/goals/planSteps/copy/common"
+import { BothChanged } from "../north-star/BothChanged"
 import { usePlanStore } from "@/src/goals/planStore"
 import { fill } from "@/src/goals/planSteps/text"
 
@@ -28,9 +29,36 @@ export const inputCls =
 // --------------------------------------------------------------------- save
 
 export function SaveIndicator() {
-  const { status, waiting, note, retry } = usePlanStore()
+  const { durable } = usePlanStore()
+  return (
+    <span className="flex min-w-0 flex-col">
+      <SaveState />
+      {!durable && (
+        <span className="text-xs text-destructive" role="status" data-testid="save-not-kept">
+          {saveCopy.not_kept}
+        </span>
+      )}
+    </span>
+  )
+}
+
+/** The parts changed here and on another device, with the choice. Nothing is saved on top of either until it is made. */
+export function StoreConflicts() {
+  const { conflicts, resolveConflicts } = usePlanStore()
+  if (conflicts.length === 0) return null
+  return <BothChanged what={conflicts.map((c) => c.what)} onPick={(keep) => void resolveConflicts(keep)} />
+}
+
+function SaveState() {
+  const { status, waiting, note, retry, updating } = usePlanStore()
   if (status === "loading") return <span className="text-xs text-zinc-500">…</span>
-  if (status === "saved") return <span className="text-xs text-emerald-300/90" data-testid="save-status" data-state="saved">{saveCopy.saved}</span>
+  if (status === "saved") {
+    return (
+      <span className="text-xs text-emerald-300/90" data-testid="save-status" data-state="saved">
+        {updating ? saveCopy.remote_short : saveCopy.saved}
+      </span>
+    )
+  }
   if (status === "saving") {
     return (
       <span className="text-xs text-zinc-400" data-testid="save-status" data-state="saving">
@@ -76,6 +104,7 @@ export function Frame({ eyebrow, title, help, dots, back, next, skip, later, chi
         <span className="truncate text-xs font-medium uppercase tracking-wide text-zinc-500">{eyebrow}</span>
         {dots && <Dots n={dots.n} m={dots.m} />}
       </div>
+      <StoreConflicts />
       <h1 className="text-xl font-semibold leading-snug text-zinc-50 sm:text-2xl">{title}</h1>
       {help && <p className="mt-2 text-sm text-zinc-400">{help}</p>}
       <div className="mt-5 space-y-4">{children}</div>

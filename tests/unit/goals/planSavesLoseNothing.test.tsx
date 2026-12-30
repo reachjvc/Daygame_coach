@@ -105,12 +105,10 @@ describe("a text over its cap is a 422 that names the field", () => {
   })
 })
 
-describe("the messages do not promise what a reload will not do", () => {
-  it("says to keep the page open, not that the work is safe on the device", () => {
+describe("the messages say what a reload does", () => {
+  it("a failed save is retried on the open page; with no answer or a newer plan, what was typed is kept (planUnsent.ts)", () => {
     expect(syncNotice("failed")).toBe("Not saved. Keep this page open; it retries.")
-    for (const state of ["failed", "offline", "stale"] as const) {
-      expect(syncNotice(state)).not.toMatch(/still here|on this device|keep working/i)
-    }
+    for (const state of ["offline", "stale"] as const) expect(syncNotice(state)).toMatch(/kept/)
   })
 })
 

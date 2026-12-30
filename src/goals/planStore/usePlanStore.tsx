@@ -11,13 +11,14 @@
 
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react"
 import type { NsPlan } from "@/src/goals/types"
-import { fetchLifePlan, newNodeId, saveLifePlanChanges, startLifePlan } from "@/src/goals/lifePlanClient"
+import { fetchLifePlan, newNodeId, sendPlanChanges, startLifePlan } from "@/src/goals/lifePlanClient"
 import { fetchDayRecord, saveDayCatchingUp } from "@/src/goals/lifePlanDayClient"
 import { guardSandboxRequests, onAccountChanged, ACCOUNT_CHANGED_MESSAGE } from "@/src/goals/planAccount"
 import { emptyNsPlan } from "@/src/goals/northStarService"
 import { PLAN_AREAS, DEFAULT_RATING } from "@/src/goals/planSteps/copy/planAreas"
 import { SEQUENCE_KEY, ratingAreaKey, ratingLabelsKey, ratingScaleKey } from "@/src/goals/planSteps/planFacts"
 import { createPlanStore, type PlanStoreDeps } from "./createPlanStore"
+import { createBrowserStorage } from "./outbox"
 import type { PlanStore, PlanStoreState } from "./types"
 
 /**
@@ -67,6 +68,7 @@ export function clearStartOld(): void {
 
 export function realDeps(account: string): PlanStoreDeps {
   return {
+    account,
     fetchPlan: async () => {
       const read = await fetchLifePlan(account)
       if (read?.plan) clearStartOld()
@@ -74,13 +76,51 @@ export function realDeps(account: string): PlanStoreDeps {
     },
     fetchDays: () => fetchDayRecord(account),
     startPlan: () => startLifePlan(account),
-    savePlan: (before, after, planId, revision, ids) => saveLifePlanChanges(before, after, planId, revision, ids, newNodeId, account),
+    send: (changes, revision, changeId) => sendPlanChanges(changes, revision, changeId, account),
     saveDay: (patch, savePlanFirst) => saveDayCatchingUp(patch, savePlanFirst, account),
     initialPlan: startPlan,
+    storage: createBrowserStorage(),
+    newId: newNodeId,
+    now: () => Date.now(),
+    later: (fn, ms) => {
+      const t = setTimeout(fn, ms)
+      return () => clearTimeout(t)
+    },
+    events: {
+      onReturn(fn) {
+        const visible = () => {
+          if (document.visibilityState === "visible") fn()
+        }
+        document.addEventListener("visibilitychange", visible)
+        window.addEventListener("focus", fn)
+        return () => {
+          document.removeEventListener("visibilitychange", visible)
+          window.removeEventListener("focus", fn)
+        }
+      },
+      onOnline(fn) {
+        window.addEventListener("online", fn)
+        return () => window.removeEventListener("online", fn)
+      },
+      onHide(fn) {
+        const hidden = () => {
+          if (document.visibilityState === "hidden") fn()
+        }
+        document.addEventListener("visibilitychange", hidden)
+        window.addEventListener("pagehide", fn)
+        return () => {
+          document.removeEventListener("visibilitychange", hidden)
+          window.removeEventListener("pagehide", fn)
+        }
+      },
+    },
     messages: {
       offline: "Your plan could not be reached, so nothing is saved. Reload to try again.",
-      failed: "The last change is not saved yet. It is still on this phone.",
-      stale: "This plan changed somewhere else. Reload to see it.",
+      failed: "The last change is not saved yet. It is kept on this phone and sent again.",
+      stale: "This plan was also changed somewhere else. Choose which version to keep.",
+      notKept: "This browser cannot keep unsent changes; do not close the page until it says Saved.",
+      needsLook: "A change here cannot be saved as it is. It is kept on this phone. Change something, or tap Retry.",
+      parked: "Some earlier changes belong to a plan that was replaced. They are kept on this device and not sent.",
     },
   }
 }
@@ -99,6 +139,7 @@ export function PlanStoreProvider({ account, children }: { account: string; chil
     const made = createPlanStore(realDeps(account))
     setStore(made)
     return () => {
+      made.dispose()
       undo()
       setStore(null)
     }
@@ -111,7 +152,7 @@ export function PlanStoreProvider({ account, children }: { account: string; chil
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }
 
-const loadingState: PlanStoreState = { plan: newAccountPlan(), loaded: false, status: "loading", waiting: 0, note: "" }
+const loadingState: PlanStoreState = { plan: newAccountPlan(), loaded: false, status: "loading", waiting: 0, note: "", updating: false, conflicts: [], durable: true }
 
 export interface UsePlanStore extends PlanStoreState {
   update: PlanStore["update"]
@@ -119,6 +160,7 @@ export interface UsePlanStore extends PlanStoreState {
   flush: PlanStore["flush"]
   retry: PlanStore["retry"]
   reload: PlanStore["reload"]
+  resolveConflicts: PlanStore["resolveConflicts"]
 }
 
 export function usePlanStore(): UsePlanStore {
@@ -136,6 +178,7 @@ export function usePlanStore(): UsePlanStore {
       flush: async () => false,
       retry: async () => false,
       reload: async () => {},
+      resolveConflicts: async () => {},
     }),
     [],
   )
