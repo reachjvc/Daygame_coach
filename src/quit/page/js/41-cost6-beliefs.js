@@ -808,34 +808,98 @@ SCR.g.render = function(b, gid) {
 SCR.g.ok = (gid) => gOk7(gid) && extrasFor(gid).every((id) => !!S.orate[id]);
 SCR.og.next = (gid) => SCR.og.ok(gid) ? "Next" : "Rate each one to go on";
 const MAX8 = 5;
-SCR.own8 = { title: () => "In your own words", render(b) {
-  rateHead2(b, "own8", "In your own words");
-  if (!S.own8.length) b.querySelectorAll(".b7-bar").forEach((e) => e.remove());
-  b.append($("h3", "o8-h", "Anything else you believe about " + A().it + "?"), $("p", "o8-sub", "Say it the way you'd say it to a friend. Each one goes into your book with an answer."));
-  const add = $("div", "o8-add");
+/** Every belief he rated, in the screens' order, with his own words last. */
+function ratedBeliefs() {
+  const L = [];
+  groupsFor().forEach((g) => {
+    cardsFor().filter((c) => c.group === g.id && !c.new).forEach((c) => L.push({ key: c.id, q: cardLabel2(c), n: S.rate[c.id] || 0 }));
+    extrasFor(g.id).forEach((id) => L.push({ key: id, q: ob(id).says, n: S.orate[id] || 0 }));
+  });
+  ogFor().forEach((g) => g.ids.forEach((id) => L.push({ key: id, q: ob(id).says, n: S.orate[id] || 0 })));
+  S.own8.forEach((it) => L.push({ key: "w:" + it.t, q: it.t, n: it.n || 0, own: true }));
+  const seen = /* @__PURE__ */ new Set();
+  return L.filter((x) => seen.has(x.key) ? false : (seen.add(x.key), true));
+}
+/* The left page of his beliefs book (his ask, 30 Dec 2026): what he rated 4 or 5, a bullet each, and a line at the top to
+   write more. What he writes here keeps him addicted by his own word, so it counts as a 5 and is not rated again. */
+const OWN_N = 5;
+let bpNew = null;
+/** What stands in the write line, not added yet. */
+const ownDraft = () => {
+  const ta = document.querySelector("#app .blp-add textarea");
+  return ta ? ta.value.trim() : "";
+};
+/** Puts a line he wrote on the page. The same words again move the line he has to the top, in its old spelling: his picks
+    are kept by those exact words. */
+const addOwn = (raw) => {
+  const t = raw.trim().replace(/\s+/g, " ");
+  if (!t) return false;
+  const had = S.own8.find((it) => it.t.toLowerCase() === t.toLowerCase());
+  if (!had && S.own8.length >= MAX8) return false;
+  S.own8 = S.own8.filter((it) => it !== had).concat([{ t: had ? had.t : t, n: OWN_N }]);
+  bpNew = had ? had.t : t;
+  return true;
+};
+/** A list inside a screen gets the room left above Back and Next, and scrolls when it holds more. */
+const fitInside = (l, min) => {
+  l.style.maxHeight = "";
+  const foot = document.querySelector("#app .foot");
+  const scr = l.closest(".scr");
+  const box = l.closest(".blp");
+  const under = box ? box.getBoundingClientRect().bottom - l.getBoundingClientRect().bottom : 0;
+  const room = innerHeight - (l.getBoundingClientRect().top + scrollY) - under - (foot ? foot.offsetHeight + (parseFloat(getComputedStyle(foot).marginTop) || 0) + (parseFloat(getComputedStyle(scr).rowGap) || 0) : 0) - (parseFloat(getComputedStyle(scr).paddingBottom) || 0);
+  const h = Math.max(min, Math.floor(room));
+  l.style.maxHeight = h + "px";
+  const more = () => l.classList.toggle("cutoff", l.scrollHeight - l.clientHeight - l.scrollTop > 4);
+  more();
+  l.onscroll = more;
+  return h;
+};
+const fitPage = () => {
+  const l = document.querySelector("#app .blp-list");
+  if (!l) return;
+  l.style.height = "";
+  l.style.height = Math.min(fitInside(l, 112), 476) + "px";
+  l.onscroll();
+};
+addEventListener("resize", fitPage);
+if (document.fonts) document.fonts.ready.then(fitPage);
+SCR.own8 = { title: () => "Beliefs currently keeping me addicted", render(b) {
+  // Written before 30 Dec 2026 and never rated: on the page like any other.
+  S.own8.forEach((it) => {
+    if (!it.n) it.n = OWN_N;
+  });
+  // His own lines are always here, also one he rated low on the old screen, so he can take any of them off.
+  const mine = S.own8.map((it) => ({ q: it.t, own: true })).reverse();
+  const rated = window.QuitPicks.pickable(ratedBeliefs()).filter((x) => !x.own);
+  const all = mine.concat(rated);
+  const L = rateScreens2();
+  b.append($("p", "kick", "Your beliefs · " + (L.indexOf("own8") + 1) + " of " + L.length));
+  const page = $("section", "blp");
+  page.append($("h2", "blp-h", "Beliefs currently keeping me addicted"));
+  const add = $("div", "blp-add");
   const ta = $("textarea");
-  ta.rows = 2;
+  ta.rows = 1;
   ta.maxLength = 140;
-  ta.placeholder = "e.g. " + xWord2() + " is my only real break";
   ta.setAttribute("aria-label", "Your belief");
   ta.setAttribute("data-testid", "own8-input");
-  const ab = $("button", "o8-addb", "Add");
+  const ab = $("button", "blp-addb", "Add");
   ab.type = "button";
   ab.setAttribute("data-testid", "own8-add");
-  const cnt = $("p", "o8-cnt");
-  const full = () => S.own8.length >= MAX8;
+  const full = mine.length >= MAX8;
+  ta.disabled = full;
+  ta.placeholder = full ? "That’s 5 of your own. Remove one to add another." : "Write your own…";
   const sync = () => {
-    ab.disabled = full() || !ta.value.trim();
-    ta.disabled = full();
-    cnt.textContent = full() ? "That's 5. Remove one to add another." : S.own8.length ? S.own8.length + " of 5 added." : "You can add up to 5.";
+    ab.disabled = full || !ta.value.trim();
+    ta.style.height = "auto";
+    ta.style.height = ta.scrollHeight + "px";
+    if (l.isConnected) fitPage();
   };
   const doAdd = () => {
-    const t = ta.value.trim();
-    if (!t || full()) return;
-    S.own8.push({ t, n: 0 });
+    if (!addOwn(ta.value)) return;
     save2();
     draw2();
-    const nt = document.querySelector("#app .o8-add textarea");
+    const nt = document.querySelector("#app .blp-add textarea");
     if (nt) nt.focus({ preventScroll: true });
   };
   ab.onclick = doAdd;
@@ -847,28 +911,43 @@ SCR.own8 = { title: () => "In your own words", render(b) {
     }
   });
   add.append(ta, ab);
-  b.append(add, cnt);
-  sync();
-  const l = $("div", "rlist o8-list");
-  if (!S.own8.length) l.append($("div", "o8-empty", "What you add shows up here, to rate like the others."));
-  S.own8.forEach((it, k) => {
-    const r = rateRow2(it.t, it.n, (n) => {
-      it.n = n;
-    });
-    const x = $("button", "o8-x", "×");
-    x.type = "button";
-    x.setAttribute("aria-label", "Remove: " + it.t);
-    x.onclick = () => {
-      S.own8.splice(k, 1);
-      save2();
-      draw2();
-    };
-    const q = r.querySelector(".rq");
-    if (q) q.append(x);
-    l.append(r);
+  const l = $("ul", "blp-list");
+  l.setAttribute("data-testid", "belief-page");
+  l.tabIndex = 0;
+  l.setAttribute("aria-label", "Beliefs currently keeping me addicted");
+  if (!all.length) l.append($("li", "blp-none", "You rated nothing 4 or 5. If something else keeps you hooked, write it above."));
+  all.forEach((it) => {
+    const li = $("li", it.own ? "blp-own" : "");
+    li.append($("span", "blp-t", it.q));
+    if (it.own) {
+      if (it.q === bpNew) li.classList.add("blp-new");
+      const x = $("button", "blp-x", "×");
+      x.type = "button";
+      x.setAttribute("aria-label", "Remove: " + it.q);
+      x.onclick = () => {
+        S.own8 = S.own8.filter((o) => o.t !== it.q);
+        save2();
+        draw2();
+      };
+      li.append(x);
+    }
+    l.append(li);
   });
-  b.append(l);
-}, next: () => !S.own8.length ? "Nothing to add, see your answers" : SCR.own8.ok() ? "See your answers" : "Rate each one to go on", ok: () => S.own8.every((it) => it.n) };
+  bpNew = null;
+  page.append(add, l);
+  b.append(page);
+  sync();
+  requestAnimationFrame(() => {
+    if (ta.isConnected) sync();
+  });
+  // the pen's font can arrive after the screen; the box is measured again then
+  if (document.fonts) document.fonts.load("600 21px Caveat").then(() => {
+    if (ta.isConnected) sync();
+  }, () => {});
+}, next: () => "Next", ok: () => true, onNext() {
+  // Next also keeps a line he typed without tapping Add.
+  if (addOwn(ownDraft())) save2();
+} };
 const bookParts7 = bookParts2;
 bookParts2 = function() {
   const ch = bookParts7();

@@ -121,8 +121,9 @@ window.__qfDebug = () => ({ S, groupsFor, cardsFor, ogFor, ob, addKey, CARDS, OB
     try {
       app2.classList.remove(...STEPS);
       const scr = app2.querySelector(".scr");
+      // The beliefs page (blp) sizes its own list (js/41-cost6-beliefs.js).
       // The decision-weight screens (wx-scr) have their own fitter (js/47-weight.js): two at once made the first tap jump.
-      if (!scr || scr.classList.contains("wx-scr") || scr.querySelector(":scope > .rlist") || !scr.querySelector(":scope > .foot")) return;
+      if (!scr || scr.classList.contains("wx-scr") || scr.querySelector(":scope > .rlist, :scope > .blp") || !scr.querySelector(":scope > .foot")) return;
       if (innerWidth >= 720 || Math.abs(app2.getBoundingClientRect().width - document.documentElement.clientWidth) > 2) return;
       if (over(scr) > 220) return;
       for (const s of STEPS) {

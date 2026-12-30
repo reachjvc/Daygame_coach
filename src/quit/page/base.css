@@ -1,6 +1,6 @@
 
 
-:root{color-scheme:dark;--bg:#0d0f12;--ink:#e8e8e8;--app:#121212;--card:#1d222b;--card2:#171b22;--line:#323a46;--muted:#a3abb8;--accent:#ff6b35;--accent-ink:#121212;--soft:rgba(255,107,53,.13);--ok:#4ade80;--ok-soft:rgba(74,222,128,.13);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.13);--f:"Inter","Segoe UI",system-ui,sans-serif}
+:root{color-scheme:dark;--hand:"Caveat","Segoe Print","Bradley Hand",cursive;--bg:#0d0f12;--ink:#e8e8e8;--app:#121212;--card:#1d222b;--card2:#171b22;--line:#323a46;--muted:#a3abb8;--accent:#ff6b35;--accent-ink:#121212;--soft:rgba(255,107,53,.13);--ok:#4ade80;--ok-soft:rgba(74,222,128,.13);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.13);--f:"Inter","Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{background:var(--bg)}
 body{color:var(--ink);font:16px/1.55 var(--f);margin:0;overflow-x:clip}
@@ -1258,16 +1258,30 @@ mark.hlm{background:rgba(255,214,10,.22);color:inherit;border-bottom:2px solid #
 .b7-skiprow button,.b7-skipsel{min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px var(--f);padding:0 12px;cursor:pointer}
 @media(max-width:1132px){.b7-skip{margin:6px 16px 10px}}
 
-.o8-h{font:800 19px/1.25 var(--f);margin:16px 0 4px}
-.o8-sub{color:var(--muted);font-size:14px;margin:0 0 12px}
-.o8-add{display:flex;gap:8px}
-.o8-add textarea{flex:1;font:16px/1.35 var(--f);background:#0c0d10;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:none;min-height:48px}
-.o8-addb{font:700 15px var(--f);background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;padding:0 16px;min-height:48px;cursor:pointer}
-.o8-addb:disabled{opacity:.4;cursor:default}
-.o8-cnt{font-size:12px;color:var(--muted);margin:6px 0 0}
-.o8-empty{border:1px dashed var(--line);border-radius:12px;padding:14px;color:var(--muted);font-size:14px;text-align:center}
-.o8-list .rq{display:flex;gap:8px;align-items:flex-start;overflow-wrap:anywhere}
-.o8-x{margin-left:auto;flex:none;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;min-width:32px;min-height:32px;cursor:pointer;font-size:16px}
+/* The left page of his beliefs book: lined paper on a leather cover, the fold on its right (the look of his Same Night reel). */
+.blp{--ln:30px;--pen:#1c2230;position:relative;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;margin:4px 0 6px 6px;padding:14px 20px 12px 0;color:var(--pen);border-radius:10px 0 0 10px;
+  background:linear-gradient(90deg,transparent calc(100% - 34px),rgba(74,48,20,.1) calc(100% - 16px),rgba(50,30,10,.42)),linear-gradient(90deg,transparent 33px,rgba(214,84,70,.45) 33px,rgba(214,84,70,.45) 34.5px,transparent 34.5px),linear-gradient(165deg,#f8f1de,#eadfc3);
+  box-shadow:-2px 1px 0 #d9cba8,-4px 2px 0 #f3ead2,-6px 3px 0 #cbbb95,-10px 6px 0 1px #5a2f17,0 14px 26px rgba(0,0,0,.5)}
+.app .scr h2.blp-h{font:700 clamp(26px,7.6cqw,34px)/1.05 var(--hand);letter-spacing:0;color:#b53d0c;margin:0 0 4px;padding-left:44px;text-wrap:balance}
+.blp-add{display:flex;gap:6px;align-items:flex-end;padding-left:44px;margin-bottom:6px}
+.blp-add textarea{flex:1;min-width:0;font:600 21px/26px var(--hand);background:rgba(255,255,255,.5);color:var(--pen);border:0;border-bottom:2px solid #b53d0c;border-radius:6px 6px 0 0;padding:9px 8px 7px;resize:none;overflow:hidden;min-height:44px}
+.blp-add textarea::placeholder{color:#6b5f49;opacity:1}
+.blp-addb{flex:none;font:700 15px var(--f);background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:0 14px;min-height:44px;cursor:pointer}
+.blp-addb:disabled{background:#d8c9a6;color:#6b5f49;cursor:default}
+.blp-list{list-style:none;margin:0;padding:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a8946a transparent;font:600 21px/var(--ln) var(--hand);background:repeating-linear-gradient(transparent 0 calc(var(--ln) - 1px),rgba(70,110,165,.3) calc(var(--ln) - 1px) var(--ln)) local}
+.blp-list.cutoff{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
+.blp-list li{position:relative;padding:0 6px 0 44px;overflow-wrap:anywhere}
+.blp-list li:not(.blp-none)::before{content:"";position:absolute;left:14px;top:calc(var(--ln)/2 - 2px);width:8px;height:8px;border-radius:50%;background:var(--pen)}
+.blp-list .blp-own{color:#1d3f9c;padding-right:44px}
+.blp-list .blp-own::before{background:#1d3f9c!important}
+.blp-list .blp-none{color:#6b5f49}
+.blp-x{position:absolute;right:0;top:-5px;width:44px;height:40px;background:none;border:0;color:#6b5f49;font:600 20px/1 var(--f);cursor:pointer}
+.blp-new .blp-t{animation:blp-write .9s ease-out both}
+@keyframes blp-write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -4px 0 0)}}
+.blp-new .blp-t{display:block}
+@media (prefers-reduced-motion:reduce){.blp-new .blp-t{animation:none}}
+@media (max-width:719px){.scr:has(>.blp){gap:8px;padding-top:12px;padding-bottom:12px}.scr:has(>.blp) .foot{margin-top:4px}}
+@media (max-height:600px){.app .scr h2.blp-h{font-size:25px}.blp{padding-top:10px;padding-bottom:8px}}
 .s8-row{margin-bottom:6px}
 .s8-row .lv-stops .lv-n{width:100%;justify-self:stretch}
 .s8-ends{align-items:center;margin-top:-2px}
@@ -2017,7 +2031,7 @@ h2.mhead .mz-allbtn{margin-left:auto;margin-right:-6px}
 .pick7-cnt.full{color:#ffd9c9}
 .pick7-lead{font-size:15px}
 .pick7-list{width:calc(100% + 4px);display:grid;gap:8px;overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 4px;margin:0 -2px;scrollbar-width:thin;align-content:start}
-.pick7-list.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
+.pick7-list.cutoff{-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
 .pick7-div{margin:8px 0 0;font:700 12px var(--f);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px}
 .pick7-div::after{content:"";flex:1;height:1px;background:var(--line)}
 .pick7-div:first-child{margin-top:0}

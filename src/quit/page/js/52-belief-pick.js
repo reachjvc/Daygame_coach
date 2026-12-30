@@ -2,17 +2,7 @@
 (() => {
   const QP = window.QuitPicks;
   if (!QP) throw new Error("pick7: public/quit-picks.js did not load");
-  function list() {
-    const L = [];
-    groupsFor().forEach((g) => {
-      cardsFor().filter((c) => c.group === g.id && !c.new).forEach((c) => L.push({ key: c.id, q: cardLabel2(c), n: S.rate[c.id] || 0 }));
-      extrasFor(g.id).forEach((id) => L.push({ key: id, q: ob(id).says, n: S.orate[id] || 0 }));
-    });
-    ogFor().forEach((g) => g.ids.forEach((id) => L.push({ key: id, q: ob(id).says, n: S.orate[id] || 0 })));
-    S.own8.forEach((it) => L.push({ key: "w:" + it.t, q: it.t, n: it.n || 0, own: true }));
-    const seen = /* @__PURE__ */ new Set();
-    return QP.pickable(L.filter((x) => seen.has(x.key) ? false : (seen.add(x.key), true)));
-  }
+  const list = () => QP.pickable(ratedBeliefs());
   const picks = () => {
     if (S.pick7 && S.pick7.length && S.pick7For !== void 0 && S.pick7For !== S.add) S.pick7 = [];
     return S.pick7 = QP.parsePicks(S.pick7, list().map((x) => x.key));
@@ -26,15 +16,10 @@
   const toolList9 = toolList2;
   toolList2 = function(t) {
     const L = toolList9(t);
-    return t && t.id === "beliefs" && !list().length ? L.filter((k) => k !== "pick7") : L;
+    return t && t.id === "beliefs" && !list().length && !ownDraft() ? L.filter((k) => k !== "pick7") : L;
   };
   const o8 = SCR.own8;
-  const o8Next = o8.next;
   const o8OnNext = o8.onNext;
-  o8.next = function() {
-    const t = o8Next.apply(this, arguments);
-    return list().length && /^(Nothing to add|See your answers)/.test(t) ? "Next" : t;
-  };
   o8.onNext = function() {
     const ready = S.bookReady;
     const fresh = S.bookFresh;
@@ -60,14 +45,7 @@
   const fitList = () => {
     const l = document.querySelector("#app .pick7-list");
     if (!l) return;
-    l.style.maxHeight = "";
-    const foot = document.querySelector("#app .foot");
-    const scr = l.closest(".scr");
-    const room = innerHeight - (l.getBoundingClientRect().top + scrollY) - (foot ? foot.offsetHeight + (parseFloat(getComputedStyle(foot).marginTop) || 0) + (parseFloat(getComputedStyle(scr).rowGap) || 0) : 0) - (parseFloat(getComputedStyle(scr).paddingBottom) || 0);
-    l.style.maxHeight = Math.max(132, Math.floor(room)) + "px";
-    const more = () => l.classList.toggle("more", l.scrollHeight - l.clientHeight - l.scrollTop > 4);
-    more();
-    l.onscroll = more;
+    fitInside(l, 132);
   };
   addEventListener("resize", fitList);
   if (document.fonts) document.fonts.ready.then(fitList);

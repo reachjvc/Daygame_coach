@@ -1402,6 +1402,66 @@ test("@phone his own words rated 4 or 5 are on the pick list, marked, and the on
   await expect(rows(page).first()).toContainText("your words")
 })
 
+// His ask (2026-12-30): the "In your own words" screen becomes a page in a book, "beliefs that the user rated 4 or 5 each
+// be a bulletpoint", with a line at the top for new ones, "which each becomes a new bulletpoint".
+const pageLines = (page: Page) => page.getByTestId("belief-page").getByRole("listitem")
+
+test("@phone the beliefs page lists what he rated 4 or 5, strongest first", async ({ page }) => {
+  await onLastRating(page, (id) => ({ relax: 4, cope: 5, enjoy: 2 })[id as "relax"] ?? 3)
+  await expect(page.getByRole("heading", { name: "Beliefs currently keeping me addicted" })).toBeVisible()
+  await expect(pageLines(page)).toHaveText([/cope with stress and anxiety/, /helps me relax/])
+})
+
+test("@phone a belief he writes becomes the top line of the page, and Remove takes it off", async ({ page }) => {
+  await onLastRating(page, (id) => (id === "relax" ? 4 : 3))
+  await page.getByTestId("own8-input").fill("It is my only break")
+  await page.getByTestId("own8-add").click()
+  await expect(pageLines(page)).toHaveText([/It is my only break/, /helps me relax/])
+  await expect(page.getByTestId("own8-input")).toHaveValue("")
+  await page.getByRole("button", { name: "Remove: It is my only break" }).click()
+  await expect(pageLines(page)).toHaveText([/helps me relax/])
+})
+
+test("@phone a belief he writes on the page can be picked on the next screen without rating it", async ({ page }) => {
+  await onLastRating(page, () => 3)
+  await page.getByTestId("own8-input").fill("It is my only break")
+  await page.getByTestId("own8-input").press("Enter")
+  await toPickScreen(page)
+  await expect(rows(page)).toHaveText([/It is my only break/])
+})
+
+test("@phone Next keeps a belief he typed without tapping Add", async ({ page }) => {
+  await onLastRating(page, () => 3)
+  await page.getByTestId("own8-input").fill("It is my only break")
+  await toPickScreen(page)
+  await expect(rows(page)).toHaveText([/It is my only break/])
+})
+
+test("@phone a belief of his own that he once rated low is on the page, so he can remove it", async ({ page }) => {
+  await onLastRating(page, () => 3, { own8: [{ t: "It is my only break", n: 3 }] })
+  await page.getByRole("button", { name: "Remove: It is my only break" }).click()
+  await expect(page.getByText("It is my only break")).toHaveCount(0)
+})
+
+test("@phone writing a picked belief again in other capitals keeps it picked", async ({ page }) => {
+  await onLastRating(page, () => 3, { own8: [{ t: "it is my only break", n: 5 }], pick7: ["w:it is my only break"], pick7For: "nicotine" })
+  await page.getByTestId("own8-input").fill("It is my only BREAK")
+  await page.getByTestId("own8-add").click()
+  await toPickScreen(page)
+  await expect(rows(page).first()).toHaveAttribute("aria-pressed", "true")
+})
+
+test("@phone the beliefs page fits every phone screen when he believes everything and wrote 5 himself", async ({ page }) => {
+  const own8 = ["a", "b", "c", "d", "e"].map((x) => ({ t: `My own belief ${x}, which is a longer line so that it wraps on a small phone.`, n: 5 }))
+  await onLastRating(page, () => 5, { own8 })
+  for (const phone of PHONES) {
+    await page.setViewportSize(phone)
+    await expect
+      .poll(() => page.evaluate(() => Math.ceil(document.querySelector("#app .foot")!.getBoundingClientRect().bottom + window.scrollY - window.innerHeight)), { message: phone.name })
+      .toBeLessThanOrEqual(0)
+  }
+})
+
 test("@phone he can pick 5 beliefs and not a sixth, and a tap on a picked one takes it off", async ({ page }) => {
   await onLastRating(page, () => 5)
   await toPickScreen(page)

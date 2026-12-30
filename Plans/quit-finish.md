@@ -935,6 +935,10 @@ Your answer of 2026-11-28, "do all other things you want to recommend", is a yes
 - Your swaps (his note, 26 Dec: "more that are not just exercise", one box to write on): 4 mixed ideas at a time, "More ideas" shows
   the next 4. Order: `tabs.gap.best` in `data/prep.json`; never reorder `data/pool.json` (saved picks point at places in it). The 3 moments:
   his first 3 taps on "Order the most important beliefs", then his highest ratings.
+- The beliefs page (his ask, 30 Dec: "a sort of page in a book", only "the left side of the paper initially"): the last belief
+  screen (`own8`, `js/41-cost6-beliefs.js`) is a lined left page, "Beliefs currently keeping me addicted": a bullet per belief
+  rated 4 or 5, and a line at the top for his own (up to 5; each counts as a 5, no rating). The right page (the reframes, as in
+  his book's two-column exercise) is not built.
 - The book (his ask, 26 Dec: "make the book more obvious", "send the book to them on email with their answers"): once the
   level-up scene is over, "Your book is ready" shows once (`js/51-book-ready.js`; it replaced the "Keep your journal?" sheet,
   now offered after the first read). An account that saves its answers is emailed its book once, and again on "Email it to me"
