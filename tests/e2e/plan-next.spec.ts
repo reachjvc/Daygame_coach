@@ -4,6 +4,7 @@ import { ROUTES } from "@/src/shared/routes"
 import { getTodayInTimezone } from "@/src/shared/dateUtils"
 import { addDays } from "@/src/goals/oneThingService"
 import { planWithSteps, seedLifePlan } from "./helpers/lifePlan"
+import { fingerprint, seedAndCopy } from "./helpers/planNewCopy"
 
 /**
  * THE SEASON IS DONE: THE NEXT PLAN (Plans/plan-rounds.md), through the real pages.
@@ -82,6 +83,25 @@ test.describe("The next plan", () => {
     await page.waitForURL((u) => u.pathname === ROUTES.planEarlier && !u.search)
     await expect(cards).toHaveCount(before - 1)
   })
+})
+
+test("On the copy space: the next plan starts there, and no row of the real plan moves", async ({ page, account }) => {
+  await seedAndCopy(page, account.id)
+  const real = await fingerprint(account.id)
+  await page.goto(ROUTES.planNewNext)
+  await page.getByTestId("outcome-did").click()
+  await next(page)
+  await next(page) // only the season
+  while (await page.getByTestId("step-goals").isVisible()) await next(page)
+  await page.getByTestId("next-sentence").fill("Tried on the copy")
+  await next(page)
+  await next(page)
+  await next(page)
+  await page.getByTestId("start-plan").click()
+  await page.waitForURL((u) => u.pathname === ROUTES.planNew)
+  await page.goto(ROUTES.planNewEarlier)
+  await expect(page.getByTestId("earlier-plan")).toHaveCount(1)
+  expect(await fingerprint(account.id)).toEqual(real)
 })
 
 test.describe("What was typed is still there", () => {

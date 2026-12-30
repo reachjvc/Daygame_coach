@@ -54,6 +54,8 @@ export const NOT_SWEPT: Record<string, string> = {
   "/plan/new/role-models":
     "under the same copy-space gate as /plan/new, so it answers 404 to this account by design; " +
     "plan-new-sequence.spec.ts opens it on an account that has a copy space",
+  [PAGES.planNewNext]: "under the same copy-space gate as /plan/new, so it answers 404 to this account by design; plan-next.spec.ts walks it on a copy space",
+  [PAGES.planNewEarlier]: "under the same copy-space gate as /plan/new, so it answers 404 to this account by design; plan-next.spec.ts reads it on a copy space",
 }
 
 /**

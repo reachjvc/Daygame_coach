@@ -115,7 +115,13 @@ function OnePlan({ account, id, baseHref }: { account: string; id: string; baseH
       <BackLink fallback={baseHref} fallbackLabel="Earlier plans" className={back} />
       {got === "loading" ? <p className="text-sm text-muted-foreground">Getting it…</p>
         : got === "failed" ? <NoAnswer onRetry={() => { setGot("loading"); setAsked((n) => n + 1) }} />
-        : got === "gone" ? <p className="text-sm text-muted-foreground">This plan is not here any more.</p>
+        : got === "gone" ? (
+          <div className="space-y-3">
+            <h1 className="text-xl font-semibold text-foreground">This plan is not here</h1>
+            <p className="text-sm text-muted-foreground">The link is wrong, or the plan was deleted.</p>
+            <Button asChild><Link href={baseHref}>See all earlier plans</Link></Button>
+          </div>
+        )
         : (
           <article data-testid="earlier-plan-read">
             <h1 className="text-xl font-semibold text-foreground">{nameOf(got.round)}</h1>
