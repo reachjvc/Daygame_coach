@@ -55,8 +55,21 @@ let raw = "";
 for await (const c of process.stdin) raw += c;
 let inp;
 try { inp = JSON.parse(raw); } catch { crash(new Error("its input was not readable")); }
-if (inp.tool_name !== "Artifact") process.exit(0);
-const t = inp.tool_input || {};
+// The artifacts server has its own publish tool, publish_files ({files: [{as: served path, path: file on disk}], slug}). It
+// reached him past this gate until 30 Dec 2026; it is judged as the same publish now.
+const viaServer = inp.tool_name === "mcp__claude-artifacts__publish_files";
+if (inp.tool_name !== "Artifact" && !viaServer) process.exit(0);
+const fromServer = (i) => {
+  const sent = (Array.isArray(i.files) ? i.files : []).filter((e) => e?.as).map((e) => {
+    if (typeof e.path !== "string") crash(new Error(`${e.as} names no file on disk`));
+    return { as: e.as.replace(/^\.?\//, ""), path: path.resolve(inp.cwd || process.cwd(), e.path) };
+  });
+  const page = sent.find((e) => e.as === "index.html");
+  const whole = sent.find((e) => e.path.endsWith(path.sep + e.as));   // the page folder, when only its media is sent
+  const root = page ? path.dirname(page.path) : whole ? whole.path.slice(0, -(whole.as.length + 1)) : undefined;
+  return { action: "publish", root, file_path: page?.path, files: Object.fromEntries(sent.map((e) => [e.as, e.path])) };
+};
+const t = viaServer ? fromServer(inp.tool_input || {}) : inp.tool_input || {};
 if ((t.action || "publish") !== "publish") process.exit(0);
 const isAsset = !!t.asset;
 
@@ -106,6 +119,15 @@ const pageDir = isAsset && t.file_path ? path.dirname(path.resolve(cwd, t.file_p
 const inContentDir = CONTENT_DIRS.some((d) => pageDir === d || pageDir.startsWith(d + path.sep));
 const marked = /<meta[^>]+name=["']content-piece["']/i.test(pageText);
 const contentPage = !isAsset && !!t.file_path && (inContentDir || marked);
+// He reviews finished films, never scripts to choose from (his ask, 30 Dec 2026: "I dont want to read a bunch of scripts, i want to
+// look at a bunch of finished films"). A page built outside the content folders that lays out a reel script (a script box with
+// a "hook" part) and carries no film is refused.
+const scriptOnly = /(?:class|aria-label)=["']script["']/i.test(pageText) && />\s*hook\s*</i.test(pageText);
+if (!media.length && !htmlOnly && !contentPage && scriptOnly) {
+  process.stderr.write("Content gate: this page shows a reel script and no film. Build the film first (a stand-in voice is fine), in the " +
+    "content folder, and show the script in its own tab beside it (~/research/private-docs/content/README.md).\n");
+  process.exit(2);
+}
 if (!media.length && !htmlOnly && !contentPage) process.exit(0);
 
 // Not content: every sound or video file must come from a non-content source (see the top of this file).

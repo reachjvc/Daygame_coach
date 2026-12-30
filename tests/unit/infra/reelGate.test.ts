@@ -82,6 +82,28 @@ describe("reel gate", () => {
     expect(r.stderr).toMatch(/bigger than 2 MB/)
   })
 
+  it("refuses a page that shows a reel script and no film", () => {
+    html('<div class="script"><span class="lab">hook</span><p>Write 10 goals.</p></div>')
+    const r = publish([])
+    expect(r.status).toBe(2)
+    expect(r.stderr).toMatch(/no film/)
+  })
+
+  it("judges a film sent through publish_files like any other publish", () => {
+    const files = [{ as: "index.html", path: join(page, "index.html") }, { as: "v/new.mp4", path: join(page, "v", "new.mp4") }]
+    const r = gate({ tool_name: "mcp__claude-artifacts__publish_files", cwd: "/", tool_input: { files } })
+    expect(r.status).toBe(2)
+    expect(r.stderr).toMatch(/no checks\.json/)
+  })
+
+  it("lets a checked film through publish_files, also when only the film is sent", () => {
+    checks({ pass: true, piece: join(page, "piece.md"), open_faults: [], media: { "v/new.mp4": { status: "pass", sha1: sha1("new reel") } } })
+    const film = { as: "v/new.mp4", path: join(page, "v", "new.mp4") }
+    const send = (files: object[]) => gate({ tool_name: "mcp__claude-artifacts__publish_files", cwd: "/", tool_input: { files } }).status
+    expect(send([{ as: "index.html", path: join(page, "index.html") }, film])).toBe(0)
+    expect(send([film])).toBe(0)
+  })
+
   it("ignores other tools", () => {
     expect(gate({ tool_name: "Bash", tool_input: { command: "ls" } }).status).toBe(0)
   })

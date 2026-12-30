@@ -49,7 +49,7 @@ have to say it twice", 2026-12-28). Any clear yes counts ("yes", "do it", "lets 
 
 ## Claude Code setup (`.claude/settings.json`)
 On session start `scripts/ci/sync-checkout.sh` and `scripts/ci/main-status.mjs` (red workflows on main); before an Artifact
-publish `scripts/content/reel-gate.mjs` (content pages only; a page with clips that is not content carries
+publish (the Artifact tool or `publish_files`) `scripts/content/reel-gate.mjs` (content pages only, and any page with a reel script but no film; a page with clips that is not content carries
 `<meta name="not-content">` and names each clip's source in `media-sources.json`). Denied: `.env*`, `git reset --hard`, `git clean`, force push, `supabase db reset`.
 
 ## Traps that cost real time before (Claude)
