@@ -12,19 +12,6 @@
     ],
     "medical": "Coaching, not medical help. Heavy drinking, pills or a health condition? Ask your doctor before you stop."
   },
-  "how": {
-    "kick": "How it works",
-    "title": "From first call to day {days}",
-    "steps": [
-      "Apply for a free 15-minute call.",
-      "We talk. I tell you honestly if I can help.",
-      "If we both say yes, you pay and we start.",
-      "Then 4 calls and a daily WhatsApp, for {days} days."
-    ],
-    "guaranteeTitle": "My guarantee",
-    "freeOf": "free of {it}",
-    "freeOfOther": "free of this"
-  },
   "apply": {
     "kick": "Free 15-minute call",
     "title": "Who should I write to?",
@@ -46,7 +33,9 @@
     "title": "A coach for {days} days",
     "extra": "The free tools, used together with you.",
     "priceLabel": "for {days} days",
-    "priceNote": "You pay only after the free call, and only if we both say yes."
+    "priceNote": "You pay only after the free call, and only if we both say yes.",
+    "freeOf": "free of {it}",
+    "freeOfOther": "free of this"
   },
   "about": {
     "kick": "Free 15-minute call",

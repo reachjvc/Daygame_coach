@@ -387,11 +387,15 @@ test("@phone each addiction's real help names the support that exists for it", a
 test("@phone the slip plan offers a quitline to a smoker and not to a porn user", async ({ page }) => {
   let app = await openAs(page, { add: "nicotine", prods: ["cigarettes"] })
   await openScreen(page, "wslip")
+  await app.getByRole("button", { name: /^Get real help/ }).click()
   await expect(app.getByRole("button", { name: "Call a quitline" })).toBeVisible()
   app = await openAs(page, { add: "porn", prods: [] })
   await openScreen(page, "wslip")
+  await app.getByRole("button", { name: /^Get real help/ }).click()
+  await expect(app.getByRole("button", { name: "Start therapy" })).toBeVisible()
   await expect(app.getByRole("button", { name: "Call a quitline" })).toHaveCount(0)
-  await expect(app.getByRole("button", { name: "Make the blocker stricter" })).toBeVisible()
+  await app.getByRole("button", { name: "Done", exact: true }).click()
+  await expect(app.getByRole("button", { name: "Block it on all my devices" })).toBeVisible()
 })
 
 test("@phone the slip plan offers no gum or patches, and a drinker is offered a meeting", async ({ page }) => {
@@ -400,8 +404,45 @@ test("@phone the slip plan offers no gum or patches, and a drinker is offered a 
   await expect(app.locator(".wx-grid2")).not.toContainText(/gum|patch|lozenge/i)
   app = await openAs(page, { add: "alcohol", prods: ["drink"] })
   await openScreen(page, "wslip")
-  await expect(app.getByRole("button", { name: "Go to an AA or SMART meeting" })).toBeVisible()
   await expect(app.locator(".wx-grid2")).not.toContainText(/twice a week/i)
+  await app.getByRole("button", { name: /^Get real help/ }).click()
+  await expect(app.getByRole("button", { name: "Start AA" })).toBeVisible()
+})
+
+// His note (28 Dec 2026): "The button here should open up a menu ... start therapy, start a coaching session, start AA +
+// start something else".
+test("@phone the slip plan keeps several kinds of help from the menu, his own too, after a reload", async ({ page }) => {
+  const app = await openAs(page, { add: "alcohol", prods: ["drink"] })
+  await openScreen(page, "wslip")
+  await app.getByRole("button", { name: /^Get real help/ }).click()
+  await app.getByRole("button", { name: "Start therapy" }).click()
+  await app.getByRole("button", { name: "Start AA" }).click()
+  await app.getByLabel("Something else").fill("Boxing club")
+  await app.getByRole("button", { name: "Done", exact: true }).click()
+  const picked = app.getByRole("button", { name: "Get real help: Start therapy, Start AA, Boxing club" })
+  await expect(picked).toBeVisible()
+  await app.getByTestId("next").click()
+  await page.reload()
+  await openScreen(page, "wslip")
+  await expect(picked).toBeVisible()
+})
+
+test("@phone the slip plan's help menu fits one phone screen for every user type", async ({ page }) => {
+  test.setTimeout(120_000)
+  const tooTall: string[] = []
+  for (const t of await userTypes(page)) {
+    const app = await openAs(page, t)
+    for (const ph of [{ width: 320, height: 568 }, { width: 390, height: 664 }]) {
+      await page.setViewportSize(ph)
+      await openScreen(page, "wslip")
+      await app.getByRole("button", { name: /^Get real help/ }).click()
+      await expect(app.locator(".wx-sheet")).toBeVisible()
+      const over = await app.locator(".wx-sheet").evaluate((s) => new Promise<number>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(s.scrollHeight - s.clientHeight)))))
+      if (over > 1) tooTall.push(`${t.add}/${t.prods.join("+") || "-"} ${ph.width}x${ph.height}: ${over}px`)
+      await app.getByRole("button", { name: "Done", exact: true }).click()
+    }
+  }
+  expect(tooTall).toEqual([])
 })
 
 test("@phone his line is on the slip plan", async ({ page }) => {
@@ -659,4 +700,17 @@ test("@phone a message that could not be copied is not counted as sent", async (
   await expect(app.getByRole("button", { name: /Could not copy/ })).toBeVisible()
   await app.getByRole("button", { name: "Done", exact: true }).click()
   await expect(app.locator('.wx-card[data-id="tell"]')).toHaveAttribute("aria-pressed", "false")
+})
+
+// His note (28 Dec 2026): the gambling screen "is moving around". Two fitters sized it differently before and after a tap.
+test("@phone the slip plan stays where it is when he taps a button", async ({ page }) => {
+  await page.setViewportSize({ width: 358, height: 678 })
+  const app = await openAs(page, { add: "gambling", prods: [] })
+  await openScreen(page, "wslip")
+  await page.evaluate(() => document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))))
+  const top = () => app.getByRole("button", { name: /^Get real help/ }).evaluate((e) => Math.round(e.getBoundingClientRect().top))
+  const before = await top()
+  await app.getByRole("button", { name: "Tell someone close" }).click()
+  await expect(app.getByRole("button", { name: "Tell someone close" })).toHaveAttribute("aria-pressed", "true")
+  expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1)
 })

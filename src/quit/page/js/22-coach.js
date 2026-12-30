@@ -4,9 +4,9 @@
  * the first draw (js/52-belief-pick.js calls setView2), because it changes the tool list the menu is drawn from.
  *
  * His note (21 Dec, on the map): "lets also make the talk to a coach page, and the necessary stuff to begin earning
- * money". Five short screens, one phone screen each (the page's top bar leaves a 320x568 phone only about 380px, so
+ * money". Four short screens, one phone screen each (the page's top bar leaves a 320x568 phone only about 380px, so
  * each holds one idea): coach (who it is for, the doctor line), coachget (what you get,
- * the price), coachhow (the steps, the guarantee), coachapply (name, the 18+ tick), coachabout (what you want to quit,
+ * the price, the guarantee), coachapply (name, the 18+ tick), coachabout (what you want to quit,
  * one line why, the box he ticks himself, send). Until payment exists the one next step is a free 15-minute call: the application goes to
  * `/api/quit/coach` (app/api/quit/coach/route.ts) and lands in the `coaching_applications` table.
  *
@@ -40,13 +40,13 @@ const coachOn = () => {
 const coachGuarantee = () => {
   const C = D.coach, line = C.offer.guaranteeLine;
   if (S.add === "nicotine") return line;
-  return line.replace("nicotine-free", S.add === "other" ? C.how.freeOfOther : C.how.freeOf.replace("{it}", A().it));
+  return line.replace("nicotine-free", S.add === "other" ? C.get.freeOfOther : C.get.freeOf.replace("{it}", A().it));
 };
 /** Set while the coach was opened from the weight step's popup: Back on the first screen then returns there. */
 let coachFromWeight = false;
 (() => {
   const C = D.coach;
-  const KEYS = ["coach", "coachget", "coachhow", "coachapply", "coachabout"];
+  const KEYS = ["coach", "coachget", "coachapply", "coachabout"];
   const ON = coachOn();
   const item = GROUPS.flatMap((g) => g.tools).find((t) => t.id === "coach");
   const tool = TOOLS.find((t) => t.id === "coach");
@@ -73,14 +73,10 @@ let coachFromWeight = false;
 .ch-list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .ch-list li{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:start;font-size:15.5px;line-height:1.4}
 .ch-list li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);margin:7px 0 0 6px}
-.ch-steps{margin:0;padding:0;list-style:none;display:grid;gap:9px;counter-reset:chs}
-.ch-steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;font-size:15.5px;line-height:1.4;counter-increment:chs}
-.ch-steps li::before{content:counter(chs);width:26px;height:26px;border-radius:50%;border:2px solid var(--accent);display:grid;place-items:center;font:700 13.5px var(--f);color:var(--accent)}
 .ch-price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .ch-price b{font:800 34px/1 var(--f);letter-spacing:-.02em}
 .ch-price span{color:var(--muted);font-size:15px}
-.ch-guar{border-color:var(--accent);background:var(--soft)}
-.ch-guar p{margin:0;font-size:15.5px;line-height:1.4}
+.ch-guar{margin:0;font-size:15.5px;line-height:1.4}
 .ch-form{display:grid;gap:12px}
 .ch-form .field{gap:5px}
 .ch-form .field label{font-size:14.5px}
@@ -94,7 +90,8 @@ let coachFromWeight = false;
 .ch-err{margin:0;color:#ff8a8a;font-size:14px}
 .ch-login{display:flex;align-items:center;min-height:44px;color:var(--accent);font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .ch-err:empty{display:none}
-@media (max-height:700px){.ch-scr{gap:10px;padding-top:10px}.ch-scr h2{font-size:21px}.ch-scr h3{font-size:16px}.ch-scr .kick{font-size:12px}.ch-list{gap:6px}.ch-list li,.ch-steps li,.ch-guar p{font-size:14.5px;line-height:1.32}.ch-steps{gap:7px}.ch-steps li::before{width:24px;height:24px}.ch-steps li{grid-template-columns:26px 1fr}.ch-form{gap:8px}.ch-form .field{gap:3px}.ch-form .field label{font-size:13.5px}.ch-form input[type=text],.ch-form input[type=email],.ch-form select{min-height:42px;padding:7px 12px}.ch-form textarea{min-height:56px;height:56px;padding:7px 12px}.ch-agree{font-size:12.5px;line-height:1.35}.ch-price b{font-size:28px}.ch-scr .box{padding:10px 12px;gap:6px}.ch-scr .lead{font-size:14.5px;line-height:1.35}.ch-scr .foot{margin-top:0}.ch-scr .foot .btn{min-height:46px}.ch-scr .foot .ghost{min-height:44px}}
+@media (max-height:700px){.ch-scr{gap:10px;padding-top:10px}.ch-scr h2{font-size:21px}.ch-scr h3{font-size:16px}.ch-scr .kick{font-size:12px}.ch-list{gap:6px}.ch-list li,.ch-guar{font-size:14.5px;line-height:1.32}.ch-form{gap:8px}.ch-form .field{gap:3px}.ch-form .field label{font-size:13.5px}.ch-form input[type=text],.ch-form input[type=email],.ch-form select{min-height:42px;padding:7px 12px}.ch-form textarea{min-height:56px;height:56px;padding:7px 12px}.ch-agree{font-size:12.5px;line-height:1.35}.ch-price b{font-size:28px}.ch-scr .box{padding:10px 12px;gap:6px}.ch-scr .lead{font-size:14.5px;line-height:1.35}.ch-scr .foot{margin-top:0}.ch-scr .foot .btn{min-height:46px}.ch-scr .foot .ghost{min-height:44px}}
+@media (max-height:600px){.ch-get .kick{display:none}.ch-get{gap:8px}.ch-get .box{padding:8px 12px;gap:4px}.ch-get .ch-list{gap:3px}.ch-get .ch-list li,.ch-get .ch-guar{font-size:14px;line-height:1.28}.ch-get .small{font-size:12.5px;line-height:1.3}.ch-get .foot .btn{font-size:15px;padding-left:8px;padding-right:8px}}
 `;
   if (!document.getElementById("ch-css")) {
     const t = document.createElement("style");
@@ -135,16 +132,11 @@ let coachFromWeight = false;
   SCR.coachget = { title: () => fill(C.get.title), render(b) {
     const G = C.get;
     head(b, G);
+    b.classList.add("ch-get");
     b.append(box("", list("ch-list", C.coaching.steps.concat([G.extra]))));
     const price = $("div", "ch-price");
     price.append($("b", "", money(O.coachingPriceUsd)), $("span", "", fill(G.priceLabel)));
-    b.append(box("", price, $("p", "small", G.priceNote)));
-  }, next: () => "How it works" };
-
-  SCR.coachhow = { title: () => fill(C.how.title), render(b) {
-    const H = C.how;
-    head(b, H);
-    b.append(list("ch-steps", H.steps), box("ch-guar", $("h3", "", H.guaranteeTitle), $("p", "", coachGuarantee())));
+    b.append(box("", price, $("p", "ch-guar", coachGuarantee()), $("p", "small", G.priceNote)));
   }, next: () => "Apply for a free call" };
 
   // What he types lives here only: never in S, so it never reaches the save script's answers.

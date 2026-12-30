@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 
-type Group = { thing: string; verb: string; book: string[]; slipBase: string[]; slipX: string[]; noMoney?: boolean }
+type Group = { thing: string; verb: string; book: string[]; slipBase: string[]; slipX: string[]; slipHelp: { label: string; url?: string }[]; noMoney?: boolean }
 type Env = { out: string[]; hard: string[]; way: string[] }
 type Weight = { text: Record<string, unknown>; groups: Record<string, Group>; env: Record<string, Env>; envWhy: Record<string, string>; groupOf: Record<string, string> }
 type Prep = { tabs: { wait: { fact: Record<string, { t: string; src: string }> } }; by: Record<string, Record<string, unknown>> }
@@ -36,7 +36,9 @@ describe("every addiction the page knows has its words", () => {
   it("each group has real-help buttons and slip buttons", () => {
     for (const [name, g] of Object.entries(W.groups)) {
       expect(g.book.length, `${name} help buttons`).toBeGreaterThanOrEqual(3)
-      expect(g.slipBase.length, `${name} slip buttons`).toBeGreaterThanOrEqual(4)
+      expect(g.slipBase.length + g.slipX.length, `${name} slip buttons`).toBeGreaterThanOrEqual(2)
+      expect(g.slipHelp.map((h) => h.label), `${name} help menu`).toContain("Start therapy")
+      expect(g.slipHelp.length, `${name} help menu`).toBeGreaterThanOrEqual(2)
       expect(g.thing && g.verb, `${name} says what is quit`).toBeTruthy()
     }
   })
@@ -90,11 +92,20 @@ describe("real help is not gum, patches or lozenges (his note, 21 Dec: \"that is
 
   it("each addiction has the support that exists for it", () => {
     expect(W.groups.Alcohol.book.join(" ")).toMatch(/AA/)
-    expect(W.groups.Alcohol.slipX.join(" ")).toMatch(/AA/)
+    const menu = (name: string) => W.groups[name].slipHelp.map((h) => h.label)
+    expect(menu("Alcohol")).toContain("Start AA")
+    expect(menu("Weed")).toEqual(expect.arrayContaining(["Start Marijuana Anonymous", "Start NA"]))
+    expect(menu("Gambling")).toContain("Start Gamblers Anonymous")
+    expect(menu("Porn").join(" ")).not.toMatch(/\b(AA|NA)\b/)
     expect(W.groups.Weed.book.join(" ")).toMatch(/Marijuana Anonymous/)
     expect(W.groups.Gambling.book.join(" ")).toMatch(/Gamblers Anonymous/)
     expect(W.groups.Nicotine.book.join(" ")).toMatch(/quitline/)
-    expect(W.groups.Nicotine.slipX).toEqual(["Call a quitline"])
+    expect(menu("Nicotine")).toContain("Call a quitline")
+  })
+
+  it("no slip button takes for granted something he may not have: a card, a console, a blocker (his note, 26 Dec)", () => {
+    const slips = Object.values(W.groups).flatMap((g) => [...g.slipBase, ...g.slipX])
+    expect(slips.filter((x) => /one more|console|stricter/i.test(x))).toEqual([])
   })
 
   it("no slip button says meetings twice a week for three months, whatever the addiction", () => {

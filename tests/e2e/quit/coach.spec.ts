@@ -2,7 +2,7 @@
  * "TALK TO A COACH" ON /quit (his note, 21 Dec: "lets also make the talk to a coach page, and the necessary stuff to
  * begin earning money").
  *
- * Hidden until he says go: the page shows it only when opened with `?coach=1` (kept for the tab). Five short screens,
+ * Hidden until he says go: the page shows it only when opened with `?coach=1` (kept for the tab). Four short screens,
  * each fits a 320 x 568 phone with no scrolling. The one next step is a free 15-minute call, from a free account only
  * (its confirmed email is where the call is booked): name, his 18+ tick, what he quits, one line why and a box he ticks
  * himself. The server route is replaced here (signed in or not, as each test says), so nothing is stored.
@@ -78,7 +78,7 @@ test("?coach=0 turns it off again", async ({ page }) => {
   expect(await rowNames(page)).not.toContain("Talk to a coach")
 })
 
-const SCREENS = ["coach", "coachget", "coachhow", "coachapply", "coachabout"]
+const SCREENS = ["coach", "coachget", "coachapply", "coachabout"]
 
 for (const size of [
   { width: 320, height: 568 },
@@ -91,9 +91,19 @@ for (const size of [
     for (let i = 0; i < SCREENS.length; i++) {
       await expect(page.locator("#app .scr")).toBeVisible()
       expect(await overflow(page), `screen ${i + 1} of ${SCREENS.length}`).toBeLessThanOrEqual(0)
-      if (i === 3) await fillContact(page)
+      if (i === 2) await fillContact(page)
       if (i < SCREENS.length - 1) await next(page)
     }
+  })
+}
+
+for (const add of ["alcohol", "weed", "porn", "gambling", "gaming", "phone", "other"]) {
+  test(`@phone what you get, with the guarantee, fits the smallest phone for ${add}`, async ({ page }) => {
+    await openMap(page, add, true)
+    await openCoach(page)
+    await next(page)
+    await expect(page.locator("#app .ch-guar")).toBeVisible()
+    expect(await overflow(page)).toBeLessThanOrEqual(0)
   })
 }
 
@@ -103,14 +113,12 @@ test("the price and the guarantee on the screens are the ones in offer.json", as
   await next(page)
   await expect(page.locator("#app .scr")).toContainText(`$${offer.coachingPriceUsd}`)
   await expect(page.locator("#app .scr")).toContainText(`for ${offer.days} days`)
-  await next(page)
   await expect(page.locator("#app .scr")).toContainText(offer.guaranteeLine)
 })
 
 test("the guarantee names what this person quits, not nicotine, when he quits something else", async ({ page }) => {
   await openMap(page, "weed", true)
   await openCoach(page)
-  await next(page)
   await next(page)
   const text = await page.locator("#app .scr").innerText()
   expect(text).toContain("free of weed")
@@ -120,7 +128,7 @@ test("the guarantee names what this person quits, not nicotine, when he quits so
 test("the name screen needs his own 18+ tick, which starts empty, and shows the account's email", async ({ page }) => {
   await openMap(page, "nicotine", true)
   await openCoach(page)
-  for (let i = 0; i < 3; i++) await next(page)
+  for (let i = 0; i < 2; i++) await next(page)
   await expect(page.locator("#app .scr")).toContainText("alex@example.com")
   await expect(page.getByTestId("coach-adult")).not.toBeChecked()
   await page.getByTestId("coach-name").fill("Alex")
@@ -132,7 +140,7 @@ test("the name screen needs his own 18+ tick, which starts empty, and shows the 
 test("signed out, the name screen offers a free account or log in, and cannot go on", async ({ page }) => {
   await openMap(page, "nicotine", true, { status: 200 }, null)
   await openCoach(page)
-  for (let i = 0; i < 3; i++) await next(page)
+  for (let i = 0; i < 2; i++) await next(page)
   await expect(page.getByTestId("coach-signup")).toBeVisible()
   await expect(page.getByTestId("coach-login")).toHaveAttribute("href", /\/auth\/login\?next=/)
   await expect(page.getByTestId("coach-name")).toHaveCount(0)
@@ -143,7 +151,7 @@ test("signed out, the name screen offers a free account or log in, and cannot go
 test("signed out, 'Sign up free' opens the sign-up form", async ({ page }) => {
   await openMap(page, "nicotine", true, { status: 200 }, null)
   await openCoach(page)
-  for (let i = 0; i < 3; i++) await next(page)
+  for (let i = 0; i < 2; i++) await next(page)
   await page.getByTestId("coach-signup").click()
   await expect(page.getByTestId("save-sheet")).toBeVisible()
   await expect(page.locator("#qs-email")).toBeVisible()
@@ -152,7 +160,7 @@ test("signed out, 'Sign up free' opens the sign-up form", async ({ page }) => {
 test("the application cannot be sent until the box is ticked, and the box starts empty", async ({ page }) => {
   await openMap(page, "nicotine", true)
   await openCoach(page)
-  for (let i = 0; i < 3; i++) await next(page)
+  for (let i = 0; i < 2; i++) await next(page)
   await fillContact(page)
   await next(page)
   await expect(page.getByTestId("coach-agree")).not.toBeChecked()
@@ -165,7 +173,7 @@ test("the application cannot be sent until the box is ticked, and the box starts
 test("a sent application carries what he typed, his 18+ tick, the ticked wording's id, and ends on a thank-you", async ({ page }) => {
   const sent = await openMap(page, "alcohol", true, { status: 200 }, "sam@example.com")
   await openCoach(page)
-  for (let i = 0; i < 3; i++) await next(page)
+  for (let i = 0; i < 2; i++) await next(page)
   await fillContact(page, "Sam Rivers")
   await next(page)
   await expect(page.getByTestId("coach-quit")).toHaveValue("alcohol")
@@ -184,7 +192,7 @@ test("a sent application carries what he typed, his 18+ tick, the ticked wording
 test("a failed send says so, keeps what he typed, and lets him try again", async ({ page }) => {
   await openMap(page, "nicotine", true, { status: 503 })
   await openCoach(page)
-  for (let i = 0; i < 3; i++) await next(page)
+  for (let i = 0; i < 2; i++) await next(page)
   await fillContact(page)
   await next(page)
   await page.getByTestId("coach-why").fill("Because.")
@@ -198,7 +206,7 @@ test("a failed send says so, keeps what he typed, and lets him try again", async
 test("what he types is never kept in the page's saved answers", async ({ page }) => {
   await openMap(page, "nicotine", true)
   await openCoach(page)
-  for (let i = 0; i < 3; i++) await next(page)
+  for (let i = 0; i < 2; i++) await next(page)
   await fillContact(page, "Private Person")
   await next(page)
   await page.getByTestId("coach-why").fill("a very private reason")

@@ -26,8 +26,6 @@
       "Write down what led to it",
       "Throw out what’s left",
       "Start again right away",
-      "Add one more card",
-      "Book a coach or therapist",
       "Meetings twice a week, 3 months"
     ],
     "slipline": "A slip is not the end of your quit. What you do next is what counts.",
@@ -103,7 +101,11 @@
     "env_note": "Tap what you could do. Skip what doesn’t fit.",
     "say_add": "Add",
     "say_del": "Remove",
-    "money_friend": "Money a friend keeps if I slip"
+    "money_friend": "Money a friend keeps if I slip",
+    "slip_help": "Get real help",
+    "slip_help_p": "Tap what you will start if you slip. You can pick more than one.",
+    "slip_help_find": "Find one",
+    "slip_help_own": "Something else"
   },
   "groups": {
     "Nicotine": {
@@ -117,12 +119,13 @@
       "slipBase": [
         "Write down what led to it",
         "Throw out what’s left",
-        "Start again right away",
-        "Add one more card",
-        "Book a coach or therapist"
+        "Start again right away"
       ],
-      "slipX": [
-        "Call a quitline"
+      "slipX": [],
+      "slipHelp": [
+        { "label": "Start therapy" },
+        { "label": "Start Nicotine Anonymous", "url": "https://nicotine-anonymous.org/" },
+        { "label": "Call a quitline" }
       ]
     },
     "Alcohol": {
@@ -137,13 +140,14 @@
       "slipBase": [
         "Write down what led to it",
         "Throw out what’s left",
-        "Start again right away",
-        "Add one more card",
-        "Book a coach or therapist"
+        "Start again right away"
       ],
-      "slipX": [
-        "Go to an AA or SMART meeting",
-        "See my doctor"
+      "slipX": [],
+      "slipHelp": [
+        { "label": "Start therapy" },
+        { "label": "Start AA", "url": "https://www.aa.org/find-aa" },
+        { "label": "Start SMART Recovery", "url": "https://smartrecovery.org/meeting" },
+        { "label": "See my doctor" }
       ]
     },
     "Weed": {
@@ -157,12 +161,14 @@
       "slipBase": [
         "Write down what led to it",
         "Throw out what’s left",
-        "Start again right away",
-        "Add one more card",
-        "Book a coach or therapist"
+        "Start again right away"
       ],
-      "slipX": [
-        "Go to a Marijuana Anonymous or SMART meeting"
+      "slipX": [],
+      "slipHelp": [
+        { "label": "Start therapy" },
+        { "label": "Start Marijuana Anonymous", "url": "https://marijuana-anonymous.org/meetings/" },
+        { "label": "Start NA", "url": "https://na.org/meetingsearch/" },
+        { "label": "Start SMART Recovery", "url": "https://smartrecovery.org/meeting" }
       ]
     },
     "Porn": {
@@ -175,12 +181,14 @@
       "verb": "watch porn",
       "slipBase": [
         "Write down what led to it",
-        "Start again right away",
-        "Add one more card",
-        "Book a coach or therapist"
+        "Start again right away"
       ],
       "slipX": [
-        "Make the blocker stricter"
+        "Block it on all my devices"
+      ],
+      "slipHelp": [
+        { "label": "Start therapy" },
+        { "label": "Start Porn Addicts Anonymous", "url": "https://pornaddictsanonymous.org/meetings" }
       ]
     },
     "Gambling": {
@@ -193,16 +201,18 @@
       "verb": "gamble",
       "slipBase": [
         "Write down what led to it",
-        "Start again right away",
-        "Add one more card",
-        "Book a coach or therapist"
+        "Start again right away"
       ],
       "slipX": [
-        "Block one more site",
-        "Hand my cards to someone",
-        "Go to a Gamblers Anonymous meeting"
+        "Block the site or app I used",
+        "Give my bank cards to someone"
       ],
-      "noMoney": true
+      "noMoney": true,
+      "slipHelp": [
+        { "label": "Start therapy" },
+        { "label": "Start Gamblers Anonymous", "url": "https://gamblersanonymous.org/find-a-meeting/" },
+        { "label": "Call a gambling helpline" }
+      ]
     },
     "Gaming": {
       "thing": "gaming",
@@ -214,12 +224,14 @@
       "verb": "game",
       "slipBase": [
         "Write down what led to it",
-        "Start again right away",
-        "Add one more card",
-        "Book a coach or therapist"
+        "Start again right away"
       ],
       "slipX": [
-        "Hand the console to someone"
+        "Uninstall the game"
+      ],
+      "slipHelp": [
+        { "label": "Start therapy" },
+        { "label": "Start Computer Gaming Addicts Anonymous", "url": "https://www.cgaa.org/" }
       ]
     },
     "Phone": {
@@ -232,12 +244,14 @@
       "verb": "scroll",
       "slipBase": [
         "Write down what led to it",
-        "Start again right away",
-        "Add one more card",
-        "Book a coach or therapist"
+        "Start again right away"
       ],
       "slipX": [
-        "Delete one more app"
+        "Delete the app I slipped on"
+      ],
+      "slipHelp": [
+        { "label": "Start therapy" },
+        { "label": "Start Internet and Technology Addicts Anonymous", "url": "https://internetaddictsanonymous.org/" }
       ]
     },
     "Something else": {
@@ -250,12 +264,15 @@
       "verb": "give in to this habit",
       "slipBase": [
         "Write down what led to it",
-        "Throw out what’s left",
-        "Start again right away",
-        "Add one more card",
-        "Book a coach or therapist"
+        "Start again right away"
       ],
-      "slipX": []
+      "slipX": [
+        "Make it harder to get to"
+      ],
+      "slipHelp": [
+        { "label": "Start therapy" },
+        { "label": "Start a support group" }
+      ]
     }
   },
   "groupOf": {
@@ -469,7 +486,7 @@
     "Gaming": {
       "out": [
         "The games, uninstalled and logged out",
-        "The console at a friend’s for 30 days"
+        "Console at a friend’s, or launchers off the PC"
       ],
       "hard": [
         "Someone else changes the password",

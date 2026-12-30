@@ -280,13 +280,96 @@
     const n = S.wt.name.trim();
     return [{ id: "tell", label: n ? "Tell " + n : "Tell someone close" }].concat(group().slipBase.concat(group().slipX).map((x) => ({ id: x, label: x })));
   };
+  /* "Get real help" opens a menu (his note, 28 Dec: "The button here should open up a menu, with AA or NA for those types
+     of addictions, and with the coaching available too"). What he picks there is kept with the slip picks. */
+  const OLD_HELP = { "Book a coach or therapist": "Start therapy", "Go to an AA or SMART meeting": "Start AA", "Go to a Marijuana Anonymous or SMART meeting": "Start Marijuana Anonymous", "Go to a Gamblers Anonymous meeting": "Start Gamblers Anonymous" };
+  S.wt.slip = [...new Set(S.wt.slip.map((x) => Object.hasOwn(OLD_HELP, x) ? OLD_HELP[x] : x))];
+  const helpPicks = () => {
+    const own = S.wt.helpOwn.trim();
+    return (coachOn() ? [OURS] : []).concat(group().slipHelp.map((h) => h.label)).filter((x) => S.wt.slip.includes(x)).concat(own ? [own] : []);
+  };
   const slipPicks = () => {
     const own = S.wt.slipOwn.trim();
-    return slipList().filter((o) => S.wt.slip.includes(o.id)).map((o) => o.label).concat(own ? [own] : []);
+    return slipList().filter((o) => S.wt.slip.includes(o.id)).map((o) => o.label).concat(helpPicks(), own ? [own] : []);
   };
+  const flipSlip = (id) => {
+    S.wt.slip = S.wt.slip.includes(id) ? S.wt.slip.filter((y) => y !== id) : S.wt.slip.concat(id);
+    save2();
+    draw2();
+  };
+  const HM = { open: false, at: 0, focus: "" };
+  const closeHelp = () => {
+    HM.open = false;
+    draw2();
+    setTimeout(() => {
+      const k = document.querySelector("#app .wx-helpb");
+      if (k) k.focus({ preventScroll: true });
+    }, 0);
+  };
+  const helpMenu = (b) => {
+    const sc = $("div", "wx-scrim");
+    sc.addEventListener("click", closeHelp);
+    const sh = $("div", "wx-sheet");
+    sh.setAttribute("role", "dialog");
+    sh.setAttribute("aria-modal", "true");
+    sh.setAttribute("aria-label", T.slip_help);
+    const s = $("div", "wx-sbody");
+    const h = $("h3", "", T.slip_help);
+    h.tabIndex = -1;
+    s.append(h, $("p", "wx-hp", T.slip_help_p));
+    if (coachOn()) s.append(ourCoach2("slip"));
+    group().slipHelp.forEach((o) => {
+      const row = $("div", "wx-hrow");
+      const on = S.wt.slip.includes(o.label);
+      const p = $("button", "wx-our");
+      p.type = "button";
+      p.setAttribute("aria-pressed", String(on));
+      p.append($("span", "wx-tick", on ? "✓" : ""), $("b", "", o.label));
+      p.addEventListener("click", () => {
+        HM.focus = o.label;
+        flipSlip(o.label);
+      });
+      row.append(p);
+      if (o.url) {
+        const a = $("a", "ghost wx-a", T.slip_help_find + " ↗");
+        a.href = o.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.setAttribute("aria-label", T.slip_help_find + ": " + o.label.replace(/^Start /, "") + ", opens a new page");
+        row.append(a);
+      }
+      s.append(row);
+    });
+    const t = $("input");
+    t.type = "text";
+    t.maxLength = 120;
+    t.placeholder = T.slip_help_own;
+    t.value = S.wt.helpOwn;
+    t.setAttribute("aria-label", T.slip_help_own);
+    t.addEventListener("input", () => {
+      S.wt.helpOwn = t.value;
+      save2();
+    });
+    const d = $("button", "btn", "Done");
+    d.type = "button";
+    d.addEventListener("click", closeHelp);
+    s.append(t, d);
+    sh.append(s);
+    b.append(sc, sh);
+    setTimeout(() => {
+      fitSheet(sh);
+      const f = HM.focus === "title" ? h : [...sh.querySelectorAll(".wx-hrow .wx-our")].find((x) => x.querySelector("b").textContent === HM.focus);
+      if (f) f.focus({ preventScroll: true });
+      HM.focus = "";
+    }, 0);
+  };
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && HM.open && S.at === "wslip") closeHelp();
+  });
   SCR.wslip = { title: () => T.slip_h, render(b) {
     clearInterval(WS.timer);
     WS.sheet = null;
+    if (HM.open && HM.at !== shownAt) HM.open = false;
     b.classList.add("wx-scr");
     b.append($("p", "kick", "Your plan"), $("h2", "", T.slip_h), $("p", "lead", T.slip_lead));
     const bx = $("div", "box");
@@ -297,13 +380,22 @@
       x.type = "button";
       const on = S.wt.slip.includes(o.id);
       x.setAttribute("aria-pressed", String(on));
-      x.addEventListener("click", () => {
-        S.wt.slip = on ? S.wt.slip.filter((y) => y !== o.id) : S.wt.slip.concat(o.id);
-        save2();
-        draw2();
-      });
+      x.addEventListener("click", () => flipSlip(o.id));
       c.append(x);
     });
+    const hp = helpPicks();
+    const hb = $("button", "chip wx-helpb");
+    hb.type = "button";
+    hb.setAttribute("aria-haspopup", "dialog");
+    if (hp.length) hb.classList.add("on");
+    hb.append($("span", "", T.slip_help + (hp.length ? ": " + hp.join(", ") : "")), $("b", "", "›"));
+    hb.addEventListener("click", () => {
+      HM.open = true;
+      HM.at = shownAt;
+      HM.focus = "title";
+      draw2();
+    });
+    c.append(hb);
     const t = $("input");
     t.type = "text";
     t.maxLength = 120;
@@ -316,6 +408,7 @@
     });
     bx.append(c, t);
     b.append(bx, $("p", "small wx-slipline", T.slipline));
+    if (HM.open) helpMenu(b);
   }, next: () => "Next" };
   const startsOf = (g) => T.starts.map((t) => t.replace("{verb}", g.verb).replace("{thing}", g.thing));
   const starts = () => startsOf(group());
