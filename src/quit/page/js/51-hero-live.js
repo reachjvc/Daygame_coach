@@ -185,19 +185,7 @@ const HeroLive = (() => {
       b.textContent = String(n);
     }, 2250);
   }
-  if (typeof SCR !== "undefined" && SCR.sosmore) {
-    const plain = SCR.sosmore.render;
-    SCR.sosmore.render = function(b) {
-      plain.apply(this, arguments);
-      const ok = b.querySelector(".acts4 .hot");
-      if (!ok) return;
-      ok.addEventListener("click", () => {
-        ok.disabled = true;
-        monster(ok.closest(".acts4"), typeof S !== "undefined" && S.crav || 1);
-      });
-    };
-  }
-  return { cleanDays, hero, world, title, nextLook, hud, hall, forge };
+  return { cleanDays, hero, world, title, nextLook, hud, hall, forge, beat: monster };
 })();
 window.HeroLive = HeroLive;
 heroSvg2 = HeroLive.hero;

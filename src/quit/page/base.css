@@ -238,11 +238,6 @@ input[aria-invalid=true]{border-color:#ef4444!important;outline-color:#ef4444}
 .shelf button.new{border-color:#2c6b45}
 .tag{display:inline-block;font:700 11.5px var(--f);border-radius:6px;padding:2px 7px;background:var(--ok-soft);color:var(--ok);margin-left:6px;vertical-align:2px}
 .tag.ex{background:var(--warn-soft);color:var(--warn)}
-.ladder2{display:grid;gap:8px}
-.ladder2 .lv{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-.ladder2 .lv i{font:800 18px var(--f);color:var(--accent);font-style:normal}
-.ladder2 .lv p{margin:0;font-weight:600}
-.ladder2 .lv small{display:block;color:var(--muted);font-weight:400;font-size:13.5px;margin-top:2px}
 
 /* Until day 1 (js/53-prep.js): one tab per day */
 .pp-scr{gap:10px}
@@ -2055,8 +2050,6 @@ h2.mhead .mz-allbtn{margin-left:auto;margin-right:-6px}
 .s2-tile{display:grid;justify-items:center;align-content:start;gap:6px;min-height:84px;padding:10px 4px 8px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink);font:600 12.5px/1.2 var(--f);text-align:center;-webkit-tap-highlight-color:transparent}
 .s2-tile svg{width:26px;height:26px;color:var(--accent)}
 .s2-tile.used{border-color:rgba(255,107,53,.45)}
-.s2-tile.sug{border-color:var(--accent);animation:s2glow 1.4s ease-in-out 3}
-@keyframes s2glow{50%{box-shadow:0 0 0 3px var(--accent)}}
 .s2-later{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;cursor:pointer;color:var(--ink);font:600 14px var(--f)}
 .s2-later small{color:var(--muted);font-weight:500;white-space:nowrap}
 .s2-bar{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -2073,7 +2066,6 @@ h2.mhead .mz-allbtn{margin-left:auto;margin-right:-6px}
 @keyframes s2in{from{opacity:0;transform:translateY(6px)}}
 .s2-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .s2-row>*{flex:1 1 0;min-width:0;padding:0 10px}
-.s2-voice[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 .s2-err:empty{display:none}
 .s2-err{color:#fca5a5}
 /* breathe */
@@ -2133,7 +2125,18 @@ h2.mhead .mz-allbtn{margin-left:auto;margin-right:-6px}
 .s2-su i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12px}
 .s2-su.done i{background:var(--ok);border-color:var(--ok);color:#0d0f12}
 .s2-hours{display:grid;gap:6px;padding:2px 0 4px}
-.s2-try{margin-top:8px;display:block}
+/* "How strong is it now?" (his pick, 26 Dec) */
+.rt-wave{height:110px;border-radius:14px;overflow:hidden;background:var(--card2)}.rt-wave svg{width:100%;height:100%;display:block}.rt-wave path{fill:var(--accent)}.rt-wave.off path{fill:var(--line)}
+.rt-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rt-row button{min-height:52px;padding:4px 2px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px/1.15 var(--f);cursor:pointer}
+.rt-row button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.rt-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rt-tools button{min-height:104px;padding:12px 6px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14.5px/1.2 var(--f);display:grid;justify-items:center;align-content:center;gap:8px;text-align:center;cursor:pointer}
+.rt-tools svg{width:28px;height:28px;color:var(--accent)}
+.rt-row button:hover,.rt-tools button:hover{border-color:var(--accent)}
+.rt-all{border:0;background:none;color:var(--ink);font:600 15px var(--f);text-decoration:underline;min-height:44px;cursor:pointer;justify-self:center}
+@media (max-height:700px){.scr.rt-scr{gap:10px;padding-top:10px;padding-bottom:8px}.rt-wave{height:64px}.rt-tools button{min-height:84px;padding:8px 4px}}
+@media (max-height:600px){.scr.rt-scr{gap:7px}.rt-wave{height:44px}.rt-row button{min-height:46px}.rt-tools button{min-height:76px;gap:4px}}
 @media (max-height:600px){.s2-line{display:none}.s2-panel{padding:10px 12px}.s2-panel h3{font-size:16.5px}.s2-top h2{font-size:22px}}
 @container (min-width:720px){.s2-shelf{gap:10px}.s2-tile{min-height:96px;font-size:14px}.ring.s2-clock{width:110px}.ring.s2-clock b{font-size:26px}}
 .lq{margin:0}.lq p{margin:0;font-size:15px;line-height:1.45}.lf{margin:0}

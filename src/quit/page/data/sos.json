@@ -35,21 +35,13 @@
       "Your riskiest hours of the day"
     ]
   },
-  "moreTitle": "Still there? That's normal.",
-  "moreLead": "Cravings come in waves. Don't just wait again: try something new. Go down this list.",
-  "more": [
-    {
-      "t": "Try one you haven't tried, for 10 more minutes",
-      "how": "The clock restarts, and it suggests a tile you didn't use yet."
-    },
-    {"t": "Text your people", "how": "One tap, ready words. Just 'having a craving' is enough."},
-    {
-      "t": "Change where you are",
-      "how": "Leave the room, go outside without it, walk round the block."
-    },
-    {
-      "t": "Talk to someone now",
-      "how": "The free quit line for your country, with its number and hours. In the US: 1-800-QUIT-NOW."
-    }
-  ]
+  "rate": {
+    "title": "How strong is it now?",
+    "levels": ["Gone", "Weak", "Medium", "Strong", "Very strong"],
+    "count": "Count it as ridden out",
+    "won": "You rode it out",
+    "still": "That's normal. Cravings come in waves. Try something new.",
+    "all": "See all tools",
+    "used": "I used"
+  }
 }

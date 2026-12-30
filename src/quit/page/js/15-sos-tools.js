@@ -2,12 +2,11 @@
 /* ---------- Craving now? (21 Dec 2026): the eight tools work ----------
    Before this, each tile only showed a line describing its tool. Now a tile opens the tool itself, in place of the
    tiles, with the clock still running at the top; "All tools" goes back. Everything fits one phone screen.
-   Built on Claude's draft of 18 Dec (quit audit, sos12.js), with three changes:
+   Built on Claude's draft of 18 Dec (quit audit, sos12.js), with two changes:
    - what he enters here (people, message, photo, riskiest hours) is kept under "qfsos", so it is saved
      with his other answers (his data rule: never only in the browser);
    - the falling-blocks game stays an original path puzzle (a falling-blocks game copies one famous game);
-   - "Ride the wave" can read its steps aloud with the phone's own voice; a recorded voice is not made yet.
-   SCR.sos (20-screens.js) calls SosTools.render; SCR.sosmore calls SosTools.moreExtras. */
+   SCR.sos (20-screens.js) calls SosTools.render; SCR.sosmore ("How strong is it now?") uses open, nextTools and icon. */
 const SosTools = (() => {
   const KEY = "qfsos";
   const BLANK = { people: [], msg: "", photo: null, hours: [], thoughts: [] };
@@ -36,7 +35,6 @@ const SosTools = (() => {
   let t0 = null; /* when this visit's clock started */
   let view = "shelf"; /* "shelf", "setup" or a tile id */
   const used = new Set();
-  let suggest = null;
   let raf = 0;
   const timers = [];
   const stopAll = () => {
@@ -45,11 +43,6 @@ const SosTools = (() => {
       clearInterval(t);
     });
     cancelAnimationFrame(raf);
-    try {
-      window.speechSynthesis && speechSynthesis.cancel();
-    } catch (e) {
-      /* no speech */
-    }
   };
   const vib = (ms) => {
     try {
@@ -213,7 +206,7 @@ const SosTools = (() => {
   ];
   function wave(box) {
     const T = 240;
-    let t0w = null, done = false, aloud = false;
+    let t0w = null, done = false;
     const W = 320, H = 110;
     const y = (x) => {
       const u = x / W, peak = 0.45;
@@ -232,17 +225,6 @@ const SosTools = (() => {
     const cap = $("p", "s2-cap", "Press start. Four minutes, one step at a time.");
     cap.setAttribute("aria-live", "polite");
     const tm = $("p", "small s2-c", "4:00");
-    const say = (text) => {
-      if (!aloud || !window.speechSynthesis) return;
-      try {
-        speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.rate = 0.9;
-        speechSynthesis.speak(u);
-      } catch (e) {
-        /* no speech */
-      }
-    };
     const row = $("div", "s2-row");
     const go = btn("btn", "Start", () => {
       if (t0w != null) return;
@@ -251,23 +233,6 @@ const SosTools = (() => {
       raf = requestAnimationFrame(step);
     });
     row.append(go);
-    if (window.speechSynthesis) {
-      const v = btn("ghost s2-voice", "Read aloud: off", () => {
-        aloud = !aloud;
-        v.textContent = "Read aloud: " + (aloud ? "on" : "off");
-        v.setAttribute("aria-pressed", String(aloud));
-        if (aloud && t0w != null) say(cap.textContent);
-        if (!aloud) {
-          try {
-            speechSynthesis.cancel();
-          } catch (e) {
-            /* no speech */
-          }
-        }
-      });
-      v.setAttribute("aria-pressed", "false");
-      row.append(v);
-    }
     box.append(svg, cap, tm, row);
     const step = (now) => {
       if (!box.isConnected || done) return;
@@ -282,13 +247,11 @@ const SosTools = (() => {
         cap.classList.remove("in");
         void cap.offsetWidth;
         cap.classList.add("in");
-        say(w[1]);
       }
       tm.textContent = mmss(T - s);
       if (s >= T) {
         done = true;
         cap.textContent = "You rode it out. That's one wave that didn't win.";
-        say(cap.textContent);
         tm.textContent = "0:00";
         vib([20, 60, 20]);
         return;
@@ -837,7 +800,7 @@ const SosTools = (() => {
     }
     const sh = $("div", "s2-shelf");
     D.sos.tiles.forEach((t) => {
-      const b = btn("s2-tile" + (suggest === t.id ? " sug" : "") + (used.has(t.id) ? " used" : ""), "");
+      const b = btn("s2-tile" + (used.has(t.id) ? " used" : ""), "");
       b.dataset.id = t.id;
       b.append(icon(t.id), $("span", "", t.name));
       b.setAttribute("aria-label", t.name + ": " + t.line);
@@ -852,7 +815,6 @@ const SosTools = (() => {
     su.append($("span", "", "Set up for later"), $("small", "", n + " of " + items.length + " done ›"));
     su.onclick = () => openView("setup");
     root.append(su);
-    suggest = null;
   }
 
   function paintPanel(opts) {
@@ -908,30 +870,35 @@ const SosTools = (() => {
     if (t0 == null || now - t0 >= FRESH * 1000) {
       t0 = now;
       used.clear();
-      if (!suggest) view = "shelf";
+      view = "shelf";
     }
-    if (suggest) view = "shelf";
     root = $("div", "s2");
     b.append(root);
     paintView();
     clockIv = setInterval(tickClock, 1000);
   }
 
-  /* On "How is it now?": "Try one you haven't tried" restarts the clock with an untried tool lit. */
-  function moreExtras(b) {
-    stopClock();
-    t0 = null;
-    const first = [...b.querySelectorAll(".ladder2 .lv")].find((r) => /Try one you haven/.test(r.textContent));
-    if (!first) return;
-    const next = D.sos.tiles.find((t) => !used.has(t.id) && t.id !== "telling");
-    const g = btn("ghost s2-try", next ? "Start again with: " + next.name : "Start the clock again", () => {
-      suggest = next ? next.id : null;
-      jump("sos");
-    });
-    first.querySelector("p").append(g);
+  /* From "How strong is it now?": straight into one tool. The clock keeps counting, it is still the same craving. */
+  function open(id) {
+    if (t0 == null) t0 = Date.now();
+    used.add(id);
+    Count.act("sos:" + id);
+    view = id;
+    jump("sos");
+  }
+  /* All the tools, also when he came from inside one of them. */
+  function shelf() {
+    view = "shelf";
+    jump("sos");
+  }
+  /* Two tools he has not tried this time (any two once he has tried them all), then "Text your people". */
+  function nextTools() {
+    const own = D.sos.tiles.filter((t) => t.id !== "people" && t.id !== "telling");
+    const fresh = own.filter((t) => !used.has(t.id));
+    return fresh.concat(own.filter((t) => used.has(t.id))).slice(0, 2).concat(tileById("people"));
   }
 
   addEventListener("resize", () => requestAnimationFrame(fitPanel));
-  return { render, moreExtras, used, get, back, backLabel };
+  return { render, open, shelf, nextTools, icon, used, get, back, backLabel };
 })();
 window.SosTools = SosTools;

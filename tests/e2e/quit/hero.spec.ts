@@ -114,10 +114,10 @@ test("@phone a craving ridden out shows him beating the monster, counted once", 
   await open(page)
   await page.locator("#app .tile", { hasText: "Nicotine" }).click()
   await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="sosmore"]')?.click())
-  const gone = page.locator("#app").getByRole("button", { name: /^Gone, or almost/ })
-  await gone.click()
+  await page.getByRole("button", { name: "Gone", exact: true }).click()
+  await page.getByRole("button", { name: "Count it as ridden out" }).click()
   await expect(page.getByRole("img", { name: /Cravings ridden out: 1\.$/ })).toBeVisible()
-  await expect(gone).toBeDisabled()
+  await expect(page.getByRole("button", { name: "Count it as ridden out" })).toHaveCount(0)
 })
 
 // Seen 21 Dec on a phone: scrolling the quit page slid the hero and its replay button over the top bar.

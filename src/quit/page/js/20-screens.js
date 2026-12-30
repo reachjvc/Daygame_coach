@@ -970,41 +970,74 @@ SCR.hub = { title: () => "Every day: your home screen", render(b) {
 } };
 let ring = null;
 SCR.sos = { title: () => "Craving now?", render(b) {
+  rated = { level: null, won: false };
   SosTools.render(b);
 }, inner: (arg, dir) => SosTools.back(dir), backLabel: () => SosTools.backLabel(), next: () => "I'm through it" };
-SCR.sosmore = { title: () => "How is it now?", render(b) {
-  b.append($("h2", "", "How is it now?"));
-  const ans = $("div", "acts4");
-  const ok = $("button", "hot");
-  ok.type = "button";
-  ok.append($("span", "", "Gone, or almost"), $("small", "", "Saved as a craving ridden out"));
-  const msg = $("p", "kick");
-  msg.hidden = true;
-  ok.onclick = () => {
-    S.loops += 1;
-    S.crav = (S.crav || 0) + 1;
-    commit2();
-    msg.hidden = false;
-    msg.textContent = "Loop rewired: " + S.loops + ". That's one more time it didn't win.";
+/* After "I'm through it" (his pick, 26 Dec, option 3 of https://claude.ai/artifact/QjMCeoficq2ZMpgic6LKP4): he taps how
+   strong the craving is and the help under it changes. Gone or weak: count it, his hero beats the craving, and the
+   small world goes on. Stronger: tools he has not tried yet. "I used" stays one tap away until it is counted. */
+let rated = { level: null, won: false };
+const rateWin = (won) => {
+  if (rated.won === won) return;
+  rated.won = won;
+  S.loops += won ? 1 : -1;
+  S.crav = Math.max(0, (S.crav || 0) + (won ? 1 : -1));
+  commit2();
+};
+SCR.sosmore = { title: () => D.sos.rate.title, noNext: true, inner: (arg, dir) => {
+  /* Back from the win takes the count back, so a wrong tap costs nothing. */
+  if (dir > 0 || !rated.won) return false;
+  rateWin(false);
+  return true;
+}, render(b) {
+  const W = D.sos.rate;
+  const btn = (cls, text, fn) => {
+    const x = $("button", cls, text);
+    x.type = "button";
+    x.onclick = fn;
+    return x;
   };
-  const used = $("button");
-  used.type = "button";
-  used.append($("span", "", "I used"), $("small", "", toolById("slip").name));
-  used.onclick = () => jump2("slip");
-  ans.append(ok, used);
-  b.append(ans, msg);
-  b.append($("h3", "", D.sos.moreTitle), $("p", "lead", D.sos.moreLead));
-  const l = $("div", "ladder2");
-  D.sos.more.forEach((m, i) => {
-    const r = $("div", "lv");
-    r.append($("i", "", String(i + 1)));
-    const p = $("p", "", m.t);
-    p.append($("small", "", S.add === "nicotine" ? m.how : m.how.replace(/ In the US: 1-800-QUIT-NOW\.$/, "")));
-    r.append(p);
-    l.append(r);
+  b.classList.add("rt-scr");
+  if (rated.won) {
+    const h = $("h2", "", W.won);
+    const f = $("div", "foot mw-foot");
+    f.append(miniWorld2(false));
+    b.append(h, f);
+    HeroLive.beat(h, S.crav);
+    return;
+  }
+  const lv = rated.level;
+  b.append($("h2", "", W.title));
+  const y = 106 - [2, 18, 42, 68, 94][lv == null ? 2 : lv];
+  const wave = $("div", "rt-wave" + (lv == null ? " off" : ""));
+  wave.innerHTML = '<svg viewBox="0 0 360 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 104C90 104 110 ' + y + " 180 " + y + 'S270 104 360 104V110H0Z"/></svg>';
+  const row = $("div", "rt-row");
+  row.setAttribute("role", "group");
+  row.setAttribute("aria-label", W.title);
+  W.levels.forEach((t, i) => {
+    const x = btn("", t, () => {
+      rated.level = i;
+      draw2();
+    });
+    x.setAttribute("aria-pressed", String(lv === i));
+    row.append(x);
   });
-  b.append(l);
-  SosTools.moreExtras(b);
+  b.append(wave, row);
+  if (lv != null && lv < 2) b.append(btn("btn", W.count, () => {
+    rateWin(true);
+    draw2(true);
+  }));
+  if (lv >= 2) {
+    const tools = $("div", "rt-tools");
+    SosTools.nextTools().forEach((t) => {
+      const x = btn("", "", () => SosTools.open(t.id));
+      x.append(SosTools.icon(t.id), $("span", "", t.name));
+      x.setAttribute("aria-label", t.name + ": " + t.line);
+      tools.append(x);
+    });
+    b.append($("p", "lead", W.still), tools, btn("rt-all", W.all, () => SosTools.shelf()));
+  }
+  b.append(btn("ghost", W.used, () => jump2("slip")));
 } };
 const ciDay = () => isoDay(TODAY);
 const amToday = () => S.checkin.on === ciDay();

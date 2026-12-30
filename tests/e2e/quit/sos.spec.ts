@@ -268,6 +268,82 @@ for (const [w, h] of [
   }
 }
 
+// ---- "How strong is it now?" (his pick, 26 Dec) ----
+const throughIt = async (page: Page) => {
+  await page.getByRole("button", { name: "I'm through it" }).click()
+  await expect(page.getByRole("heading", { name: "How strong is it now?" })).toBeVisible()
+}
+const rate = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click()
+
+test("@phone after a craving no strength is chosen for him", async ({ page }) => {
+  await openCraving(page)
+  await throughIt(page)
+  await expect(page.locator("#app [aria-pressed=true]")).toHaveCount(0)
+})
+
+test("@phone a craving still strong offers tools he has not tried this time, and opens the one he taps", async ({ page }) => {
+  await openCraving(page)
+  await openTool(page, /^Ride the wave/)
+  // his note, 28 Dec 2026: "Drop the read aloud button, it also sounds very bad"
+  await expect(page.getByRole("button", { name: /read aloud/i })).toHaveCount(0)
+  await throughIt(page)
+  await rate(page, "Strong")
+  await expect(page.getByRole("button", { name: /^Ride the wave/ })).toHaveCount(0)
+  await openTool(page, /^Move/)
+  await expect(page.getByRole("heading", { name: "Move" })).toBeVisible()
+})
+
+test("@phone See all tools shows every tool, also when he came from inside one", async ({ page }) => {
+  await openCraving(page)
+  await openTool(page, /^Bubble wrap/)
+  await throughIt(page)
+  await rate(page, "Medium")
+  await page.getByRole("button", { name: "See all tools" }).click()
+  await expect(page.getByRole("button", { name: /^Path puzzle/ })).toBeVisible()
+})
+
+test("@phone going back from a counted craving takes the count back", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await openCraving(page)
+  await throughIt(page)
+  await rate(page, "Weak")
+  await page.getByRole("button", { name: "Count it as ridden out" }).click()
+  await expect(page.getByRole("img", { name: /Cravings ridden out: 1\.$/ })).toBeVisible()
+  await page.getByRole("button", { name: "Back", exact: true }).first().click()
+  await page.getByRole("button", { name: "Count it as ridden out" }).click()
+  await expect(page.getByRole("img", { name: /Cravings ridden out: 1\.$/ })).toBeVisible()
+})
+
+test("@phone a counted craving ends with the small world, and tapping it goes to the map", async ({ page }) => {
+  await openCraving(page)
+  await throughIt(page)
+  await rate(page, "Gone")
+  await page.getByRole("button", { name: "Count it as ridden out" }).click()
+  await page.getByRole("button", { name: "Tap the world to go on" }).click()
+  await expect(page.getByRole("button", { name: "All places" })).toBeVisible()
+})
+
+test("@phone I used opens Had a slip?", async ({ page }) => {
+  await openCraving(page)
+  await throughIt(page)
+  await page.getByRole("button", { name: "I used" }).click()
+  await expect(page.getByRole("heading", { name: "Had a slip?" })).toBeVisible()
+})
+
+for (const [w, h] of [
+  [360, 640],
+  [320, 568],
+] as const) {
+  test(`@phone a strong craving's help fits a ${w}x${h} phone without scrolling`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await openCraving(page)
+    await throughIt(page)
+    await rate(page, "Very strong")
+    await expect(page.getByRole("button", { name: "I used" })).toBeVisible()
+    await expect.poll(() => page.evaluate(() => document.scrollingElement!.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(1)
+  })
+}
+
 // ---- the gum tip (his word on gum and lozenges: "not the vibe") ----
 test("@phone Craving now offers no gum or lozenge tip, on the tools or after ten minutes", async ({ page }) => {
   await openCraving(page)
@@ -275,6 +351,7 @@ test("@phone Craving now offers no gum or lozenge tip, on the tools or after ten
   await page.getByRole("button", { name: /^Set up for later/ }).click()
   await expect(page.locator("#app")).not.toContainText(/\bgum\b|lozenge/i)
   await page.evaluate(() => document.querySelector<HTMLButtonElement>('.map button[data-k="sosmore"]')?.click())
-  await expect(page.getByRole("heading", { name: "Still there? That's normal." })).toBeVisible()
+  await page.getByRole("button", { name: "Strong", exact: true }).click()
+  await expect(page.getByText("Cravings come in waves")).toBeVisible()
   await expect(page.locator("#app")).not.toContainText(/\bgum\b|lozenge/i)
 })
