@@ -26,6 +26,8 @@ have to say it twice", 2026-12-28). Any clear yes counts ("yes", "do it", "lets 
 - Only a full run is named "E2E passed". A plain branch push is "E2E quick passed" and never stands in for it.
 - The Time Log's browser tests run only when the change reaches the Time Log (`scripts/ci/timelog-affected.mjs`; the job
   summary says why), and every night. (Claude)
+- A change to only the quit tools runs their browser tests and the sweeps of every page, not the rest
+  (`scripts/ci/quit-only.mjs`; the job summary says why). Any doubt runs everything, and so does every night (his yes, 2026-12-31).
 - Main runs no browser test twice: on a push to main, `scripts/ci/e2e-proven.mjs` finds the ship run that already passed
   every browser job on that exact commit, and main's run skips them and passes (his yes, 2026-12-17). The nightly run is
   the full run on main; it keeps the failing-tests list that session start reads. (Claude)

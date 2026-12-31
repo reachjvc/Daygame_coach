@@ -92,6 +92,15 @@ const browserJobs = ["e2e-fast", "lanes", "nightly", "timelog-guard", "timelog-p
 const liveCheckJobs = jobs(uncommented(readFileSync(join(root, ".github/workflows/live-check.yml"), "utf8")))
 // The `live` project belongs to live-check.yml (Phase 6 of Plans/tests-catch-what-matters.md), not to e2e.yml.
 const SHARDS = browserJobs.flatMap((job) => shardsOf(job, e2eJobs[job] ?? ""))
+/** `quit-lanes` stands in for `lanes` when only the quit tools changed, so its shards are a second set and are kept apart */
+const QUIT_SHARDS = [...(e2eJobs["quit-lanes"] ?? "").matchAll(/- \{ lane: ([\w-]+), shard: (\d+)\/(\d+), browser: (\w+)(, quit: true, weights: '([\d:]+)')? \}/g)].map((m) => ({
+  lane: m[1],
+  shard: Number(m[2]),
+  of: Number(m[3]),
+  browser: m[4],
+  quit: Boolean(m[5]),
+  weights: m[6] ?? "",
+}))
 const LIVE_SHARDS = shardsOf("live-check", liveCheckJobs["live"] ?? "")
 
 /** The one condition of a browser job that every run needs, except a main commit `proven` proved */
@@ -111,8 +120,8 @@ describe("main tests nothing twice (the owner's yes, 2026-12-17)", () => {
   })
 
   test("every job that runs tests skips on a proven main commit, and on nothing else", () => {
-    for (const job of ["changes", "e2e-fast", "lanes"]) {
-      expect(e2eJobs[job], job).toMatch(/^ {4}needs: proven$/m)
+    for (const job of ["changes", "e2e-fast", "lanes", "quit-lanes"]) {
+      expect(e2eJobs[job], job).toMatch(/^ {4}needs: (proven|\[proven, changes\])$/m)
       expect(e2eJobs[job], job).toMatch(/^ {4}if: \$\{\{ !cancelled\(\) && needs\.proven\.outputs\.proven != 'true'/m)
     }
     // the Time Log jobs follow `changes`, which a proven run skips
@@ -150,7 +159,7 @@ describe("the browser tests that CI actually runs", () => {
       )
     }
     expect(e2eJobs["lanes"]).toMatch(
-      /^ {4}if: \$\{\{ !cancelled\(\) && needs\.proven\.outputs\.proven != 'true' && \(github\.event_name != 'push' \|\| github\.ref == 'refs\/heads\/main' \|\| github\.ref == 'refs\/heads\/beta' \|\| startsWith\(github\.ref, 'refs\/heads\/ship-'\)\) \}\}$/m,
+      /^ {4}if: \$\{\{ !cancelled\(\) && needs\.proven\.outputs\.proven != 'true' && needs\.changes\.outputs\.quit_only != 'true' && \(github\.event_name != 'push' \|\| github\.ref == 'refs\/heads\/main' \|\| github\.ref == 'refs\/heads\/beta' \|\| startsWith\(github\.ref, 'refs\/heads\/ship-'\)\) \}\}$/m,
     )
     expect(e2eJobs["nightly"]).toMatch(
       /^ {4}if: \$\{\{ github\.event_name == 'schedule' \|\| github\.event_name == 'workflow_dispatch' \}\}$/m,
@@ -165,7 +174,7 @@ describe("the browser tests that CI actually runs", () => {
     // The guard is outside `lanes`, which skips most branches. If the gate stopped waiting for it, or
     // let it be skipped when the Time Log was reached, a red Time Log story would reach main under a green "E2E passed".
     const gate = e2eJobs["e2e-passed"] ?? ""
-    expect(gate).toMatch(/needs: \[proven, changes, e2e-fast, lanes, timelog-guard, timelog-photos\]/)
+    expect(gate).toMatch(/needs: \[proven, changes, e2e-fast, lanes, quit-lanes, timelog-guard, timelog-photos\]/)
     expect(gate).toContain("GUARD: ${{ needs.timelog-guard.result }}")
     expect(gate).toContain("TIMELOG: ${{ needs.changes.outputs.timelog }}")
     // not inside the `if [ "$FULL" = true ]` branch: it is required whatever the branch
@@ -242,7 +251,7 @@ describe("the browser tests that CI actually runs", () => {
   test("every shard keeps a uniquely named report, and one job merges them whatever happened", () => {
     // Without a name per shard, merging overwrites shard 1 of one lane with another's.
     expect(e2eJobs["lanes"]).toMatch(/PLAYWRIGHT_BLOB_OUTPUT_NAME: report-\$\{\{ matrix\.lane \}\}-\$\{\{ strategy\.job-index \}\}\.zip/)
-    expect(e2eJobs["report"]).toMatch(/needs: \[proven, e2e-fast, lanes, timelog-guard, nightly\]/)
+    expect(e2eJobs["report"]).toMatch(/needs: \[proven, e2e-fast, lanes, quit-lanes, timelog-guard, nightly\]/)
     expect(e2eJobs["timelog-guard"]).toMatch(/PLAYWRIGHT_BLOB_OUTPUT_NAME|steps: \*lane-steps/)
     // A red shard must not skip the report that says what went red; only a cancelled run may, or a
     // proven main run, where no browser job ran.
@@ -312,6 +321,44 @@ describe("the browser tests that CI actually runs", () => {
     // left on, CI tests a different app (playwright.config.ts says how it bit).
     expect(playwrightConfig.use?.serviceWorkers, "service workers must stay blocked by default").toBe("block")
     expect(playwrightConfig.globalSetup, "a global setup runs before every lane; the fixtures make what a test needs").toBeUndefined()
+  })
+})
+
+describe("a change to only the quit tools runs their tests, not all (the owner's yes, 2026-12-31)", () => {
+  const job = e2eJobs["quit-lanes"] ?? ""
+  const condition = (name: string) => (e2eJobs[name] ?? "").match(/^ {4}if: (.*)$/m)?.[1] ?? ""
+
+  test("quit-lanes runs exactly when lanes does not, and only on an explicit yes", () => {
+    expect(condition("quit-lanes")).toContain("needs.changes.outputs.quit_only == 'true'")
+    expect(condition("quit-lanes").replace("quit_only == 'true'", "quit_only != 'true'")).toBe(condition("lanes"))
+    expect(e2eJobs["changes"]).toContain("quit_only: ${{ steps.quit.outputs.quit_only }}")
+    expect(e2eJobs["changes"]).toContain("run: node scripts/ci/quit-only.mjs")
+  })
+
+  test("it covers the PC, the phone and the phone's page sweep, with no shard missing", () => {
+    const lanes = [...new Set(QUIT_SHARDS.map((s) => s.lane))]
+    expect(lanes).toEqual(["desktop", "android", "sweep-android"])
+    for (const lane of lanes) {
+      const mine = QUIT_SHARDS.filter((s) => s.lane === lane)
+      expect(mine.map((s) => `${s.shard}/${s.of}`)).toEqual(mine.map((_, i) => `${i + 1}/${mine.length}`))
+      // the sweep opens every page; the other two take only the quit tools' specs, split by measured time
+      expect(mine.every((s) => s.quit === (lane !== "sweep-android")), lane).toBe(true)
+      if (lane !== "sweep-android") for (const s of mine) expect(s.weights.split(":")).toHaveLength(mine.length)
+    }
+  })
+
+  test("it runs the same steps as the full lanes, its specs chosen by the script", () => {
+    expect(job).toContain("steps: *lane-steps")
+    expect(e2eJobs["lanes"]).toContain("npx playwright test $(${{ matrix.quit && 'node scripts/ci/quit-only.mjs --specs' || 'true' }}) --project=")
+  })
+
+  test("the gate accepts quit-lanes only on an explicit yes, and otherwise requires every lane", () => {
+    const gate = e2eJobs["e2e-passed"] ?? ""
+    expect(gate).toContain("QUIT_ONLY: ${{ needs.changes.outputs.quit_only }}")
+    expect(gate).toContain("QUIT_LANES: ${{ needs.quit-lanes.result }}")
+    expect(gate).toMatch(
+      /if \[ "\$FULL" = true \]; then\n\s+if \[ "\$QUIT_ONLY" = true \]; then\n\s+\[ "\$QUIT_LANES" = success \] \|\| exit 1\n\s+else\n\s+\[ "\$LANES" = success \] \|\| exit 1\n\s+fi\n\s+fi/,
+    )
   })
 })
 
@@ -481,7 +528,7 @@ describe("the duration ratchet watches what CI runs", () => {
         missing.push(`${s.workflow}: not a workflow this test reads`)
         continue
       }
-      const shard = SHARDS.find((x) => `${x.lane} ${x.shard}/${x.of}` === s.job)
+      const shard = SHARDS.find((x) => `${x.lane} ${x.shard}/${x.of}` === s.job) ?? QUIT_SHARDS.find((x) => `quit ${x.lane} ${x.shard}/${x.of}` === s.job)
       const ciShard = s.workflow === "ci.yml" ? s.job.match(/^(unit|database) [12]\/2$/)?.[1] : undefined
       const plain = ciShard ? jobs(yaml)[ciShard] : jobs(yaml)[s.job]
       if (!shard && plain === undefined) missing.push(`${s.workflow} › ${s.job}: no such job`)
@@ -519,7 +566,8 @@ describe("the duration ratchet watches what CI runs", () => {
   test("every browser shard has a baseline", () => {
     const named = new Set(suites.filter((s) => s.workflow === "e2e.yml").map((s) => s.job))
     const shards = SHARDS.filter((x) => x.job !== "e2e-fast").map((x) => `${x.lane} ${x.shard}/${x.of}`)
-    expect([...shards, "e2e-fast"].filter((name) => !named.has(name))).toEqual([])
+    const quit = QUIT_SHARDS.map((x) => `quit ${x.lane} ${x.shard}/${x.of}`)
+    expect([...shards, ...quit, "e2e-fast"].filter((name) => !named.has(name))).toEqual([])
   })
 })
 

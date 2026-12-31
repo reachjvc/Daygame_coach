@@ -13,6 +13,8 @@ name: E2E Tests
 #   pull requests into  `lanes`: every pull-request lane of playwright.config.ts,
 #   main and beta, and  split into shards that run side by side.
 #   pushes to them
+#   a change to only    `quit-lanes` in place of `lanes`: the quit tools' tests
+#   the quit tools      and the page sweeps (scripts/ci/quit-only.mjs).
 #   nightly, on demand  `nightly`: the other engines (Q5) — Firefox, desktop
 #                       Safari, the iPhone (WebKit), and the route sweep on Safari.
 #                       The per-push phone is Android (Pixel 7, Chromium).
@@ -157,6 +159,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       timelog: ${{ steps.decide.outputs.timelog }}
+      quit_only: ${{ steps.quit.outputs.quit_only }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -171,6 +174,16 @@ jobs:
       - name: Does this change reach the Time Log
         id: decide
         run: node scripts/ci/timelog-affected.mjs
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+
+      # Only the quit tools: `quit-lanes` below runs instead of `lanes`.
+      - name: Does this change touch only the quit tools
+        id: quit
+        run: node scripts/ci/quit-only.mjs
         env:
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
@@ -293,8 +306,8 @@ jobs:
   lanes:
     # ship-* branches are where scripts/ship.mjs tests a commit before main
     # may take it, so they run every lane, like main.
-    needs: proven
-    if: ${{ !cancelled() && needs.proven.outputs.proven != 'true' && (github.event_name != 'push' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta' || startsWith(github.ref, 'refs/heads/ship-')) }}
+    needs: [proven, changes]
+    if: ${{ !cancelled() && needs.proven.outputs.proven != 'true' && needs.changes.outputs.quit_only != 'true' && (github.event_name != 'push' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta' || startsWith(github.ref, 'refs/heads/ship-')) }}
     name: ${{ matrix.lane }} ${{ matrix.shard }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -407,7 +420,7 @@ jobs:
         run: node scripts/ci/build-for-tests.mjs
 
       - name: Run the lane
-        run: npx playwright test --project=${{ matrix.lane }} --shard=${{ matrix.shard }} ${PW_GREP:+--grep "$PW_GREP" --pass-with-no-tests} --repeat-each="${PW_REPEAT_EACH:-1}"
+        run: npx playwright test $(${{ matrix.quit && 'node scripts/ci/quit-only.mjs --specs' || 'true' }}) --project=${{ matrix.lane }} --shard=${{ matrix.shard }} ${PW_GREP:+--grep "$PW_GREP" --pass-with-no-tests} --repeat-each="${PW_REPEAT_EACH:-1}"
         env:
           CI: true
           PW_GREP: ${{ inputs.grep }}
@@ -428,7 +441,7 @@ jobs:
           # Not in Playwright's documentation: if an upgrade drops it, the lanes
           # fall back to equal counts, still run every test, and the nightly
           # ratchet says which shard got slow. Re-measure when it does.
-          PWTEST_SHARD_WEIGHTS: ${{ matrix.lane == 'desktop' && '130:115:48:71:231:205:167' || matrix.lane == 'android' && '190:238:173' || matrix.lane == 'phone' && '111:150:89:79:27:79' || '' }}
+          PWTEST_SHARD_WEIGHTS: ${{ matrix.weights || matrix.lane == 'desktop' && '130:115:48:71:231:205:167' || matrix.lane == 'android' && '190:238:173' || matrix.lane == 'phone' && '111:150:89:79:27:79' || '' }}
 
       # A blob per shard; `report` merges them into one. Traces are off under
       # CI (playwright.config.ts), so a blob carries no credential.
@@ -439,6 +452,32 @@ jobs:
           name: blob-${{ matrix.lane }}-${{ strategy.job-index }}
           path: blob-report/
           retention-days: 7
+
+  # ===========================================================================
+  # ONLY THE QUIT TOOLS CHANGED. `quit-lanes` then stands in for `lanes`: the
+  # quit tools' tests on the PC and the phone, and the phone's sweep of every
+  # page (`e2e-fast` has the PC's). The owner's yes, 2026-12-31. `changes`
+  # decides (scripts/ci/quit-only.mjs says how); any doubt runs `lanes`, and the
+  # nightly run always does. Exactly one of the two jobs runs on a full run.
+  # ===========================================================================
+  quit-lanes:
+    needs: [proven, changes]
+    if: ${{ !cancelled() && needs.proven.outputs.proven != 'true' && needs.changes.outputs.quit_only == 'true' && (github.event_name != 'push' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta' || startsWith(github.ref, 'refs/heads/ship-')) }}
+    name: quit ${{ matrix.lane }} ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { lane: desktop, shard: 1/3, browser: chromium, quit: true, weights: '183:233:129' }
+          - { lane: desktop, shard: 2/3, browser: chromium, quit: true, weights: '183:233:129' }
+          - { lane: desktop, shard: 3/3, browser: chromium, quit: true, weights: '183:233:129' }
+          - { lane: android, shard: 1/3, browser: chromium, quit: true, weights: '210:166:89' }
+          - { lane: android, shard: 2/3, browser: chromium, quit: true, weights: '210:166:89' }
+          - { lane: android, shard: 3/3, browser: chromium, quit: true, weights: '210:166:89' }
+          - { lane: sweep-android, shard: 1/1, browser: chromium }
+    steps: *lane-steps
 
   # ===========================================================================
   # NIGHTLY (Q5): the other engines, on the tests tagged for them.
@@ -646,7 +685,7 @@ jobs:
     # full suite (and scripts/ship.mjs read such a light pass as a full one,
     # 2026-11-27). Light runs are named "E2E quick passed" instead.
     name: ${{ (github.event_name != 'push' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta' || startsWith(github.ref, 'refs/heads/ship-')) && !inputs.grep && 'E2E passed' || 'E2E quick passed' }}
-    needs: [proven, changes, e2e-fast, lanes, timelog-guard, timelog-photos]
+    needs: [proven, changes, e2e-fast, lanes, quit-lanes, timelog-guard, timelog-photos]
     if: ${{ always() && github.event_name != 'schedule' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -659,6 +698,8 @@ jobs:
           TIMELOG: ${{ needs.changes.outputs.timelog }}
           FAST: ${{ needs.e2e-fast.result }}
           LANES: ${{ needs.lanes.result }}
+          QUIT_ONLY: ${{ needs.changes.outputs.quit_only }}
+          QUIT_LANES: ${{ needs.quit-lanes.result }}
           GUARD: ${{ needs.timelog-guard.result }}
           PHOTOS: ${{ needs.timelog-photos.result }}
           FULL: ${{ github.event_name != 'push' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta' || startsWith(github.ref, 'refs/heads/ship-') }}
@@ -667,7 +708,7 @@ jobs:
             echo "this commit already passed every browser job on its ship branch, so none ran again: $PROVEN_BY"
             exit 0
           fi
-          echo "changes: $CHANGES (reaches the Time Log: $TIMELOG), e2e-fast: $FAST, timelog-guard: $GUARD, timelog-photos: $PHOTOS, lanes: $LANES (every lane required: $FULL)"
+          echo "changes: $CHANGES (reaches the Time Log: $TIMELOG), e2e-fast: $FAST, timelog-guard: $GUARD, timelog-photos: $PHOTOS, lanes: $LANES, only the quit tools changed: $QUIT_ONLY, quit-lanes: $QUIT_LANES (lanes required: $FULL)"
           [ "$FAST" = success ] || exit 1
           [ "$CHANGES" = success ] || exit 1
           # Only an explicit "false" lets the Time Log jobs be skipped; anything else requires them.
@@ -675,13 +716,20 @@ jobs:
             [ "$GUARD" = success ] || exit 1
             [ "$PHOTOS" = success ] || exit 1
           fi
-          if [ "$FULL" = true ]; then [ "$LANES" = success ] || exit 1; fi
+          # Only an explicit "true" lets the quit lanes stand in for all of them.
+          if [ "$FULL" = true ]; then
+            if [ "$QUIT_ONLY" = true ]; then
+              [ "$QUIT_LANES" = success ] || exit 1
+            else
+              [ "$LANES" = success ] || exit 1
+            fi
+          fi
 
   # ===========================================================================
   # ONE REPORT FOR THE WHOLE RUN, whichever jobs ran and however they ended.
   # ===========================================================================
   report:
-    needs: [proven, e2e-fast, lanes, timelog-guard, nightly]
+    needs: [proven, e2e-fast, lanes, quit-lanes, timelog-guard, nightly]
     # A red shard must not skip the report that says what went red. A
     # cancelled run (a newer push superseded it) has nothing to report, and
     # neither has a proven main run (no browser job ran).
