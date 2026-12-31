@@ -126,7 +126,7 @@ const SEEDS: Record<string, Seed> = {
   waking: { tab: "Waking up", label: "Right after waking up", iff: "I've just woken up", tags: ["waking"] },
   "after-work": { tab: "After work", label: "Getting home from work", iff: "I get home from work", tags: ["after-work", "stress", "routine"] },
   "after-food": { tab: "After a meal", label: "After a meal", iff: "I've just eaten", tags: ["after-food", "routine"] },
-  social: { tab: "With friends", label: "A party, or friends who use", iff: "I'm out with friends", tags: ["party", "social", "out"] },
+  social: { tab: "With friends", label: "A party, or friends who do it", iff: "I'm out with friends", tags: ["party", "social", "out"] },
   "alone-home": { tab: "Alone at home", label: "Alone at home", iff: "I'm alone at home", tags: ["alone-home", "bored"] },
   celebrating: { tab: "Celebrating", label: "Celebrating something", iff: "I'm celebrating", tags: ["celebrating"] },
   payday: { tab: "Payday", label: "Payday", iff: "it's payday", tags: ["celebrating"] },
@@ -196,7 +196,7 @@ interface StoryMoment {
 const STORY_MOMENTS: Record<string, StoryMoment> = {
   "where:alone": { key: "alone-home", tab: "Home alone", tags: ["alone-home", "bored"] },
   "where:night": { key: "social", tab: "Night out", tags: ["party", "social", "out"] },
-  "where:friends": { key: "social", tab: "Friends using", tags: ["social"] },
+  "where:friends": { key: "social", tab: "Friends doing it", tags: ["social"] },
   "where:offered": { key: "social", tab: "Offered some", tags: ["social", "craving"] },
   "where:drink": { key: "drinks", tab: "After a drink", tags: ["social"] },
   "where:work": { key: "after-work", tab: "After work", tags: ["after-work", "stress", "routine"] },
@@ -207,6 +207,11 @@ const STORY_MOMENTS: Record<string, StoryMoment> = {
   "where:near": { key: "near", tab: "It's right there", tags: ["craving"] },
   "where:cue": { key: "cue", tab: "Set off by a cue", tags: ["craving"] },
   "where:winloss": { key: "winloss", tab: "After a win or loss", tags: ["celebrating", "stress"] },
+  "where:scroll": { key: "scrolling", tab: "Scrolling", tags: ["bored", "craving"] },
+  "where:inbed": { key: "late-night", tab: "In bed, on my phone", tags: ["late-night", "sleep"] },
+  "where:asked": { key: "asked", tab: "Friends ask", tags: ["social"] },
+  "where:newgame": { key: "newgame", tab: "A new game", tags: ["craving", "bored"] },
+  "where:ping": { key: "ping", tab: "Notifications", tags: ["craving"] },
   /* where the feelings went when they were folded into "I was ___" (22 Dec): the same moments as the old feelings */
   "where:bored": { key: "bored", tab: "Bored", tags: ["bored"] },
   "where:stressday": { key: "stress", tab: "Stressed", tags: ["stress", "anxious"] },
@@ -683,11 +688,15 @@ const BY_MOMENT: Record<string, string[]> = {
   fight: ["walk away for ten minutes before I decide anything", "breathe slowly, five times", "text someone I trust instead"],
   near: ["move it out of sight, or leave the room", "ask whoever is there to put it away", "wait ten minutes before I decide anything"],
   cue: ["look away and close it, or leave the room", "name it out loud: that's a trigger, not an order", "do something with my hands for ten minutes"],
+  scrolling: ["close the app and put the phone in another room", "block or mute whatever set me off", "do something with my hands for ten minutes"],
+  asked: ["tell them I'm not playing, and suggest something else to do", "mute the group chat for tonight", "call a friend, not the game chat"],
+  newgame: ["don't download it tonight: wait a week", "mute the news about it", "text someone who knows I'm quitting"],
+  ping: ["turn that notification off for good", "leave the phone in another room for an hour", "wait ten minutes before I look"],
   winloss: ["wait a day before I decide anything", "text someone who knows I'm quitting", "go for a walk to clear my head"],
 }
 
 const BY_TAG: Record<string, string[]> = {
-  party: ["tell the people there that I'm not {ing} tonight", "keep a drink I like in my hand", "step outside for five minutes when it gets hard", "leave early if it gets too hard"],
+  party: ["tell the people there that I'm not {ing} tonight", "keep a soft drink in my hand", "step outside for five minutes when it gets hard", "leave early if it gets too hard"],
   stress: ["breathe slowly, five times", "go for a ten-minute walk", "write down what's stressing me, then close the page"],
   anxious: ["breathe in for four, out for six, five times", "name what I'm worried about, out loud or on paper"],
   bored: ["start a small job I've been putting off", "call or text a friend", "go outside for a short walk"],
@@ -696,14 +705,14 @@ const BY_TAG: Record<string, string[]> = {
   "late-night": ["go to bed now, with my phone in another room", "put on a show or music and do something with my hands", "drink water and wait ten minutes"],
   sleep: ["get up, dim the light and read something dull", "do a slow breathing round in bed", "keep my phone out of arm's reach of the bed"],
   waking: ["get up and drink a glass of water first", "do five minutes of movement before anything else", "keep my phone out of reach until I'm up"],
-  "after-work": ["change clothes and take a ten-minute walk first", "make a meal or a drink I like instead", "call someone on the way home"],
+  "after-work": ["change clothes and take a ten-minute walk first", "make something good to eat instead", "call someone on the way home"],
   "after-food": ["get up from the table and clear my plate", "brush my teeth or have a mint", "walk around the block"],
   "alone-home": ["put on music or a show, and make something to eat", "go out for a walk or to a shop", "text someone and say I'm having a hard moment"],
   craving: ["wait ten minutes: the urge rises and fades", "drink a glass of water, slowly", "tell someone I'm having a craving", "read why I'm quitting"],
   angry: ["walk it off for ten minutes", "breathe out slowly, ten times", "say it to someone instead"],
   tired: ["eat something and drink water", "rest for twenty minutes, then decide", "step outside for fresh air"],
-  celebrating: ["celebrate with something else I love, a meal or a game", "tell someone I'm celebrating without {ing}", "raise a glass of something I like"],
-  social: ["tell the people with me that I'm not {ing}", "keep a drink I like in my hand"],
+  celebrating: ["celebrate with a really good meal", "tell someone I'm celebrating without {ing}", "raise a glass of something without alcohol"],
+  social: ["tell the people with me that I'm not {ing}", "keep a soft drink in my hand"],
   out: ["step outside for five minutes", "tell the people with me that I'm not {ing}"],
   routine: ["do the same thing in a different way or place", "keep my hands busy with something else"],
   hands: ["keep something else in my hands: a pen, a ball, a cup", "do a small job with my hands"],
@@ -752,7 +761,7 @@ export function fitLines(add: string, moment: Moment | null, prods: readonly str
 export function tilesFor(o: { add: string; moment: Moment | null; helped: string[]; fit: string[]; own: string[]; ownIn?: Record<string, string>; noSmoke: boolean }): Tile[] {
   const tags = o.moment?.tags ?? []
   const hits = (x: Instead) => x.m.filter((t) => tags.includes(t)).length
-  const keep = (t: string) => !(o.noSmoke && /smok|cigar/i.test(t))
+  const keep = (t: string) => !(o.noSmoke && /smok|cigar|\bpipe\b|\bbong\b/i.test(t))
   const kinds: Tile[] = bunchesFor(o.add)
     .map((g) => ({
       id: g.id,

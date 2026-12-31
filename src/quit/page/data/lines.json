@@ -1,0 +1,9 @@
+{
+ "title": "Talk to someone",
+ "open": "Talk to someone",
+ "say": "Many countries have a free line to help you {quit}. Tap to ask Google for yours.",
+ "ask": "What is the official free phone help line in my country for someone who wants to {quit}? Give the number, the opening hours and a link to the official site.",
+ "go": "Google my help line",
+ "check": "AI can be wrong: check the number on the official site.",
+ "danger": "In danger, or thinking of hurting yourself? Call your local emergency number."
+}

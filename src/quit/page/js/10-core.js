@@ -12,7 +12,7 @@ let xWord2 = function() {
   SAVED.view = S.view;
   SAVED.deck = clone(S.deck);
   SAVED.wsel = clone(S.wsel || {});
-  ["own", "own8", "useOwn", "whyOwn", "tellMsg", "tellEdited", "swapOwn", "swapMore"].forEach((k) => {
+  ["own", "otherName", "own8", "useOwn", "whyOwn", "tellMsg", "tellEdited", "swapOwn", "swapMore"].forEach((k) => {
     if (S[k] !== void 0) SAVED[k] = clone(S[k]);
   });
   SAVED.story = clone(S.story);
@@ -148,7 +148,7 @@ let xWord2 = function() {
   return L;
 }, head2 = function() {
   const L = ["pick"];
-  if (A().kind === "money" && (A().prods || []).length > 1) L.push("how");
+  if (S.add === "other" || A().kind === "money" && (A().prods || []).length > 1) L.push("how");
   L.push("why", "qamt", "qcost", "menu");
   return L;
 }, flow2 = function() {
@@ -313,16 +313,17 @@ let xWord2 = function() {
   b.append(w);
   return x;
 }, poolList2 = function(parent, cid) {
-  const items = (D.pool[cid] || []).filter((x) => !(x.hide || []).includes(S.add) && fitLine2(x.t));
+  /* `at`: its place in data/pool.json, what S.swaps keeps; the place in this shorter list is another idea */
+  const items = (D.pool[cid] || []).map((x, at) => ({ x, at })).filter(({ x }) => !(x.hide || []).includes(S.add) && fitLine2(x.t));
   if (!items.length) return;
   const box = $("div", "box soft");
-  box.append($("h3", "", "Get it another way"), $("p", "small", "What other quitters say gave them the same thing. Add the ones you'll try to your plan."));
+  box.append($("h3", "", "Get it another way"), $("p", "small", "Other things that can give you the same. Add the ones you'll try to your plan."));
   const list = $("div", "pool");
   let shown = 5;
   const paint = () => {
     list.replaceChildren();
-    items.slice(0, shown).forEach((it, i) => {
-      const key = cid + ":" + i;
+    items.slice(0, shown).forEach(({ x: it, at }) => {
+      const key = cid + ":" + at;
       const r = $("div", "pi");
       const p = $("p", "", it.t);
       if (it.first) p.append($("small", "", it.first));

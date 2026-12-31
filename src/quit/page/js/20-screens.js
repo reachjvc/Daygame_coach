@@ -2,11 +2,15 @@
 const IC = { nicotine: sv('<rect x="3" y="31" width="30" height="7" rx="1.5"/><rect x="28" y="31" width="6" height="7" rx="1" fill="' + O + '" stroke="' + O + '"/><path d="M31 26c-2-2 2-4 0-7"/><rect x="41" y="8" width="8" height="34" rx="3.5"/><rect x="43" y="13" width="4" height="10" rx="1.5" fill="' + O + '" stroke="' + O + '"/>'), alcohol: sv('<path d="M10 8h16c0 12-3 17-8 17S10 20 10 8z"/><path d="M11 14h14c-1 7-3 9-7 9s-6-2-7-9z" fill="' + O + '" stroke="none"/><path d="M18 25v15M12 41h12"/><path d="M42 4h6v8c4 2 5 5 5 9v23H37V21c0-4 1-7 5-9z"/><rect x="38" y="24" width="14" height="10" fill="' + O + '" stroke="' + O + '"/>'), weed: sv('<path d="M30 44V26"/><path d="M30 26c-2-8-1-16 0-22 1 6 2 14 0 22z" fill="' + O + '" stroke="' + O + '"/><path d="M30 27c-6-5-14-7-20-6 4 4 12 7 20 6zM30 27c6-5 14-7 20-6-4 4-12 7-20 6zM30 29c-4 2-10 6-14 12 6-1 11-5 14-12zM30 29c4 2 10 6 14 12-6-1-11-5-14-12z"/>'), porn: sv('<rect x="8" y="8" width="44" height="28" rx="3"/><path d="M4 42h52"/><rect x="18" y="14" width="24" height="15" rx="3" fill="' + O + '" stroke="' + O + '"/><text x="30" y="26" text-anchor="middle" font-size="11" font-weight="800" font-family="Arial, sans-serif" fill="#121212" stroke="none">18+</text>'), gambling: sv('<rect x="6" y="14" width="22" height="22" rx="4" transform="rotate(-12 17 25)"/><rect x="30" y="12" width="24" height="24" rx="4" fill="' + O + '" stroke="' + O + '"/><circle cx="37" cy="19" r="2" fill="#121212" stroke="none"/><circle cx="42" cy="24" r="2" fill="#121212" stroke="none"/><circle cx="47" cy="29" r="2" fill="#121212" stroke="none"/><circle cx="13" cy="24" r="1.8" fill="currentColor"/><circle cx="21" cy="27" r="1.8" fill="currentColor"/>'), gaming: sv('<path d="M14 14h32c6 0 9 6 9 14s-3 12-7 12c-5 0-7-6-11-6H23c-4 0-6 6-11 6-4 0-7-4-7-12s3-14 9-14z"/><path d="M16 22v8M12 26h8"/><circle cx="41" cy="23" r="2.6" fill="' + O + '" stroke="' + O + '"/><circle cx="46" cy="29" r="2.6" fill="' + O + '" stroke="' + O + '"/>'), phone: sv('<rect x="18" y="3" width="24" height="44" rx="4"/><rect x="21" y="9" width="18" height="30" rx="1.5" fill="' + O + '" stroke="' + O + '"/><circle cx="42" cy="6" r="5" fill="#ef4444" stroke="#121212" stroke-width="2"/>'), joint: sv('<path d="M5 41L47 24l5 9L9 46z"/><path d="M47 24l5 9" stroke="' + O + '" stroke-width="3.4"/><path d="M8 43l-3 5M14 41l-3 5" stroke-width="1.8"/><path d="M52 20c-3-3 3-6 0-9s3-6 0-8"/>'), edible: sv('<path d="M41.5 11A19 19 0 1 0 49 19.5A6 6 0 0 1 41.5 11z"/><circle cx="22" cy="21" r="2.6" fill="' + O + '" stroke="none"/><circle cx="33" cy="32" r="2.6" fill="' + O + '" stroke="none"/><circle cx="19" cy="34" r="2.6" fill="' + O + '" stroke="none"/><circle cx="31" cy="16" r="2.2" fill="' + O + '" stroke="none"/>'), other: sv('<circle cx="30" cy="25" r="16"/><path d="M30 17v16M22 25h16" stroke="' + O + '"/>'), smoking: sv('<rect x="4" y="30" width="46" height="8" rx="1.5"/><rect x="44" y="30" width="8" height="8" rx="1" fill="' + O + '" stroke="' + O + '"/><path d="M47 25c-3-3 3-6 0-10s3-6 0-9"/><path d="M53 25c-3-3 3-6 0-10"/>'), roll: sv('<path d="M6 34l40-10 4 8-40 10z"/><path d="M44 24l4 8" stroke="' + O + '"/><path d="M14 30l2 6M24 28l2 6M34 25l2 6" stroke-width="1.6"/><path d="M50 22c-2-3 2-5 0-8"/>'), vaping: sv('<rect x="25" y="6" width="10" height="40" rx="4"/><rect x="27.5" y="12" width="5" height="12" rx="2" fill="' + O + '" stroke="' + O + '"/><path d="M28 6V2h4v4"/>'), snus: sv('<ellipse cx="30" cy="20" rx="22" ry="7"/><path d="M8 20v12c0 4 10 7 22 7s22-3 22-7V20"/><rect x="21" y="16" width="18" height="6" rx="3" fill="' + O + '" stroke="' + O + '"/>'), cigar: sv('<rect x="5" y="27" width="44" height="10" rx="5"/><rect x="40" y="27" width="5" height="10" fill="' + O + '" stroke="' + O + '"/><path d="M52 22c-3-3 3-6 0-10"/>'), relax: s4('<path d="M5 15c5-5 10 5 15 0s10 5 15 0M5 25c5-5 10 5 15 0s10 5 15 0"/>'), cope: s4('<path d="M10 24a7 7 0 0 1 2-13 9 9 0 0 1 17 2 6 6 0 0 1 1 11z"/><path d="M21 26l-4 7h6l-3 6" stroke="' + O + '"/>'), focus: s4('<circle cx="20" cy="20" r="14"/><circle cx="20" cy="20" r="8"/><circle cx="20" cy="20" r="3" fill="' + O + '" stroke="' + O + '"/>'), bored: s4('<path d="M11 5h18M11 35h18M13 5c0 9 14 9 14 15S13 26 13 35M27 5c0 9-14 9-14 15s14 6 14 15"/><path d="M15 33c1-4 9-4 10 0z" fill="' + O + '" stroke="' + O + '"/>'), sleep: s4('<path d="M27 30A13 13 0 0 1 17 7a13 13 0 1 0 15 19 13 13 0 0 1-5 4z" fill="' + O + '" stroke="' + O + '"/><path d="M28 8h5l-5 6h5"/>'), reward: s4('<rect x="6" y="16" width="28" height="18" rx="2"/><path d="M4 11h32v5H4zM20 11v23"/><path d="M20 11c-3-6-10-6-8-1M20 11c3-6 10-6 8-1" stroke="' + O + '"/>'), moment: s4('<path d="M8 36V6h16v30"/><path d="M24 6l8 4v26l-8-0" /><circle cx="20" cy="22" r="1.6" fill="' + O + '" stroke="' + O + '"/><path d="M4 36h32"/>'), social: s4('<circle cx="14" cy="13" r="5"/><path d="M4 33c0-7 4-11 10-11s10 4 10 11"/><circle cx="27" cy="14" r="4.5" fill="' + O + '" stroke="' + O + '"/><path d="M24 22c6-1 12 3 12 11"/>'), enjoy: s4('<circle cx="20" cy="20" r="15"/><path d="M13 23c3 5 11 5 14 0" stroke="' + O + '"/><circle cx="14.5" cy="16" r="1.5" fill="currentColor"/><circle cx="25.5" cy="16" r="1.5" fill="currentColor"/>'), thin: s4('<rect x="6" y="6" width="28" height="28" rx="6"/><circle cx="20" cy="17" r="6"/><path d="M20 17l3-3" stroke="' + O + '"/>'), switchoff: s4('<path d="M20 5v13"/><path d="M12 10a12 12 0 1 0 16 0" stroke="' + O + '"/>'), down: s4('<path d="M10 22a7 7 0 0 1 2-13 9 9 0 0 1 17 2 6 6 0 0 1 1 11z"/><path d="M14 28l-2 6M21 28l-2 6M28 28l-2 6" stroke="' + O + '"/>'), lonely: s4('<circle cx="20" cy="12" r="6"/><path d="M8 35c0-8 5-13 12-13s12 5 12 13"/><path d="M4 38h32" stroke="' + O + '"/>'), normal: s4('<path d="M4 20h7l3-7 5 14 4-10 3 3h10"/><circle cx="20" cy="20" r="2" fill="' + O + '" stroke="' + O + '"/>'), hands: s4('<path d="M12 36V18a3 3 0 0 1 6 0v-6a3 3 0 0 1 6 0v8a3 3 0 0 1 6 0v8c0 5-4 8-9 8h-3c-3 0-6-2-6-4z"/><path d="M18 18v6M24 20v4" stroke="' + O + '"/>'), sex: s4('<path d="M20 34S6 25 6 15a7 7 0 0 1 14-2 7 7 0 0 1 14 2c0 10-14 19-14 19z" fill="' + O + '" stroke="' + O + '"/>'), progress: s4('<path d="M5 34h8v-8h8v-8h8v-8h6"/><path d="M28 6h7v7" stroke="' + O + '"/>'), info: s4('<rect x="5" y="7" width="30" height="26" rx="3"/><path d="M10 14h20M10 20h20M10 26h12" stroke="' + O + '"/>'), bigwin: s4('<path d="M12 6h16v8a8 8 0 0 1-16 0z"/><path d="M12 9H6a5 5 0 0 0 6 6M28 9h6a5 5 0 0 1-6 6M20 22v6M13 34h14M15 28h10v6H15z"/><circle cx="20" cy="12" r="2.5" fill="' + O + '" stroke="' + O + '"/>'), own: s4('<path d="M8 32l4-12L28 4l8 8-16 16z"/><path d="M8 32l12-4" stroke="' + O + '"/>'), gen: s4('<circle cx="20" cy="20" r="14"/><path d="M20 12v10M20 27v1" stroke="' + O + '"/>') };
 const ADD = D.add;
 const addKey = () => S.add;
-const A = () => ADD[S.add] || ADD.nicotine;
-const xHelps = () => xWord2() === "Nicotine pouches" ? " help me " : " helps me ";
+/* "Something else" that he named is called by its name everywhere ("Quit energy drinks") */
+const A = () => {
+  const n = QuitWords.name();
+  return n ? Object.assign({}, ADD.other, { X: n.charAt(0).toUpperCase() + n.slice(1), it: /^[A-Z][a-z]/.test(n) ? n.charAt(0).toLowerCase() + n.slice(1) : n }) : ADD[S.add] || ADD.nicotine;
+};
+const xHelps = () => QuitWords.many() ? " help me " : " helps me ";
 Object.assign(IC, { escape: IC.switchoff, company: IC.lonely, achieve: IC.progress, new: IC.info, coffee: s4('<path d="M7 17h21v8a8 8 0 0 1-8 8h-5a8 8 0 0 1-8-8z"/><path d="M28 19h3a4 4 0 0 1 0 8h-4"/><path d="M13 12c-2-2 2-4 0-6M20 12c-2-2 2-4 0-6" stroke="' + O + '"/><path d="M5 37h26"/>'), buzz: s4('<path d="M23 4L9 23h10l-3 13 15-20H21z" fill="' + O + '" stroke="' + O + '"/>'), confidence: s4('<path d="M20 4l13 5v9c0 9-6 15-13 18C13 33 7 27 7 18V9z"/><path d="M14 20l4 4 8-9" stroke="' + O + '"/>'), pain: s4('<rect x="4" y="14" width="32" height="12" rx="6" transform="rotate(-35 20 20)"/><rect x="14" y="14" width="12" height="12" transform="rotate(-35 20 20)" fill="' + O + '" stroke="' + O + '"/>') });
 if (!IC.bigwin) IC.bigwin = s4('<path d="M12 6h16v8a8 8 0 0 1-16 0z" fill="' + O + '" stroke="' + O + '"/><path d="M12 9H6c0 5 3 7 6 7M28 9h6c0 5-3 7-6 7M20 22v7M13 35h14M15 29h10v6H15z"/>');
-const DEF = { own8: [], add: null, prods: [], amt: {}, hours: null, stake: null, own: "", picks: [], useOwn: false, opicks: [], rate: {}, orate: {}, story: {}, tl: null, tries: {}, goal: null, when: null, dateOwn: "", checks: {}, it: {}, swaps: [], swapOwn: {}, swapMore: "", whyTop: {}, tile: null, moments: [], tried: null, aids: [], aidsBy: null, wt: { decided: true, name: "", copied: false, money: [], book: [], clear: [], newOne: "", give: false, slip: [], slipOwn: "", helpOwn: "", dec: "", say: "", sayOwn: "", says: [], sayMine: [], act: [], actOwn: "" }, start: "", crav: 0, pm: { hard: null, used: null }, slip: { when: "", where: "", voice: "" }, slips: [], early: {}, rv: 2, checkin: { promise: "", hard: null }, who: { say: "", own: "", add: "", days: [] }, at: "pick", tool: null, seen: {}, deck: {}, wsel: {}, amtDone: false, view: "phone", loops: 0, lp: 1 };
+const DEF = { own8: [], add: null, otherName: "", prods: [], amt: {}, hours: null, stake: null, own: "", picks: [], useOwn: false, opicks: [], rate: {}, orate: {}, story: {}, tl: null, tries: {}, goal: null, when: null, dateOwn: "", checks: {}, it: {}, swaps: [], swapOwn: {}, swapMore: "", whyTop: {}, tile: null, moments: [], tried: null, aids: [], aidsBy: null, wt: { decided: true, name: "", copied: false, money: [], book: [], clear: [], newOne: "", give: false, slip: [], slipOwn: "", helpOwn: "", dec: "", say: "", sayOwn: "", says: [], sayMine: [], act: [], actOwn: "" }, start: "", crav: 0, pm: { hard: null, used: null }, slip: { when: "", where: "", voice: "" }, slips: [], early: {}, rv: 2, checkin: { promise: "", hard: null }, who: { say: "", own: "", add: "", days: [] }, at: "pick", tool: null, seen: {}, deck: {}, wsel: {}, amtDone: false, view: "phone", loops: 0, lp: 1 };
 const KEY = "qf4";
 const clone = (o) => JSON.parse(JSON.stringify(o));
 let SAVED;
@@ -215,7 +219,14 @@ SCR.menu = { title: () => "Quit " + A().it, render(b) {
     b.append(sec);
   });
 }, noNext: true };
-SCR.how = { title: () => "How do you take it?", render(b) {
+SCR.how = { title: () => S.add === "other" ? "What is it?" : "How do you take it?", render(b) {
+  if (S.add === "other") {
+    b.append($("h2", "", "What is it?"), field2("In a word or two", "So we can call it by its name. You can leave it empty.", S.otherName || "", (v) => {
+      S.otherName = v.slice(0, 30);
+    }, { id: "other-name", ph: "e.g. sugar" }));
+    b.querySelector("#other-name").maxLength = 30;
+    return;
+  }
   b.append($("h2", "", A().how || "How do you take it?"), $("p", "lead", "Pick all you use."));
   const g = $("div", "grid");
   A().prods.forEach((p) => g.append(tile2(p.ic || p.id, p.tile, S.prods.includes(p.id), () => {
@@ -224,7 +235,7 @@ SCR.how = { title: () => "How do you take it?", render(b) {
     draw2();
   })));
   b.append(g);
-}, next: () => S.prods.length ? "Next" : "Pick at least one", ok: () => S.prods.length > 0 };
+}, next: () => S.add === "other" || S.prods.length ? "Next" : "Pick at least one", ok: () => S.add === "other" || S.prods.length > 0 };
 /** The lead line with "Prices in [country]" at its end, so the pick costs no extra row on a small phone. */
 const withPrices = (lead) => {
   lead.classList.add("has-loc");
@@ -1037,7 +1048,7 @@ SCR.sosmore = { title: () => D.sos.rate.title, noNext: true, inner: (arg, dir) =
     });
     b.append($("p", "lead", W.still), tools, btn("rt-all", W.all, () => SosTools.shelf()));
   }
-  b.append(btn("ghost", W.used, () => jump2("slip")));
+  b.append(btn("ghost", "I " + QuitWords.past(), () => jump2("slip")));
 } };
 const ciDay = () => isoDay(TODAY);
 const amToday = () => S.checkin.on === ciDay();
@@ -1052,7 +1063,7 @@ const ciKey = () => {
 };
 const ciState = () => {
   ciRoll();
-  if (pmToday()) return S.pm.used === "yes" ? "Today: you used" : "Today: no use";
+  if (pmToday()) return "Today: " + (S.pm.used === "yes" ? "you " + QuitWords.past() : QuitWords.none());
   if (new Date().getHours() >= 17) return "How did today go?";
   return amToday() ? "Promise made" : "Today's promise";
 };
@@ -1062,7 +1073,7 @@ SCR.checkin = { title: () => "Daily check-in", render(b) {
   b.append($("p", "kick", "Morning check-in" + (dayNo() ? " · Day " + dayNo() : "")), $("h2", "", "Your promise for today"));
   b.append(field2("One line, in your words", "", S.checkin.promise, (v) => {
     S.checkin.promise = v;
-  }, { id: "promise", ph: "Today I won't " + (A().kind === "money" ? "use" : VERB[S.add] || "do it") + ", even after lunch." }));
+  }, { id: "promise", ph: "Today I won't " + QuitWords.now() + ", " + QuitWords.even() + "." }));
   const f = $("div", "field");
   f.append($("label", "", "How hard do you think today will be?"), chips2([1, 2, 3, 4, 5].map((n) => ({ id: n, label: ["", "Easy", "Fine", "Medium", "Hard", "Very hard"][n] })), S.checkin.hard, (v) => {
     S.checkin.hard = v;
@@ -1317,7 +1328,7 @@ SCR.checkinpm = { title: () => "Evening check-in", render(b) {
   }));
   b.append(f1);
   const f2 = $("div", "field");
-  f2.append($("label", "", "Did you use today?"), chips2([{ id: "no", label: "No" }, { id: "yes", label: "Yes" }], S.pm.used, (v) => {
+  f2.append($("label", "", "Did you " + QuitWords.now() + " today?"), chips2([{ id: "no", label: "No" }, { id: "yes", label: "Yes" }], S.pm.used, (v) => {
     S.pm.used = v;
     save2();
     draw2();

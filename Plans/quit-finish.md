@@ -39,6 +39,16 @@ it, 57 polish; a second check confirmed them. The fix round on all 13 tools runs
 | new | Our own belief tool, for any area of life | – | clickable draft v2; waits for your picks on the decision page (see "Now") |
 | next | Weed, alcohol, gaming, porn and more (your CLAUDE.md list) | – | not started, hidden (weed, alcohol, porn have data files) |
 
+## The check of every addiction (30 Dec)
+
+- What he does is said in his own word everywhere through `js/12-words.js` (`QuitWords`: "Did you drink today?"). New
+  screens use it, never "use". "Something else" is asked for its name (`S.otherName`).
+- Every belief has swaps. Craving now, "Talk to someone": one button asks Google's AI for the help line that fits his
+  addiction (`js/16-help-lines.js`, words in `data/lines.json`). His pick, 31 Dec: we keep no phone numbers per country.
+- Open, for him: gambling's own beliefs ("I can win it back"), kinds inside alcohol, gambling, gaming and phone, what a
+  clean day is for phone, and lesson facts (nicotine 16, weed 12, alcohol 11, porn 8, phone 5, gambling 5, gaming 2,
+  Something else 0). "Something else" sees only 6 of the "it helps me" beliefs.
+
 ## Your decisions that still hold
 
 - 2026-11-19: "a list of tools we intend to have, and then begin working on finishing them one by one, on both

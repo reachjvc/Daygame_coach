@@ -375,8 +375,7 @@
     {"t": "Meditate", "n": 4, "m": ["stress", "anxious"]},
     {"t": "Listen to a gambling hypnosis audio", "n": 2, "m": ["sleep", "craving", "anxious"]},
     {"t": "Meditate and sit in the discomfort", "n": 2, "m": ["craving", "anxious", "bored"]},
-    {"t": "Remember the pain of my losses", "n": 2, "m": ["craving"]},
-    {"t": "Watch the game just as a fan", "n": 2, "m": ["routine", "social"]}
+    {"t": "Remember the pain of my losses", "n": 2, "m": ["craving"]}
   ]},
   {"id":"people","name":"Reach out","items":[
     {"t": "Go to a Gamblers Anonymous meeting", "n": 6, "m": ["craving", "lonely", "routine"]},
@@ -395,7 +394,6 @@
     {"t": "Install a gambling blocker like Gamban", "n": 4, "m": ["craving"]},
     {"t": "Read through posts on a recovery forum", "n": 4, "m": ["craving", "alone-home"]},
     {"t": "Listen to a gambling recovery podcast", "n": 3, "m": ["craving", "low"]},
-    {"t": "Buy a nugget ice machine", "n": 2, "m": ["bored", "celebrating"]},
     {"t": "Buy good headphones", "n": 2, "m": ["celebrating"]},
     {"t": "Buy something you actually need with the cash", "n": 2, "m": ["craving", "after-work"]},
     {"t": "Check a day counter", "n": 2, "m": ["craving"]},
@@ -421,8 +419,8 @@
     {"t": "Eat regular, healthy meals", "n": 8, "m": ["routine", "tired"]},
     {"t": "Make a fruit smoothie", "n": 3, "m": ["hands", "craving", "after-work"]},
     {"t": "Try new diets and recipes", "n": 2, "m": ["bored"]},
-    {"t": "Cook dinner for my wife", "n": 2, "m": ["after-work", "routine"]},
-    {"t": "Sell the PC and switch to Mac", "n": 2, "m": ["craving", "routine"]}
+    {"t": "Cook dinner for someone", "n": 2, "m": ["after-work", "routine"]},
+    {"t": "Sell the gaming PC", "n": 2, "m": ["craving", "routine"]}
   ]},
   {"id":"hands","name":"Keep your hands busy","items":[
     {"t": "Learn to draw", "n": 31, "m": ["bored", "hands"]},

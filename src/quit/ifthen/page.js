@@ -26,8 +26,8 @@ function storyNow() {
   }
 }
 const smokes = () => (S.prods || []).some((p) => p === "cigarettes" || p === "roll" || p === "cigar")
-/** a vaper, a pouch user: lines about smoke do not fit */
-const noSmoke = () => S.add === "nicotine" && (S.prods || []).length > 0 && !smokes()
+/** a vaper, a pouch user, someone on edibles or a weed pen: lines about smoke do not fit */
+const noSmoke = () => (S.prods || []).length > 0 && ((S.add === "nicotine" && !smokes()) || (S.add === "weed" && !S.prods.includes("joint")))
 
 /** What is kept for this addiction (S.it2, see core.ts), checked every time it is read. */
 function box() {

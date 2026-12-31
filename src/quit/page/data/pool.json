@@ -133,21 +133,9 @@
       "act": {"kind": "now", "label": "Cold water now"}
     },
     {
-      "t": "Read or post in the quit group",
+      "t": "Read or post in a quit group",
       "first": "Read 3 posts from people on day 30+",
-      "act": {
-        "kind": "link",
-        "label": "Open the quit community",
-        "urlBy": {
-          "nicotine": "https://www.reddit.com/r/stopsmoking/",
-          "alcohol": "https://www.reddit.com/r/stopdrinking/",
-          "weed": "https://www.reddit.com/r/leaves/",
-          "porn": "https://www.reddit.com/r/pornfree/",
-          "gaming": "https://www.reddit.com/r/StopGaming/",
-          "phone": "https://www.reddit.com/r/nosurf/",
-          "gambling": "https://www.reddit.com/r/problemgambling/"
-        }
-      }
+      "act": {"kind": "link", "label": "Open the quit community", "urlBy": {"nicotine": "https://www.reddit.com/r/stopsmoking/", "alcohol": "https://www.reddit.com/r/stopdrinking/", "weed": "https://www.reddit.com/r/leaves/", "porn": "https://www.reddit.com/r/pornfree/", "gaming": "https://www.reddit.com/r/StopGaming/", "phone": "https://www.reddit.com/r/nosurf/", "gambling": "https://www.reddit.com/r/problemgambling/"}}
     },
     {
       "t": "Hit something (safely)",
@@ -243,7 +231,11 @@
       "first": "Borrow one free book tonight",
       "act": {"kind": "link", "label": "Free library app (Libby)"}
     },
-    {"t": "Walk", "first": "Walk one new street", "act": {"kind": "now", "label": "Walk now"}},
+    {
+      "t": "Walk",
+      "first": "Walk one new street",
+      "act": {"kind": "now", "label": "Walk now"}
+    },
     {
       "t": "Find a hobby that fits you",
       "first": "Answer the hobby quiz",
@@ -422,19 +414,7 @@
     {
       "t": "Spend the money you save on yourself",
       "first": "Track the money you save and pick a reward",
-      "act": {
-        "kind": "link",
-        "label": "Free quit tracker",
-        "urlBy": {
-          "nicotine": "https://www.nhs.uk/better-health/quit-smoking/",
-          "alcohol": "https://iamsober.com/",
-          "weed": "https://iamsober.com/",
-          "porn": "https://iamsober.com/",
-          "gaming": "https://iamsober.com/",
-          "phone": "https://screenzen.co/",
-          "gambling": "https://iamsober.com/"
-        }
-      }
+      "act": {"kind": "link", "label": "Free quit tracker", "urlBy": {"nicotine": "https://www.nhs.uk/better-health/quit-smoking/", "alcohol": "https://iamsober.com/", "weed": "https://iamsober.com/", "porn": "https://iamsober.com/", "gaming": "https://iamsober.com/", "phone": "https://screenzen.co/", "gambling": "https://iamsober.com/"}}
     },
     {
       "t": "A weekly reward meal",
@@ -506,19 +486,7 @@
     {
       "t": "Spend the money you save on yourself",
       "first": "Track the money you save and pick a reward",
-      "act": {
-        "kind": "link",
-        "label": "Free quit tracker",
-        "urlBy": {
-          "nicotine": "https://www.nhs.uk/better-health/quit-smoking/",
-          "alcohol": "https://iamsober.com/",
-          "weed": "https://iamsober.com/",
-          "porn": "https://iamsober.com/",
-          "gaming": "https://iamsober.com/",
-          "phone": "https://screenzen.co/",
-          "gambling": "https://iamsober.com/"
-        }
-      }
+      "act": {"kind": "link", "label": "Free quit tracker", "urlBy": {"nicotine": "https://www.nhs.uk/better-health/quit-smoking/", "alcohol": "https://iamsober.com/", "weed": "https://iamsober.com/", "porn": "https://iamsober.com/", "gaming": "https://iamsober.com/", "phone": "https://screenzen.co/", "gambling": "https://iamsober.com/"}}
     },
     {
       "t": "A weekly reward meal",
@@ -674,7 +642,8 @@
     {
       "t": "Game night with friends",
       "first": "Invite 2 friends for board games or chess",
-      "act": {"kind": "text", "label": "Text two friends"}
+      "act": {"kind": "text", "label": "Text two friends"},
+      "hide": ["gaming", "gambling"]
     },
     {
       "t": "A good film or series",
@@ -892,36 +861,12 @@
     {
       "t": "A free online meeting tonight",
       "first": "Join with camera off if you like",
-      "act": {
-        "kind": "link",
-        "label": "Find a meeting",
-        "urlBy": {
-          "nicotine": "https://nicotine-anonymous.org/",
-          "alcohol": "https://www.aa.org/find-aa",
-          "weed": "https://www.marijuana-anonymous.org/meetings/find",
-          "porn": "https://meetings.smartrecovery.org/meetings/",
-          "gaming": "https://meetings.smartrecovery.org/meetings/",
-          "phone": "https://meetings.smartrecovery.org/meetings/",
-          "gambling": "https://gamblersanonymous.org/find-a-meeting/"
-        }
-      }
+      "act": {"kind": "link", "label": "Find a meeting", "urlBy": {"nicotine": "https://nicotine-anonymous.org/", "alcohol": "https://www.aa.org/find-aa", "weed": "https://www.marijuana-anonymous.org/meetings/find", "porn": "https://meetings.smartrecovery.org/meetings/", "gaming": "https://meetings.smartrecovery.org/meetings/", "phone": "https://meetings.smartrecovery.org/meetings/", "gambling": "https://gamblersanonymous.org/find-a-meeting/"}}
     },
     {
-      "t": "Post in the quit group",
+      "t": "Post in a quit group",
       "first": "Write one line about your day",
-      "act": {
-        "kind": "link",
-        "label": "Open the quit community",
-        "urlBy": {
-          "nicotine": "https://www.reddit.com/r/stopsmoking/",
-          "alcohol": "https://www.reddit.com/r/stopdrinking/",
-          "weed": "https://www.reddit.com/r/leaves/",
-          "porn": "https://www.reddit.com/r/pornfree/",
-          "gaming": "https://www.reddit.com/r/StopGaming/",
-          "phone": "https://www.reddit.com/r/nosurf/",
-          "gambling": "https://www.reddit.com/r/problemgambling/"
-        }
-      }
+      "act": {"kind": "link", "label": "Open the quit community", "urlBy": {"nicotine": "https://www.reddit.com/r/stopsmoking/", "alcohol": "https://www.reddit.com/r/stopdrinking/", "weed": "https://www.reddit.com/r/leaves/", "porn": "https://www.reddit.com/r/pornfree/", "gaming": "https://www.reddit.com/r/StopGaming/", "phone": "https://www.reddit.com/r/nosurf/", "gambling": "https://www.reddit.com/r/problemgambling/"}}
     },
     {
       "t": "Go where people are",
@@ -1005,19 +950,7 @@
     {
       "t": "Track the days and see it get easier",
       "first": "Install a free tracker and set day 1",
-      "act": {
-        "kind": "link",
-        "label": "Free quit tracker",
-        "urlBy": {
-          "nicotine": "https://www.nhs.uk/better-health/quit-smoking/",
-          "alcohol": "https://iamsober.com/",
-          "weed": "https://iamsober.com/",
-          "porn": "https://iamsober.com/",
-          "gaming": "https://iamsober.com/",
-          "phone": "https://screenzen.co/",
-          "gambling": "https://iamsober.com/"
-        }
-      }
+      "act": {"kind": "link", "label": "Free quit tracker", "urlBy": {"nicotine": "https://www.nhs.uk/better-health/quit-smoking/", "alcohol": "https://iamsober.com/", "weed": "https://iamsober.com/", "porn": "https://iamsober.com/", "gaming": "https://iamsober.com/", "phone": "https://screenzen.co/", "gambling": "https://iamsober.com/"}}
     },
     {
       "t": "Ride the wave: it peaks and passes",
@@ -1048,19 +981,7 @@
     {
       "t": "A daily check-in with others quitting",
       "first": "Post your day count",
-      "act": {
-        "kind": "link",
-        "label": "Open the quit community",
-        "urlBy": {
-          "nicotine": "https://www.reddit.com/r/stopsmoking/",
-          "alcohol": "https://www.reddit.com/r/stopdrinking/",
-          "weed": "https://www.reddit.com/r/leaves/",
-          "porn": "https://www.reddit.com/r/pornfree/",
-          "gaming": "https://www.reddit.com/r/StopGaming/",
-          "phone": "https://www.reddit.com/r/nosurf/",
-          "gambling": "https://www.reddit.com/r/problemgambling/"
-        }
-      }
+      "act": {"kind": "link", "label": "Open the quit community", "urlBy": {"nicotine": "https://www.reddit.com/r/stopsmoking/", "alcohol": "https://www.reddit.com/r/stopdrinking/", "weed": "https://www.reddit.com/r/leaves/", "porn": "https://www.reddit.com/r/pornfree/", "gaming": "https://www.reddit.com/r/StopGaming/", "phone": "https://www.reddit.com/r/nosurf/", "gambling": "https://www.reddit.com/r/problemgambling/"}}
     },
     {
       "t": "Walk when it hits",
@@ -1070,19 +991,7 @@
     {
       "t": "A meeting with people who get it",
       "first": "Join one free meeting",
-      "act": {
-        "kind": "link",
-        "label": "Find a meeting",
-        "urlBy": {
-          "nicotine": "https://nicotine-anonymous.org/",
-          "alcohol": "https://www.aa.org/find-aa",
-          "weed": "https://www.marijuana-anonymous.org/meetings/find",
-          "porn": "https://meetings.smartrecovery.org/meetings/",
-          "gaming": "https://meetings.smartrecovery.org/meetings/",
-          "phone": "https://meetings.smartrecovery.org/meetings/",
-          "gambling": "https://gamblersanonymous.org/find-a-meeting/"
-        }
-      }
+      "act": {"kind": "link", "label": "Find a meeting", "urlBy": {"nicotine": "https://nicotine-anonymous.org/", "alcohol": "https://www.aa.org/find-aa", "weed": "https://www.marijuana-anonymous.org/meetings/find", "porn": "https://meetings.smartrecovery.org/meetings/", "gaming": "https://meetings.smartrecovery.org/meetings/", "phone": "https://meetings.smartrecovery.org/meetings/", "gambling": "https://gamblersanonymous.org/find-a-meeting/"}}
     }
   ],
   "n-hands": [
@@ -1134,7 +1043,11 @@
       "act": {"kind": "now", "label": "Buy a bag"},
       "hide": ["alcohol"]
     },
-    {"t": "Mints", "first": "Mints in every bag", "act": {"kind": "now", "label": "Buy some"}},
+    {
+      "t": "Mints",
+      "first": "Mints in every bag",
+      "act": {"kind": "now", "label": "Buy some"}
+    },
     {
       "t": "Crunchy snacks: carrots, nuts",
       "first": "Prep a box for tomorrow",
@@ -1541,36 +1454,12 @@
     {
       "t": "A free online meeting tonight",
       "first": "Join with camera off if you like",
-      "act": {
-        "kind": "link",
-        "label": "Find a meeting",
-        "urlBy": {
-          "nicotine": "https://nicotine-anonymous.org/",
-          "alcohol": "https://www.aa.org/find-aa",
-          "weed": "https://www.marijuana-anonymous.org/meetings/find",
-          "porn": "https://meetings.smartrecovery.org/meetings/",
-          "gaming": "https://meetings.smartrecovery.org/meetings/",
-          "phone": "https://meetings.smartrecovery.org/meetings/",
-          "gambling": "https://gamblersanonymous.org/find-a-meeting/"
-        }
-      }
+      "act": {"kind": "link", "label": "Find a meeting", "urlBy": {"nicotine": "https://nicotine-anonymous.org/", "alcohol": "https://www.aa.org/find-aa", "weed": "https://www.marijuana-anonymous.org/meetings/find", "porn": "https://meetings.smartrecovery.org/meetings/", "gaming": "https://meetings.smartrecovery.org/meetings/", "phone": "https://meetings.smartrecovery.org/meetings/", "gambling": "https://gamblersanonymous.org/find-a-meeting/"}}
     },
     {
-      "t": "Post in the quit group",
+      "t": "Post in a quit group",
       "first": "Write one line about your day",
-      "act": {
-        "kind": "link",
-        "label": "Open the quit community",
-        "urlBy": {
-          "nicotine": "https://www.reddit.com/r/stopsmoking/",
-          "alcohol": "https://www.reddit.com/r/stopdrinking/",
-          "weed": "https://www.reddit.com/r/leaves/",
-          "porn": "https://www.reddit.com/r/pornfree/",
-          "gaming": "https://www.reddit.com/r/StopGaming/",
-          "phone": "https://www.reddit.com/r/nosurf/",
-          "gambling": "https://www.reddit.com/r/problemgambling/"
-        }
-      }
+      "act": {"kind": "link", "label": "Open the quit community", "urlBy": {"nicotine": "https://www.reddit.com/r/stopsmoking/", "alcohol": "https://www.reddit.com/r/stopdrinking/", "weed": "https://www.reddit.com/r/leaves/", "porn": "https://www.reddit.com/r/pornfree/", "gaming": "https://www.reddit.com/r/StopGaming/", "phone": "https://www.reddit.com/r/nosurf/", "gambling": "https://www.reddit.com/r/problemgambling/"}}
     },
     {
       "t": "Go where people are",
@@ -1638,7 +1527,7 @@
       "t": "Patch plus gum or lozenge",
       "first": "Ask a pharmacist for both today",
       "act": {"kind": "link", "label": "NHS quit smoking guide"},
-      "hide": ["alcohol", "weed", "porn", "gaming", "phone", "gambling"]
+      "hide": ["nicotine", "alcohol", "weed", "porn", "gaming", "phone", "gambling", "other"]
     },
     {
       "t": "Ask a doctor about quit medicine",
@@ -1654,19 +1543,7 @@
     {
       "t": "Track the days and see it get easier",
       "first": "Install a free tracker and set day 1",
-      "act": {
-        "kind": "link",
-        "label": "Free quit tracker",
-        "urlBy": {
-          "nicotine": "https://www.nhs.uk/better-health/quit-smoking/",
-          "alcohol": "https://iamsober.com/",
-          "weed": "https://iamsober.com/",
-          "porn": "https://iamsober.com/",
-          "gaming": "https://iamsober.com/",
-          "phone": "https://screenzen.co/",
-          "gambling": "https://iamsober.com/"
-        }
-      }
+      "act": {"kind": "link", "label": "Free quit tracker", "urlBy": {"nicotine": "https://www.nhs.uk/better-health/quit-smoking/", "alcohol": "https://iamsober.com/", "weed": "https://iamsober.com/", "porn": "https://iamsober.com/", "gaming": "https://iamsober.com/", "phone": "https://screenzen.co/", "gambling": "https://iamsober.com/"}}
     },
     {
       "t": "Ride the wave: it peaks and passes",
@@ -1677,7 +1554,7 @@
       "t": "Cut down step by step",
       "first": "Write a plan: less each week, a stop date",
       "act": {"kind": "now", "label": "Write the plan"},
-      "hide": ["porn", "gaming", "phone", "gambling"]
+      "hide": ["nicotine", "alcohol", "weed", "porn", "gaming", "phone", "gambling", "other"]
     },
     {
       "t": "Water and regular meals",
@@ -1692,24 +1569,13 @@
     {
       "t": "Sauna or hot shower for the sweats",
       "first": "Book one session",
-      "act": {"kind": "link", "label": "Saunas near me"}
+      "act": {"kind": "link", "label": "Saunas near me"},
+      "hide": ["alcohol"]
     },
     {
       "t": "A daily check-in with others quitting",
       "first": "Post your day count",
-      "act": {
-        "kind": "link",
-        "label": "Open the quit community",
-        "urlBy": {
-          "nicotine": "https://www.reddit.com/r/stopsmoking/",
-          "alcohol": "https://www.reddit.com/r/stopdrinking/",
-          "weed": "https://www.reddit.com/r/leaves/",
-          "porn": "https://www.reddit.com/r/pornfree/",
-          "gaming": "https://www.reddit.com/r/StopGaming/",
-          "phone": "https://www.reddit.com/r/nosurf/",
-          "gambling": "https://www.reddit.com/r/problemgambling/"
-        }
-      }
+      "act": {"kind": "link", "label": "Open the quit community", "urlBy": {"nicotine": "https://www.reddit.com/r/stopsmoking/", "alcohol": "https://www.reddit.com/r/stopdrinking/", "weed": "https://www.reddit.com/r/leaves/", "porn": "https://www.reddit.com/r/pornfree/", "gaming": "https://www.reddit.com/r/StopGaming/", "phone": "https://www.reddit.com/r/nosurf/", "gambling": "https://www.reddit.com/r/problemgambling/"}}
     },
     {
       "t": "Walk when it hits",
@@ -1719,19 +1585,7 @@
     {
       "t": "A meeting with people who get it",
       "first": "Join one free meeting",
-      "act": {
-        "kind": "link",
-        "label": "Find a meeting",
-        "urlBy": {
-          "nicotine": "https://nicotine-anonymous.org/",
-          "alcohol": "https://www.aa.org/find-aa",
-          "weed": "https://www.marijuana-anonymous.org/meetings/find",
-          "porn": "https://meetings.smartrecovery.org/meetings/",
-          "gaming": "https://meetings.smartrecovery.org/meetings/",
-          "phone": "https://meetings.smartrecovery.org/meetings/",
-          "gambling": "https://gamblersanonymous.org/find-a-meeting/"
-        }
-      }
+      "act": {"kind": "link", "label": "Find a meeting", "urlBy": {"nicotine": "https://nicotine-anonymous.org/", "alcohol": "https://www.aa.org/find-aa", "weed": "https://www.marijuana-anonymous.org/meetings/find", "porn": "https://meetings.smartrecovery.org/meetings/", "gaming": "https://meetings.smartrecovery.org/meetings/", "phone": "https://meetings.smartrecovery.org/meetings/", "gambling": "https://gamblersanonymous.org/find-a-meeting/"}}
     }
   ],
   "sex": [
@@ -1893,17 +1747,20 @@
     {
       "t": "Read books instead of feeds",
       "first": "Borrow one book tonight",
-      "act": {"kind": "link", "label": "Free library app (Libby)"}
+      "act": {"kind": "link", "label": "Free library app (Libby)"},
+      "hide": ["porn"]
     },
     {
       "t": "News once a day, from one place",
       "first": "Read one page at one set time",
-      "act": {"kind": "link", "label": "BBC News"}
+      "act": {"kind": "link", "label": "BBC News"},
+      "hide": ["porn"]
     },
     {
       "t": "Long podcasts instead of short clips",
       "first": "Pick one episode for your walk",
-      "act": {"kind": "link", "label": "Free talks (TED podcasts)"}
+      "act": {"kind": "link", "label": "Free talks (TED podcasts)"},
+      "hide": ["porn"]
     },
     {
       "t": "A free course on something you are curious about",
@@ -1918,7 +1775,8 @@
     {
       "t": "Turn off feeds and short videos",
       "first": "Turn off Shorts or Reels in settings",
-      "act": {"kind": "link", "label": "Free app limits (ScreenZen)"}
+      "act": {"kind": "link", "label": "Free app limits (ScreenZen)"},
+      "hide": ["porn"]
     },
     {
       "t": "Go to the library",
@@ -1928,7 +1786,8 @@
     {
       "t": "A 'look it up later' list on paper",
       "first": "Write questions down, look up once a day",
-      "act": {"kind": "now", "label": "Start the list"}
+      "act": {"kind": "now", "label": "Start the list"},
+      "hide": ["porn"]
     },
     {
       "t": "Free classic books",
@@ -1943,12 +1802,61 @@
     {
       "t": "Ask a person instead of searching",
       "first": "Ask a friend what they know about it",
-      "act": {"kind": "text", "label": "Text a friend"}
+      "act": {"kind": "text", "label": "Text a friend"},
+      "hide": ["porn"]
     },
     {
       "t": "Write what you learned",
       "first": "3 lines in a notebook",
       "act": {"kind": "now", "label": "Write now"}
+    },
+    {
+      "t": "Meet someone new in person",
+      "first": "Say hi to one new person this week",
+      "act": {"kind": "now", "label": "Pick a place"},
+      "hide": ["phone"]
+    },
+    {
+      "t": "A place you have never been",
+      "first": "Take a new street or a new town this weekend",
+      "act": {"kind": "now", "label": "Pick one now"},
+      "hide": ["phone"]
+    },
+    {
+      "t": "A class where you know nobody",
+      "first": "Book one trial lesson",
+      "act": {"kind": "now", "label": "Book it"},
+      "hide": ["phone"]
+    },
+    {
+      "t": "Try something that scares you a little",
+      "first": "Climbing, stand-up, cold water: book one",
+      "act": {"kind": "now", "label": "Pick one now"},
+      "hide": ["phone"]
+    },
+    {
+      "t": "Cook a dish you have never made",
+      "first": "Pick one for tonight",
+      "act": {"kind": "now", "label": "Pick one now"},
+      "hide": ["phone"]
+    },
+    {
+      "t": "New music, a whole album",
+      "first": "Lie down and listen start to finish",
+      "act": {"kind": "now", "label": "Play it now"},
+      "hide": ["phone"]
+    },
+    {
+      "t": "Flirt with your partner, or with someone you like",
+      "first": "Send one real message today",
+      "act": {"kind": "now", "label": "Write it now"},
+      "hide": ["phone"]
+    },
+    {
+      "t": "A sport you have never played",
+      "first": "Ask one friend to go with you",
+      "act": {"kind": "text", "label": "Text a friend"},
+      "hide": ["phone"]
     }
   ],
   "bigwin": [
@@ -2042,19 +1950,7 @@
     {
       "t": "Spend the money you save on yourself",
       "first": "Track the money you save and pick a reward",
-      "act": {
-        "kind": "link",
-        "label": "Free quit tracker",
-        "urlBy": {
-          "nicotine": "https://www.nhs.uk/better-health/quit-smoking/",
-          "alcohol": "https://iamsober.com/",
-          "weed": "https://iamsober.com/",
-          "porn": "https://iamsober.com/",
-          "gaming": "https://iamsober.com/",
-          "phone": "https://screenzen.co/",
-          "gambling": "https://iamsober.com/"
-        }
-      }
+      "act": {"kind": "link", "label": "Free quit tracker", "urlBy": {"nicotine": "https://www.nhs.uk/better-health/quit-smoking/", "alcohol": "https://iamsober.com/", "weed": "https://iamsober.com/", "porn": "https://iamsober.com/", "gaming": "https://iamsober.com/", "phone": "https://screenzen.co/", "gambling": "https://iamsober.com/"}}
     },
     {
       "t": "A weekly reward meal",
@@ -2095,6 +1991,244 @@
       "t": "A paper puzzle",
       "first": "Keep a sudoku or crossword book at work",
       "act": {"kind": "now", "label": "Buy one"}
+    }
+  ],
+  "buzz": [
+    {
+      "t": "A cold shower, one minute",
+      "first": "Turn it cold at the end of your next shower",
+      "act": {"kind": "now", "label": "Do it now"}
+    },
+    {
+      "t": "A sprint up the stairs or a hill",
+      "first": "Three rounds, as fast as you can",
+      "act": {"kind": "now", "label": "Go now"}
+    },
+    {
+      "t": "Loud music and dancing at home",
+      "first": "Two songs, nobody watching",
+      "act": {"kind": "now", "label": "Play it now"}
+    },
+    {
+      "t": "Climbing or bouldering",
+      "first": "Book one beginner session",
+      "act": {"kind": "now", "label": "Book it"}
+    },
+    {
+      "t": "Go fast on a bike",
+      "first": "Pick a quiet road with one good hill",
+      "act": {"kind": "now", "label": "Pick a road"}
+    },
+    {
+      "t": "Say yes to something that scares you",
+      "first": "Speak up, ask, sign up: one small thing today",
+      "act": {"kind": "now", "label": "Pick one now"}
+    },
+    {
+      "t": "A match against someone",
+      "first": "Table tennis, football, squash: ask one friend",
+      "act": {"kind": "text", "label": "Text a friend"}
+    },
+    {
+      "t": "Live music or a comedy night",
+      "first": "Find one near you this month",
+      "act": {"kind": "now", "label": "Pick one now"}
+    },
+    {
+      "t": "Sing at the top of your voice",
+      "first": "In the car or the shower",
+      "act": {"kind": "now", "label": "Do it now"}
+    },
+    {
+      "t": "A scary film with friends",
+      "first": "Pick one and send the invite",
+      "act": {"kind": "text", "label": "Text a friend"}
+    },
+    {
+      "t": "A swim in cold water, never alone",
+      "first": "Ask one friend to come with you",
+      "act": {"kind": "text", "label": "Text a friend"}
+    },
+    {
+      "t": "Learn a trick",
+      "first": "Juggling, a skateboard, a card trick: ten minutes a day",
+      "act": {"kind": "now", "label": "Pick one now"}
+    }
+  ],
+  "confidence": [
+    {
+      "t": "Go with a friend who knows you've stopped",
+      "first": "Ask them before you go",
+      "act": {"kind": "text", "label": "Text a friend"}
+    },
+    {
+      "t": "Have one question ready",
+      "first": "“How do you know the people here?”",
+      "act": {"kind": "now", "label": "Pick yours"}
+    },
+    {
+      "t": "Say hi to one person early",
+      "first": "The first five minutes are the hardest",
+      "act": {"kind": "now", "label": "Try it today"}
+    },
+    {
+      "t": "An alcohol-free drink in your hand",
+      "first": "Order it first, before anyone asks",
+      "act": {"kind": "now", "label": "Plan the first order"}
+    },
+    {
+      "t": "Wear something you feel good in",
+      "first": "Lay it out before you go",
+      "act": {"kind": "now", "label": "Pick it now"}
+    },
+    {
+      "t": "Arrive early, while it's still quiet",
+      "first": "Be there in the first half hour",
+      "act": {"kind": "now", "label": "Set the time"}
+    },
+    {
+      "t": "Slow breaths before you walk in",
+      "first": "Five of them, longer out than in",
+      "act": {"kind": "now", "label": "Try it now"}
+    },
+    {
+      "t": "Meet for something to do, not to drink",
+      "first": "Bowling, a walk, food, a match",
+      "act": {"kind": "text", "label": "Text a friend"}
+    },
+    {
+      "t": "Practise small talk every day",
+      "first": "One sentence to a cashier or a neighbour",
+      "act": {"kind": "now", "label": "Do one today"}
+    },
+    {
+      "t": "Do one night out sober and see",
+      "first": "Go for one hour, you can leave",
+      "act": {"kind": "now", "label": "Pick the night"}
+    },
+    {
+      "t": "A class where you speak up",
+      "first": "Improv or public speaking, one trial",
+      "act": {"kind": "now", "label": "Pick one now"}
+    },
+    {
+      "t": "Give yourself a way to leave",
+      "first": "Your own ride home, decided before",
+      "act": {"kind": "now", "label": "Plan it now"}
+    }
+  ],
+  "thin": [
+    {
+      "t": "Regular meals, so hunger doesn't pile up",
+      "first": "Plan three meals for tomorrow",
+      "act": {"kind": "now", "label": "Plan them now"}
+    },
+    {
+      "t": "A walk after you eat",
+      "first": "Ten minutes, after the biggest meal",
+      "act": {"kind": "now", "label": "Go now"}
+    },
+    {
+      "t": "Fruit or raw vegetables within reach",
+      "first": "Cut some now, put it at eye level",
+      "act": {"kind": "now", "label": "Cut some now"}
+    },
+    {
+      "t": "Water first, then see if you're hungry",
+      "first": "Fill a big glass",
+      "act": {"kind": "now", "label": "Fill it now"}
+    },
+    {
+      "t": "Food with protein in the morning",
+      "first": "Eggs, yoghurt, beans: pick one",
+      "act": {"kind": "now", "label": "Pick one now"}
+    },
+    {
+      "t": "Brush your teeth when you want a snack",
+      "first": "Mint makes the next bite less tempting",
+      "act": {"kind": "now", "label": "Do it now"}
+    },
+    {
+      "t": "Keep sweets out of the house",
+      "first": "Don't put them on this week's list",
+      "act": {"kind": "now", "label": "Change the list"}
+    },
+    {
+      "t": "Lift something heavy twice a week",
+      "first": "Ten squats and ten press-ups today",
+      "act": {"kind": "now", "label": "Do it now"}
+    },
+    {
+      "t": "Sleep enough",
+      "first": "Bed half an hour earlier tonight",
+      "act": {"kind": "now", "label": "Set a bedtime"}
+    },
+    {
+      "t": "Quit first, weight later",
+      "first": "One hard thing at a time",
+      "act": {"kind": "now", "label": "Decide it"}
+    }
+  ],
+  "pain": [
+    {
+      "t": "Ask a doctor about the pain itself",
+      "first": "Book a visit and say how long it has lasted",
+      "act": {"kind": "call", "label": "Call your doctor's office"}
+    },
+    {
+      "t": "Ask a pharmacist what fits you",
+      "first": "Say what else you take",
+      "act": {"kind": "now", "label": "Ask today"}
+    },
+    {
+      "t": "See a physiotherapist",
+      "first": "Book one visit",
+      "act": {"kind": "now", "label": "Book it"}
+    },
+    {
+      "t": "A hot water bottle or heat pack",
+      "first": "20 minutes, with a cloth in between",
+      "act": {"kind": "now", "label": "Do it now"}
+    },
+    {
+      "t": "A cold pack on a fresh strain",
+      "first": "10 minutes, with a cloth in between",
+      "act": {"kind": "now", "label": "Do it now"}
+    },
+    {
+      "t": "Move it gently",
+      "first": "A slow ten-minute walk",
+      "act": {"kind": "now", "label": "Walk now"}
+    },
+    {
+      "t": "A warm bath or shower",
+      "first": "Run it when the pain is worst",
+      "act": {"kind": "now", "label": "Run it now"}
+    },
+    {
+      "t": "Stretch for five minutes",
+      "first": "Slow, and stop where it hurts",
+      "act": {"kind": "now", "label": "Start now"}
+    },
+    {
+      "t": "Write down when it hurts",
+      "first": "Time, place, what you did: show it to your doctor",
+      "act": {"kind": "now", "label": "Start the list"}
+    },
+    {
+      "t": "Slow breathing while it peaks",
+      "first": "Longer out than in, five minutes",
+      "act": {"kind": "now", "label": "Try it now"}
+    },
+    {
+      "t": "Something that takes your full attention",
+      "first": "A film, a call, a puzzle",
+      "act": {"kind": "now", "label": "Pick one now"}
+    },
+    {
+      "t": "Change how you sit and sleep",
+      "first": "One pillow or one chair at a time",
+      "act": {"kind": "now", "label": "Try it tonight"}
     }
   ]
 }

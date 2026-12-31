@@ -131,7 +131,7 @@
     },
     {
       "id": "friends",
-      "label": "with friends who were using",
+      "label": "with friends who were doing it",
       "fits": [
         "nicotine",
         "alcohol",
@@ -139,10 +139,10 @@
         "gambling",
         "gaming"
       ],
-      "iff": "I'm with friends who use",
+      "iff": "I'm with friends who are doing it",
       "pool": "social",
-      "short": "Friends who use",
-      "moment": "Friends were using"
+      "short": "Friends doing it",
+      "moment": "Friends were doing it"
     },
     {
       "id": "offered",
@@ -305,6 +305,64 @@
       "pool": "reward",
       "short": "Wins and losses",
       "moment": "After a win or a loss"
+    },
+    {
+      "id": "scroll",
+      "label": "scrolling on my phone",
+      "fits": [
+        "porn",
+        "gambling"
+      ],
+      "iff": "I'm scrolling on my phone",
+      "pool": "bored",
+      "short": "Scrolling",
+      "moment": "Scrolling on my phone"
+    },
+    {
+      "id": "inbed",
+      "label": "in bed with my phone",
+      "fits": [
+        "porn",
+        "phone"
+      ],
+      "iff": "I'm in bed with my phone",
+      "pool": "sleep",
+      "short": "Phone in bed",
+      "moment": "In bed with my phone"
+    },
+    {
+      "id": "asked",
+      "label": "asked to play by friends",
+      "fits": [
+        "gaming"
+      ],
+      "iff": "friends ask me to play",
+      "pool": "social",
+      "short": "Friends asking",
+      "moment": "Friends asked me to play"
+    },
+    {
+      "id": "newgame",
+      "label": "pulled in by a new game or update",
+      "fits": [
+        "gaming"
+      ],
+      "iff": "a new game or update comes out",
+      "pool": "bored",
+      "short": "New games",
+      "moment": "A new game or update"
+    },
+    {
+      "id": "ping",
+      "label": "pulled in by a notification",
+      "fits": [
+        "phone",
+        "gaming"
+      ],
+      "iff": "a notification pops up",
+      "pool": "bored",
+      "short": "Notifications",
+      "moment": "A notification"
     }
   ],
   "feel": [

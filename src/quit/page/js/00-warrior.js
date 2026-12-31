@@ -463,7 +463,7 @@ const Warrior = (() => {
     }
     if (REDUCED || !(base in STOP) || !E.scene || !E.scene.isConnected) return false;
     const s = C.state();
-    const nextBase = base === "menu" ? "tool" : C.next ? C.next() : base === "pick" && s.a.kind === "money" && (s.a.prods || []).length > 1 ? "how" : "menu";
+    const nextBase = base === "menu" ? "tool" : C.next ? C.next() : base === "pick" && (s.add === "other" || s.a.kind === "money" && (s.a.prods || []).length > 1) ? "how" : "menu";
     if (!(nextBase in STOP) || STOP[nextBase] === STOP[base]) return false;
     busy = true;
     C.body.classList.add("w-lock");

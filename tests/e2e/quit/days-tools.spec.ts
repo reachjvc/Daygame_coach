@@ -140,7 +140,7 @@ test("@phone Your record shows the check-in of the day: promise made, then the r
   await expect(made.getByRole("button", { name: /^Check in/ })).toContainText("Promise made")
   await page.evaluate(() => localStorage.setItem("qf4", JSON.stringify({ ...JSON.parse(localStorage.getItem("qf4")!), pm: { hard: 2, used: "no", on: "2026-12-21" } })))
   await page.reload()
-  await expect(page.locator("#app").getByRole("button", { name: /^Check in/ })).toContainText("Today: no use")
+  await expect(page.locator("#app").getByRole("button", { name: /^Check in/ })).toContainText("Today: no ")
 })
 
 test("after 5 pm Your record asks how today went, also when the morning promise was made", async ({ page }) => {

@@ -29,6 +29,8 @@
   const short = (d) => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric" });
   const fill = (t, x) => t.replace(/\{(\w+)\}/g, (m, k) => (x && k in x ? x[k] : k === "it" ? A().it : k === "X" ? xWord2() : m));
   const first = (t) => (String(t || "").match(/^.*?[.!?](\s|$)/) || [String(t || "")])[0].trim();
+  /* a belief is said by him ("reward myself"); after "when you want to" it is said to him */
+  const toYou = (t) => t.replace(/\bmyself\b/g, "yourself").replace(/\bmy\b/g, "your").replace(/\bI'm\b/g, "you're");
   const lc = (t) => (/^I\b/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1));
 
   /* the tabs for this quit date, each with the day it belongs to (never before today) */
@@ -176,7 +178,7 @@
     if (x) {
       const w = $("div", "pp-gap");
       const head = $("div", "sw-head");
-      head.append($("p", "pp-for", x.card ? fill(T.gap.forWhen, { y: x.card.y }) : fill(T.gap.forSays, { says: x.q })));
+      head.append($("p", "pp-for", x.card ? fill(T.gap.forWhen, { y: toYou(x.card.y) }) : fill(T.gap.forSays, { says: x.q })));
       w.append(head);
       const all = x.card ? waysFor(x.id) : [];
       const sets = Math.ceil(all.length / WAYS);

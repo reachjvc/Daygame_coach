@@ -19,7 +19,7 @@
       const T = X().T;
       if (!Array.isArray(S.swaps)) S.swaps = [];
       b.classList.add("sw-scr");
-      b.append($("p", "kick", T.step.kick + " · 1 of 2"), $("h2", "", T.step.h1), $("p", "lead", T.lead.replace("{X}", xWord2())));
+      b.append($("p", "kick", T.step.kick + " · 1 of 2"), $("h2", "", T.step.h1), $("p", "lead", T.lead.replace("{X} gives", xWord2() + (QuitWords.many() ? " give" : " gives"))));
       X().swapPart(b, 3);
     },
     next: () => "Next",

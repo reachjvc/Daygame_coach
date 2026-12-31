@@ -757,7 +757,7 @@ const SosTools = (() => {
 
   function openView(v) {
     stopAll();
-    if (v !== "shelf" && v !== "setup") used.add(v);
+    if (v !== "shelf" && v !== "setup" && v !== "lines") used.add(v);
     Count.act("sos:" + v);
     view = v;
     paintView();
@@ -814,7 +814,10 @@ const SosTools = (() => {
     const su = btn("s2-later", "");
     su.append($("span", "", "Set up for later"), $("small", "", n + " of " + items.length + " done ›"));
     su.onclick = () => openView("setup");
-    root.append(su);
+    const talk = btn("s2-later s2-talk", D.lines.open + " ›", () => openView("lines"));
+    const two = $("div", "s2-two");
+    two.append(talk, su);
+    root.append(two);
   }
 
   function paintPanel(opts) {
@@ -827,7 +830,9 @@ const SosTools = (() => {
     clk.append(tb, $("small", "", " so far"));
     bar.append(clk);
     const panel = $("section", "s2-panel");
-    if (view === "setup") {
+    if (view === "lines") {
+      HelpLines.render(panel);
+    } else if (view === "setup") {
       panel.append($("h3", "", D.sos.setup.title));
       setup(panel);
       if (opts.hoursOpen) {
