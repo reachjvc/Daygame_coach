@@ -456,3 +456,12 @@ describe("the disk alerts (infra/disk-alert.sh, 25 % and 10 % free)", () => {
     expect(calls("curl")[0]).toMatch(/--data-raw .*: \/ has 20 % free, below 25 %/)
   })
 })
+
+describe("clearing out old images after a deploy", () => {
+  it("lists images without a name too: deploys pull by digest, and Docker 29 hides those unless asked", () => {
+    // Without --all the step saw 1 of 364 old images, and 170 GB piled up (2026-12-31).
+    const script = readFileSync(join(ROOT, "infra/deploy.sh"), "utf8")
+    const list = script.match(/docker images [^\n]*label=org\.opencontainers\.image\.title/)?.[0] ?? ""
+    expect(list).toContain(" --all ")
+  })
+})

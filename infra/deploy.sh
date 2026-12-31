@@ -255,6 +255,8 @@ else
 fi
 
 # --- 9. prune --------------------------------------------------------------------------
+# --all: an image pulled by its digest has no name, and Docker 29 leaves those out of the list otherwise. Without it this
+# step saw 1 of 364 old images, and 170 GB piled up (found 2026-12-31).
 current_id="$(docker image inspect -f '{{.Id}}' "$ref")"
 previous_id=""
 if [ -n "$previous" ]; then previous_id="$(docker image inspect -f '{{.Id}}' "$previous" 2>/dev/null || true)"; fi
@@ -266,7 +268,7 @@ while read -r id; do
   if [ "$id" = "$current_id" ] || [ "$id" = "$previous_id" ]; then continue; fi
   if [ "$budget" -gt 0 ]; then budget=$((budget - 1)); continue; fi
   if docker image rm -f "$id" >/dev/null 2>&1; then removed=$((removed + 1)); fi
-done < <(docker images --no-trunc --filter "label=org.opencontainers.image.title=$APP_TITLE" \
+done < <(docker images --all --no-trunc --filter "label=org.opencontainers.image.title=$APP_TITLE" \
   --format '{{.CreatedAt}}\t{{.ID}}' | sort -r | cut -f2 | awk '!seen[$0]++')
 log "pruned $removed old image(s); kept the current, the previous, and the newest others up to $KEEP_IMAGES in all"
 log "done: $ref is live"
