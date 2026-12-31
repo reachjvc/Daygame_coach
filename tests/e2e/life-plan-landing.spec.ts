@@ -2,7 +2,6 @@ import { test, expect, signIn } from "./fixtures/test"
 import type { Page } from "@playwright/test"
 import { ROUTES } from "@/src/shared/routes"
 import { seedLifePlan, planWithSteps, openBuildSteps } from "./helpers/lifePlan"
-import { getTodayInTimezone } from "@/src/shared/dateUtils"
 import { dueWeekPeriod, isoWeekday } from "@/src/goals/dueNowService"
 import { periodLabel, periodOf } from "@/src/goals/reviewService"
 
@@ -131,14 +130,20 @@ test.describe("the weekly review reminder", () => {
    * Review picks its week from the reminder's day, once, when it opens
    * (Phase 6). The week it opens on with no link: the weekly card's week while
    * that card shows (3 days from the day), else this week.
+   *
+   * The day is fixed, an ordinary Wednesday: around the end of a month, a quarter or a year their reviews
+   * take the three card places, the weekly card is not shown, and Review rightly opens on this week
+   * (red on 2026-12-31, which stopped every ship).
    */
+  const today = "2026-11-11"
+  const onThatDay = (page: Page) => page.clock.setFixedTime(new Date(`${today}T12:00:00Z`))
   const opensOn = (today: string, day: number) =>
     ((isoWeekday(today) - day + 7) % 7 <= 2 ? dueWeekPeriod(today, day) : periodOf("week", today))
   /** A day whose week differs from Sunday's today, when there is one (on a Sunday every day gives the same week). */
   const otherDay = (today: string) => [1, 2, 3, 4, 5, 6].find((d) => opensOn(today, d).start !== opensOn(today, 7).start) ?? 7
 
-  test("Review waits for the reminder's day before it picks the week", async ({ page, account, accountTimezone }) => {
-    const today = getTodayInTimezone(accountTimezone)
+  test("Review waits for the reminder's day before it picks the week", async ({ page, account }) => {
+    await onThatDay(page)
     const day = otherDay(today)
     await seedLifePlan(page, account.id, inUse())
     let release: () => void = () => {}
@@ -155,16 +160,16 @@ test.describe("the weekly review reminder", () => {
     await expect(page.getByTestId("review-period")).toHaveText(periodLabel(opensOn(today, day)))
   })
 
-  test("a failed reminder fetch still opens Review, on the default day's week", async ({ page, account, accountTimezone }) => {
-    const today = getTodayInTimezone(accountTimezone)
+  test("a failed reminder fetch still opens Review, on the default day's week", async ({ page, account }) => {
+    await onThatDay(page)
     await seedLifePlan(page, account.id, inUse())
     await page.route("**/api/life-plan/reminders", (route) => route.abort())
     await page.goto(`${ROUTES.plan}?step=review`)
     await expect(page.getByTestId("review-period")).toHaveText(periodLabel(opensOn(today, 7)))
   })
 
-  test("a reminder fetch that never answers opens Review after a short wait", async ({ page, account, accountTimezone }) => {
-    const today = getTodayInTimezone(accountTimezone)
+  test("a reminder fetch that never answers opens Review after a short wait", async ({ page, account }) => {
+    await onThatDay(page)
     await seedLifePlan(page, account.id, inUse())
     // Never answered: the step opens on its own after REMINDER_WAIT_MS (2 s).
     await page.route("**/api/life-plan/reminders", () => new Promise<void>(() => {}))
