@@ -50,7 +50,7 @@ const APP = {
   "app/api/notifications/tick/route.ts": `import { remind } from "@/src/reminders"`,
   "app/api/quit/route.ts": `import { q } from "@/src/quit/repo"`,
   "app/api/items/[id]/route.ts": `export {}`,
-  "components/Frame.tsx": `export const Frame = 1`,
+  "components/Frame.tsx": `import { isStaticPage } from "@/src/shared/staticPages.mjs"`,
   "src/timetrack/Screen.tsx": [
     `import { a } from "./hooks"`,
     `const Lazy = dynamic(() => import("./Lazy"))`,
@@ -68,6 +68,8 @@ const APP = {
   "proxy.ts": `if (path.startsWith("/api/")) {}\nimport { session } from "@/src/session"`,
   "src/session.ts": `export const session = 1`,
   "next.config.mjs": `export default { rewrites: () => [{ source: "/q", destination: "/other.html" }] }`,
+  "src/shared/staticPages.mjs": `export const STATIC_PAGES = { "/quit": "/quit-tool.html" }`,
+  "public/quit-tool.html": "<html></html>",
   "public/icon.png": "png",
   "public/other.html": "<html></html>",
   "tests/e2e/timelog-guard/stories.spec.ts": `import { open } from "../helpers/timetrack"`,
@@ -157,6 +159,15 @@ describe("the map of what the Time Log is built from", () => {
     for (const f of ["app/(app)/quit/page.tsx", "src/quit/Quit.tsx", "src/quit/repo.ts", "app/api/quit/route.ts", "public/other.html"]) {
       expect(map.files, f).not.toContain(f)
     }
+  })
+})
+
+describe("the list of addresses served by a plain file", () => {
+  const map = timelogMap(memoryRepo(APP))
+
+  test("is on the map itself, but the pages it names are not: the Time Log only links to them", () => {
+    expect(map.files).toContain("src/shared/staticPages.mjs")
+    expect(map.files).not.toContain("public/quit-tool.html")
   })
 })
 

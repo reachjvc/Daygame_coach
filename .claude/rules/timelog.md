@@ -30,7 +30,7 @@ His goal: "the Time Log stops getting worse without him knowing".
   `phone-pc-differences.spec.ts`, `reopen.spec.ts`, `audit-a1/a2/a3.spec.ts`. CI job `timelog-guard` (PC half in 3 shards).
 - The guard and the photos run only when a change reaches the Time Log, and every night (his ask 2026-12-16: "why would those
   tests always be invoked if there was no changes to the time feature?"). `scripts/ci/timelog-affected.mjs` decides by following
-  imports from the Time Log's pages and routes. A new Time Log page or route outside its `ROUTE_DIRS`: add it there, with his yes
+  imports from the Time Log's pages and routes. The quit page, which it only links to, does not count (his yes, 2026-12-31). A new Time Log page or route outside its `ROUTE_DIRS`: add it there, with his yes
   (the file is locked).
 - Screen photos in `tests/e2e/timelog-guard/photos/` (job `timelog-photos`; run with `bash scripts/timelog-photos.sh`).
 - Clock traps: `tests/unit/timetrack/clock-traps/`.

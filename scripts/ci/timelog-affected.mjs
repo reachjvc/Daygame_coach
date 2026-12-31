@@ -76,6 +76,13 @@ export const ENTRY_FILES = [
   "playwright.config.ts",
 ]
 
+/**
+ * Says which address is served by which plain file ("/quit" is /quit-tool.html). Every link asks it, so it is on the map,
+ * but the files it names are pages of their own that the Time Log only links to (his yes, 2026-12-31: a change to the
+ * quit page no longer runs the Time Log's tests).
+ */
+export const ADDRESS_BOOK = "src/shared/staticPages.mjs"
+
 /** The guard tests and photos: their folder is an entry, every file in it */
 export const TEST_DIRS = ["tests/e2e/timelog-guard"]
 
@@ -306,7 +313,7 @@ export function timelogMap(repo) {
     }
     // The config files name addresses and files to route them ("/api/" in proxy.ts covers every route,
     // next.config.mjs serves /quit-tool.html), not to load them. Their imports are followed above.
-    if (ENTRY_FILES.includes(file)) continue
+    if (ENTRY_FILES.includes(file) || file === ADDRESS_BOOK) continue
     for (const named of filePathsOf(text)) {
       const local = named.startsWith("/") ? posix.join("public", named) : posix.normalize(posix.join(posix.dirname(file), named))
       if (!local.startsWith("..") && repo.isFile(local)) queue.push(local)
